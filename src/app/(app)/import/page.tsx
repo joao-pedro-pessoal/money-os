@@ -1,3 +1,4 @@
+import PhoneIcon from "@/components/PhoneIcon";
 import { transferLimits } from "@/actions/transferConfig";
 import { currentInvestments } from "@/actions/releaseEdition";
 import { currentLanguage } from "@/actions/language";
@@ -28,8 +29,8 @@ async function Step({
 }) {
   const uiText = await textForRequest();
   return (
-    <section className="flex gap-4">
-      <div className="shrink-0 flex flex-col items-center">
+    <section className="flex gap-4 ph-import-step" data-upload-step={n === 3 || undefined}>
+      <div className="shrink-0 flex flex-col items-center ph-import-step-marker">
         <div
           className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold"
           style={{ background: "var(--accent)", color: "var(--accent-contrast)" }}
@@ -69,9 +70,9 @@ export default async function ImportPage() {
   ]);
 
   return (
-    <div className="space-y-2 max-w-4xl">
+    <div className="space-y-2 max-w-4xl ph-route ph-import">
       <div className="mb-6">
-        <h1 className="text-lg font-semibold">{uiText("Import a statement")}</h1>
+        <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="import" /></span>{uiText("Import a statement")}</h1>
         <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("Every bank writes a different file, and reading them directly needs an Open Banking licence. So instead of chasing formats, the app states one format and hands you an instruction that converts anything into it — your bank's CSV, text copied out of a PDF, even a table off the screen.")}</p>
       </div>
 
@@ -163,7 +164,7 @@ export default async function ImportPage() {
       </Step>
 
       {importHistory.length > 0 && (
-        <div className="card p-4 ml-11">
+        <div className="card p-4 ml-11 ph-import-history">
           <div className="text-sm font-medium mb-1">{uiText("Past imports")}</div>
           <p className="text-xs text-[var(--muted)] mb-3">{uiText("Undo removes every transaction that came from that file. This is why the import is recorded at all — a bad mapping shouldn't mean deleting rows by hand.")}</p>
           <div className="overflow-x-auto">

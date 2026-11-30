@@ -1,3 +1,4 @@
+import PhoneIcon from "@/components/PhoneIcon";
 import { subscriptionCountText } from "@/lib/i18n/systemText";
 import { currentLanguage } from "@/actions/language";
 import { formatFor } from "@/lib/format";
@@ -59,10 +60,10 @@ export default async function SubscriptionsPage() {
   const priciest = subs.find((s) => s.active);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 ph-route">
       <div>
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg font-semibold">{uiText("Subscriptions")}</h1>
+          <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="repeat" /></span>{uiText("Subscriptions")}</h1>
           <ArrangeOrder list="subscriptions" title="Subscriptions" items={active.map((s) => ({ id: s.id, label: s.name }))} />
         </div>
         <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("What leaves every month whether you do anything or not. These are commitments, not transactions — the charges themselves arrive with your statement and are counted there, so nothing on this page is added to your balances or your spending totals.")}</p>
@@ -70,8 +71,8 @@ export default async function SubscriptionsPage() {
 
       <DueSubscriptionCharges charges={due.charges} accounts={due.accounts} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="card p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 ph-metrics">
+        <div className="card p-4 ph-metric-main">
           <div className="text-xs text-[var(--muted)]">{uiText("Committed each month")}</div>
           <div className="text-2xl font-semibold mt-1">
             <Money value={totals.monthly} currency={totals.baseCurrency} />

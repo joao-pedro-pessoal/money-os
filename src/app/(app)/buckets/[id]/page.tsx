@@ -1,3 +1,4 @@
+import PhoneIcon from "@/components/PhoneIcon";
 import EditForm from "@/components/EditForm";
 import { textForRequest } from "@/actions/pageLanguage";
 import ResponsiveTable from "@/components/ResponsiveTable";
@@ -18,10 +19,10 @@ export default async function BucketDetailPage({ params }: { params: Promise<{ i
   const withTotals = allBuckets.find((b) => b.id === id)!;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 ph-route">
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <h1 className="text-lg font-semibold"><span translate="no">{bucket.name}</span></h1>
-        <form action={deleteBucket}>
+        <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="target" /></span><span translate="no">{bucket.name}</span></h1>
+        <form action={deleteBucket} className="ph-header-action">
           <input type="hidden" name="id" value={bucket.id} />
           <ConfirmSubmitButton
             label={uiText("Delete bucket")}
@@ -31,7 +32,7 @@ export default async function BucketDetailPage({ params }: { params: Promise<{ i
       </div>
 
       {withTotals.unconverted.length > 0 && <p role="status" className="card p-3 text-xs text-[var(--amber)]">{uiText("Goal totals are incomplete because an exchange rate is missing. Refresh rates in Settings.")}</p>}
-      <div className="card p-4">
+      <div className="card p-4 ph-metric-main">
         <div className="text-xs text-[var(--muted)] mb-1">{uiText("Total allocated")}</div>
         <div className="text-xl font-semibold">
           <Money value={withTotals.total} currency={withTotals.baseCurrency} />

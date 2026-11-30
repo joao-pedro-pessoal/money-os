@@ -1,3 +1,4 @@
+import PhoneIcon from "@/components/PhoneIcon";
 import { currentLanguage } from "@/actions/language";
 import { formatFor } from "@/lib/format";
 import { textForRequest } from "@/actions/pageLanguage";
@@ -50,14 +51,14 @@ export default async function ExpectedPage({
   const filling = from ? data.unscheduled.find((c) => c.id === from) ?? null : null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 ph-route">
       <div>
-        <h1 className="text-lg font-semibold">{uiText("Coming in")}</h1>
+        <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="calendar" /></span>{uiText("Coming in")}</h1>
         <p className="text-xs text-[var(--muted)] mt-1 max-w-prose leading-relaxed">{uiText("A salary due on the 25th, a refund, someone paying you back, a withdrawal still in flight. One-off or recurring — the difference is only how often.")}{" "}
           <span className="text-[var(--foreground)]">{uiText("None of it counts toward Net Worth or any balance.")}</span>{" "}{uiText("It has not arrived, so it is shown beside what you have rather than inside it.")}</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 ph-metrics">
         <div className="card p-4">
           <div className="text-[10px] text-[var(--muted)]">{uiText("Next 30 days")}</div>
           <div className="text-xl font-semibold">
@@ -65,7 +66,7 @@ export default async function ExpectedPage({
           </div>
           <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("dated inside the window")}</div>
         </div>
-        <div className="card p-4">
+        <div className="card p-4 ph-metric-main">
           <div className="text-[10px] text-[var(--muted)]">{uiText("Still coming, in total")}</div>
           <div className="text-xl font-semibold">
             <Money value={data.total} currency={data.baseCurrency} />

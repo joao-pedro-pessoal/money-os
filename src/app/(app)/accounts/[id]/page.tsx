@@ -1,3 +1,4 @@
+import PhoneIcon from "@/components/PhoneIcon";
 import AccountBalanceEditor from "@/components/AccountBalanceEditor";
 import { currentInvestments } from "@/actions/releaseEdition";
 import { currentLanguage } from "@/actions/language";
@@ -96,11 +97,11 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
   return (
     <AccountViews
       overview={
-        <div className="space-y-6">
+        <div className="space-y-6 ph-route">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <div className="text-xs text-[var(--muted)]"><span translate="no">{account.institution}</span></div>
-          <h1 className="text-lg font-semibold"><span translate="no">{account.name}</span></h1>
+          <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="wallet" /></span><span translate="no">{account.name}</span></h1>
           {/* The facts that were only discoverable by scrolling to the edit
               form and reading two unlabelled dropdowns. */}
           <div className="flex gap-1.5 flex-wrap mt-2">
@@ -119,7 +120,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
             )}
           </div>
         </div>
-        <form action={archiveAccount}>
+        <form action={archiveAccount} className="ph-header-action">
           <input type="hidden" name="id" value={account.id} />
           <ConfirmSubmitButton
             label={account.active ? uiText("Archive account") : uiText("Account archived")}
@@ -128,8 +129,8 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
         </form>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="card p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 ph-metrics">
+        <div className="card p-4 ph-metric-main">
           <div className="text-xs text-[var(--muted)] mb-1">{uiText("Current balance")}</div>
           <div className="text-xl font-semibold">
             <Money value={Number(account.balance)} currency={account.currency} />

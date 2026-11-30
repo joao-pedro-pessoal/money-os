@@ -1,3 +1,4 @@
+import PhoneIcon from "@/components/PhoneIcon";
 import { currentInvestments } from "@/actions/releaseEdition";
 import { textForRequest } from "@/actions/pageLanguage";
 import { loadReport } from "@/actions/reports";
@@ -77,8 +78,8 @@ export default async function ReportPage({
   const hasAnything = (report?.totals.transactions ?? 0) > 0;
 
   return (
-    <div className="monthly-report space-y-6">
-      <h1 className="text-lg font-semibold">{uiText("Analytics")}</h1>
+    <div className="monthly-report space-y-6 ph-route">
+      <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="report" /></span>{uiText("Analytics")}</h1>
       <PageTabs tabs={analyticsTabs(investmentsEnabled)} />
 
       <div className="flex items-end justify-between gap-4 flex-wrap">
@@ -99,6 +100,7 @@ export default async function ReportPage({
         {/* One row of equal choices on a wide screen, one under another on a phone. */}
         <div className="report-actions grid gap-2 w-full sm:grid-flow-col sm:auto-cols-fr">
           <FilterSelect
+            phonePicker
             label={uiText("Report")}
             value={kind}
             className="input"
@@ -106,6 +108,7 @@ export default async function ReportPage({
           />
           {kind !== "custom" && (
             <FilterSelect
+              phonePicker
               label={Noun}
               value={key}
               className="input"
@@ -113,6 +116,7 @@ export default async function ReportPage({
             />
           )}
           <FilterSelect
+            phonePicker
             label={uiText("What the report covers")}
             value={scope}
             className="input"
@@ -152,8 +156,8 @@ export default async function ReportPage({
         </div>
       ) : (
         <>
-          <div className="report-cards grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="card p-4">
+          <div className="report-cards grid grid-cols-2 lg:grid-cols-4 gap-3 ph-metrics">
+            <div className="card p-4 ph-metric-main">
               <div className="text-xs text-[var(--muted)]">{uiText("Income")}</div>
               <div className="text-xl font-semibold mt-1 text-[var(--green)]"><Money value={report.totals.income} currency={base} /></div>
               <div className="text-[11px] text-[var(--muted)] mt-1">{report.previous ? uiText("vs {0}", { 0: translatedDate(report.previous.label, uiText) }) : periodCopy(kind, "versus", uiText)}{" "}

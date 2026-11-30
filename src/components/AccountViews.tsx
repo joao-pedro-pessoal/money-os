@@ -9,7 +9,7 @@ export default function AccountViews({ overview, manage }: { overview: ReactNode
   const id = useId();
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label={uiText("Account view")}>
+      <div className="grid grid-cols-2 gap-2 ph-account-switch" role="group" aria-label={uiText("Account view")}>
         {[["overview", "Overview"], ["manage", "Manage account"]].map(([key, label]) => (
           <button key={key} type="button" className="rounded-lg min-h-11 px-3 text-sm font-medium"
             style={{ background: "var(--surface)", border: `1px solid var(${view === key ? "--accent" : "--border"})`, color: `var(${view === key ? "--accent" : "--muted"})` }}

@@ -1,3 +1,4 @@
+import PhoneIcon from "@/components/PhoneIcon";
 import { currentLanguage } from "@/actions/language";
 import { formatFor } from "@/lib/format";
 import { textForRequest } from "@/actions/pageLanguage";
@@ -29,14 +30,14 @@ export default async function LiabilitiesPage() {
   const base = data.baseCurrency;
 
   return (
-    <div className="space-y-8 max-w-5xl">
+    <div className="space-y-8 max-w-5xl ph-route">
       <div>
-        <h1 className="text-lg font-semibold">{uiText("What you owe")}</h1>
+        <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="receipt" /></span>{uiText("What you owe")}</h1>
         <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("Mortgages, loans and card balances. Net worth is what you have minus what you owe — without these, the figure on your dashboard is only the first half of the sum.")}</p>
       </div>
 
       {/* ---- The sum, stated so it can be checked ---- */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 ph-metrics">
         <div className="card p-4">
           <div className="text-xs text-[var(--muted)] mb-1">{uiText("Assets")}</div>
           <div className="text-xl font-semibold truncate">
@@ -45,7 +46,7 @@ export default async function LiabilitiesPage() {
           <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("everything you hold")}</div>
         </div>
 
-        <div className="card p-4">
+        <div className="card p-4 ph-metric-main">
           <div className="text-xs text-[var(--muted)] mb-1">{uiText("Owed")}</div>
           <div className="text-xl font-semibold truncate" style={{ color: "var(--red)" }}>
             <Money value={netWorth.liabilities} currency={base} />

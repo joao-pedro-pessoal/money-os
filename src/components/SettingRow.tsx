@@ -19,8 +19,8 @@ export default function SettingRow({
 }) {
   if (stacked) {
     return (
-      <div className="p-4 border-b border-[var(--border)] last:border-b-0">
-        <div className="text-sm font-medium">{title}</div>
+      <div className="ph-setting-row p-4 border-b border-[var(--border)] last:border-b-0">
+        <div className="ph-setting-title text-sm font-medium">{title}</div>
         {description && <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{description}</p>}
         <div className="mt-3">{children}</div>
       </div>
@@ -28,9 +28,9 @@ export default function SettingRow({
   }
 
   return (
-    <div className="p-4 border-b border-[var(--border)] last:border-b-0 flex items-start justify-between gap-6 flex-wrap">
+    <div className="ph-setting-row p-4 border-b border-[var(--border)] last:border-b-0 flex items-start justify-between gap-6 flex-wrap">
       <div className="min-w-0 basis-full sm:basis-56 flex-1">
-        <div className="text-sm font-medium">{title}</div>
+        <div className="ph-setting-title text-sm font-medium">{title}</div>
         {description && <p className="text-xs text-[var(--muted)] mt-1">{description}</p>}
       </div>
       <div className="min-w-0 max-w-full w-full sm:w-auto">{children}</div>

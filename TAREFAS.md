@@ -12,6 +12,8 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
 
 ## 1. Direção atual
 
+- **Continuação do visual móvel F30 (30/11/2026):** Orçamentos, Subscrições, A receber, O que deves, detalhes de conta e objetivo, edição de movimento, Definições, Importar e Relatórios adaptados até 767 px. Verificação das dez páginas em navegador a 390 e 1280 px, claro e escuro, com PGlite e dados fictícios. Passaram 4162 testes, TypeScript e ESLint. Alterações locais.
+
 - **Publicado a 30/11/2026:** `85e7f2f` em `main`, incluindo o novo visual do telemóvel (F30), Movimentos opção 2 e a Análise mensal. A publicação de código não comprova a ativação de funcionalidades opcionais, a operação de backups ou a distribuição Android pela Play Store.
 
 - **Validação de Movimentos e Análise (30/11/2026):** catálogos completos nas 15 línguas, cores dos temas existentes, mês selecionado no resumo, contagens dos filtros e espaçamento de Movimentos no computador corrigidos. Vitest (4162 testes em 265 ficheiros), TypeScript e ESLint passaram. Navegador com dados fictícios a 390 e 1280 px, em claro e escuro.

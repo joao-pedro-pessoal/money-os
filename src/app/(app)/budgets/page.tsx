@@ -1,3 +1,4 @@
+import PhoneIcon from "@/components/PhoneIcon";
 import EditForm from "@/components/EditForm";
 import RetryableForm from "@/components/RetryableForm";
 import { textForRequest } from "@/actions/pageLanguage";
@@ -45,10 +46,10 @@ export default async function BudgetsPage({
   const today = localDay();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 ph-route">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-lg font-semibold">{uiText("Budgets")}</h1>
+          <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="pie" /></span>{uiText("Budgets")}</h1>
           <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("A limit you set on what you intend to spend. Budgets move no money and hold no money — going over costs you nothing except knowing that you did.")}{" "}
             <Link href="/buckets" className="text-[var(--accent)] hover:underline">{uiText("Buckets")}</Link>{" "}{uiText("are the opposite: real money set aside inside an account.")}</p>
         </div>
@@ -75,8 +76,8 @@ export default async function BudgetsPage({
       )}
 
       {(data.items.some(b => b.unconverted > 0) || unbudgeted.unconverted.length > 0) && <p role="status" className="card p-3 text-xs text-[var(--amber)]">{uiText("Spending totals are incomplete because an exchange rate is missing. Refresh rates in Settings.")}</p>}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="card p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 ph-metrics">
+        <div className="card p-4 ph-metric-main">
           <div className="text-xs text-[var(--muted)]">{uiText("Budgeted per month")}</div>
           <div className="text-xl font-semibold mt-1">
             <Money value={data.totalMonthly} currency={data.baseCurrency} />
