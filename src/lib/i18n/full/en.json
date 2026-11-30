@@ -3523,7 +3523,7 @@
   "Income this month": "Income this month",
   "Expenses this month": "Expenses this month",
   "By category": "By category",
-  "No income this month": "No income this month",
+  "No income in {0}": "No income in {0}",
   "Back": "Back",
   "No matching transactions.": "No matching transactions.",
   "Show {0} movement": "Show {0} movement",

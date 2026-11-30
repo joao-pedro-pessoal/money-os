@@ -3523,7 +3523,7 @@
   "Income this month": "دخل هذا الشهر",
   "Expenses this month": "مصروفات هذا الشهر",
   "By category": "حسب الفئة",
-  "No income this month": "لا يوجد دخل هذا الشهر",
+  "No income in {0}": "لا يوجد دخل في {0}",
   "Back": "رجوع",
   "No matching transactions.": "لم يُعثر على معاملات مطابقة.",
   "Show {0} movement": "عرض المعاملة ({0})",

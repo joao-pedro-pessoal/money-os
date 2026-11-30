@@ -3523,7 +3523,7 @@
   "Income this month": "Доходы за этот месяц",
   "Expenses this month": "Расходы за этот месяц",
   "By category": "По категориям",
-  "No income this month": "В этом месяце доходов нет",
+  "No income in {0}": "Нет доходов за период {0}",
   "Back": "Назад",
   "No matching transactions.": "Подходящих операций нет.",
   "Show {0} movement": "Показать {0} операцию",

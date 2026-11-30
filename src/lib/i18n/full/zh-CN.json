@@ -3523,7 +3523,7 @@
   "Income this month": "本月收入",
   "Expenses this month": "本月支出",
   "By category": "按类别",
-  "No income this month": "本月没有收入",
+  "No income in {0}": "{0}没有收入",
   "Back": "返回",
   "No matching transactions.": "没有匹配的交易。",
   "Show {0} movement": "查看 {0} 笔交易",

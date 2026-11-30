@@ -166,7 +166,7 @@ export default function PhoneSpendingAnalysis({
                 </button>
               </li>;
             })}
-          </ul> : <p className="text-sm text-[var(--muted)]">{t(income ? "No income this month" : "No spending in this slice.")}</p>}
+          </ul> : <p className="text-sm text-[var(--muted)]">{income ? t("No income in {0}", { 0: monthName(month) }) : t("No spending in this slice.")}</p>}
           <ul className="phone-analysis-list phone-analysis-related">
             {links.map(link => <li key={link.href}><Link className="phone-analysis-link" href={link.href}>{t(link.label)} <PhoneIcon name="chevron" size={16} /></Link></li>)}
           </ul>

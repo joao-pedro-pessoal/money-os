@@ -3523,7 +3523,7 @@
   "Income this month": "Einnahmen in diesem Monat",
   "Expenses this month": "Ausgaben in diesem Monat",
   "By category": "Nach Kategorie",
-  "No income this month": "Keine Einnahmen in diesem Monat",
+  "No income in {0}": "Keine Einnahmen im Zeitraum {0}",
   "Back": "Zurück",
   "No matching transactions.": "Keine passenden Buchungen gefunden.",
   "Show {0} movement": "{0} Buchung anzeigen",

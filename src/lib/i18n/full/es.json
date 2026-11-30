@@ -3523,7 +3523,7 @@
   "Income this month": "Ingresos de este mes",
   "Expenses this month": "Gastos de este mes",
   "By category": "Por categoría",
-  "No income this month": "No hay ingresos este mes",
+  "No income in {0}": "Sin ingresos en {0}",
   "Back": "Volver",
   "No matching transactions.": "No se encontraron movimientos.",
   "Show {0} movement": "Mostrar {0} movimiento",

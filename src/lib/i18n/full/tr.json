@@ -3523,7 +3523,7 @@
   "Income this month": "Bu ayın gelirleri",
   "Expenses this month": "Bu ayın giderleri",
   "By category": "Kategoriye göre",
-  "No income this month": "Bu ay gelir yok",
+  "No income in {0}": "Bu dönemde gelir yok: {0}",
   "Back": "Geri",
   "No matching transactions.": "Eşleşen işlem bulunamadı.",
   "Show {0} movement": "{0} işlemi göster",

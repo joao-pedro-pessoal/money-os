@@ -3523,7 +3523,7 @@
   "Income this month": "इस महीने की आय",
   "Expenses this month": "इस महीने के खर्च",
   "By category": "श्रेणी के अनुसार",
-  "No income this month": "इस महीने कोई आय नहीं",
+  "No income in {0}": "इस अवधि में कोई आय नहीं: {0}",
   "Back": "वापस",
   "No matching transactions.": "कोई मेल खाता लेन-देन नहीं मिला।",
   "Show {0} movement": "{0} लेन-देन दिखाएँ",

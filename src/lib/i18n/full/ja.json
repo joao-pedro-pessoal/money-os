@@ -3523,7 +3523,7 @@
   "Income this month": "今月の収入",
   "Expenses this month": "今月の支出",
   "By category": "カテゴリ別",
-  "No income this month": "今月の収入はありません",
+  "No income in {0}": "{0}の収入はありません",
   "Back": "戻る",
   "No matching transactions.": "一致する取引はありません。",
   "Show {0} movement": "取引を{0}件表示",

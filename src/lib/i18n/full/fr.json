@@ -3523,7 +3523,7 @@
   "Income this month": "Revenus de ce mois",
   "Expenses this month": "Dépenses de ce mois",
   "By category": "Par catégorie",
-  "No income this month": "Aucun revenu ce mois-ci",
+  "No income in {0}": "Aucun revenu pour {0}",
   "Back": "Retour",
   "No matching transactions.": "Aucune opération correspondante.",
   "Show {0} movement": "Afficher {0} opération",

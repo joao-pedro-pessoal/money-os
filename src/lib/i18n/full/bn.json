@@ -3523,7 +3523,7 @@
   "Income this month": "এই মাসের আয়",
   "Expenses this month": "এই মাসের খরচ",
   "By category": "বিভাগ অনুযায়ী",
-  "No income this month": "এই মাসে কোনো আয় নেই",
+  "No income in {0}": "{0} মাসে কোনো আয় নেই",
   "Back": "ফিরে যান",
   "No matching transactions.": "মিলে যাওয়া কোনো লেনদেন পাওয়া যায়নি।",
   "Show {0} movement": "{0}টি লেনদেন দেখুন",
