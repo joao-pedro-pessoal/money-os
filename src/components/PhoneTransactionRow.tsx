@@ -16,7 +16,7 @@ export type PhoneTransaction = { id: string; date: string; type: string; amount:
  * With `actions` the row opens in place to show them (edit, delete); without,
  * it is a link to the entry's edit page.
  */
-export default function PhoneTransactionRow({ row, uiText, currency, when, actions }: { row: PhoneTransaction; uiText: TextTranslator; currency: string; when?: string; actions?: ReactNode }) {
+export default function PhoneTransactionRow({ row, uiText, currency, when, actions, onOpen }: { row: PhoneTransaction; uiText: TextTranslator; currency: string; when?: string; actions?: ReactNode; onOpen?: () => void }) {
   const out = row.amount < 0;
   const title = transactionDescription(row.description, uiText) || row.merchant || row.categoryName
     || (row.type === "transfer" ? uiText("Internal transfer") : row.type === "investment_contribution" ? uiText("Investment contribution") : out ? uiText("Expense") : uiText("Income"));
@@ -30,6 +30,7 @@ export default function PhoneTransactionRow({ row, uiText, currency, when, actio
     </span>
     <span className={tone}>{out ? "−" : "+"}<Money value={Math.abs(row.amount)} currency={currency} /></span>
   </>;
+  if (onOpen) return <li><button type="button" className="ph-row" aria-haspopup="dialog" onClick={onOpen}>{body}<PhoneIcon name="chevron" size={16} /></button></li>;
   if (actions) return (
     <li>
       <details className="ph-row-details">

@@ -3517,5 +3517,15 @@
   "{0}% more than {1}": "{1}より {0}% 多い",
   "{0}% used this month": "今月 {0}% 使用",
   "How much did you spend?": "いくら使いましたか？",
-  "How much came in?": "いくら入りましたか？"
+  "How much came in?": "いくら入りましたか？",
+  "Where I spent": "何に使ったか",
+  "Where it came from": "どこから入ったか",
+  "Income this month": "今月の収入",
+  "Expenses this month": "今月の支出",
+  "By category": "カテゴリ別",
+  "No income this month": "今月の収入はありません",
+  "Back": "戻る",
+  "No matching transactions.": "一致する取引はありません。",
+  "Show {0} movement": "取引を{0}件表示",
+  "Show {0} movements": "取引を{0}件表示"
 }

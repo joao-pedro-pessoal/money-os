@@ -3517,5 +3517,15 @@
   "{0}% more than {1}": "{0}% meer dan in {1}",
   "{0}% used this month": "{0}% gebruikt deze maand",
   "How much did you spend?": "Hoeveel heb je uitgegeven?",
-  "How much came in?": "Hoeveel kwam er binnen?"
+  "How much came in?": "Hoeveel kwam er binnen?",
+  "Where I spent": "Waaraan ik geld uitgaf",
+  "Where it came from": "Waar het geld vandaan kwam",
+  "Income this month": "Inkomsten deze maand",
+  "Expenses this month": "Uitgaven deze maand",
+  "By category": "Per categorie",
+  "No income this month": "Geen inkomsten deze maand",
+  "Back": "Terug",
+  "No matching transactions.": "Geen overeenkomende transacties.",
+  "Show {0} movement": "{0} transactie tonen",
+  "Show {0} movements": "{0} transacties tonen"
 }

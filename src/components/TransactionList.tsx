@@ -7,7 +7,7 @@ import { useText } from "@/components/useText";
 import ResponsiveTable from "@/components/ResponsiveTable";
 
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   applyTransactionFilters,
@@ -22,10 +22,12 @@ import {
 } from "@/lib/money/transactionFilter";
 import { Money } from "@/components/PrivacyContext";
 import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
-import MobileFold from "@/components/MobileFold";
 import MultiSelect from "@/components/MultiSelect";
 import SavedFilters from "@/components/SavedFilters";
 import PhoneTransactionRow from "@/components/PhoneTransactionRow";
+import PhoneIcon from "@/components/PhoneIcon";
+import { NONE } from "@/lib/filters/multi";
+import { localDay } from "@/lib/calendar/localDay";
 import { dayKey } from "@/lib/ui/phoneSummary";
 
 /**
@@ -60,6 +62,28 @@ export default function TransactionList({
   const uiText = useText();
   const { language } = useLanguage();
   const [filters, setFilters] = useState<TransactionFilters>({ ...NO_TRANSACTION_FILTERS, direction: initialDirection ?? null });
+
+  const [openFilter, setOpenFilter] = useState<"period" | "accounts" | "categories" | "more" | null>(null);
+  const [draft, setDraft] = useState(filters);
+  const filterId = useId();
+  const detailsId = useId();
+  const detailsDialog = useRef<HTMLDialogElement>(null);
+  const [selectedRow, setSelectedRow] = useState<TransactionRow | null>(null);
+  const filterTrigger = useRef<HTMLButtonElement | null>(null);
+
+  function closeFilter(restoreFocus = false) {
+    setOpenFilter(null);
+    if (restoreFocus) filterTrigger.current?.focus();
+  }
+
+  const now = new Date();
+  const periods = [
+    { label: "All time", from: null, to: null },
+    { label: "This month", from: localDay(new Date(now.getFullYear(), now.getMonth(), 1)), to: localDay(new Date(now.getFullYear(), now.getMonth() + 1, 0)) },
+    { label: "Last month", from: localDay(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: localDay(new Date(now.getFullYear(), now.getMonth(), 0)) },
+  ];
+  const periodLabel = periods.find(period => period.from === filters.from && period.to === filters.to)?.label;
+  const draftCount = openFilter ? applyTransactionFilters(rows, draft).length : 0;
 
   const filtered = useMemo(() => applyTransactionFilters(rows, filters), [rows, filters]);
   const totals = useMemo(() => transactionTotals(filtered), [filtered]);
@@ -152,15 +176,80 @@ export default function TransactionList({
         </div>
         <p className="cash-flow-phone-only text-xs text-[var(--muted)] mb-3">{uiText("Totals for the transactions shown. Up to 200 recent transactions are loaded.")}</p>
 
-        <div className="cash-flow-phone-only cash-flow-search space-y-3">
-          <input type="search" aria-label={uiText("Search transactions")} className="input" placeholder={uiText("Search description or merchant…")} value={filters.search} onChange={(e) => set("search", e.target.value)} />
-          <div className="cash-flow-directions" role="group" aria-label={uiText("Money direction")}>
-            {([ [null, "All activity"], ["in", "Money in"], ["out", "Money out"] ] as const).map(([direction, label]) => (
-              <button type="button" key={label} aria-pressed={filters.direction === direction} onClick={() => set("direction", direction)}>{uiText(label ?? "")}</button>
+        <div className="cash-flow-phone-only phone-movement-controls">
+          <input type="search" aria-label={uiText("Search transactions")} className="input" placeholder={uiText("Search description or merchant…")} value={filters.search} onChange={(event) => set("search", event.target.value)} />
+          <div className="phone-movement-filters" onKeyDown={(event) => {
+            if (event.key === "Escape" && openFilter) {
+              event.stopPropagation();
+              closeFilter(true);
+            }
+          }} onBlur={(event) => {
+            if (openFilter !== "more" && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeFilter();
+          }}>
+            {([
+              { key: "period", label: "Period", selected: !!(filters.from || filters.to), value: uiText(periodLabel ?? "Period"), clear: () => setFilters(current => ({ ...current, from: null, to: null })) },
+              { key: "accounts", label: "Account", selected: filters.accounts.length > 0, value: filters.accounts.join(", "), clear: () => set("accounts", []) },
+              { key: "categories", label: "Category", selected: filters.categories.length > 0, value: filters.categories.map(value => value === NONE ? uiText("No category") : value).join(", "), clear: () => set("categories", []) },
+              { key: "more", label: "Filters", selected: filters.types.length > 0 || filters.minAmount !== null || filters.maxAmount !== null || filters.direction !== null, value: "", clear: undefined },
+            ] as const).map(({ key, label, selected, value, clear }) => (
+              <div key={key} className="phone-filter-chip" data-selected={selected}>
+                <button type="button" aria-label={key === "more" ? uiText(label) : undefined}
+                  aria-expanded={openFilter === key} aria-controls={openFilter === key ? filterId : undefined}
+                  onClick={(event) => {
+                    if (openFilter === key) {
+                      closeFilter();
+                      return;
+                    }
+                    filterTrigger.current = event.currentTarget;
+                    setDraft(filters);
+                    setOpenFilter(key);
+                  }}>
+                  {key === "more" ? <PhoneIcon name="sliders" /> : <span>{selected ? value : uiText(label)}</span>}
+                </button>
+                {selected && clear && <button type="button" onClick={() => { clear(); closeFilter(); }} aria-label={`${uiText("Clear")}: ${uiText(label)}`}>×</button>}
+                {openFilter === key && key !== "more" && (
+                  <section id={filterId} className="phone-filter-panel" aria-label={uiText(label)}>
+                    <h2>{uiText(label)}</h2>
+                    {key === "period" ? <>
+                      {periods.map(period => (
+                        <button type="button" className="phone-filter-choice" key={period.label}
+                          aria-pressed={draft.from === period.from && draft.to === period.to}
+                          onClick={() => setDraft({ ...draft, from: period.from, to: period.to })}>{uiText(period.label)}</button>
+                      ))}
+                      <div className="phone-filter-dates">
+                        {(["from", "to"] as const).map(bound => (
+                          <label key={bound}>{uiText(bound === "from" ? "From date" : "To date")}
+                            <input className="input" type="date" value={draft[bound] ?? ""} onChange={event => setDraft({ ...draft, [bound]: event.target.value || null })} />
+                          </label>
+                        ))}
+                      </div>
+                    </> : (
+                      <div className="phone-filter-choices">
+                        {[...options[key], ...(key === "categories" ? [NONE] : [])].map(value => (
+                          <label key={value} className="phone-filter-choice">
+                            <span>{value === NONE ? uiText("No category") : value}</span>
+                            <input type="checkbox" checked={draft[key].includes(value)} onChange={event => setDraft({
+                              ...draft, [key]: event.target.checked ? [...draft[key], value] : draft[key].filter(item => item !== value),
+                            })} />
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    <button type="button" className="btn phone-filter-apply" onClick={() => { setFilters(draft); closeFilter(true); }}>
+                      {uiText(draftCount === 1 ? "Show {0} movement" : "Show {0} movements", { 0: draftCount })}
+                    </button>
+                  </section>
+                )}
+              </div>
             ))}
           </div>
         </div>
-        <MobileFold title={`${uiText("Account, category, amount & dates")}${(filters.accounts.length || filters.categories.length || filters.types.length || filters.minAmount !== null || filters.maxAmount !== null || filters.from || filters.to) ? uiText(" · Filters applied") : ""}`} persistKey="transaction-filters">
+        <div id={openFilter === "more" ? filterId : undefined} className="cash-flow-advanced" data-open={openFilter === "more"}>
+          <div className="cash-flow-phone-only cash-flow-directions" role="group" aria-label={uiText("Money direction")}>
+            {([[null, "All activity"], ["in", "Money in"], ["out", "Money out"]] as const).map(([direction, label]) => (
+              <button type="button" key={label} aria-pressed={filters.direction === direction} onClick={() => set("direction", direction)}>{uiText(label)}</button>
+            ))}
+          </div>
         <div className="cash-flow-filter-fields grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
           <select aria-label={uiText("Money direction")} className="cash-flow-desktop-only input input-narrow text-xs py-1" value={filters.direction ?? ""} onChange={(e) => set("direction", pick(e.target.value) as "in" | "out" | null)}>
             <option value="">{uiText("In and out")}</option><option value="in">{uiText("Money in")}</option><option value="out">{uiText("Money out")}</option>
@@ -221,7 +310,7 @@ export default function TransactionList({
             onApply={(config) => setFilters(parseTransactionFilters(config, options))}
           />
         </div>
-        </MobileFold>
+        </div>
 
         {(approximate || unconverted.length > 0) && (
           <div className="text-[10px] text-[var(--muted)] mb-3 max-w-prose leading-relaxed">
@@ -240,18 +329,43 @@ export default function TransactionList({
               <div className="ph-day-head"><span>{day.label}</span>{day.net !== 0 && <span>{day.net < 0 ? "−" : "+"}<Money value={Math.abs(day.net)} currency={currency} /></span>}</div>
               <ul className="ph-rows">
                 {day.rows.map(t => (
-                  <PhoneTransactionRow key={t.id} row={t} uiText={uiText} currency={currency} actions={<>
-                    <Link href={`/transactions/${t.id}/edit`} className="ph-quiet-button">{uiText("Edit")}</Link>
-                    <form action={deleteAction}>
-                      <input type="hidden" name="id" value={t.id} />
-                      <ConfirmSubmitButton label={uiText("Delete")} confirmMessage="Remove this transaction? The account balance goes back to what it was." />
-                    </form>
-                  </>} />
+                  <PhoneTransactionRow key={t.id} row={t} uiText={uiText} currency={currency} onOpen={() => {
+                    setSelectedRow(t);
+                    detailsDialog.current?.showModal();
+                  }} />
                 ))}
               </ul>
             </li>
           ))}
         </ul>
+
+        {rows.length >= 200 && <p className="cash-flow-phone-only text-xs text-[var(--muted)] mt-3">{uiText("Totals for the transactions shown. Up to 200 recent transactions are loaded.")}</p>}
+
+        <dialog ref={detailsDialog} className="phone-movement-detail" aria-labelledby={detailsId}
+          onClose={() => setSelectedRow(null)} onClick={event => {
+            if (event.target === event.currentTarget) event.currentTarget.close();
+          }}>
+          {selectedRow && <div className="phone-movement-detail-body">
+            <div className="flex justify-between gap-3 items-center">
+              <h2 id={detailsId} translate="no">{transactionDescription(selectedRow.description, uiText) || selectedRow.merchant || selectedRow.categoryName || transactionTypeLabel(selectedRow.type, uiText)}</h2>
+              <button type="button" className="ph-quiet-button" onClick={() => detailsDialog.current?.close()} aria-label={uiText("Close")}>×</button>
+            </div>
+            <p className="phone-movement-detail-amount">{selectedRow.amount < 0 ? "−" : "+"}<Money value={Math.abs(selectedRow.amount)} currency={currency} /></p>
+            <dl>
+              <div><dt>{uiText("Category")}</dt><dd translate="no">{selectedRow.categoryName ?? uiText("No category")}</dd></div>
+              <div><dt>{uiText("Account")}</dt><dd translate="no">{selectedRow.accountName ?? uiText("No account")}</dd></div>
+              <div><dt>{uiText("Date")}</dt><dd>{new Date(selectedRow.date).toLocaleDateString(localeOf(language), { dateStyle: "medium", timeZone: "UTC" })}</dd></div>
+            </dl>
+            {selectedRow.type !== "transfer" && <Link href={`/transactions/${selectedRow.id}/edit`} className="btn phone-filter-apply">{uiText("Edit transaction")}</Link>}
+            <form action={async formData => {
+              await deleteAction(formData);
+              detailsDialog.current?.close();
+            }}>
+              <input type="hidden" name="id" value={selectedRow.id} />
+              <ConfirmSubmitButton label={uiText("Delete")} confirmMessage="Remove this transaction? The account balance goes back to what it was." />
+            </form>
+          </div>}
+        </dialog>
 
         <div className="overflow-x-auto cash-flow-desktop-only">
           <div className="table-scroll mobile-records cash-flow-records" role="region" aria-label={uiText("Transactions")} tabIndex={0}><ResponsiveTable className="data-table" role="table">
@@ -317,10 +431,11 @@ export default function TransactionList({
         </div>
 
         {filtered.length === 0 && (
-          <div className="text-xs text-[var(--muted)] py-8 text-center">
+          <div className="text-xs text-[var(--muted)] py-8 text-center" role="status">
             {rows.length === 0
               ? uiText("No transactions yet. Add your first transaction above or import a statement.")
               : uiText("No matching transactions. Try another search or clear the filters.")}
+            {active && <div className="cash-flow-phone-only mt-3"><button type="button" className="ph-quiet-button" onClick={() => setFilters(NO_TRANSACTION_FILTERS)}>{uiText("Clear filters")}</button></div>}
           </div>
         )}
       </div>

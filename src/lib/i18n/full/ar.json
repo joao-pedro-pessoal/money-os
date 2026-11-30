@@ -3517,5 +3517,15 @@
   "{0}% more than {1}": "أكثر بنسبة {0}% من {1}",
   "{0}% used this month": "استُخدم {0}% هذا الشهر",
   "How much did you spend?": "كم أنفقت؟",
-  "How much came in?": "كم دخل؟"
+  "How much came in?": "كم دخل؟",
+  "Where I spent": "أين أنفقت أموالي",
+  "Where it came from": "من أين جاء المال",
+  "Income this month": "دخل هذا الشهر",
+  "Expenses this month": "مصروفات هذا الشهر",
+  "By category": "حسب الفئة",
+  "No income this month": "لا يوجد دخل هذا الشهر",
+  "Back": "رجوع",
+  "No matching transactions.": "لم يُعثر على معاملات مطابقة.",
+  "Show {0} movement": "عرض المعاملة ({0})",
+  "Show {0} movements": "عرض المعاملات ({0})"
 }

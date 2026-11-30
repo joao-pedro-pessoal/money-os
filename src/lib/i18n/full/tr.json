@@ -3517,5 +3517,15 @@
   "{0}% more than {1}": "{1} ayına göre %{0} daha fazla",
   "{0}% used this month": "Bu ay %{0} kullanıldı",
   "How much did you spend?": "Ne kadar harcadın?",
-  "How much came in?": "Ne kadar geldi?"
+  "How much came in?": "Ne kadar geldi?",
+  "Where I spent": "Nereye harcadım",
+  "Where it came from": "Para nereden geldi",
+  "Income this month": "Bu ayın gelirleri",
+  "Expenses this month": "Bu ayın giderleri",
+  "By category": "Kategoriye göre",
+  "No income this month": "Bu ay gelir yok",
+  "Back": "Geri",
+  "No matching transactions.": "Eşleşen işlem bulunamadı.",
+  "Show {0} movement": "{0} işlemi göster",
+  "Show {0} movements": "İşlemleri göster ({0})"
 }

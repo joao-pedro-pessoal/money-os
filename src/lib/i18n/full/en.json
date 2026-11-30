@@ -3517,5 +3517,15 @@
   "{0}% more than {1}": "{0}% more than {1}",
   "{0}% used this month": "{0}% used this month",
   "How much did you spend?": "How much did you spend?",
-  "How much came in?": "How much came in?"
+  "How much came in?": "How much came in?",
+  "Where I spent": "Where I spent",
+  "Where it came from": "Where it came from",
+  "Income this month": "Income this month",
+  "Expenses this month": "Expenses this month",
+  "By category": "By category",
+  "No income this month": "No income this month",
+  "Back": "Back",
+  "No matching transactions.": "No matching transactions.",
+  "Show {0} movement": "Show {0} movement",
+  "Show {0} movements": "Show {0} movements"
 }

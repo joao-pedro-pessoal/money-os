@@ -38,7 +38,7 @@ export async function getSpendingAnalysis() {
   const subcategoryById = new Map(subcategoryRows.map((s) => [s.id, s.name]));
   const accountById = new Map(accountRows.map((a) => [a.id, a.name]));
 
-  const rows: SpendingRow[] = [];
+  const rows: (SpendingRow & { id: string; categoryId: string | null; description: string | null })[] = [];
   const missingRateFor = new Set<string>();
 
   for (const t of txRows) {
@@ -51,6 +51,9 @@ export async function getSpendingAnalysis() {
     const category = t.categoryId === null ? null : categoryById.get(t.categoryId) ?? null;
 
     rows.push({
+      id: t.id,
+      categoryId: category?.id ?? null,
+      description: t.description,
       date: new Date(t.date).toISOString(),
       type: t.type,
       amount,

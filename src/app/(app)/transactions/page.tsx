@@ -35,14 +35,22 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       <div className="transaction-page-header flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-lg font-semibold">{uiText("Cash Flow")}</h1>
-          <p className="cash-flow-phone-only text-xs text-[var(--muted)] mt-1">{uiText("See what comes in, what goes out, and where it went.")}</p>
         </div>
-        <div className="cash-flow-header-actions flex gap-2 flex-wrap">
+        <div className="cash-flow-header-actions cash-flow-desktop-only flex gap-2 flex-wrap">
         <Link href="/savings" className="btn">{uiText("Savings / cashback")}</Link>
         <Link href="/import" className="btn whitespace-nowrap">{uiText("Import statement")}</Link>
         </div>
       </div>
 
+      <div className="cash-flow-tools">
+      <div className="cash-flow-phone-only">
+        <MobileFold title="Actions" persistKey="cash-flow-actions">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/savings" className="btn">{uiText("Savings / cashback")}</Link>
+            <Link href="/import" className="btn">{uiText("Import statement")}</Link>
+          </div>
+        </MobileFold>
+      </div>
       <div className="cash-flow-phone-only">
         <PhoneSpendingChart months={spending.months} currency={spending.baseCurrency} missing={spending.missing} uiText={uiText} locale={formatFor(language).locale} />
       </div>
@@ -101,7 +109,9 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         <TransferForm accounts={accounts.filter(a => a.active)} today={today} />
       </div>
       </MobileFold>
+      </div>
 
+      <div className="cash-flow-history">
       <TransactionList
         key={direction ?? "all"}
         initialDirection={direction}
@@ -111,6 +121,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         unconverted={txData.unconverted}
         deleteAction={deleteTransaction}
       />
+      </div>
     </div>
   );
 }

@@ -3517,5 +3517,15 @@
   "{0}% more than {1}": "на {0}% больше, чем в {1}",
   "{0}% used this month": "Использовано {0}% за месяц",
   "How much did you spend?": "Сколько вы потратили?",
-  "How much came in?": "Сколько поступило?"
+  "How much came in?": "Сколько поступило?",
+  "Where I spent": "На что ушли деньги",
+  "Where it came from": "Откуда поступили деньги",
+  "Income this month": "Доходы за этот месяц",
+  "Expenses this month": "Расходы за этот месяц",
+  "By category": "По категориям",
+  "No income this month": "В этом месяце доходов нет",
+  "Back": "Назад",
+  "No matching transactions.": "Подходящих операций нет.",
+  "Show {0} movement": "Показать {0} операцию",
+  "Show {0} movements": "Показать операции ({0})"
 }

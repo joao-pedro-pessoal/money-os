@@ -3517,5 +3517,15 @@
   "{0}% more than {1}": "{1}-এর চেয়ে {0}% বেশি",
   "{0}% used this month": "এই মাসে {0}% ব্যবহৃত",
   "How much did you spend?": "কত খরচ করলেন?",
-  "How much came in?": "কত এসেছে?"
+  "How much came in?": "কত এসেছে?",
+  "Where I spent": "কোথায় খরচ করেছি",
+  "Where it came from": "টাকা কোথা থেকে এসেছে",
+  "Income this month": "এই মাসের আয়",
+  "Expenses this month": "এই মাসের খরচ",
+  "By category": "বিভাগ অনুযায়ী",
+  "No income this month": "এই মাসে কোনো আয় নেই",
+  "Back": "ফিরে যান",
+  "No matching transactions.": "মিলে যাওয়া কোনো লেনদেন পাওয়া যায়নি।",
+  "Show {0} movement": "{0}টি লেনদেন দেখুন",
+  "Show {0} movements": "{0}টি লেনদেন দেখুন"
 }

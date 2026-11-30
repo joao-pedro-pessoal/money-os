@@ -3517,5 +3517,15 @@
   "{0}% more than {1}": "{0} % mehr als im {1}",
   "{0}% used this month": "{0} % diesen Monat verbraucht",
   "How much did you spend?": "Wie viel hast du ausgegeben?",
-  "How much came in?": "Wie viel ist eingegangen?"
+  "How much came in?": "Wie viel ist eingegangen?",
+  "Where I spent": "Wofür ich Geld ausgegeben habe",
+  "Where it came from": "Woher das Geld kam",
+  "Income this month": "Einnahmen in diesem Monat",
+  "Expenses this month": "Ausgaben in diesem Monat",
+  "By category": "Nach Kategorie",
+  "No income this month": "Keine Einnahmen in diesem Monat",
+  "Back": "Zurück",
+  "No matching transactions.": "Keine passenden Buchungen gefunden.",
+  "Show {0} movement": "{0} Buchung anzeigen",
+  "Show {0} movements": "{0} Buchungen anzeigen"
 }

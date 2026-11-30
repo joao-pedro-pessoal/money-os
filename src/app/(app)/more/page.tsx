@@ -36,7 +36,7 @@ export default async function MorePage() {
     { href: "/expected", icon: "calendar", title: uiText("Coming in"), hint: coming.rows.length === 0 ? uiText("None yet") : <><Money value={coming.total} currency={currency} />{uiText(" still to come")}</> },
     { href: "/subscriptions", icon: "repeat", title: uiText("Subscriptions"), hint: monthly > 0 ? <><Money value={Math.round(monthly * 100) / 100} currency={currency} />{uiText(" a month")}</> : uiText("None yet") },
     { href: "/liabilities", icon: "receipt", title: uiText("What you owe"), hint: worth.liabilities > 0 ? <Money value={worth.liabilities} currency={currency} /> : uiText("Nothing recorded") },
-    { href: "/analytics", icon: "bars", title: uiText("Analytics"), hint: uiText("Where your money goes") },
+    { href: "/analytics/spending", icon: "bars", title: uiText("Analytics"), hint: uiText("Where your money goes") },
     { href: "/analytics/report", icon: "report", title: uiText("Reports"), hint: uiText("PDF of any period") },
     { href: "/import", icon: "import", title: uiText("Import statement"), hint: uiText("Your bank's file") },
     ...(investmentsEnabled ? [{ href: "/investments", icon: "invest" as const, title: uiText("Investments"), hint: uiText("Holdings and performance") }] : []),

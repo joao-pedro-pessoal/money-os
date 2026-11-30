@@ -12,6 +12,12 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
 
 ## 1. Direção atual
 
+- **Validação de Movimentos e Análise (30/11/2026):** catálogos completos nas 15 línguas, cores dos temas existentes, mês selecionado no resumo, contagens dos filtros e espaçamento de Movimentos no computador corrigidos. Vitest (4162 testes em 265 ficheiros), TypeScript e ESLint passaram. Navegador com dados fictícios a 390 e 1280 px, em claro e escuro.
+
+- **Análise no telemóvel:** despesas e receitas por mês, percentagem por categoria, detalhe dos movimentos e ligações para as páginas existentes. Orçamentos mensais associados são apresentados na categoria do mês corrente. Alterações locais.
+
+- **Movimentos no telemóvel (opção 2):** histórico antes das ferramentas, filtros em linha de período, conta e categoria, e detalhes ao tocar no registo. Alterações locais.
+
 - **F29 — Login Google (24/11/2026):** implementado localmente no ramo `codex/google-login`, desligado por omissão. OIDC no site, Credential Manager em `android-shell/`, associação explícita sem juntar emails, registo com convites/BotID/capacidade partilhada e recuperação/eliminação de contas só Google. Migração 0074 gerada e testada em memória; segundo generate sem alterações. 3933 testes na suite completa, TypeScript, compilação money isolada, builds/lint Android home/store e verificações EN/PT no navegador aprovados; teste adicional do rascunho de registo na suite específica. Android 0.10.0/código 13, com proteção contra respostas antigas de widgets/notificações/cookies ao mudar de conta. Sem produção, migração persistente, publicação ou push. Contrato/configuração/evidência em [LOGIN_GOOGLE.md](docs/LOGIN_GOOGLE.md). Validação real Google/Play e pendências R10 continuam em aberto.
 
 - **R10 — Revisão de segurança:** correções iniciais de 11/11 em [verificação histórica](docs/VERIFICACAO_SEGURANCA_2026-11-11.md).
