@@ -3527,5 +3527,13 @@
   "Back": "Back",
   "No matching transactions.": "No matching transactions.",
   "Show {0} movement": "Show {0} movement",
-  "Show {0} movements": "Show {0} movements"
+  "Show {0} movements": "Show {0} movements",
+  "No accounts yet": "No accounts yet",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "Start with the account you use most and the balance it has today. Everything else is recorded into an account.",
+  "No transactions yet": "No transactions yet",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "Delete \"{0}\" entirely? The record that you used to pay it goes too.",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "Imported transactions go into one of your accounts. Add the account this statement belongs to first."
 }

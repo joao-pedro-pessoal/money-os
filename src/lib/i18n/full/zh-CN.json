@@ -3527,5 +3527,13 @@
   "Back": "返回",
   "No matching transactions.": "没有匹配的交易。",
   "Show {0} movement": "查看 {0} 笔交易",
-  "Show {0} movements": "查看 {0} 笔交易"
+  "Show {0} movements": "查看 {0} 笔交易",
+  "No accounts yet": "还没有账户",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "从你最常用的账户和它今天的余额开始。其他一切都记录在某个账户里。",
+  "No transactions yet": "还没有交易",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "每笔交易都属于一个账户，所以先添加一个账户。然后记录收入和支出，或导入你银行的文件。",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "用 + 按钮记录收入和支出，或导入你银行的文件，一次带入好几个月。",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "目标是你为某件事存下的钱：一次旅行、一辆车、一笔应急金。给它起个名字，如果有的话再设一个目标金额，然后有余钱时就存进去。",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "要彻底删除“{0}”吗？你曾为它付款的记录也会一并删除。",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "导入的交易会进入你的某个账户。请先添加这份对账单所属的账户。"
 }

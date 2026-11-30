@@ -3527,5 +3527,13 @@
   "Back": "Zurück",
   "No matching transactions.": "Keine passenden Buchungen gefunden.",
   "Show {0} movement": "{0} Buchung anzeigen",
-  "Show {0} movements": "{0} Buchungen anzeigen"
+  "Show {0} movements": "{0} Buchungen anzeigen",
+  "No accounts yet": "Noch keine Konten",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "Beginnen Sie mit dem Konto, das Sie am meisten nutzen, und seinem heutigen Saldo. Alles andere wird in einem Konto erfasst.",
+  "No transactions yet": "Noch keine Buchungen",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "Jede Buchung gehört zu einem Konto, legen Sie also zuerst eines an. Erfassen Sie dann Ein- und Ausgänge oder importieren Sie die Datei Ihrer Bank.",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "Erfassen Sie Ein- und Ausgänge mit der Schaltfläche + oder importieren Sie die Datei Ihrer Bank, um mehrere Monate auf einmal zu übernehmen.",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "Ein Ziel ist Geld, das Sie für etwas zurücklegen: eine Reise, ein Auto, einen Notgroschen. Geben Sie ihm einen Namen und, falls vorhanden, einen Zielbetrag, und legen Sie Geld hinein, wann immer Sie können.",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "„{0}“ vollständig löschen? Der Nachweis, dass Sie es bezahlt haben, wird ebenfalls gelöscht.",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "Importierte Buchungen landen in einem Ihrer Konten. Legen Sie zuerst das Konto an, zu dem dieser Kontoauszug gehört."
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import PhoneIcon from "@/components/PhoneIcon";
 import { transferLimits } from "@/actions/transferConfig";
 import { currentInvestments } from "@/actions/releaseEdition";
@@ -159,7 +160,12 @@ export default async function ImportPage() {
         subtitle="You'll see every row and what will happen to it before anything is written."
       >
         <div className="card p-4">
-          <CsvImportForm maxBytes={transferLimits().csvBytes} maxRows={transferLimits().csvRows} accounts={accounts.map((a) => ({ id: a.id, name: a.name }))} />
+          {/* Every imported row lands in an account; without one the form would
+              offer an empty list and fail only after the file was read. */}
+          {accounts.length === 0
+            ? <p className="text-sm text-[var(--muted)]">{uiText("Imported transactions go into one of your accounts. Add the account this statement belongs to first.")}{" "}
+                <Link href="/accounts#add-account" className="text-[var(--accent)]">{uiText("Add account")}</Link></p>
+            : <CsvImportForm maxBytes={transferLimits().csvBytes} maxRows={transferLimits().csvRows} accounts={accounts.map((a) => ({ id: a.id, name: a.name }))} />}
         </div>
       </Step>
 

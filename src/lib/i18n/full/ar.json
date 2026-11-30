@@ -3527,5 +3527,13 @@
   "Back": "رجوع",
   "No matching transactions.": "لم يُعثر على معاملات مطابقة.",
   "Show {0} movement": "عرض المعاملة ({0})",
-  "Show {0} movements": "عرض المعاملات ({0})"
+  "Show {0} movements": "عرض المعاملات ({0})",
+  "No accounts yet": "لا توجد حسابات بعد",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "ابدأ بالحساب الذي تستخدمه أكثر وبرصيده اليوم. كل شيء آخر يُسجَّل في حساب.",
+  "No transactions yet": "لا توجد حركات بعد",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "كل حركة تدخل في حساب، لذا أضف حسابًا أولًا. ثم سجّل ما يدخل وما يخرج، أو استورد ملف مصرفك.",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "سجّل ما يدخل وما يخرج بزر +، أو استورد ملف مصرفك لإضافة عدة أشهر دفعة واحدة.",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "الهدف مال تدّخره لشيء ما: رحلة أو سيارة أو احتياطي للطوارئ. أعطه اسمًا ومبلغًا مستهدفًا إن كان لديك، ثم أضف المال كلما استطعت.",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "حذف \"{0}\" بالكامل؟ سيُحذف أيضًا سجل أنك كنت تدفع له.",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "تدخل الحركات المستوردة في أحد حساباتك. أضف أولًا الحساب الذي ينتمي إليه هذا الكشف."
 }

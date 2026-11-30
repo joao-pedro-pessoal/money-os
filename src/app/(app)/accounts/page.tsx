@@ -155,7 +155,7 @@ export default async function AccountsPage() {
 
       <ConnectablePlatforms options={options}>
         <div id="add-account" className="scroll-mt-4">
-        <Section title="Add account by hand" defaultOpen className="max-w-md">
+        <Section title="Add account by hand" defaultOpen essential={accounts.length === 0} className="max-w-md">
           <form action={createAccount} className="space-y-3">
             <input
               name="institution"

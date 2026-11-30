@@ -112,7 +112,7 @@ export default async function SubscriptionsPage() {
         title="Active"
         defaultOpen
         essential
-        summary={`${active.length} ${active.length === 1 ? "subscription" : "subscriptions"}`}
+        summary={subscriptionCountText(active.length, true, uiText)}
       >
         {active.length === 0 ? (
           <div className="text-sm text-[var(--muted)] py-6 text-center">{uiText("Nothing here yet. Add the ones you already pay — streaming, storage, software, gym.")}</div>
@@ -210,7 +210,7 @@ export default async function SubscriptionsPage() {
                       <input type="hidden" name="id" value={s.id} />
                       <ConfirmSubmitButton
                         label={uiText("Delete")}
-                        confirmMessage={`Delete "${s.name}" entirely? The record that you used to pay it goes too.`}
+                        confirmMessage={uiText("Delete \"{0}\" entirely? The record that you used to pay it goes too.", { "0": s.name })}
                       />
                     </form>
                   </td>
@@ -221,7 +221,7 @@ export default async function SubscriptionsPage() {
         </Section>
       )}
 
-      <Section title="Add a subscription" defaultOpen className="max-w-2xl">
+      <Section title="Add a subscription" defaultOpen essential={subs.length === 0} className="max-w-2xl">
         <RetryableForm action={submitSubscriptionCreation} fieldsClassName="space-y-3">
           <input name="name" placeholder={uiText("Name (e.g. Netflix)")} className="input" required />
 

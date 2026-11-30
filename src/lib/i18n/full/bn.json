@@ -3527,5 +3527,13 @@
   "Back": "ফিরে যান",
   "No matching transactions.": "মিলে যাওয়া কোনো লেনদেন পাওয়া যায়নি।",
   "Show {0} movement": "{0}টি লেনদেন দেখুন",
-  "Show {0} movements": "{0}টি লেনদেন দেখুন"
+  "Show {0} movements": "{0}টি লেনদেন দেখুন",
+  "No accounts yet": "এখনও কোনো অ্যাকাউন্ট নেই",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "যে অ্যাকাউন্টটি সবচেয়ে বেশি ব্যবহার করেন এবং আজ তাতে যে ব্যালান্স আছে, তা দিয়ে শুরু করুন। বাকি সবকিছু কোনো অ্যাকাউন্টে লেখা হয়।",
+  "No transactions yet": "এখনও কোনো লেনদেন নেই",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "প্রতিটি লেনদেন কোনো অ্যাকাউন্টে যায়, তাই আগে একটি অ্যাকাউন্ট যোগ করুন। তারপর যা আসে আর যা যায় তা লিখুন, অথবা আপনার ব্যাংকের ফাইল আমদানি করুন।",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "যা আসে আর যা যায় তা + বোতাম দিয়ে লিখুন, অথবা একসাথে কয়েক মাস আনতে আপনার ব্যাংকের ফাইল আমদানি করুন।",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "লক্ষ্য হলো কোনো কিছুর জন্য আলাদা করে রাখা টাকা: একটি ভ্রমণ, একটি গাড়ি, জরুরি তহবিল। এর একটি নাম দিন এবং থাকলে একটি লক্ষ্য পরিমাণ, তারপর যখন পারেন টাকা রাখুন।",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "\"{0}\" পুরোপুরি মুছবেন? আপনি এর জন্য টাকা দিতেন, সেই রেকর্ডও মুছে যাবে।",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "আমদানি করা লেনদেন আপনার কোনো একটি অ্যাকাউন্টে যায়। আগে সেই অ্যাকাউন্টটি যোগ করুন যার এই স্টেটমেন্ট।"
 }

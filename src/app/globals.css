@@ -297,6 +297,29 @@ body {
   border-color: var(--border-strong);
 }
 
+/* The other way of doing the same thing, beside a .btn: sign in with Google or
+   a QR code, go back. Was used without ever being defined, so it drew as text. */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+.btn-secondary:hover { border-color: var(--accent); }
+.btn-secondary:disabled { opacity: 0.6; cursor: default; }
+.btn-secondary.w-full { display: flex; }
+
 /* The way in: AuthFrame, on the sign-in page and a vault not yet open. */
 .auth-hero {
   position: relative;
@@ -1434,4 +1457,70 @@ main .grid > * { min-width: 0; }
 
 @media (min-width: 768px), print {
   .ph-edit-field { display: contents; }
+}
+
+/* ---------------------------------------------------------------------------
+   F30, first visit: what a phone page shows before there is anything in it,
+   and the getting-started card in the same look.
+   --------------------------------------------------------------------------- */
+.ph-start { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 22px 18px; }
+.ph-start .ph-icon-box { margin-bottom: 6px; }
+.ph-start-title { margin: 0; font-family: inherit; font-size: 17px; font-weight: 600; }
+.ph-start .ph-sub { margin: 0; line-height: 1.45; }
+.ph-start-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 10px; width: 100%; margin-top: 10px; }
+.ph-start-note { line-height: 1.45; }
+
+@media (max-width: 767px) {
+  .get-started { padding: 18px; border-radius: 20px; }
+  .get-started h2 { font-family: inherit; font-size: 17px; }
+  .get-started-steps { gap: 0; }
+  .get-started-steps > li + li { border-top: 1px solid var(--border); }
+  .get-started-steps > li { padding: 10px 0; }
+  .get-started-steps > li > div { gap: 12px; }
+  .get-started-mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 30px; height: 30px; margin-top: 7px;
+    border-radius: 15px; border: 1.5px solid var(--border-strong); font-size: 13px; font-weight: 700; }
+  .get-started-steps > li[data-complete="true"] .get-started-mark { border-color: transparent; background: color-mix(in srgb, var(--green) 16%, transparent); }
+  .get-started-steps > li[data-complete="true"] :is(a, button, p) { color: var(--muted); }
+  .get-started-steps a, .get-started-steps button { font-weight: 600; }
+}
+
+/* F30, the way in on a phone: a short gold card with the promise, the form in
+   the app's sans with fields and buttons a thumb can hit. */
+.auth-phone-hero { padding: 18px; border-radius: 20px; color: var(--accent-contrast);
+  background: linear-gradient(140deg, rgb(255 255 255 / 16%), transparent 55%), var(--accent); }
+.auth-phone-hero-line { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+.auth-phone-hero-line span { display: block; }
+.auth-phone-points { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 12.5px; font-weight: 600; }
+.auth-phone-points li { display: inline-flex; align-items: center; gap: 6px; }
+.auth-phone-points svg { width: 16px; height: 16px; }
+[data-mode="light"] .auth-phone-hero { background-image: none; }
+
+@media (max-width: 767px) {
+  .auth-frame main { justify-content: flex-start; padding-top: 20px; }
+  .auth-title { font-family: inherit; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+  .input.auth-input { min-height: 52px; border-radius: 14px; padding-inline: 14px; }
+  .btn.auth-submit, .auth-frame .btn-secondary { min-height: 52px; border-radius: 16px; font-size: 16px; }
+  .btn.auth-submit { font-weight: 700; }
+}
+
+/* F30, reachable by thumb: every control on a phone is at least 44px tall
+   (the small text buttons in tables and lists included), and boxes to tick
+   are big enough to hit without zooming. */
+@media (max-width: 767px) {
+  .app-main button:not(.panel-toggle), .app-main select, .app-main .ph-link, .app-main .ph-pill, .panel-heading-button { min-height: 44px; }
+  .app-main button.text-xs, .app-main button.text-\[10px\] { display: inline-flex; align-items: center; }
+  .app-main .flex-col > a, .app-main a.text-xs, .bucket-priority-name { display: inline-flex; align-items: center; min-height: 44px; }
+  .app-main input[type="checkbox"], .app-main input[type="radio"] { width: 22px; height: 22px; }
+}
+
+/* Someone who asked their phone or computer for less motion gets none:
+   panels, sheets and hover effects change at once. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* A computer-only panel stays hidden on a phone even when folded: the folded
+   rule forces panels visible and would otherwise win. */
+@media (max-width: 767px) {
+  .panel-frame.desktop-only[data-panel-collapsed] { display: none !important; }
 }

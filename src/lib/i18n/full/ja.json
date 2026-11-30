@@ -3527,5 +3527,13 @@
   "Back": "戻る",
   "No matching transactions.": "一致する取引はありません。",
   "Show {0} movement": "取引を{0}件表示",
-  "Show {0} movements": "取引を{0}件表示"
+  "Show {0} movements": "取引を{0}件表示",
+  "No accounts yet": "まだ口座がありません",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "いちばんよく使う口座と、今日の残高から始めましょう。ほかのすべては口座に記録されます。",
+  "No transactions yet": "まだ取引がありません",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "取引はすべていずれかの口座に入るので、まず口座を追加してください。そのあと入ってくるお金と出ていくお金を記録するか、銀行のファイルを取り込みます。",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "入ってくるお金と出ていくお金を + ボタンで記録するか、銀行のファイルを取り込んで数か月分をまとめて入れましょう。",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "目標とは、何かのために取り分けておくお金です。旅行、車、緊急資金など。名前を付け、あれば目標額を決めて、できるときにお金を入れていきましょう。",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "「{0}」を完全に削除しますか？支払っていた記録も削除されます。",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "取り込んだ取引はいずれかの口座に入ります。先にこの明細の口座を追加してください。"
 }

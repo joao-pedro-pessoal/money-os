@@ -35,14 +35,14 @@ export default function GetStarted({ userId, counts, canRecord }: {
     { id:"transaction", done:progress.transaction, title:"Record your first transaction", description:"Add an income or expense with quick entry." },
     { id:"plan", done:progress.plan, title:"Create a budget or goal", description:"Choose a spending limit or something to save towards." },
   ];
-  return <section className="card p-4" data-get-started aria-label={t("Get started")}>
+  return <section className="card p-4 get-started" data-get-started aria-label={t("Get started")}>
     <div className="flex items-start justify-between gap-3 mb-4">
       <div><h2 className="font-semibold">{t("Get started")}</h2><p className="text-sm text-[var(--muted)] mt-1">{t("Three small steps to make Money OS yours.")}</p></div>
       <button type="button" className="icon-btn shrink-0" onClick={dismiss} aria-label={t("Dismiss getting started")}>×</button>
     </div>
-    <ol className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <ol className="get-started-steps grid grid-cols-1 md:grid-cols-3 gap-4">
       {steps.map((step,index) => <li key={step.id} data-setup-step={step.id} data-complete={step.done} className="min-w-0">
-        <div className="flex gap-2 items-start"><span aria-label={step.done?t("Done"):t("Not completed")} className={step.done?"text-[var(--green)]":"text-[var(--muted)]"}>{step.done?"✓":index+1}</span>
+        <div className="flex gap-2 items-start"><span aria-label={step.done?t("Done"):t("Not completed")} className={`get-started-mark ${step.done?"text-[var(--green)]":"text-[var(--muted)]"}`}>{step.done?"✓":index+1}</span>
           <div>
             {step.id==="account" ? <Link className="text-sm text-[var(--accent)] min-h-11 inline-flex items-center" href="/accounts">{t(step.title)}</Link>
             : step.id==="transaction" ? <button type="button" disabled={!canRecord} onClick={record} className="text-sm text-[var(--accent)] text-left min-h-11 disabled:opacity-50">{t(step.title)}</button>

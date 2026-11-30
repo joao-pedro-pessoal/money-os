@@ -63,6 +63,10 @@ export default async function BucketsPage() {
 
       {(distributable.unconverted.length > 0 || buckets.some(b => b.unconverted.length > 0)) && <p role="status" className="card p-3 text-xs text-[var(--amber)]">{uiText("Goal totals are incomplete because an exchange rate is missing. Refresh rates in Settings.")}</p>}
       {/* The hierarchy, and the thing that makes it worth having. */}
+      {/* With no goal yet there is nothing to share out or add to; a phone
+          shows only the way to make the first one. */}
+      {/* A wrapper, not the panel's own class: a folded panel forces itself visible. */}
+      <div className={buckets.length === 0 ? "desktop-only" : undefined}>
       <Section title="Distribute money" defaultOpen>
         <Distributor
           available={distributable.total}
@@ -71,6 +75,7 @@ export default async function BucketsPage() {
           applyAction={submitDistribution}
         />
       </Section>
+      </div>
 
       {ranked.length > 1 && (
         <Section title="Priority" defaultOpen essential summary={uiText("{0} buckets", { "0": ranked.length })}>
@@ -221,6 +226,7 @@ export default async function BucketsPage() {
         </Section>
       )}
 
+      <div className={buckets.length === 0 ? "desktop-only" : undefined}>
       <Section title="Add money to a bucket" defaultOpen className="max-w-lg">
         <p className="text-xs text-[var(--muted)] mb-3">{uiText("Move some of an account's free cash into a bucket. This doesn't move real money — it just marks it as reserved for that purpose.")}</p>
         {buckets.length === 0 || accounts.length === 0 ? (
@@ -249,6 +255,7 @@ export default async function BucketsPage() {
           </RetryableForm>
         )}
       </Section>
+      </div>
 
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 desktop-only">
@@ -313,7 +320,7 @@ export default async function BucketsPage() {
       </div>
 
       <div id="create-bucket" className="scroll-mt-4">
-      <Section title="Create bucket" defaultOpen className="max-w-md">
+      <Section title="Create bucket" defaultOpen essential={buckets.length === 0} className="max-w-md">
         <RetryableForm action={submitBucketCreation} fieldsClassName="space-y-3">
           <input name="name" placeholder={uiText("Name (e.g. Emergency Fund)")} className="input" required />
           <input name="description" placeholder={uiText("Description")} className="input" />

@@ -223,7 +223,7 @@ export default function LoginScreen({ signUps, inviteRequired = false, destinati
   );
 
   const submit = (idle: string, working: string) => (
-    <button type="submit" className="btn w-full min-h-11" disabled={busy}>
+    <button type="submit" className="btn auth-submit w-full min-h-11" disabled={busy}>
       {busy ? working : idle}
     </button>
   );
@@ -353,7 +353,7 @@ export default function LoginScreen({ signUps, inviteRequired = false, destinati
 function Heading({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="space-y-2">
-      <h1 className="text-3xl tracking-tight text-[var(--foreground)]">{title}</h1>
+      <h1 className="auth-title text-3xl tracking-tight text-[var(--foreground)]">{title}</h1>
       {children && <p className="text-sm text-[var(--muted)]">{children}</p>}
     </div>
   );

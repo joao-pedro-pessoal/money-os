@@ -1,3 +1,4 @@
+import { subscriptionCountText } from "@/lib/i18n/systemText";
 import { transactionDescription, transactionTypeLabel } from "@/lib/i18n/systemText";
 import { currentInvestments } from "@/actions/releaseEdition";
 import { currentLanguage } from "@/actions/language";
@@ -604,7 +605,7 @@ export default async function DashboardPage({
       {subs.activeCount > 0 && (
         <div className="card p-3 text-xs flex items-center justify-between gap-3 flex-wrap">
           <span className="text-[var(--muted)]">
-            <span className="text-[var(--foreground)]"><Money value={inDisplay(subs.monthly)} currency={base} /></span>{uiText(" a month is already committed across ")}{uiText(subs.activeCount === 1 ? "{count} subscription" : "{count} subscriptions", { count: subs.activeCount })} — <Money value={inDisplay(subs.yearly)} currency={base} />{uiText(" a year. Not counted in the figures above; those charges arrive as normal transactions.")}</span>
+            <span className="text-[var(--foreground)]"><Money value={inDisplay(subs.monthly)} currency={base} /></span>{uiText(" a month is already committed across ")}{subscriptionCountText(subs.activeCount, true, uiText)} — <Money value={inDisplay(subs.yearly)} currency={base} />{uiText(" a year. Not counted in the figures above; those charges arrive as normal transactions.")}</span>
           <Link href="/subscriptions" className="text-[var(--accent)] whitespace-nowrap">{uiText("Review")}</Link>
         </div>
       )}

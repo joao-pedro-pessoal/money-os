@@ -3527,5 +3527,13 @@
   "Back": "Назад",
   "No matching transactions.": "Подходящих операций нет.",
   "Show {0} movement": "Показать {0} операцию",
-  "Show {0} movements": "Показать операции ({0})"
+  "Show {0} movements": "Показать операции ({0})",
+  "No accounts yet": "Счетов пока нет",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "Начните со счёта, которым пользуетесь чаще всего, и его сегодняшнего остатка. Всё остальное записывается на счёт.",
+  "No transactions yet": "Операций пока нет",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "Каждая операция относится к счёту, поэтому сначала добавьте счёт. Затем записывайте доходы и расходы или импортируйте файл своего банка.",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "Записывайте доходы и расходы кнопкой + или импортируйте файл своего банка, чтобы добавить сразу несколько месяцев.",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "Цель — это деньги, которые вы откладываете на что-то: поездку, машину, подушку безопасности. Дайте ей название и, если есть, целевую сумму, и пополняйте, когда можете.",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "Удалить «{0}» полностью? Запись о том, что вы за это платили, тоже исчезнет.",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "Импортированные операции попадают на один из ваших счетов. Сначала добавьте счёт, к которому относится эта выписка."
 }

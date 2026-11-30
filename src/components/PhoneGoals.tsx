@@ -22,6 +22,7 @@ export default function PhoneGoals({ uiText, currency, goals }: {
         <span><small>{uiText("What are you saving for?")}</small><strong>{uiText("New goal")}</strong></span>
         <span className="ph-new-goal-plus"><PhoneIcon name="plus" size={20} strokeWidth={2.4} /></span>
       </a>
+      {goals.length === 0 && <p className="ph-sub ph-start-note">{uiText("A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.")}</p>}
       <ul className="ph-goal-list">
         {goals.map(goal => {
           const target = goal.targetAmount === null ? null : Number(goal.targetAmount);

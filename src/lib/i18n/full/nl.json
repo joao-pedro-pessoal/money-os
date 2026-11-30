@@ -3527,5 +3527,13 @@
   "Back": "Terug",
   "No matching transactions.": "Geen overeenkomende transacties.",
   "Show {0} movement": "{0} transactie tonen",
-  "Show {0} movements": "{0} transacties tonen"
+  "Show {0} movements": "{0} transacties tonen",
+  "No accounts yet": "Nog geen rekeningen",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "Begin met de rekening die je het meest gebruikt en het saldo van vandaag. Al het andere wordt op een rekening geboekt.",
+  "No transactions yet": "Nog geen transacties",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "Elke transactie hoort bij een rekening, dus voeg er eerst een toe. Boek daarna wat binnenkomt en wat uitgaat, of importeer het bestand van je bank.",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "Boek wat binnenkomt en wat uitgaat met de knop +, of importeer het bestand van je bank om meerdere maanden tegelijk binnen te halen.",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "Een doel is geld dat je opzijzet voor iets: een reis, een auto, een buffer. Geef het een naam en, als je die hebt, een doelbedrag, en zet er geld in wanneer het kan.",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "\"{0}\" helemaal verwijderen? Het overzicht van wat je ervoor betaalde verdwijnt ook.",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "Geïmporteerde transacties komen op een van je rekeningen. Voeg eerst de rekening toe waar dit afschrift bij hoort."
 }

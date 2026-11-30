@@ -17,7 +17,7 @@ export default async function AuthFrame({ children }: { children: React.ReactNod
   const m = await words();
   const w = m.auth;
   return (
-    <div translate="no" lang={language} dir={directionOf(language)} className="app-frame grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div translate="no" lang={language} dir={directionOf(language)} className="app-frame auth-frame grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <aside className="auth-hero hidden lg:flex flex-col justify-between gap-10 p-12 xl:p-16">
         {/* First, so everything after it is drawn on top. */}
         <Trend />
@@ -60,6 +60,15 @@ export default async function AuthFrame({ children }: { children: React.ReactNod
               <LanguagePicker className="input w-auto py-1 text-sm" />
             </div>
           </div>
+          {/* A phone has no left half: the same promise, short, above the form (F30). */}
+          <section className="phone-only auth-phone-hero" aria-label="Money OS">
+            <p className="auth-phone-hero-line">{w.heroBefore}<span>{w.heroAccent}</span></p>
+            <ul className="auth-phone-points">
+              <li><IconChart />{w.oneViewTitle}</li>
+              <li><IconLock />{w.yoursTitle}</li>
+              <li><IconPhone />{w.phoneTitle}</li>
+            </ul>
+          </section>
           {children}
           <InstallApp compact />
           {/* Readable before an account exists: an app store requires it, and so does fairness. */}

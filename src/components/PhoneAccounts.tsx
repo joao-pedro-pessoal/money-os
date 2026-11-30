@@ -3,6 +3,7 @@ import { Money } from "./PrivacyContext";
 import PhoneIcon from "./PhoneIcon";
 import AccountQuick from "./AccountQuick";
 import TryQuickEntry from "./TryQuickEntry";
+import PhoneStart from "./PhoneStart";
 import { accountIcon } from "@/lib/ui/phoneIcons";
 import type { TextTranslator } from "@/lib/i18n/text";
 
@@ -44,12 +45,18 @@ export default function PhoneAccounts({ uiText, currency, cash, accounts, compos
         </>}
       </section>
 
-      <div className="ph-two">
+      {accounts.length === 0 ? (
+        // A new account has nowhere to record into yet, so the one thing to do is first.
+        <PhoneStart id="ph-accounts-start" icon="bank" title={uiText("No accounts yet")}
+          text={uiText("Start with the account you use most and the balance it has today. Everything else is recorded into an account.")}>
+          <a href="#add-account" className="ph-primary"><PhoneIcon name="plus" size={18} strokeWidth={2} />{uiText("Add account")}</a>
+        </PhoneStart>
+      ) : <div className="ph-two">
         {accounts.length > 1
           ? <TryQuickEntry kind="transfer" label="Send money" className="ph-primary" icon="transfer" />
           : <TryQuickEntry kind="expense" label="Record an expense" className="ph-primary" icon="out" />}
         <a href="#add-account" className="ph-secondary"><PhoneIcon name="plus" size={18} strokeWidth={2} />{uiText("Add account")}</a>
-      </div>
+      </div>}
 
       {accounts.length > 0 && <>
         <ul className="ph-card ph-rows ph-rows-divided" aria-label={uiText("Accounts")}>

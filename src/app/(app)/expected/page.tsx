@@ -243,7 +243,7 @@ export default async function ExpectedPage({
         title={filling ? `Schedule ${filling.name}` : "Add something coming in"}
         defaultOpen
         persistKey="expected:add"
-        essential={Boolean(filling)}
+        essential={Boolean(filling) || data.rows.length === 0}
         className="max-w-md"
       >
         <form action={createExpected} className="space-y-3" key={filling?.id ?? "blank"}>

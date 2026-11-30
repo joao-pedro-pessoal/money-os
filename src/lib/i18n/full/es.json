@@ -3527,5 +3527,13 @@
   "Back": "Volver",
   "No matching transactions.": "No se encontraron movimientos.",
   "Show {0} movement": "Mostrar {0} movimiento",
-  "Show {0} movements": "Mostrar {0} movimientos"
+  "Show {0} movements": "Mostrar {0} movimientos",
+  "No accounts yet": "Aún no tienes cuentas",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "Empieza por la cuenta que más usas y el saldo que tiene hoy. Todo lo demás se registra en una cuenta.",
+  "No transactions yet": "Aún no hay movimientos",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "Cada movimiento va a una cuenta, así que añade una primero. Después registra lo que entra y lo que sale, o importa el archivo de tu banco.",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "Registra lo que entra y lo que sale con el botón +, o importa el archivo de tu banco para traer varios meses de una vez.",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "Un objetivo es dinero que apartas para algo: un viaje, un coche, un fondo de emergencia. Ponle un nombre y, si lo tienes, una cantidad objetivo, y ve añadiendo dinero cuando puedas.",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "¿Eliminar \"{0}\" por completo? También desaparece el registro de que lo pagabas.",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "Los movimientos importados van a una de tus cuentas. Añade primero la cuenta a la que pertenece este extracto."
 }

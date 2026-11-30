@@ -12,6 +12,9 @@ import { getMonthlySpending } from "@/actions/dashboard";
 import { currentLanguage } from "@/actions/language";
 import { formatFor } from "@/lib/format";
 import PhoneSpendingChart from "@/components/PhoneSpendingChart";
+import PhoneStart from "@/components/PhoneStart";
+import PhoneIcon from "@/components/PhoneIcon";
+import TryQuickEntry from "@/components/TryQuickEntry";
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<{ direction?: string }> }) {
   const uiText = await textForRequest();
@@ -27,6 +30,18 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   ]);
 
   const today = localDay();
+  const empty = txData.rows.length === 0;
+  const list = (
+    <TransactionList
+      key={direction ?? "all"}
+      initialDirection={direction}
+      rows={txData.rows}
+      currency={txData.baseCurrency}
+      approximate={txData.approximate}
+      unconverted={txData.unconverted}
+      deleteAction={deleteTransaction}
+    />
+  );
 
   return (
     <div className="cash-flow-page space-y-8">
@@ -51,9 +66,9 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           </div>
         </MobileFold>
       </div>
-      <div className="cash-flow-phone-only">
+      {!empty && <div className="cash-flow-phone-only">
         <PhoneSpendingChart months={spending.months} currency={spending.baseCurrency} missing={spending.missing} uiText={uiText} locale={formatFor(language).locale} />
-      </div>
+      </div>}
 
       <MobileFold title="Add a transaction or transfer" persistKey="add-forms">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -112,15 +127,23 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       </div>
 
       <div className="cash-flow-history">
-      <TransactionList
-        key={direction ?? "all"}
-        initialDirection={direction}
-        rows={txData.rows}
-        currency={txData.baseCurrency}
-        approximate={txData.approximate}
-        unconverted={txData.unconverted}
-        deleteAction={deleteTransaction}
-      />
+      {/* A first visit on a phone: no filters or empty chart to read, just the
+          way to the first entry. Movements need an account to go into. */}
+      {empty ? <>
+        <div className="cash-flow-phone-only">
+          {accounts.length === 0
+            ? <PhoneStart id="cash-flow-start" icon="flows" title={uiText("No transactions yet")}
+                text={uiText("Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.")}>
+                <Link href="/accounts#add-account" className="ph-primary"><PhoneIcon name="plus" size={18} strokeWidth={2} />{uiText("Add account")}</Link>
+              </PhoneStart>
+            : <PhoneStart id="cash-flow-start" icon="flows" title={uiText("No transactions yet")}
+                text={uiText("Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.")}>
+                <TryQuickEntry kind="expense" label="Record a transaction" className="ph-primary" icon="plus" />
+                <Link href="/import" className="ph-secondary"><PhoneIcon name="import" size={18} />{uiText("Import statement")}</Link>
+              </PhoneStart>}
+        </div>
+        <div className="cash-flow-desktop-only">{list}</div>
+      </> : list}
       </div>
     </div>
   );

@@ -3527,5 +3527,13 @@
   "Back": "Geri",
   "No matching transactions.": "Eşleşen işlem bulunamadı.",
   "Show {0} movement": "{0} işlemi göster",
-  "Show {0} movements": "İşlemleri göster ({0})"
+  "Show {0} movements": "İşlemleri göster ({0})",
+  "No accounts yet": "Henüz hesap yok",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "En çok kullandığınız hesapla ve bugünkü bakiyesiyle başlayın. Geri kalan her şey bir hesaba kaydedilir.",
+  "No transactions yet": "Henüz işlem yok",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "Her işlem bir hesaba girer, bu yüzden önce bir hesap ekleyin. Ardından gelen ve giden parayı kaydedin ya da bankanızın dosyasını içe aktarın.",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "Gelen ve giden parayı + düğmesiyle kaydedin ya da birkaç ayı tek seferde almak için bankanızın dosyasını içe aktarın.",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "Hedef, bir şey için kenara koyduğunuz paradır: bir seyahat, bir araba, bir acil durum fonu. Ona bir ad ve varsa bir hedef tutar verin, sonra fırsat buldukça para ekleyin.",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "\"{0}\" tamamen silinsin mi? Bunu ödediğinize dair kayıt da silinir.",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "İçe aktarılan işlemler hesaplarınızdan birine girer. Önce bu ekstrenin ait olduğu hesabı ekleyin."
 }

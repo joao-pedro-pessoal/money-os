@@ -3527,5 +3527,13 @@
   "Back": "Indietro",
   "No matching transactions.": "Nessun movimento corrispondente.",
   "Show {0} movement": "Mostra {0} movimento",
-  "Show {0} movements": "Mostra {0} movimenti"
+  "Show {0} movements": "Mostra {0} movimenti",
+  "No accounts yet": "Nessun conto ancora",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "Inizia dal conto che usi di più e dal saldo che ha oggi. Tutto il resto si registra in un conto.",
+  "No transactions yet": "Nessun movimento ancora",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "Ogni movimento va in un conto, quindi aggiungine prima uno. Poi registra ciò che entra e ciò che esce, oppure importa il file della tua banca.",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "Registra ciò che entra e ciò che esce con il pulsante +, oppure importa il file della tua banca per portare dentro più mesi in una volta.",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "Un obiettivo è denaro che metti da parte per qualcosa: un viaggio, un'auto, un fondo di emergenza. Dagli un nome e, se ce l'hai, un importo da raggiungere, poi aggiungi denaro quando puoi.",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "Eliminare \"{0}\" del tutto? Anche la traccia di quanto pagavi viene eliminata.",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "I movimenti importati vanno in uno dei tuoi conti. Aggiungi prima il conto a cui appartiene questo estratto."
 }

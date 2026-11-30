@@ -3527,5 +3527,13 @@
   "Back": "वापस",
   "No matching transactions.": "कोई मेल खाता लेन-देन नहीं मिला।",
   "Show {0} movement": "{0} लेन-देन दिखाएँ",
-  "Show {0} movements": "{0} लेन-देन दिखाएँ"
+  "Show {0} movements": "{0} लेन-देन दिखाएँ",
+  "No accounts yet": "अभी कोई खाता नहीं",
+  "Start with the account you use most and the balance it has today. Everything else is recorded into an account.": "उस खाते से शुरू करें जिसे आप सबसे ज़्यादा इस्तेमाल करते हैं, और उसकी आज की शेष राशि से। बाकी सब कुछ किसी खाते में दर्ज होता है।",
+  "No transactions yet": "अभी कोई लेन-देन नहीं",
+  "Every transaction goes into an account, so add one first. Then record what comes in and goes out, or import your bank's file.": "हर लेन-देन किसी खाते में जाता है, इसलिए पहले एक खाता जोड़ें। फिर जो आता है और जो जाता है उसे दर्ज करें, या अपने बैंक की फ़ाइल आयात करें।",
+  "Record what comes in and goes out with the + button, or import your bank's file to bring in months at once.": "जो आता है और जो जाता है उसे + बटन से दर्ज करें, या कई महीने एक साथ लाने के लिए अपने बैंक की फ़ाइल आयात करें।",
+  "A goal is money you set aside for something: a trip, a car, a safety net. Give it a name and, if you have one, a target, then put money in whenever you can.": "लक्ष्य वह पैसा है जो आप किसी चीज़ के लिए अलग रखते हैं: कोई यात्रा, कार, आपातकालीन कोष। उसे एक नाम दें और, अगर हो, एक लक्ष्य राशि, फिर जब भी हो सके पैसा डालें।",
+  "Delete \"{0}\" entirely? The record that you used to pay it goes too.": "\"{0}\" को पूरी तरह हटाएँ? आप इसका भुगतान करते थे, यह रिकॉर्ड भी हट जाएगा।",
+  "Imported transactions go into one of your accounts. Add the account this statement belongs to first.": "आयात किए गए लेन-देन आपके किसी एक खाते में जाते हैं। पहले वह खाता जोड़ें जिसका यह विवरण है।"
 }
