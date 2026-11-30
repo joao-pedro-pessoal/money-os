@@ -32,10 +32,8 @@ import PhoneHome from "./PhoneHome";
 
 /** Everyday money, using the same totals as the full edition. Never rewrites old data. */
 export default async function MoneyOverview({ analytics = false }: { analytics?: boolean }) {
-  const investmentsEnabled = await currentInvestments();
-  const t = await textForRequest();
-  const [worth, month, accounts, budgets, goals, series, due, composition, subscriptions, recent, userId, coming, language] = await Promise.all([
-    getNetWorth(), getMonthShape(), listAccountsWithState(), listBudgets(),
+  const [investmentsEnabled, t, worth, month, accounts, budgets, goals, series, due, composition, subscriptions, recent, userId, coming, language] = await Promise.all([
+    currentInvestments(), textForRequest(), getNetWorth(), getMonthShape(), listAccountsWithState(), listBudgets(),
     listBucketsWithTotals(), getTotalNetWorthOverTime(), getDueSubscriptionCharges(),
     getAccountComposition(), listSubscriptions(), listTransactions(5), currentUserId(), listExpected(), currentLanguage(),
   ]);
@@ -51,9 +49,12 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
     { label: "Expenses", value: month.flows.expenses.total, href: "/analytics/spending" },
     { label: "This month", value: month.flows.income.total - month.flows.expenses.total, href: "/transactions" },
   ];
-  const budgetItems = await inSavedOrder("budgets", budgets.items, budget => budget.id);
-  const goalItems = await inSavedOrder("buckets", goals, goal => goal.id);
-  const activeInOrder = await inSavedOrder("subscriptions", activeSubscriptions, sub => sub.id);
+  // Three independent reads of saved orders: side by side, not one after another.
+  const [budgetItems, goalItems, activeInOrder] = await Promise.all([
+    inSavedOrder("budgets", budgets.items, budget => budget.id),
+    inSavedOrder("buckets", goals, goal => goal.id),
+    inSavedOrder("subscriptions", activeSubscriptions, sub => sub.id),
+  ]);
   const blocks = await inSavedOrder("dashboard", [
     { id: "accounts", label: "Accounts", node: <>
     <Section title="Accounts" defaultOpen essential summary={<>{!analytics && <ArrangeOrder list="accounts" title="Accounts" items={accounts.map(account => ({ id: account.id, label: account.name }))} />} {openLink("/accounts")}</>}>

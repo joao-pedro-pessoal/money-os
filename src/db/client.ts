@@ -3,6 +3,7 @@ import { Pool, type PoolClient, type QueryConfig } from "pg";
 import * as schema from "./schema";
 import { endedBy, readSession, SESSION_COOKIE_NAME } from "@/lib/auth";
 import { actingAs } from "./acting";
+import { cache } from "react";
 
 export { asUser } from "./acting";
 
@@ -28,6 +29,47 @@ export { asUser } from "./acting";
  *    another request's by the next query.
  */
 
+/**
+ * What this request has read of each person's sign-out cutoff. A page sends a
+ * hundred queries or more, and each one used to read it again first, doubling
+ * the trips to the database. React keeps this for one server render or action
+ * and never across requests, so a sign-out from another device still counts
+ * from the next request on, as for `currentUserId`. Outside a request (scripts,
+ * tests) `cache` keeps nothing and every query reads afresh, as before.
+ *
+ * A request that writes to `users` itself (recovery, a new password, signing
+ * out other devices, deleting the account) stops using it for the rest of that
+ * request, so nothing it changed is answered from before the change.
+ */
+type Cutoff = { found: boolean; notBefore: Date | null };
+const cutoffsThisRequest = cache(() => ({ reads: new Map<string, Promise<Cutoff>>(), off: false }));
+const USERS_WRITE = /^\s*(update|delete\s+from|insert\s+into)\s+"?users"?[\s(]/i;
+
+function readCutoff(client: PoolClient, userId: string): Promise<Cutoff> {
+  const memo = cutoffsThisRequest();
+  const kept = memo.off ? undefined : memo.reads.get(userId);
+  if (kept) return kept;
+  // Use this raw connection, not db/currentUserId: those would acquire another
+  // connection and recurse. users is intentionally accessible before sign-in.
+  const read = client.query<{ notBefore: Date | null }>(
+    'select sessions_not_before as "notBefore" from users where id = $1',
+    [userId]
+  ).then(({ rows }) => ({ found: rows.length > 0, notBefore: rows[0]?.notBefore ?? null }));
+  if (!memo.off) {
+    memo.reads.set(userId, read);
+    read.catch(() => { if (memo.reads.get(userId) === read) memo.reads.delete(userId); });
+  }
+  return read;
+}
+
+/** Called for every statement on a handed-out connection; see cutoffsThisRequest. */
+function noteUsersWrite(text: string | undefined): void {
+  if (!text || !USERS_WRITE.test(text)) return;
+  const memo = cutoffsThisRequest();
+  memo.off = true;
+  memo.reads.clear();
+}
+
 /** Who the next query is for: `asUser`, else the signed-in session, else nobody (""). */
 async function actingUserId(client: PoolClient): Promise<string> {
   const explicit = actingAs();
@@ -43,15 +85,8 @@ async function actingUserId(client: PoolClient): Promise<string> {
   }
   const session = await readSession(cookie);
   if (!session.valid) return "";
-  // Use this raw connection, not db/currentUserId: those would acquire another
-  // connection and recurse. users is intentionally accessible before sign-in.
-  // Never retain the result across connections or reuse after account recovery.
-  const { rows } = await client.query<{ notBefore: Date | null }>(
-    'select sessions_not_before as "notBefore" from users where id = $1',
-    [session.userId]
-  );
-  const user = rows[0];
-  return user && !endedBy(user.notBefore, session.issuedAt) ? session.userId : "";
+  const user = await readCutoff(client, session.userId);
+  return user.found && !endedBy(user.notBefore, session.issuedAt) ? session.userId : "";
 }
 
 const connectionString = process.env.DATABASE_URL;
@@ -77,6 +112,31 @@ const pool = new Pool({ connectionString });
 
 /** Which person each open connection is currently set to, so a repeat costs nothing. */
 const setFor = new WeakMap<PoolClient, string>();
+/**
+ * The connection as handed out: the same client, with each statement checked
+ * for writes to `users` on its way (see cutoffsThisRequest). A wrapper, so the
+ * pool's own client object is never changed.
+ */
+const watchedView = new WeakMap<PoolClient, PoolClient>();
+
+function watchUsersWrites(client: PoolClient): PoolClient {
+  let view = watchedView.get(client);
+  if (!view) {
+    const query = (config: unknown, ...rest: unknown[]) => {
+      noteUsersWrite(typeof config === "string" ? config : (config as { text?: string } | null)?.text);
+      return (client.query as (...args: unknown[]) => unknown).call(client, config, ...rest);
+    };
+    view = new Proxy(client, {
+      get(target, property) {
+        if (property === "query") return query;
+        const value = Reflect.get(target, property, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    watchedView.set(client, view);
+  }
+  return view;
+}
 
 let roleChecked: Promise<void> | null = null;
 
@@ -111,7 +171,7 @@ class ActingPool {
         await client.query("select set_config('app.user_id', $1, false)", [userId]);
         setFor.set(client, userId);
       }
-      return client;
+      return watchUsersWrites(client);
     } catch (e) {
       client.release(e instanceof Error ? e : true);
       throw e;
