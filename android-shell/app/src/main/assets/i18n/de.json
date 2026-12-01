@@ -89,5 +89,11 @@
   "Recorded value": "Recorded value",
   "Latest recorded date: {0}.": "Latest recorded date: {0}.",
   "Chart through ": "Chart through ",
-  "Recorded through ": "Recorded through "
+  "Recorded through ": "Recorded through ",
+  "App lock": "App-Sperre",
+  "Unlock Money OS": "Money OS entsperren",
+  "Turn on app lock": "App-Sperre aktivieren",
+  "Turn off app lock": "App-Sperre deaktivieren",
+  "Set up a screen lock in Android settings first.": "Richte zuerst eine Displaysperre in den Android-Einstellungen ein.",
+  "Use screen lock": "Displaysperre verwenden"
 }

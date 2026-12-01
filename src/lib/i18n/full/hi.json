@@ -3569,5 +3569,7 @@
   "Number of future payments": "आने वाले भुगतानों की संख्या",
   "Only this transaction is recorded now.": "अभी केवल यह लेन-देन दर्ज होगा।",
   "Payments remaining: {0}": "मिलने वाले बाकी भुगतान: {0}",
-  "Choose income or expense.": "आय या खर्च चुनें।"
+  "Choose income or expense.": "आय या खर्च चुनें।",
+  "App lock": "ऐप लॉक",
+  "Require Android authentication when opening Money OS.": "Money OS खोलने पर Android प्रमाणीकरण की ज़रूरत होती है।"
 }

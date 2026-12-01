@@ -3569,5 +3569,7 @@
   "Number of future payments": "عدد الدفعات المستقبلية",
   "Only this transaction is recorded now.": "تُسجَّل هذه المعاملة فقط الآن.",
   "Payments remaining: {0}": "عدد الدفعات المتبقية للاستلام: {0}",
-  "Choose income or expense.": "اختر إيرادًا أو مصروفًا."
+  "Choose income or expense.": "اختر إيرادًا أو مصروفًا.",
+  "App lock": "قفل التطبيق",
+  "Require Android authentication when opening Money OS.": "يطلب مصادقة Android عند فتح Money OS."
 }

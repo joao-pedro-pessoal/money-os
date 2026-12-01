@@ -89,5 +89,11 @@
   "Recorded value": "Recorded value",
   "Latest recorded date: {0}.": "Latest recorded date: {0}.",
   "Chart through ": "Chart through ",
-  "Recorded through ": "Recorded through "
+  "Recorded through ": "Recorded through ",
+  "App lock": "অ্যাপ লক",
+  "Unlock Money OS": "Money OS আনলক করুন",
+  "Turn on app lock": "অ্যাপ লক চালু করুন",
+  "Turn off app lock": "অ্যাপ লক বন্ধ করুন",
+  "Set up a screen lock in Android settings first.": "আগে Android সেটিংসে স্ক্রিন লক সেট করুন।",
+  "Use screen lock": "স্ক্রিন লক ব্যবহার করুন"
 }

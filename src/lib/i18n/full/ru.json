@@ -3569,5 +3569,7 @@
   "Number of future payments": "Количество будущих платежей",
   "Only this transaction is recorded now.": "Сейчас записывается только эта операция.",
   "Payments remaining: {0}": "Осталось получить платежей: {0}",
-  "Choose income or expense.": "Выберите доход или расход."
+  "Choose income or expense.": "Выберите доход или расход.",
+  "App lock": "Блокировка приложения",
+  "Require Android authentication when opening Money OS.": "При открытии Money OS требуется проверка подлинности Android."
 }

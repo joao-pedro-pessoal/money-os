@@ -42,7 +42,7 @@ revisões da Google (até uma semana cada).
   - As duas têm o mesmo identificador, `com.joaonovais.moneyos.site`. **Para instalar
     a da loja, desinstala primeiro a que puseste por cabo** (as assinaturas são
     diferentes e o Android recusa trocar uma pela outra).
-  - Versão 0.10.1, código 14 (01/12/2026). Cada envio para a loja precisa de um código maior.
+  - Versão local 0.10.2, código 15 (01/12/2026). Cada envio para a loja precisa de um código maior.
 - **Páginas públicas**, que a Google exige e que abrem sem sessão, em inglês e
   português:
   - Política de privacidade: `/privacy`
@@ -132,7 +132,7 @@ Money OS e usa esse também como contacto de programador na Google.
 3. **Faz uma cópia da pasta `C:\Users\joao2\MoneyOS-PlayStore`** para uma pen ou para
    a nuvem. Se a perderes, a Google consegue trocar a chave, mas demora dias.
 4. O script pede a palavra-passe e compila. No fim mostra o ficheiro, por exemplo
-   `C:\Users\joao2\MoneyOS-PlayStore\money-os-0.10.1-14.aab`.
+   `C:\Users\joao2\MoneyOS-PlayStore\money-os-0.10.2-15.aab`.
 
 ### 4. Criar a app na Play Console
 

@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Normal permission used by the system prompt. No runtime permission dialog. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <!-- The quick-entry notification, asked for only when it is switched on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- To put that notification back, and keep checking alerts, after the phone restarts. -->

@@ -89,5 +89,11 @@
   "Recorded value": "Recorded value",
   "Latest recorded date: {0}.": "Latest recorded date: {0}.",
   "Chart through ": "Chart through ",
-  "Recorded through ": "Recorded through "
+  "Recorded through ": "Recorded through ",
+  "App lock": "应用锁",
+  "Unlock Money OS": "解锁 Money OS",
+  "Turn on app lock": "开启应用锁",
+  "Turn off app lock": "关闭应用锁",
+  "Set up a screen lock in Android settings first.": "请先在 Android 设置中设置屏幕锁。",
+  "Use screen lock": "使用屏幕锁"
 }

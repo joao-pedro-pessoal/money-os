@@ -3569,5 +3569,7 @@
   "Number of future payments": "Aantal toekomstige betalingen",
   "Only this transaction is recorded now.": "Alleen deze transactie wordt nu geregistreerd.",
   "Payments remaining: {0}": "Nog te ontvangen betalingen: {0}",
-  "Choose income or expense.": "Kies inkomsten of uitgaven."
+  "Choose income or expense.": "Kies inkomsten of uitgaven.",
+  "App lock": "Appvergrendeling",
+  "Require Android authentication when opening Money OS.": "Vraagt Android-verificatie bij het openen van Money OS."
 }

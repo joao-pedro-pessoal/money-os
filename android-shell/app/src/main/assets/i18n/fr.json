@@ -89,5 +89,11 @@
   "Recorded value": "Recorded value",
   "Latest recorded date: {0}.": "Latest recorded date: {0}.",
   "Chart through ": "Chart through ",
-  "Recorded through ": "Recorded through "
+  "Recorded through ": "Recorded through ",
+  "App lock": "Verrouillage de l’application",
+  "Unlock Money OS": "Déverrouiller Money OS",
+  "Turn on app lock": "Activer le verrouillage de l’application",
+  "Turn off app lock": "Désactiver le verrouillage de l’application",
+  "Set up a screen lock in Android settings first.": "Configure d’abord un verrouillage d’écran dans les paramètres Android.",
+  "Use screen lock": "Utiliser le verrouillage d’écran"
 }

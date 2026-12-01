@@ -89,5 +89,11 @@
   "Recorded value": "Valor registado",
   "Latest recorded date: {0}.": "Data do último registo: {0}.",
   "Chart through ": "Gráfico até ",
-  "Recorded through ": "Registado até "
+  "Recorded through ": "Registado até ",
+  "App lock": "Bloqueio da app",
+  "Unlock Money OS": "Desbloquear Money OS",
+  "Turn on app lock": "Ativar bloqueio da app",
+  "Turn off app lock": "Desativar bloqueio da app",
+  "Set up a screen lock in Android settings first.": "Configura primeiro um bloqueio de ecrã nas definições do Android.",
+  "Use screen lock": "Usar bloqueio de ecrã"
 }

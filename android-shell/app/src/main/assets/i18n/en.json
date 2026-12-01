@@ -89,5 +89,11 @@
   "Recorded value": "Recorded value",
   "Latest recorded date: {0}.": "Latest recorded date: {0}.",
   "Chart through ": "Chart through ",
-  "Recorded through ": "Recorded through "
+  "Recorded through ": "Recorded through ",
+  "App lock": "App lock",
+  "Unlock Money OS": "Unlock Money OS",
+  "Turn on app lock": "Turn on app lock",
+  "Turn off app lock": "Turn off app lock",
+  "Set up a screen lock in Android settings first.": "Set up a screen lock in Android settings first.",
+  "Use screen lock": "Use screen lock"
 }

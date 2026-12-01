@@ -89,5 +89,11 @@
   "Recorded value": "Recorded value",
   "Latest recorded date: {0}.": "Latest recorded date: {0}.",
   "Chart through ": "Chart through ",
-  "Recorded through ": "Recorded through "
+  "Recorded through ": "Recorded through ",
+  "App lock": "Uygulama kilidi",
+  "Unlock Money OS": "Money OS kilidini aç",
+  "Turn on app lock": "Uygulama kilidini aç",
+  "Turn off app lock": "Uygulama kilidini kapat",
+  "Set up a screen lock in Android settings first.": "Önce Android ayarlarında bir ekran kilidi oluşturun.",
+  "Use screen lock": "Ekran kilidini kullan"
 }

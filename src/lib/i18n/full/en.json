@@ -3569,5 +3569,7 @@
   "Number of future payments": "Number of future payments",
   "Only this transaction is recorded now.": "Only this transaction is recorded now.",
   "Payments remaining: {0}": "Payments remaining: {0}",
-  "Choose income or expense.": "Choose income or expense."
+  "Choose income or expense.": "Choose income or expense.",
+  "App lock": "App lock",
+  "Require Android authentication when opening Money OS.": "Require Android authentication when opening Money OS."
 }

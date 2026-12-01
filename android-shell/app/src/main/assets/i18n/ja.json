@@ -89,5 +89,11 @@
   "Recorded value": "Recorded value",
   "Latest recorded date: {0}.": "Latest recorded date: {0}.",
   "Chart through ": "Chart through ",
-  "Recorded through ": "Recorded through "
+  "Recorded through ": "Recorded through ",
+  "App lock": "アプリロック",
+  "Unlock Money OS": "Money OS のロックを解除",
+  "Turn on app lock": "アプリロックを有効にする",
+  "Turn off app lock": "アプリロックを無効にする",
+  "Set up a screen lock in Android settings first.": "先に Android の設定で画面ロックを設定してください。",
+  "Use screen lock": "画面ロックを使う"
 }

@@ -23,6 +23,7 @@ import LanguagePicker from "@/components/LanguagePicker";
 import InstallApp from "@/components/InstallApp";
 import PhoneQuickEntrySettings from "@/components/PhoneQuickEntrySettings";
 import PhoneAlertSettings from "@/components/PhoneAlertSettings";
+import PhoneAppLockSettings from "@/components/PhoneAppLockSettings";
 import { currentUserId, logOutOtherDevices } from "@/actions/session";
 import { sessionsNotBefore } from "@/actions/sessionRevocation";
 import { accountEmail } from "@/actions/auth";
@@ -201,6 +202,7 @@ export default async function SettingsGeneralPage() {
       {/* Only inside the Android app; renders nothing in a browser. */}
       <PhoneQuickEntrySettings />
       <PhoneAlertSettings />
+      <PhoneAppLockSettings />
 
       <div className="card">
         <SettingRow

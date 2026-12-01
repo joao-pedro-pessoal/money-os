@@ -3569,5 +3569,7 @@
   "Number of future payments": "Número de pagamentos futuros",
   "Only this transaction is recorded now.": "Só este movimento é registado agora.",
   "Payments remaining: {0}": "Pagamentos por receber: {0}",
-  "Choose income or expense.": "Escolhe receita ou despesa."
+  "Choose income or expense.": "Escolhe receita ou despesa.",
+  "App lock": "Bloqueio da app",
+  "Require Android authentication when opening Money OS.": "Pede autenticação do Android ao abrir o Money OS."
 }

@@ -49,6 +49,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Collections;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -81,6 +84,9 @@ public class MainActivity extends Activity {
     private static final Pattern RGB = Pattern.compile("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)");
 
     private FrameLayout root;
+    private FrameLayout content;
+    private View lockScreen;
+    private AppLock appLock;
     private WebView web;
     private GoogleLogin googleLogin;
     private View overlay;
@@ -112,6 +118,11 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(BACKGROUND);
         root.setOnApplyWindowInsetsListener(this::padForSystemBars);
+        content = new FrameLayout(this);
+        root.addView(content, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        appLock = new AppLock(this, prefs(), this::renderAppLock);
+        renderAppLock();
         setContentView(root);
         shellScript = readAsset("shell.js");
         pendingQuick = QuickEntry.kindOf(getIntent());
@@ -134,11 +145,11 @@ public class MainActivity extends Activity {
         removeOverlay();
         if (web == null) {
             web = createWebView();
-            root.addView(web, 0, new FrameLayout.LayoutParams(
+            content.addView(web, 0, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         web.setVisibility(View.VISIBLE);
-        if (pendingPath != null) {
+        if (pendingPath != null && !appLock.hidesContent()) {
             String path = pendingPath;
             pendingPath = null;
             web.loadUrl(origin + path);
@@ -162,6 +173,16 @@ public class MainActivity extends Activity {
         view.addJavascriptInterface(new Bridge(), "MoneyOSAndroid");
         if (googleLogin != null) googleLogin.close();
         googleLogin = new GoogleLogin(this, view, address);
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            String origin = address;
+            WebViewCompat.addWebMessageListener(view, "MoneyOSAppLock", Collections.singleton(origin),
+                    (sender, message, source, mainFrame, reply) -> {
+                        if (mainFrame && sender == web && origin.equals(source.toString())
+                                && origin.equals(originOf(sender.getUrl())) && "settings".equals(message.getData())) {
+                            appLock.showSettings();
+                        }
+                    });
+        }
 
         view.setWebViewClient(new WebViewClient() {
             @Override
@@ -206,7 +227,7 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
-                root.removeView(web);
+                content.removeView(web);
                 web.destroy();
                 web = null;
                 openSite(address, null);
@@ -255,6 +276,7 @@ public class MainActivity extends Activity {
     }
 
     private void openElsewhere(Uri url) {
+        if (appLock.hidesContent()) return;
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, url));
         } catch (ActivityNotFoundException e) {
@@ -329,7 +351,7 @@ public class MainActivity extends Activity {
         setIntent(intent);
         String path = pathOf(intent);
         if (path != null) {
-            if (web != null && overlay == null && !address.isEmpty()) web.loadUrl(address + path);
+            if (!appLock.hidesContent() && web != null && overlay == null && !address.isEmpty()) web.loadUrl(address + path);
             else pendingPath = path;
             return;
         }
@@ -355,7 +377,7 @@ public class MainActivity extends Activity {
      * and the form picks the request up from there when it mounts.
      */
     private void deliverQuickEntry() {
-        if (pendingQuick == null || web == null || !pageReady || !address.equals(pageOrigin)) return;
+        if (appLock.hidesContent() || pendingQuick == null || web == null || !pageReady || !address.equals(pageOrigin)) return;
         String kind = QuickEntry.INCOME.equals(pendingQuick) ? QuickEntry.INCOME : QuickEntry.EXPENSE;
         pendingQuick = null;
         web.evaluateJavascript("window.__moneyOsQuickEntry='" + kind + "';window.dispatchEvent(new CustomEvent('money-os:quick-entry',{detail:'" + kind + "'}));", null);
@@ -588,14 +610,14 @@ public class MainActivity extends Activity {
         scroll.addView(content, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         overlay = scroll;
-        root.addView(scroll, new FrameLayout.LayoutParams(
+        this.content.addView(scroll, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         updateBackHandling();
     }
 
     private void removeOverlay() {
         if (overlay == null) return;
-        root.removeView(overlay);
+        content.removeView(overlay);
         overlay = null;
         updateBackHandling();
     }
@@ -638,7 +660,7 @@ public class MainActivity extends Activity {
      */
     private void updateBackHandling() {
         if (Build.VERSION.SDK_INT < 33) return;
-        boolean wanted = overlay == null && web != null && web.canGoBack();
+        boolean wanted = !appLock.hidesContent() && overlay == null && web != null && web.canGoBack();
         if (wanted == backRegistered) return;
         if (backCallback == null) {
             backCallback = () -> {
@@ -665,7 +687,7 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @SuppressLint("GestureBackNavigation")
     public void onBackPressed() {
-        if (overlay == null && web != null && web.canGoBack()) {
+        if (!appLock.hidesContent() && overlay == null && web != null && web.canGoBack()) {
             web.goBack();
             return;
         }
@@ -675,6 +697,10 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int request, int result, Intent data) {
+        if (request == AppLock.CONFIRM_CREDENTIAL) {
+            appLock.credentialResult(result);
+            return;
+        }
         if (request == CHOOSE_FILE) {
             if (pendingFiles != null) {
                 pendingFiles.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
@@ -687,6 +713,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        appLock.pause();
         CookieManager.getInstance().flush();
         // Whatever was just recorded or changed should reach the widgets.
         MoneyWidgets.refreshAll(this);
@@ -698,6 +725,43 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        appLock.resume();
+    }
+
+    @Override
+    protected void onStop() {
+        appLock.stop();
+        super.onStop();
+    }
+
+    private void renderAppLock() {
+        boolean hidden = appLock.hidesContent();
+        content.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
+        if (hidden && lockScreen == null) {
+            LinearLayout box = column();
+            box.addView(text("Money OS", 28, INK, true));
+            Button unlock = button(LocalText.text(this, "Unlock Money OS"));
+            unlock.setOnClickListener(view -> appLock.unlock());
+            box.addView(unlock);
+            ScrollView scroll = new ScrollView(this);
+            scroll.setFillViewport(true);
+            scroll.setBackgroundColor(BACKGROUND);
+            scroll.addView(box);
+            lockScreen = scroll;
+            root.addView(lockScreen, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else if (!hidden && lockScreen != null) {
+            root.removeView(lockScreen);
+            lockScreen = null;
+        }
+        updateBackHandling();
+        if (!hidden && pendingPath != null && web != null && overlay == null && !address.isEmpty()) {
+            String path = pendingPath;
+            pendingPath = null;
+            web.loadUrl(address + path);
+        } else if (!hidden) {
+            deliverQuickEntry();
+        }
     }
 
     @Override
@@ -708,9 +772,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        appLock.destroy();
         if (googleLogin != null) googleLogin.close();
         if (web != null) {
-            root.removeView(web);
+            content.removeView(web);
             web.destroy();
             web = null;
         }

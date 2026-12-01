@@ -3569,5 +3569,7 @@
   "Number of future payments": "今後の支払い回数",
   "Only this transaction is recorded now.": "今はこの取引だけを記録します。",
   "Payments remaining: {0}": "残りの入金回数：{0}",
-  "Choose income or expense.": "収入または支出を選んでください。"
+  "Choose income or expense.": "収入または支出を選んでください。",
+  "App lock": "アプリロック",
+  "Require Android authentication when opening Money OS.": "Money OS を開くと Android の認証を求めます。"
 }

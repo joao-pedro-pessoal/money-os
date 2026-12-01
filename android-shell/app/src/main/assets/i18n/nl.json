@@ -89,5 +89,11 @@
   "Recorded value": "Recorded value",
   "Latest recorded date: {0}.": "Latest recorded date: {0}.",
   "Chart through ": "Chart through ",
-  "Recorded through ": "Recorded through "
+  "Recorded through ": "Recorded through ",
+  "App lock": "Appvergrendeling",
+  "Unlock Money OS": "Money OS ontgrendelen",
+  "Turn on app lock": "Appvergrendeling aanzetten",
+  "Turn off app lock": "Appvergrendeling uitzetten",
+  "Set up a screen lock in Android settings first.": "Stel eerst schermvergrendeling in via de Android-instellingen.",
+  "Use screen lock": "Schermvergrendeling gebruiken"
 }
