@@ -28,4 +28,7 @@
     <string name="ui_record_expense" formatted="false">سجل النفقات</string>
     <string name="ui_refresh" formatted="false">تحديث</string>
     <string name="ui_chart" formatted="false">الرسم البياني</string>
+    <string name="ui_recorded_value" formatted="false">القيمة المسجّلة</string>
+    <string name="widget_dashboard_recorded_description" formatted="false">صافي الثروة الآن، والتدفق النقدي الشهري، والقيم المسجّلة دون خصم الديون المنفصلة</string>
+    <string name="widget_recorded_value_description" formatted="false">لقطات لأرصدة الحسابات والمراكز على مرّ الوقت دون خصم الديون المنفصلة</string>
 </resources>

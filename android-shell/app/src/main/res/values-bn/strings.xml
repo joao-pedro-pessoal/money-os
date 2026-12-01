@@ -28,4 +28,7 @@
     <string name="ui_record_expense" formatted="false">রেকর্ড ব্যয়</string>
     <string name="ui_refresh" formatted="false">রিফ্রেশ</string>
     <string name="ui_chart" formatted="false">চার্ট</string>
+    <string name="ui_recorded_value" formatted="false">নথিভুক্ত মূল্য</string>
+    <string name="widget_dashboard_recorded_description" formatted="false">বর্তমান নিট সম্পদ, মাসিক নগদ প্রবাহ এবং আলাদা ঋণ বাদ না দিয়ে নথিভুক্ত মূল্য</string>
+    <string name="widget_recorded_value_description" formatted="false">সময়ের সঙ্গে হিসাব ও বিনিয়োগ অবস্থানের চিত্র, আলাদা ঋণ বাদ দেওয়া হয় না</string>
 </resources>

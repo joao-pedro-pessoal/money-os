@@ -28,4 +28,7 @@
     <string name="ui_record_expense" formatted="false">経費を記録する</string>
     <string name="ui_refresh" formatted="false">リフレッシュ</string>
     <string name="ui_chart" formatted="false">チャート</string>
+    <string name="ui_recorded_value" formatted="false">記録済みの資産額</string>
+    <string name="widget_dashboard_recorded_description" formatted="false">現在の純資産、月次の資金収支、別に管理する負債を差し引く前の記録額</string>
+    <string name="widget_recorded_value_description" formatted="false">口座と保有資産の記録額の推移。別に管理する負債は差し引きません</string>
 </resources>

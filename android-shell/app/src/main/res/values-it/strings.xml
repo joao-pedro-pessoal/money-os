@@ -28,4 +28,7 @@
     <string name="ui_record_expense" formatted="false">Registrare le spese</string>
     <string name="ui_refresh" formatted="false">Aggiorna</string>
     <string name="ui_chart" formatted="false">Grafico</string>
+    <string name="ui_recorded_value" formatted="false">Valore registrato</string>
+    <string name="widget_dashboard_recorded_description" formatted="false">Patrimonio netto attuale, flusso di cassa mensile e valori registrati senza detrarre i debiti tenuti separatamente</string>
+    <string name="widget_recorded_value_description" formatted="false">Istantanee di conti e posizioni nel tempo, senza detrarre i debiti tenuti separatamente</string>
 </resources>

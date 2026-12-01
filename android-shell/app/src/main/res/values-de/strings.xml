@@ -28,4 +28,7 @@
     <string name="ui_record_expense" formatted="false">Ausgaben erfassen</string>
     <string name="ui_refresh" formatted="false">Aktualisieren</string>
     <string name="ui_chart" formatted="false">Diagramm</string>
+    <string name="ui_recorded_value" formatted="false">Erfasster Wert</string>
+    <string name="widget_dashboard_recorded_description" formatted="false">Aktuelles Nettovermögen, monatlicher Cashflow und erfasste Werte ohne Abzug separat geführter Schulden</string>
+    <string name="widget_recorded_value_description" formatted="false">Momentaufnahmen von Konten und Positionen im Zeitverlauf, ohne Abzug separat geführter Schulden</string>
 </resources>

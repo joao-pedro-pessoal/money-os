@@ -28,4 +28,7 @@
     <string name="ui_record_expense" formatted="false">记录费用</string>
     <string name="ui_refresh" formatted="false">刷新</string>
     <string name="ui_chart" formatted="false">图表</string>
+    <string name="ui_recorded_value" formatted="false">已记录价值</string>
+    <string name="widget_dashboard_recorded_description" formatted="false">当前净资产、本月现金流，以及未扣除单独记录债务的已记录价值</string>
+    <string name="widget_recorded_value_description" formatted="false">账户和持仓的历史快照，未扣除单独记录的债务</string>
 </resources>
