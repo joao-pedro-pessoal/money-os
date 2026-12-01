@@ -3571,5 +3571,7 @@
   "Payments remaining: {0}": "Осталось получить платежей: {0}",
   "Choose income or expense.": "Выберите доход или расход.",
   "App lock": "Блокировка приложения",
-  "Require Android authentication when opening Money OS.": "При открытии Money OS требуется проверка подлинности Android."
+  "Require Android authentication when opening Money OS.": "При открытии Money OS требуется проверка подлинности Android.",
+  "Search results": "Результаты поиска",
+  "Totals for the transactions shown.": "Итоги по показанным операциям."
 }

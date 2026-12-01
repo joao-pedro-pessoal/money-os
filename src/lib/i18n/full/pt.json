@@ -2105,7 +2105,7 @@
   "Money out": "Saídas",
   "Net change": "Variação líquida",
   "Totals for the transactions shown. Up to 200 recent transactions are loaded.": "Totais das transações mostradas. Até 200 transações recentes são carregadas.",
-  "Search transactions": "Transações de pesquisa",
+  "Search transactions": "Pesquisar movimentos",
   "Search description or merchant…": "Procurar descrição ou comerciante…",
   "Money direction": "Direção do dinheiro",
   "In and out": "Dentro e fora",
@@ -3571,5 +3571,7 @@
   "Payments remaining: {0}": "Pagamentos por receber: {0}",
   "Choose income or expense.": "Escolhe receita ou despesa.",
   "App lock": "Bloqueio da app",
-  "Require Android authentication when opening Money OS.": "Pede autenticação do Android ao abrir o Money OS."
+  "Require Android authentication when opening Money OS.": "Pede autenticação do Android ao abrir o Money OS.",
+  "Search results": "Resultados da pesquisa",
+  "Totals for the transactions shown.": "Totais dos movimentos apresentados."
 }

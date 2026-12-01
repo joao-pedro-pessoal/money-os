@@ -14,7 +14,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/actions/session", () => ({ hasSession: async () => isolated.signedIn }));
 vi.mock("@/actions/fx", () => ({ getRates: async () => ({ EUR: 1, USD: 1.25 }) }));
 vi.mock("@/actions/settings", () => ({ getBaseCurrency: async () => isolated.base, getDefaultAccountId: async () => null }));
-import { createTransaction, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
+import { createTransaction, listTransactions, searchTransactionHistory, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
 import { createBucket, submitBucketCreation, submitAllocationAddition, submitBucketEdit, submitExactAllocation, updateBucket, deleteBucket, addToAllocation, setAllocation, listBucketsWithTotals } from "../buckets";
 import { createBudget, submitBudgetCreation, submitBudgetLimit, updateBudget, deleteBudget, listBudgets, getUnbudgetedSpending, getBudgetsLeft, getKeptForBudgets, toggleBudgetCategory } from "../budgets";
 import { createSubscription, submitSubscriptionCreation, submitSubscriptionEdit, updateSubscription, toggleSubscription, deleteSubscription } from "../subscriptions";
@@ -90,6 +90,43 @@ afterEach(async () => {
     SET ROLE money_flows_test;`);
 });
 afterAll(async () => { await engine?.close(); vi.unstubAllEnvs(); });
+
+describe("search movement history", () => {
+  const ordinary = { accountId: "eur-a", currency: "EUR", amount: "-10.00", type: "expense" as const };
+  it("finds old descriptions and merchants literally without seeing another user's records", async () => {
+    await isolated.db.insert(schema.transactions).values(Array.from({ length: 205 }, (_, i) => ({
+      ...ordinary, id: `recent-${i}`, date: new Date("2026-11-25T12:00:00Z"), description: "Routine charge",
+    })));
+    await isolated.db.insert(schema.transactions).values([
+      { ...ordinary, id: "archive", date: new Date("2024-01-02T12:00:00Z"), description: "Old invoice", merchant: "MARKET 10%_off" },
+      { ...ordinary, id: "similar", date: new Date("2024-01-02T12:00:00Z"), description: "market 10xxoff" },
+    ]);
+    await engine.exec("SELECT set_config('app.user_id','flow-b',false)");
+    await isolated.db.insert(schema.transactions).values({ ...ordinary, accountId: "foreign", id: "foreign-archive", date: new Date("2024-01-02T12:00:00Z"), description: "market 10%_off" });
+    await engine.exec("SELECT set_config('app.user_id','flow-a',false)");
+
+    expect((await listTransactions(200)).rows.some(row => row.id === "archive")).toBe(false);
+    const result = await searchTransactionHistory("market 10%_OFF");
+    expect(result.rows.map(row => row.id)).toEqual(["archive"]);
+    expect(result.next).toBeNull();
+  });
+
+  it("pages past equal dates and rows omitted for lack of an exchange rate", async () => {
+    await isolated.db.insert(schema.transactions).values(Array.from({ length: 205 }, (_, i) => ({
+      ...ordinary, id: `batch-${String(i).padStart(3, "0")}`, date: new Date("2024-01-02T12:00:00Z"),
+      description: "Synthetic batch", currency: i === 5 ? "JPY" : "EUR",
+    })));
+
+    const first = await searchTransactionHistory("synthetic batch");
+    expect(first.rows).toHaveLength(199);
+    expect(first.unconverted).toHaveLength(1);
+    expect(first.next?.id).toBe("batch-005");
+    const second = await searchTransactionHistory("synthetic batch", first.next!);
+    expect(second.rows.map(row => row.id)).toEqual(["batch-004", "batch-003", "batch-002", "batch-001", "batch-000"]);
+    expect(second.next).toBeNull();
+    expect(new Set([...first.rows, ...second.rows].map(row => row.id)).size).toBe(204);
+  });
+});
 
 describe("repeat a movement against isolated PostgreSQL", () => {
   const deposit = { accountId: "eur-a", type: "income", amount: "20", date: "2026-01-31", categoryId: "salary", description: "Synthetic deposit", repeatCount: "2" };

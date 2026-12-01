@@ -3571,5 +3571,7 @@
   "Payments remaining: {0}": "Alınacak ödeme sayısı: {0}",
   "Choose income or expense.": "Gelir veya gider seçin.",
   "App lock": "Uygulama kilidi",
-  "Require Android authentication when opening Money OS.": "Money OS açıldığında Android kimlik doğrulaması ister."
+  "Require Android authentication when opening Money OS.": "Money OS açıldığında Android kimlik doğrulaması ister.",
+  "Search results": "Arama sonuçları",
+  "Totals for the transactions shown.": "Gösterilen işlemlerin toplamları."
 }

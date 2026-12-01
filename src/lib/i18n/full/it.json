@@ -3571,5 +3571,7 @@
   "Payments remaining: {0}": "Pagamenti ancora da ricevere: {0}",
   "Choose income or expense.": "Scegli entrata o spesa.",
   "App lock": "Blocco dell’app",
-  "Require Android authentication when opening Money OS.": "Richiede l’autenticazione di Android all’apertura di Money OS."
+  "Require Android authentication when opening Money OS.": "Richiede l’autenticazione di Android all’apertura di Money OS.",
+  "Search results": "Risultati della ricerca",
+  "Totals for the transactions shown.": "Totali dei movimenti mostrati."
 }

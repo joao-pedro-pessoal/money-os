@@ -3571,5 +3571,7 @@
   "Payments remaining: {0}": "পাওয়ার বাকি পরিশোধ: {0}",
   "Choose income or expense.": "আয় বা ব্যয় বেছে নিন।",
   "App lock": "অ্যাপ লক",
-  "Require Android authentication when opening Money OS.": "Money OS খোলার সময় Android যাচাইকরণের প্রয়োজন হয়।"
+  "Require Android authentication when opening Money OS.": "Money OS খোলার সময় Android যাচাইকরণের প্রয়োজন হয়।",
+  "Search results": "অনুসন্ধানের ফলাফল",
+  "Totals for the transactions shown.": "দেখানো লেনদেনগুলোর মোট।"
 }

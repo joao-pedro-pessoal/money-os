@@ -3,7 +3,7 @@ import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
 import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney } from "@/db/schema";
-import { eq, desc, sql, inArray, asc } from "drizzle-orm";
+import { and, eq, desc, sql, inArray, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { toBase } from "@/lib/fx";
 import { getRates } from "./fx";
@@ -53,27 +53,68 @@ export async function getQuickEntryOptions() {
 export async function listTransactions(limit = 100) {
   await requireServerSession();
   const [rows, rates, base] = await Promise.all([
-    db
-      .select({
-        id: transactions.id,
-        date: transactions.date,
-        amount: transactions.amount,
-        currency: transactions.currency,
-        type: transactions.type,
-        description: transactions.description,
-        merchant: transactions.merchant,
-        accountName: accounts.name,
-        categoryName: categories.name,
-      })
-      .from(transactions)
-      .leftJoin(accounts, eq(transactions.accountId, accounts.id))
-      .leftJoin(categories, eq(transactions.categoryId, categories.id))
-      .orderBy(desc(transactions.date))
-      .limit(limit),
+    transactionRows().orderBy(desc(transactions.date), desc(transactions.id)).limit(limit),
     getRates(),
     getBaseCurrency(),
   ]);
+  return convertTransactionRows(rows, rates, base);
+}
 
+const HISTORY_PAGE_SIZE = 200;
+
+export interface TransactionHistoryCursor {
+  /** Raw database timestamp keeps microseconds when paging through equal dates. */
+  date: string;
+  id: string;
+}
+
+export async function searchTransactionHistory(input: string, cursor?: TransactionHistoryCursor) {
+  await requireServerSession();
+  const needle = typeof input === "string" ? input.trim().slice(0, 200) : "";
+  if (cursor && (typeof cursor.id !== "string" || typeof cursor.date !== "string" || !Number.isFinite(Date.parse(cursor.date)))) {
+    throw new ManualEntryError("Choose a valid date.");
+  }
+  // strpos treats percentage signs, underscores and backslashes as literal
+  // characters, matching the existing text filter rather than SQL wildcards.
+  const text = sql`lower(coalesce(${transactions.description}, '') || ' ' || coalesce(${transactions.merchant}, ''))`;
+  const [rows, rates, base] = await Promise.all([
+    needle ? transactionRows().where(and(
+      sql`strpos(${text}, lower(${needle})) > 0`,
+      cursor ? sql`(${transactions.date}, ${transactions.id}) < (${cursor.date}::timestamptz, ${cursor.id})` : undefined
+    )).orderBy(desc(transactions.date), desc(transactions.id)).limit(HISTORY_PAGE_SIZE + 1) : [],
+    getRates(),
+    getBaseCurrency(),
+  ]);
+  const page = rows.slice(0, HISTORY_PAGE_SIZE);
+  const last = page.at(-1);
+  return {
+    ...convertTransactionRows(page, rates, base),
+    next: rows.length > HISTORY_PAGE_SIZE && last ? { date: last.cursorDate, id: last.id } : null,
+  };
+}
+
+function transactionRows() {
+  return db.select({
+    id: transactions.id,
+    date: transactions.date,
+    cursorDate: sql<string>`${transactions.date}::text`,
+    amount: transactions.amount,
+    currency: transactions.currency,
+    type: transactions.type,
+    description: transactions.description,
+    merchant: transactions.merchant,
+    accountName: accounts.name,
+    categoryName: categories.name,
+  }).from(transactions)
+    .leftJoin(accounts, eq(transactions.accountId, accounts.id))
+    .leftJoin(categories, eq(transactions.categoryId, categories.id));
+}
+
+function convertTransactionRows(
+  rows: Awaited<ReturnType<typeof transactionRows>>,
+  rates: Awaited<ReturnType<typeof getRates>>,
+  base: string,
+) {
   const converted: TransactionRow[] = [];
   const unconverted: { amount: number; currency: string }[] = [];
 

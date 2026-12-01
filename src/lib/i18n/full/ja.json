@@ -3571,5 +3571,7 @@
   "Payments remaining: {0}": "残りの入金回数：{0}",
   "Choose income or expense.": "収入または支出を選んでください。",
   "App lock": "アプリロック",
-  "Require Android authentication when opening Money OS.": "Money OS を開くと Android の認証を求めます。"
+  "Require Android authentication when opening Money OS.": "Money OS を開くと Android の認証を求めます。",
+  "Search results": "検索結果",
+  "Totals for the transactions shown.": "表示中の取引の合計。"
 }

@@ -7,7 +7,8 @@ import { useText } from "@/components/useText";
 import ResponsiveTable from "@/components/ResponsiveTable";
 
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { searchTransactionHistory } from "@/actions/transactions";
 import Link from "next/link";
 import {
   applyTransactionFilters,
@@ -43,10 +44,10 @@ import { dayKey } from "@/lib/ui/phoneSummary";
  * being replaced by the colour.
  */
 export default function TransactionList({
-  rows,
-  currency,
-  approximate,
-  unconverted,
+  rows: recentRows,
+  currency: recentCurrency,
+  approximate: recentApproximate,
+  unconverted: recentUnconverted,
   deleteAction,
   initialDirection,
 }: {
@@ -62,6 +63,13 @@ export default function TransactionList({
   const uiText = useText();
   const { language } = useLanguage();
   const [filters, setFilters] = useState<TransactionFilters>({ ...NO_TRANSACTION_FILTERS, direction: initialDirection ?? null });
+  const query = filters.search.trim().slice(0, 200);
+  const history = useTransactionHistory(query, recentRows);
+  const rows = query ? history.page?.rows ?? EMPTY_ROWS : recentRows;
+  const currency = history.page?.baseCurrency ?? recentCurrency;
+  const approximate = query ? history.page?.approximate ?? false : recentApproximate;
+  const unconverted = query ? history.page?.unconverted ?? [] : recentUnconverted;
+  const appliedFilters = useMemo(() => query ? { ...filters, search: "" } : filters, [query, filters]);
 
   const [openFilter, setOpenFilter] = useState<"period" | "accounts" | "categories" | "more" | null>(null);
   const [draft, setDraft] = useState(filters);
@@ -83,11 +91,11 @@ export default function TransactionList({
     { label: "Last month", from: localDay(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: localDay(new Date(now.getFullYear(), now.getMonth(), 0)) },
   ];
   const periodLabel = periods.find(period => period.from === filters.from && period.to === filters.to)?.label;
-  const draftCount = openFilter ? applyTransactionFilters(rows, draft).length : 0;
+  const draftCount = openFilter ? applyTransactionFilters(rows, query ? { ...draft, search: "" } : draft).length : 0;
 
-  const filtered = useMemo(() => applyTransactionFilters(rows, filters), [rows, filters]);
+  const filtered = useMemo(() => applyTransactionFilters(rows, appliedFilters), [rows, appliedFilters]);
   const totals = useMemo(() => transactionTotals(filtered), [filtered]);
-  const options = useMemo(() => transactionFilterOptions(rows), [rows]);
+  const options = useMemo(() => transactionFilterOptions(rows === recentRows ? rows : [...recentRows, ...rows]), [recentRows, rows]);
 
   /** The phone lists by day (F30), newest first, each day with what it came to. */
   const days = useMemo(() => {
@@ -130,7 +138,7 @@ export default function TransactionList({
       <div className="cash-flow-list card p-4">
         <div className="cash-flow-list-heading flex items-baseline justify-between gap-3 flex-wrap mb-3">
           <div>
-            <h2 className="text-sm font-medium"><span className="cash-flow-phone-only">{uiText("Recent activity")}</span><span className="cash-flow-desktop-only">{uiText("Transactions")}</span></h2>
+            <h2 className="text-sm font-medium"><span className="cash-flow-phone-only">{uiText(query ? "Search results" : "Recent activity")}</span><span className="cash-flow-desktop-only">{uiText("Transactions")}</span></h2>
             <p className="cash-flow-phone-only text-xs text-[var(--muted)] mt-1" role="status">{uiText("Showing ")}{filtered.length}{uiText(" of ")}{rows.length}{uiText(" loaded transactions")}</p>
           </div>
           {active && (
@@ -138,7 +146,8 @@ export default function TransactionList({
               onClick={() => setFilters(NO_TRANSACTION_FILTERS)}
               className="text-xs text-[var(--accent)]"
             >
-              <span className="cash-flow-phone-only">{uiText("Clear filters")}</span><span className="cash-flow-desktop-only">{uiText("Clear (")}{uiText(hidden === 1 ? "{count} row" : "{count} rows", { count: hidden })}{uiText(" hidden)")}</span>
+              <span className="cash-flow-phone-only">{uiText("Clear filters")}</span>
+              <span className="cash-flow-desktop-only">{query ? uiText("Clear filters") : <>{uiText("Clear (")}{uiText(hidden === 1 ? "{count} row" : "{count} rows", { count: hidden })}{uiText(" hidden)")}</>}</span>
             </button>
           )}
         </div>
@@ -177,7 +186,7 @@ export default function TransactionList({
         <p className="cash-flow-phone-only text-xs text-[var(--muted)] mb-3">{uiText("Totals for the transactions shown. Up to 200 recent transactions are loaded.")}</p>
 
         <div className="cash-flow-phone-only phone-movement-controls">
-          <input type="search" aria-label={uiText("Search transactions")} className="input" placeholder={uiText("Search description or merchant…")} value={filters.search} onChange={(event) => set("search", event.target.value)} />
+          <input type="search" aria-label={uiText("Search transactions")} className="input" placeholder={uiText("Search description or merchant…")} maxLength={200} value={filters.search} onChange={(event) => set("search", event.target.value)} />
           <div className="phone-movement-filters" onKeyDown={(event) => {
             if (event.key === "Escape" && openFilter) {
               event.stopPropagation();
@@ -300,7 +309,7 @@ export default function TransactionList({
             onChange={(e) => set("to", pick(e.target.value))}
           />
           </label>
-          <input aria-label={uiText("Search transactions")} className="cash-flow-desktop-only input input-narrow text-xs py-1" placeholder={uiText("Search")} value={filters.search} onChange={(e) => set("search", e.target.value)} />
+          <input aria-label={uiText("Search transactions")} className="cash-flow-desktop-only input input-narrow text-xs py-1" placeholder={uiText("Search")} maxLength={200} value={filters.search} onChange={(e) => set("search", e.target.value)} />
         </div>
         <div className="mb-3">
           <SavedFilters
@@ -339,7 +348,7 @@ export default function TransactionList({
           ))}
         </ul>
 
-        {rows.length >= 200 && <p className="cash-flow-phone-only text-xs text-[var(--muted)] mt-3">{uiText("Totals for the transactions shown. Up to 200 recent transactions are loaded.")}</p>}
+        {!query && rows.length >= 200 && <p className="cash-flow-phone-only text-xs text-[var(--muted)] mt-3">{uiText("Totals for the transactions shown. Up to 200 recent transactions are loaded.")}</p>}
 
         <dialog ref={detailsDialog} className="phone-movement-detail" aria-labelledby={detailsId}
           onClose={() => setSelectedRow(null)} onClick={event => {
@@ -430,9 +439,20 @@ export default function TransactionList({
           </ResponsiveTable></div>
         </div>
 
-        {filtered.length === 0 && (
+        {query && !history.page && !history.failed && <p role="status" className="text-sm text-[var(--muted)] py-3">{uiText("Searching…")}</p>}
+        {query && history.failed && (
+          <button type="button" className="btn min-h-11 mt-3" onClick={history.retry}>{uiText("Try again")}</button>
+        )}
+        {query && history.page?.next && !history.failed && (
+          <div className="flex flex-wrap gap-2 items-center mt-3">
+            <button type="button" className="btn min-h-11" disabled={history.pending}
+              onClick={history.more}>{uiText(history.pending ? "Loading…" : "Show more")}</button>
+            <span className="text-xs text-[var(--muted)]">{uiText("Totals for the transactions shown.")}</span>
+          </div>
+        )}
+        {filtered.length === 0 && (!query || (history.page && !history.page.next)) && (
           <div className="text-xs text-[var(--muted)] py-8 text-center" role="status">
-            {rows.length === 0
+            {!query && recentRows.length === 0 && recentUnconverted.length === 0
               ? uiText("No transactions yet. Add your first transaction above or import a statement.")
               : uiText("No matching transactions. Try another search or clear the filters.")}
             {active && <div className="cash-flow-phone-only mt-3"><button type="button" className="ph-quiet-button" onClick={() => setFilters(NO_TRANSACTION_FILTERS)}>{uiText("Clear filters")}</button></div>}
@@ -441,4 +461,62 @@ export default function TransactionList({
       </div>
     </div>
   );
+}
+
+const EMPTY_ROWS: TransactionRow[] = [];
+type HistoryPage = Awaited<ReturnType<typeof searchTransactionHistory>>;
+
+function useTransactionHistory(query: string, recent: TransactionRow[]) {
+  const [result, setResult] = useState<{ query: string; page: HistoryPage | null; failed: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [pending, startTransition] = useTransition();
+  const current = query && result?.query === query ? result : null;
+
+  useEffect(() => {
+    if (!query) return;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      try {
+        const page = await searchTransactionHistory(query);
+        if (!cancelled) setResult({ query, page, failed: false });
+      } catch {
+        if (!cancelled) setResult({ query, page: null, failed: true });
+      }
+    }, 250);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [query, recent, attempt]);
+
+  function more() {
+    if (!current?.page?.next || pending) return;
+    const first = current.page;
+    const cursor = current.page.next;
+    startTransition(async () => {
+      try {
+        const next = await searchTransactionHistory(query, cursor);
+        if (next.baseCurrency !== first.baseCurrency) {
+          const refreshed = await searchTransactionHistory(query);
+          setResult(saved => saved === current ? { query, failed: false, page: refreshed } : saved);
+          return;
+        }
+        setResult(saved => saved === current ? { query, failed: false, page: {
+          ...next, rows: Array.from(new Map([...first.rows, ...next.rows].map(row => [row.id, row])).values()),
+          unconverted: [...first.unconverted, ...next.unconverted],
+          approximate: first.approximate || next.approximate,
+        }} : saved);
+      } catch {
+        setResult(saved => saved === current ? { ...current, failed: true } : saved);
+      }
+    });
+  }
+
+  function retry() {
+    if (current?.page) {
+      more();
+    } else {
+      setResult(null);
+      setAttempt(value => value + 1);
+    }
+  }
+
+  return { page: current?.page, failed: current?.failed, pending, more, retry };
 }

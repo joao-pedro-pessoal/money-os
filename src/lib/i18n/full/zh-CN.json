@@ -3571,5 +3571,7 @@
   "Payments remaining: {0}": "剩余应收笔数：{0}",
   "Choose income or expense.": "请选择收入或支出。",
   "App lock": "应用锁",
-  "Require Android authentication when opening Money OS.": "打开 Money OS 时需要进行 Android 身份验证。"
+  "Require Android authentication when opening Money OS.": "打开 Money OS 时需要进行 Android 身份验证。",
+  "Search results": "搜索结果",
+  "Totals for the transactions shown.": "所显示交易的合计。"
 }

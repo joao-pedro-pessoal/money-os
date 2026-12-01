@@ -3571,5 +3571,7 @@
   "Payments remaining: {0}": "Payments remaining: {0}",
   "Choose income or expense.": "Choose income or expense.",
   "App lock": "App lock",
-  "Require Android authentication when opening Money OS.": "Require Android authentication when opening Money OS."
+  "Require Android authentication when opening Money OS.": "Require Android authentication when opening Money OS.",
+  "Search results": "Search results",
+  "Totals for the transactions shown.": "Totals for the transactions shown."
 }

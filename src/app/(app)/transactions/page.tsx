@@ -32,7 +32,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   ]);
 
   const today = localDay();
-  const empty = txData.rows.length === 0;
+  const empty = txData.rows.length === 0 && txData.unconverted.length === 0;
   const list = (
     <TransactionList
       key={direction ?? "all"}

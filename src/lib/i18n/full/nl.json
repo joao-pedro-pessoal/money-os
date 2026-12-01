@@ -3571,5 +3571,7 @@
   "Payments remaining: {0}": "Nog te ontvangen betalingen: {0}",
   "Choose income or expense.": "Kies inkomsten of uitgaven.",
   "App lock": "Appvergrendeling",
-  "Require Android authentication when opening Money OS.": "Vraagt Android-verificatie bij het openen van Money OS."
+  "Require Android authentication when opening Money OS.": "Vraagt Android-verificatie bij het openen van Money OS.",
+  "Search results": "Zoekresultaten",
+  "Totals for the transactions shown.": "Totalen van de weergegeven transacties."
 }
