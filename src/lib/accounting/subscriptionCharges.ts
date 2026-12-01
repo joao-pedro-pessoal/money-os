@@ -34,7 +34,13 @@ function startOfDay(date: Date): Date {
  * charge on the 31st is on 28 February and back on 31 March — the rule
  * `nextCharge` settled on.
  */
-export function chargeDays(anchor: Date, cadence: Cadence, from: Date, to: Date): string[] {
+export function chargeDays(
+  anchor: Date,
+  cadence: Cadence | "once",
+  from: Date,
+  to: Date,
+  { occurrences, endsOn }: ChargeScheduleEnd = {}
+): string[] {
   const first = startOfDay(from);
   const last = startOfDay(to);
   const anchorDay = anchor.getDate();
@@ -42,9 +48,12 @@ export function chargeDays(anchor: Date, cadence: Cadence, from: Date, to: Date)
   let current = startOfDay(anchor);
   let step = 0;
 
-  for (let guard = 0; current <= last && guard < 5000; guard++) {
+  const maxOccurrences = cadence === "once" ? 1 : occurrences ?? 5000;
+  for (; current <= last && step < maxOccurrences; ) {
+    if (endsOn && dayKey(current) > endsOn) break;
     if (current >= first) days.push(dayKey(current));
     step++;
+    if (step === maxOccurrences) break;
     if (cadence === "weekly") {
       current = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + 7 * step);
     } else {
@@ -67,12 +76,19 @@ function dayNumber(day: string): number {
   return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
 }
 
-export interface ChargeSubscription {
+interface ChargeScheduleEnd {
+  /** Total instalments from the anchor, including the first day. */
+  occurrences?: number | null;
+  /** Inclusive calendar day in YYYY-MM-DD format. */
+  endsOn?: string | null;
+}
+
+export interface ChargeSubscription extends ChargeScheduleEnd {
   id: string;
   name: string;
   amount: number;
   currency: string;
-  cadence: Cadence;
+  cadence: Cadence | "once";
   active: boolean;
   /** The anchor date. Without one there is no day to propose on. */
   nextChargeAt: Date | null;
@@ -87,9 +103,9 @@ export interface PendingCharge {
 /**
  * The charges waiting for an answer, oldest first.
  *
- * Only active subscriptions with a date; only days that have arrived; nothing
- * older than the lookback or than the subscription itself, so adding one with a
- * date years back does not open a backlog of charges nobody is asking about.
+ * Only active commitments with a date and only days that have arrived.
+ * Finite commitments keep unanswered instalments from their stated start.
+ * Open-ended subscriptions keep their existing lookback and creation cutoff.
  * `handled` holds "subscriptionId|dueOn" for every charge already answered.
  */
 export function pendingCharges(
@@ -109,14 +125,17 @@ export function pendingCharges(
   for (const s of subs) {
     if (!s.active || !s.nextChargeAt || Number.isNaN(s.nextChargeAt.getTime())) continue;
     const created = startOfDay(s.createdAt);
-    const from = created > windowStart ? created : windowStart;
-    const near = NEAR_DAYS[s.cadence];
-    for (const dueOn of chargeDays(s.nextChargeAt, s.cadence, from, today)) {
+    const finite = s.cadence === "once" || s.occurrences != null || s.endsOn != null;
+    const from = finite ? s.nextChargeAt : created > windowStart ? created : windowStart;
+    const answers = answered.get(s.id) ?? [];
+    if (s.cadence === "once" && answers.length > 0) continue;
+    const near = s.cadence === "once" ? 0 : NEAR_DAYS[s.cadence];
+    for (const dueOn of chargeDays(s.nextChargeAt, s.cadence, from, today, s)) {
       // An answer a few days away is this same charge under an older date: the
       // subscription's day was edited after it was answered. Proposing it again
       // would let it be recorded twice.
       const day = dayNumber(dueOn);
-      if (!(answered.get(s.id) ?? []).some((d) => Math.abs(d - day) < near)) {
+      if (!answers.some((d) => Math.abs(d - day) < near)) {
         out.push({ subscriptionId: s.id, dueOn });
       }
     }

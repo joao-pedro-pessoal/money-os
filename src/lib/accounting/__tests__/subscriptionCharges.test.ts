@@ -33,6 +33,27 @@ describe("chargeDays", () => {
     ]);
   });
 
+  it("counts instalments from the anchor, even before the visible window", () => {
+    const anchor = day(2026, 1, 31);
+    expect(chargeDays(anchor, "monthly", day(2026, 2, 1), day(2026, 6, 30), { occurrences: 3 })).toEqual([
+      "2026-02-28",
+      "2026-03-31",
+    ]);
+  });
+
+  it("includes the last day when the end date is itself a due date", () => {
+    expect(chargeDays(day(2026, 1, 31), "monthly", day(2026, 1, 1), day(2026, 6, 30), { endsOn: "2026-02-28" })).toEqual([
+      "2026-01-31",
+      "2026-02-28",
+    ]);
+  });
+
+  it("returns a one-off only when its scheduled day is in the window", () => {
+    const anchor = day(2026, 1, 31);
+    expect(chargeDays(anchor, "once", day(2026, 1, 1), day(2026, 6, 30))).toEqual(["2026-01-31"]);
+    expect(chargeDays(anchor, "once", day(2026, 2, 1), day(2026, 6, 30))).toEqual([]);
+  });
+
   it("includes only days inside the window", () => {
     expect(chargeDays(day(2025, 3, 10), "monthly", day(2026, 9, 1), day(2026, 9, 17))).toEqual(["2026-09-10"]);
     expect(chargeDays(day(2026, 10, 10), "monthly", day(2026, 9, 1), day(2026, 9, 17))).toEqual([]);
@@ -79,6 +100,20 @@ describe("pendingCharges", () => {
     expect(pendingCharges([{ ...netflix, active: false }], new Set(), today)).toEqual([]);
     expect(pendingCharges([{ ...netflix, nextChargeAt: null }], new Set(), today)).toEqual([]);
     expect(pendingCharges([{ ...netflix, createdAt: day(2026, 9, 10) }], new Set(), today)).toEqual([]);
+  });
+
+  it("keeps an unanswered one-off overdue and does not reopen it when rescheduled after payment", () => {
+    const oneOff: ChargeSubscription = { ...netflix, cadence: "once", nextChargeAt: day(2026, 3, 5) };
+    expect(pendingCharges([oneOff], new Set(), today)).toEqual([{ subscriptionId: "n", dueOn: "2026-03-05" }]);
+    expect(pendingCharges([oneOff], new Set(["n|2026-02-05"]), today)).toEqual([]);
+  });
+
+  it("keeps overdue instalments visible after the schedule has ended", () => {
+    const finite = { ...netflix, occurrences: 3 };
+    expect(pendingCharges([finite], new Set(["n|2026-02-05"]), today)).toEqual([
+      { subscriptionId: "n", dueOn: "2026-01-05" },
+      { subscriptionId: "n", dueOn: "2026-03-05" },
+    ]);
   });
 
   it("proposes a charge due today", () => {
