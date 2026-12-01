@@ -42,7 +42,7 @@ revisões da Google (até uma semana cada).
   - As duas têm o mesmo identificador, `com.joaonovais.moneyos.site`. **Para instalar
     a da loja, desinstala primeiro a que puseste por cabo** (as assinaturas são
     diferentes e o Android recusa trocar uma pela outra).
-  - Versão 0.8.0, código 10. Cada envio para a loja precisa de um código maior.
+  - Versão 0.10.1, código 14 (01/12/2026). Cada envio para a loja precisa de um código maior.
 - **Páginas públicas**, que a Google exige e que abrem sem sessão, em inglês e
   português:
   - Política de privacidade: `/privacy`
@@ -132,7 +132,7 @@ Money OS e usa esse também como contacto de programador na Google.
 3. **Faz uma cópia da pasta `C:\Users\joao2\MoneyOS-PlayStore`** para uma pen ou para
    a nuvem. Se a perderes, a Google consegue trocar a chave, mas demora dias.
 4. O script pede a palavra-passe e compila. No fim mostra o ficheiro, por exemplo
-   `C:\Users\joao2\MoneyOS-PlayStore\money-os-0.8.0-10.aab`.
+   `C:\Users\joao2\MoneyOS-PlayStore\money-os-0.10.1-14.aab`.
 
 ### 4. Criar a app na Play Console
 
@@ -152,7 +152,7 @@ Store: se já houver uma app com esse nome, a Google pode pedir outro.
 | App de notícias | Não |
 | ID de publicidade | Não usa |
 | Apps governamentais / saúde | Não |
-| Funcionalidades financeiras | Escolhe só as de **gestão de finanças pessoais** (registo de gastos, orçamentos, agregação de contas e acompanhamento de investimentos **sem** negociação). Não escolhas empréstimos, banca, pagamentos, negociação nem carteira de cripto |
+| Funcionalidades financeiras | Escolhe só as de **gestão de finanças pessoais** (registo de gastos e orçamentos). Esta edição não acompanha investimentos, por isso não marques essa. Não escolhas empréstimos, banca, pagamentos, negociação nem carteira de cripto |
 
 **Segurança dos dados** (Data safety):
 
@@ -179,76 +179,45 @@ uma conta normal no site publicado (por exemplo com um Gmail novo só para isto)
 com `REGISTRATION_MODE=invite` usa o código de convite — e dá à Google esse email e
 essa palavra-passe na secção "Acesso à app". Nunca uses a tua conta verdadeira.
 
-Os dados **inventados** estão em [`play-store/demo-account-backup.json`](play-store/demo-account-backup.json):
-5 contas (Banco Aurora, Corretora Delta…), 158 movimentos de sete meses, 3
-orçamentos, 5 subscrições, 6 investimentos com histórico, listas e nomes de
-tickers. Nada disto é de ninguém. Para os pôr na conta de demonstração:
-**Definições → Dados → Restaurar**, escolher o ficheiro e escrever `RESTORE`.
-O restauro foi ensaiado numa conta nova, com as migrações reais e a segurança
-por linhas.
+Os dados **inventados** estão em [`play-store/demo-account-backup.json`](play-store/demo-account-backup.json),
+refeito a 01/12/2026 para esta edição:
+- 5 contas, uma delas em dólares;
+- 196 movimentos de junho a 1/12/2026, com transferências;
+- 4 orçamentos, 4 objetivos e 6 subscrições;
+- 3 valores a receber e 2 dívidas.
 
-As datas são relativas ao dia em que o ficheiro foi gerado (18/10/2026). Se a
-revisão da Google for muito depois, pede-me um ficheiro novo, para "este mês"
-não aparecer vazio.
+Não tem investimentos nem emails, e os nomes estão em inglês. Nada disto é de
+ninguém. Há uma cópia com nomes em português no OneDrive (`money OS\Marketing e
+loja\Google Play\conta-demonstracao`), para demonstrações.
+
+Para os pôr na conta de demonstração: **Definições → Dados → Restaurar**, escolher o
+ficheiro e escrever `RESTORE`. O teste `play-demo-backup.test.ts` confirma que o
+restauro numa conta nova fica completo e não toca em nenhuma outra conta.
+
+As datas acabam no dia em que o ficheiro foi gerado (1/12/2026). Se a revisão da
+Google for muito depois, pede-me um ficheiro novo, para "este mês" não aparecer
+vazio.
 
 As capturas de ecrã da ficha da loja também têm de vir desta conta: as tuas contas
 verdadeiras ficariam públicas. Posso tirá-las eu no tamanho de telemóvel: tu entras
 na conta de demonstração no meu browser (eu não escrevo palavras-passe) e eu
 fotografo os ecrãs, incluindo os widgets e o registo rápido.
 
-### 7. Ficha da loja (textos prontos)
+### 7. Ficha da loja
 
-**Nome:** Money OS
-
-**Descrição breve** (máx. 80 caracteres)
-- PT: `Contas, gastos, orçamentos e investimentos num só lugar. Só lê, nunca mexe.`
-- EN: `Accounts, spending, budgets and investments in one place. Read-only.`
-
-**Descrição completa — PT**
-
-```
-A Money OS junta num só lugar o dinheiro que já tens: contas, dinheiro vivo, gastos, orçamentos, poupanças e investimentos.
-
-• Painel com o património, o mês em curso e o que ainda vai sair e entrar
-• Movimentos e categorias, com registo rápido a partir do ícone, de um widget ou da notificação
-• Orçamentos, subscrições e dinheiro previsto
-• Investimentos: posições, rentabilidade, dividendos e comparação com um índice
-• Relatórios de qualquer período, em PDF com gráficos e em CSV
-• Importação de extratos bancários
-• Widgets no ecrã principal: património, mês, investimentos e mais
-• Temas claros e escuros, e um modo privacidade que esconde os valores
-
-A Money OS só lê e organiza: não compra, não vende, não transfere nem levanta dinheiro, e não dá conselhos de investimento. Os teus registos ficam separados dos de toda a gente; podes descarregar uma cópia completa ou apagar a conta quando quiseres.
-
-Sem anúncios e sem rastreio. Código aberto (AGPL-3.0).
-
-Em testes: algumas páginas ainda estão só em inglês.
-```
-
-**Descrição completa — EN**
-
-```
-Money OS brings the money you already have into one place: accounts, cash, spending, budgets, savings and investments.
-
-• A dashboard with your net worth, this month, and what is still to come in and go out
-• Movements and categories, with quick entry from the icon, a widget or a notification
-• Budgets, subscriptions and expected money
-• Investments: positions, returns, dividends and a comparison with an index
-• Reports for any period, as a PDF with charts and as CSV
-• Bank statement import
-• Home-screen widgets: net worth, the month, investments and more
-• Light and dark themes, and a privacy mode that hides the amounts
-
-Money OS only reads and organises: it cannot buy, sell, transfer or withdraw money, and it gives no investment advice. Your records are kept apart from everyone else's; download a full copy or delete your account whenever you like.
-
-No ads and no tracking. Open source (AGPL-3.0).
-```
+**Textos:** usa os de [`play-store/money-v1/FICHA.md`](play-store/money-v1/FICHA.md),
+em português (Portugal) e inglês. São os desta edição, só com finanças pessoais.
+Os textos que estavam aqui falavam de investimentos, que esta edição não tem.
 
 **Imagens:**
 - Ícone 512×512: `public/icons/icon-512.png` (já existe).
 - Imagem de destaque 1024×500: `docs/play-store/feature-graphic-pt.png` (e
   `feature-graphic-en.png` para a ficha em inglês).
-- Pelo menos 2 capturas de ecrã do telemóvel, da conta de demonstração (passo 6).
+- Capturas do telemóvel (01/12/2026, design novo, dados inventados): as 8 de
+  [`play-store/money-v2/pt/`](play-store/money-v2/pt/) na ficha em português e as 8 de
+  [`play-store/money-v2/en/`](play-store/money-v2/en/) na tradução inglesa. Cada uma
+  mostra uma funcionalidade, com a parte importante ampliada. Carrega-as pela ordem
+  dos números.
 
 ### 8. Teste fechado (os 12 testadores, 14 dias)
 

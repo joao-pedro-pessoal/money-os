@@ -29,7 +29,7 @@ contas e do mês e notificações opcionais. Requer uma conta Money OS e ligaç�
 
 Esta primeira versão centra-se na organização das finanças pessoais. Os
 registos são introduzidos por ti ou importados de ficheiros; a app não faz
-pagamentos, transferências bancárias nem operações de investimento.
+pagamentos, transferências bancárias nem operações de investimento. Sem anúncios.
 
 ## English
 
@@ -55,18 +55,27 @@ connection are required to access and update your data.
 
 This first release focuses on organising personal finances. You enter records
 or import them from files; the app does not make payments, bank transfers or
-investment transactions.
+investment transactions. No ads.
 
 ## Capturas
 
-`phone-pt-dashboard.png`, `phone-pt-cash-flow.png` e `phone-pt-reports.png`
-mostram o dashboard, os movimentos e os relatórios. As variantes `desktop-en-*`
-servem para a apresentação do site. O backup completo mantém ativos antigos
-fictícios para demonstrar que a edição reduzida não os apaga; não são uma
-funcionalidade de investimentos anunciada nesta versão.
+**Usar as de [`../money-v2/`](../money-v2/)** (01/12/2026). São 8 em `pt/` e 8 em `en/`,
+1080×1920, já com o design novo do telemóvel. Cada uma mostra uma funcionalidade
+com a parte importante ampliada:
+1. património;
+2. quanto ainda podes gastar;
+3. objetivos;
+4. orçamentos;
+5. subscrições;
+6. transferências que não contam como gasto;
+7. relatório do mês;
+8. modo privado.
 
-Usar estas imagens para revisão; capturar a versão Android final depois da
-publicação do site antes de concluir a ficha da Play.
+Os dados são inventados e a data das fotografias é 27/11. Como foram refeitas,
+está em `Marketing e loja\Google Play\LEIAME-fase0.md` no OneDrive.
+
+As imagens `phone-pt-*` e `desktop-en-*` desta pasta são de 30/10, anteriores ao
+design novo. Já não servem para a ficha da Play.
 
 Imagem de destaque (1024×500, PNG sem transparência):
 `../feature-graphic-pt.png` e `../feature-graphic-en.png`, com «Contas ·
