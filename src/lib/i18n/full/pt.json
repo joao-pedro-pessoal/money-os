@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "O valor supera o que falta pagar.",
   "A payment has already been recorded.": "Já foi registado um pagamento.",
   "Cancel payment plan": "Cancelar plano de pagamento",
-  "Cancel this plan and keep the payments already recorded?": "Cancelar este plano e manter os pagamentos já registados?"
+  "Cancel this plan and keep the payments already recorded?": "Cancelar este plano e manter os pagamentos já registados?",
+  "Number of future payments": "Número de pagamentos futuros",
+  "Only this transaction is recorded now.": "Só este movimento é registado agora.",
+  "Payments remaining: {0}": "Pagamentos por receber: {0}",
+  "Choose income or expense.": "Escolhe receita ou despesa."
 }

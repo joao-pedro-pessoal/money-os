@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "المبلغ أكبر من المتبقي للدفع.",
   "A payment has already been recorded.": "سُجلت دفعة بالفعل.",
   "Cancel payment plan": "إلغاء خطة الدفع",
-  "Cancel this plan and keep the payments already recorded?": "هل تريد إلغاء هذه الخطة والإبقاء على الدفعات المسجّلة؟"
+  "Cancel this plan and keep the payments already recorded?": "هل تريد إلغاء هذه الخطة والإبقاء على الدفعات المسجّلة؟",
+  "Number of future payments": "عدد الدفعات المستقبلية",
+  "Only this transaction is recorded now.": "تُسجَّل هذه المعاملة فقط الآن.",
+  "Payments remaining: {0}": "عدد الدفعات المتبقية للاستلام: {0}",
+  "Choose income or expense.": "اختر إيرادًا أو مصروفًا."
 }

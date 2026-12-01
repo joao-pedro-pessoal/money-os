@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "অঙ্কটি বাকি টাকার চেয়ে বেশি।",
   "A payment has already been recorded.": "একটি পরিশোধ ইতিমধ্যেই নথিভুক্ত হয়েছে।",
   "Cancel payment plan": "পরিশোধের পরিকল্পনা বাতিল করুন",
-  "Cancel this plan and keep the payments already recorded?": "এই পরিকল্পনা বাতিল করে নথিভুক্ত পরিশোধগুলো রাখবেন?"
+  "Cancel this plan and keep the payments already recorded?": "এই পরিকল্পনা বাতিল করে নথিভুক্ত পরিশোধগুলো রাখবেন?",
+  "Number of future payments": "ভবিষ্যৎ পরিশোধের সংখ্যা",
+  "Only this transaction is recorded now.": "এখন শুধু এই লেনদেনটি নথিভুক্ত হবে।",
+  "Payments remaining: {0}": "পাওয়ার বাকি পরিশোধ: {0}",
+  "Choose income or expense.": "আয় বা ব্যয় বেছে নিন।"
 }

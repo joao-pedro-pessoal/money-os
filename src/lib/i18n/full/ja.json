@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "金額が未払い残高を超えています。",
   "A payment has already been recorded.": "支払いはすでに記録されています。",
   "Cancel payment plan": "支払い計画を取り消す",
-  "Cancel this plan and keep the payments already recorded?": "この計画を取り消し、記録済みの支払いを残しますか？"
+  "Cancel this plan and keep the payments already recorded?": "この計画を取り消し、記録済みの支払いを残しますか？",
+  "Number of future payments": "今後の支払い回数",
+  "Only this transaction is recorded now.": "今はこの取引だけを記録します。",
+  "Payments remaining: {0}": "残りの入金回数：{0}",
+  "Choose income or expense.": "収入または支出を選んでください。"
 }

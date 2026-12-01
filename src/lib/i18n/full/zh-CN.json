@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "金额超过剩余应付金额。",
   "A payment has already been recorded.": "已有一笔付款记录。",
   "Cancel payment plan": "取消付款计划",
-  "Cancel this plan and keep the payments already recorded?": "取消此计划并保留已记录的付款？"
+  "Cancel this plan and keep the payments already recorded?": "取消此计划并保留已记录的付款？",
+  "Number of future payments": "后续付款次数",
+  "Only this transaction is recorded now.": "现在仅记录此笔交易。",
+  "Payments remaining: {0}": "剩余应收笔数：{0}",
+  "Choose income or expense.": "请选择收入或支出。"
 }

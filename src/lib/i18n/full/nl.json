@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "Het bedrag is hoger dan het resterende saldo.",
   "A payment has already been recorded.": "Er is al een betaling geregistreerd.",
   "Cancel payment plan": "Betalingsschema annuleren",
-  "Cancel this plan and keep the payments already recorded?": "Dit schema annuleren en de geregistreerde betalingen behouden?"
+  "Cancel this plan and keep the payments already recorded?": "Dit schema annuleren en de geregistreerde betalingen behouden?",
+  "Number of future payments": "Aantal toekomstige betalingen",
+  "Only this transaction is recorded now.": "Alleen deze transactie wordt nu geregistreerd.",
+  "Payments remaining: {0}": "Nog te ontvangen betalingen: {0}",
+  "Choose income or expense.": "Kies inkomsten of uitgaven."
 }

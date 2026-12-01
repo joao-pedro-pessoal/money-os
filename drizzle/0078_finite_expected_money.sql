@@ -1,0 +1,1 @@
+ALTER TABLE "expected_money" ADD COLUMN "occurrences_remaining" integer;

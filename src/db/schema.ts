@@ -1149,6 +1149,8 @@ export const expectedMoney = pgTable("expected_money", {
    * still owed. Null means the schedule decides. See `nextArrival`.
    */
   nextAt: timestamp("next_at", { withTimezone: true }),
+  /** Null for existing open-ended plans, otherwise includes the current instalment. */
+  occurrencesRemaining: integer("occurrences_remaining"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

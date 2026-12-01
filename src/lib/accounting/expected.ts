@@ -53,6 +53,8 @@ export interface Expected {
   extra?: number;
   /** The arrival being tracked, when the schedule alone cannot say. */
   nextAt?: Date | null;
+  /** Finite plans always track their earliest unresolved instalment in nextAt. */
+  occurrencesRemaining?: number | null;
 }
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -90,7 +92,7 @@ function isHeld(e: Expected): boolean {
  * arrived, and is counted in nothing.
  */
 export function isPending(e: Expected): boolean {
-  return e.active && e.settledAt === null;
+  return e.active && e.settledAt === null && e.occurrencesRemaining !== 0;
 }
 
 /**
@@ -104,6 +106,7 @@ export function isPending(e: Expected): boolean {
 export function nextArrival(e: Expected, today: Date): Date | null {
   if (e.expectedAt === null) return null;
   if (e.arrival === "once") return e.expectedAt;
+  if (e.occurrencesRemaining != null) return e.nextAt ?? null;
   if (isHeld(e)) return e.nextAt!;
   const scheduled = nextCharge(e.expectedAt, e.arrival, today);
   // An arrival that closed this one early has already moved past the schedule;
@@ -120,6 +123,7 @@ export function nextArrival(e: Expected, today: Date): Date | null {
  */
 export function isOverdue(e: Expected, today: Date): boolean {
   if (e.expectedAt === null || !isPending(e)) return false;
+  if (e.occurrencesRemaining != null) return e.nextAt != null && e.nextAt < startOfDay(today);
   if (e.arrival !== "once") return isHeld(e) && e.nextAt! < startOfDay(today);
   return e.expectedAt.getTime() < today.getTime();
 }
@@ -180,7 +184,10 @@ export function arrivingWithin(
 export function allPendingAmounts(
   rows: readonly ExpectedRow[]
 ): { amount: number; currency: string }[] {
-  return rows.map((r) => ({ amount: r.remaining, currency: r.currency }));
+  return rows.map((r) => ({
+    amount: round2(r.remaining + Math.max(0, (r.occurrencesRemaining ?? 1) - 1) * r.amount),
+    currency: r.currency,
+  }));
 }
 
 const dayAfter = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
@@ -197,6 +204,7 @@ const LOOK_BACK_DAYS = { weekly: 8, monthly: 35, quarterly: 100, yearly: 400 } a
  */
 export function occurrenceFor(e: Expected, at: Date): Date | null {
   if (e.arrival === "once" || e.expectedAt === null) return null;
+  if (e.occurrencesRemaining != null) return e.nextAt ?? null;
   if (isHeld(e)) return e.nextAt!;
   const anchor = e.expectedAt, cadence = e.arrival;
   const after = nextCharge(anchor, cadence, at)!;
@@ -213,6 +221,7 @@ export interface ExpectedChange {
   extra: number;
   nextAt: Date | null;
   settledAt: Date | null;
+  occurrencesRemaining?: number;
   /** This arrival finished the current one. */
   closes: boolean;
 }
@@ -232,6 +241,14 @@ export function afterArrival(e: Expected, amount: number, at: Date, closeRest = 
   }
   const occurrence = occurrenceFor(e, at);
   if (!closes) return { received, extra: e.extra ?? 0, nextAt: occurrence, settledAt: null, closes };
+  if (e.occurrencesRemaining != null) {
+    const occurrencesRemaining = e.occurrencesRemaining - 1;
+    return {
+      received: 0, extra: 0, closes, occurrencesRemaining,
+      nextAt: occurrencesRemaining > 0 && occurrence ? nextCharge(e.expectedAt, e.arrival, dayAfter(occurrence)) : null,
+      settledAt: occurrencesRemaining === 0 ? at : null,
+    };
+  }
   return { received: 0, extra: 0, nextAt: occurrence ? nextCharge(e.expectedAt, e.arrival, dayAfter(occurrence)) : null, settledAt: null, closes };
 }
 

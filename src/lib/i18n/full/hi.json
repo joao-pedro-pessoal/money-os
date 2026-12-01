@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "राशि शेष देय रकम से अधिक है।",
   "A payment has already been recorded.": "एक भुगतान पहले ही दर्ज है।",
   "Cancel payment plan": "भुगतान योजना रद्द करें",
-  "Cancel this plan and keep the payments already recorded?": "यह योजना रद्द करें और पहले से दर्ज भुगतान बनाए रखें?"
+  "Cancel this plan and keep the payments already recorded?": "यह योजना रद्द करें और पहले से दर्ज भुगतान बनाए रखें?",
+  "Number of future payments": "आने वाले भुगतानों की संख्या",
+  "Only this transaction is recorded now.": "अभी केवल यह लेन-देन दर्ज होगा।",
+  "Payments remaining: {0}": "मिलने वाले बाकी भुगतान: {0}",
+  "Choose income or expense.": "आय या खर्च चुनें।"
 }

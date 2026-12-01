@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "Tutar kalan borcu aşıyor.",
   "A payment has already been recorded.": "Bir ödeme zaten kaydedildi.",
   "Cancel payment plan": "Ödeme planını iptal et",
-  "Cancel this plan and keep the payments already recorded?": "Bu plan iptal edilsin ve kaydedilmiş ödemeler korunsun mu?"
+  "Cancel this plan and keep the payments already recorded?": "Bu plan iptal edilsin ve kaydedilmiş ödemeler korunsun mu?",
+  "Number of future payments": "Gelecekteki ödeme sayısı",
+  "Only this transaction is recorded now.": "Şimdi yalnızca bu işlem kaydedilir.",
+  "Payments remaining: {0}": "Alınacak ödeme sayısı: {0}",
+  "Choose income or expense.": "Gelir veya gider seçin."
 }

@@ -1,5 +1,5 @@
 import { textForRequest } from "@/actions/pageLanguage";
-import { listTransactions, createTransaction, listCategories, deleteTransaction } from "@/actions/transactions";
+import { listTransactions, submitTransactionCreation, listCategories, deleteTransaction } from "@/actions/transactions";
 import { listAccountsWithState } from "@/actions/accounts";
 import TransferForm from "@/components/TransferForm";
 import TransactionList from "@/components/TransactionList";
@@ -15,6 +15,8 @@ import PhoneSpendingChart from "@/components/PhoneSpendingChart";
 import PhoneStart from "@/components/PhoneStart";
 import PhoneIcon from "@/components/PhoneIcon";
 import TryQuickEntry from "@/components/TryQuickEntry";
+import RetryableForm from "@/components/RetryableForm";
+import TransactionRepeatFields from "@/components/TransactionRepeatFields";
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<{ direction?: string }> }) {
   const uiText = await textForRequest();
@@ -74,7 +76,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="card p-4">
           <div className="text-sm font-medium mb-3">{uiText("Add income / expense")}</div>
-          <form action={createTransaction} className="space-y-3">
+          <RetryableForm action={submitTransactionCreation}>
             {/* Starts on the account you said you use most — physical cash,
                 usually, since that is the one no connector fills in. Picking it
                 from a list every time is friction on the one screen where
@@ -92,11 +94,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                 </option>
               ))}
             </select>
-            <select name="type" aria-label={uiText("Transaction type")} className="input">
-              <option value="expense">{uiText("Expense")}</option>
-              <option value="income">{uiText("Income")}</option>
-              <option value="investment_contribution">{uiText("Long-Term Investment Contribution")}</option>
-            </select>
+            <TransactionRepeatFields />
             <select name="categoryId" aria-label={uiText("Category")} className="input">
               <option value="">{uiText("No category")}</option>
               {categories.map((c) => (
@@ -118,7 +116,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             <button type="submit" className="btn w-full">
               <span className="cash-flow-phone-only">{uiText("Save transaction")}</span><span className="cash-flow-desktop-only">{uiText("Add")}</span>
             </button>
-          </form>
+          </RetryableForm>
         </div>
 
         <TransferForm accounts={accounts.filter(a => a.active)} today={today} />

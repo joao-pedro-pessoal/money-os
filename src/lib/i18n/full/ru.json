@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "Сумма превышает остаток к оплате.",
   "A payment has already been recorded.": "Платёж уже записан.",
   "Cancel payment plan": "Отменить график платежей",
-  "Cancel this plan and keep the payments already recorded?": "Отменить график и сохранить уже записанные платежи?"
+  "Cancel this plan and keep the payments already recorded?": "Отменить график и сохранить уже записанные платежи?",
+  "Number of future payments": "Количество будущих платежей",
+  "Only this transaction is recorded now.": "Сейчас записывается только эта операция.",
+  "Payments remaining: {0}": "Осталось получить платежей: {0}",
+  "Choose income or expense.": "Выберите доход или расход."
 }

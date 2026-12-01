@@ -22,6 +22,7 @@ export type ExpectedSheetRow = {
   remaining: number;
   currency: string;
   arrival: Arrival;
+  occurrencesRemaining?: number | null;
   anchorDate: string;
   anchorDay: number | null;
   anchorWeekday: number | null;
@@ -158,7 +159,11 @@ function EditFields({ row, accounts, categories }: { row: ExpectedSheetRow; acco
           <input name="amount" inputMode="decimal" className="input" aria-label={uiText("Amount")} defaultValue={input(row.amount)} required autoComplete="off" maxLength={15} />
           <input name="currency" className="input" aria-label={uiText("Currency")} defaultValue={row.currency} maxLength={3} readOnly={row.received > 0} />
         </div>
-        <ArrivalFields defaultArrival={row.arrival} defaultDate={row.anchorDate} defaultDay={row.anchorDay} defaultWeekday={row.anchorWeekday} />
+        {row.occurrencesRemaining != null ? (
+          <input type="hidden" name="arrival" value={row.arrival} />
+        ) : (
+          <ArrivalFields defaultArrival={row.arrival} defaultDate={row.anchorDate} defaultDay={row.anchorDay} defaultWeekday={row.anchorWeekday} />
+        )}
         {accounts.length > 0 && (
           <select name="accountId" className="input" aria-label={uiText("Landing in")} defaultValue={accounts.some(a => a.id === row.accountId) ? row.accountId! : ""}>
             <option value="">{uiText("Landing account — not decided")}</option>

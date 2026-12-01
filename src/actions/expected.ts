@@ -43,6 +43,7 @@ function shape(r: typeof expectedMoney.$inferSelect): Expected {
     received: Number(r.received),
     extra: Number(r.extra),
     nextAt: r.nextAt,
+    occurrencesRemaining: r.occurrencesRemaining,
   };
 }
 
@@ -248,12 +249,12 @@ export async function updateExpected(formData: FormData) {
     const received = Number(row.received);
     if (fields.currency !== row.currency && received > 0) throw new ManualEntryError("Part of this has already arrived in its currency. Undo that first.");
     if (fields.amount + Number(row.extra) <= received) throw new ManualEntryError("That is no more than what has already arrived. To close it, say the rest is not coming.");
-    const kept = keepsAnchor(row, fields.arrival, fields.anchor);
+    const kept = row.occurrencesRemaining !== null || keepsAnchor(row, fields.arrival, fields.anchor);
     await store.update(expectedMoney).set({
       name: fields.name,
       amount: fields.amount.toFixed(2),
       currency: fields.currency,
-      arrival: fields.arrival,
+      arrival: row.occurrencesRemaining !== null ? row.arrival : fields.arrival,
       expectedAt: kept ? row.expectedAt : anchorFrom(fields.arrival, fields.anchor, new Date()),
       nextAt: kept ? row.nextAt : null,
       accountId: fields.accountId,
@@ -346,13 +347,14 @@ export async function recordExpectedArrival(formData: FormData) {
       arrivedAt: at,
       accountId,
       transactionId,
-      closed: change.closes ? JSON.stringify({ received: row.received, extra: row.extra, nextAt: row.nextAt?.toISOString() ?? null }) : null,
+      closed: change.closes ? JSON.stringify({ received: row.received, extra: row.extra, nextAt: row.nextAt?.toISOString() ?? null, occurrencesRemaining: row.occurrencesRemaining }) : null,
     });
     await store.update(expectedMoney).set({
       received: change.received.toFixed(2),
       extra: change.extra.toFixed(2),
       nextAt: change.nextAt,
       settledAt: change.settledAt,
+      occurrencesRemaining: change.occurrencesRemaining,
       updatedAt: new Date(),
     }).where(eq(expectedMoney.id, id));
   });
@@ -388,9 +390,9 @@ export async function undoExpectedArrival(formData: FormData) {
         await store.update(accounts).set({ balance: sql`${accounts.balance} - ${income.amount}`, updatedAt: new Date() }).where(eq(accounts.id, income.accountId));
       }
     }
-    const before = arrival.closed ? (JSON.parse(arrival.closed) as { received: string; extra: string; nextAt: string | null }) : null;
+    const before = arrival.closed ? (JSON.parse(arrival.closed) as { received: string; extra: string; nextAt: string | null; occurrencesRemaining?: number | null }) : null;
     await store.update(expectedMoney).set(before
-      ? { received: before.received, extra: before.extra, nextAt: before.nextAt ? new Date(before.nextAt) : null, settledAt: null, updatedAt: new Date() }
+      ? { received: before.received, extra: before.extra, nextAt: before.nextAt ? new Date(before.nextAt) : null, occurrencesRemaining: before.occurrencesRemaining, settledAt: null, updatedAt: new Date() }
       : { received: (Number(row.received) - Number(arrival.amount)).toFixed(2), updatedAt: new Date() }
     ).where(eq(expectedMoney.id, arrival.expectedId));
     await store.delete(expectedArrivals).where(eq(expectedArrivals.id, id));

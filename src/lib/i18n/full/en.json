@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "The amount exceeds what is still due.",
   "A payment has already been recorded.": "A payment has already been recorded.",
   "Cancel payment plan": "Cancel payment plan",
-  "Cancel this plan and keep the payments already recorded?": "Cancel this plan and keep the payments already recorded?"
+  "Cancel this plan and keep the payments already recorded?": "Cancel this plan and keep the payments already recorded?",
+  "Number of future payments": "Number of future payments",
+  "Only this transaction is recorded now.": "Only this transaction is recorded now.",
+  "Payments remaining: {0}": "Payments remaining: {0}",
+  "Choose income or expense.": "Choose income or expense."
 }

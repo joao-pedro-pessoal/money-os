@@ -3565,5 +3565,9 @@
   "The amount exceeds what is still due.": "Der Betrag übersteigt den noch offenen Betrag.",
   "A payment has already been recorded.": "Eine Zahlung wurde bereits erfasst.",
   "Cancel payment plan": "Zahlungsplan beenden",
-  "Cancel this plan and keep the payments already recorded?": "Diesen Plan beenden und die bereits erfassten Zahlungen behalten?"
+  "Cancel this plan and keep the payments already recorded?": "Diesen Plan beenden und die bereits erfassten Zahlungen behalten?",
+  "Number of future payments": "Anzahl künftiger Zahlungen",
+  "Only this transaction is recorded now.": "Jetzt wird nur diese Buchung erfasst.",
+  "Payments remaining: {0}": "Noch zu erhaltende Zahlungen: {0}",
+  "Choose income or expense.": "Wähle Einnahme oder Ausgabe."
 }

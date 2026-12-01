@@ -2,7 +2,7 @@
 import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
-import { transactions, transfers, accounts, categories, interestPayments, auditLog } from "@/db/schema";
+import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney } from "@/db/schema";
 import { eq, desc, sql, inArray, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { toBase } from "@/lib/fx";
@@ -10,7 +10,11 @@ import { getRates } from "./fx";
 import { getBaseCurrency } from "./settings";
 import type { TransactionRow } from "@/lib/money/transactionFilter";
 import { hasSession } from "./session";
-import { manualAmount, manualDate, isQuickEntryId } from "@/lib/money/manualEntry";
+import { manualAmount, manualDate, isQuickEntryId, ManualEntryError } from "@/lib/money/manualEntry";
+import { nextCharge } from "@/lib/accounting/subscriptions";
+import { localDay } from "@/lib/calendar/localDay";
+import { claimManualRequest, manualEntryResult, manualRequestId } from "./manualRequest";
+import { textForRequest } from "./pageLanguage";
 import { getDefaultAccountId } from "./settings";
 import { assertCashbackLink, purchaseSavings } from "@/lib/money/savings";
 import { inSavedOrder } from "./orderStore";
@@ -108,7 +112,20 @@ export async function createTransaction(formData: FormData) {
   await saveManualTransaction(formData);
 }
 
-async function saveManualTransaction(formData: FormData, requestId?: string) {
+export async function submitTransactionCreation(formData: FormData) {
+  return manualEntryResult(async () => {
+    const id = await manualRequestId(formData);
+    const input = String(formData.get("repeatCount") ?? "").trim();
+    const repeats = input === "" ? 0 : Number(input);
+    // The expense plan includes the movement being recorded in its stored count.
+    if (input && (!/^\d+$/.test(input) || repeats < 1 || repeats >= 2147483647)) {
+      throw new ManualEntryError("Enter a valid number of payments.");
+    }
+    await saveManualTransaction(formData, id, repeats);
+  });
+}
+
+async function saveManualTransaction(formData: FormData, requestId?: string, repeatCount?: number) {
   const accountId = String(formData.get("accountId"));
   const type = String(formData.get("type")) as "income" | "expense" | "investment_contribution";
   if (!["income", "expense", "investment_contribution"].includes(type)) throw new Error("Invalid transaction type.");
@@ -117,6 +134,10 @@ async function saveManualTransaction(formData: FormData, requestId?: string) {
   const categoryId = formData.get("categoryId") ? String(formData.get("categoryId")) : null;
   const description = String(formData.get("description") ?? "");
   const merchant = String(formData.get("merchant") ?? "");
+  const repeating = (repeatCount ?? 0) > 0;
+  if (repeating && type === "investment_contribution") throw new ManualEntryError("Choose income or expense.");
+  if (repeating && date.toISOString().slice(0, 10) > localDay()) throw new ManualEntryError("Choose today or an earlier date.");
+  const name = repeating ? description.trim() || merchant.trim() || (await textForRequest())(type === "income" ? "Income" : "Expense") : "";
   const savings = purchaseSavings(type, String(amount), {
     discount: String(formData.get("discountAmount") ?? ""),
     originalPrice: String(formData.get("originalPrice") ?? ""),
@@ -140,51 +161,79 @@ async function saveManualTransaction(formData: FormData, requestId?: string) {
    * that is the only currency the form could have meant.
    */
   const saved = await db.transaction(async (store) => {
-  const [purchase] = cashbackForId ? await store.select().from(transactions).where(eq(transactions.id, cashbackForId)).for("update") : [];
-  if (cashbackForId && !purchase) throw new Error("Purchase not found.");
-  const [account] = await store.select().from(accounts).where(eq(accounts.id, accountId)).for("update");
-  if (!account?.active) throw new Error("Choose an active account.");
-  if (purchase) assertCashbackLink({ id: requestId ?? '', type, amount: String(signedAmount), currency: account.currency, date: date.toISOString(), accountId, ...savings }, { ...purchase, date: purchase.date.toISOString() });
-  if (categoryId) {
-    const [category] = await store.select().from(categories).where(eq(categories.id, categoryId));
-    if (!category || (type !== "investment_contribution" && category.kind !== type)) throw new Error("Choose a category for this transaction type.");
-  }
-
-  const [inserted] = await store.insert(transactions).values({
-    ...(requestId ? { id: requestId } : {}),
-    accountId,
-    type,
-    amount: String(signedAmount),
-    currency: account.currency,
-    date,
-    categoryId,
-    description,
-    merchant,
-    source: "manual",
-    ...savings,
-    cashbackForId,
-  }).onConflictDoNothing({ target: transactions.id }).returning();
-
-  if (!inserted) {
-    const [previous] = await store.select().from(transactions).where(eq(transactions.id, requestId!));
-    if (!previous || previous.accountId !== accountId || Number(previous.amount) !== signedAmount || previous.type !== type || previous.date.getTime() !== date.getTime() || previous.categoryId !== categoryId || previous.description !== description || Number(previous.discountAmount) !== Number(savings.discountAmount) || Number(previous.cashbackExpected) !== Number(savings.cashbackExpected) || previous.cashbackForId !== cashbackForId) {
-      throw new Error("This request was already saved with different details. Check Cash Flow before adding another.");
+    if (repeatCount !== undefined && requestId) {
+      const details = JSON.stringify({ accountId, type, signedAmount, date, categoryId, description, merchant, savings, cashbackForId, repeatCount });
+      if (!(await claimManualRequest(store, requestId, "transaction:create", requestId, details))) {
+        const [previous] = await store.select({ id: transactions.id, currency: transactions.currency })
+          .from(transactions).where(eq(transactions.id, requestId));
+        if (!previous) throw new ManualEntryError("This entry has already been deleted.");
+        return previous;
+      }
     }
-    return { id: previous.id, currency: previous.currency };
-  }
+    const [purchase] = cashbackForId ? await store.select().from(transactions).where(eq(transactions.id, cashbackForId)).for("update") : [];
+    if (cashbackForId && !purchase) throw new Error("Purchase not found.");
+    const [account] = await store.select().from(accounts).where(eq(accounts.id, accountId)).for("update");
+    if (!account?.active) throw new ManualEntryError("Choose an active account.");
+    if (purchase) assertCashbackLink({ id: requestId ?? '', type, amount: String(signedAmount), currency: account.currency, date: date.toISOString(), accountId, ...savings }, { ...purchase, date: purchase.date.toISOString() });
+    if (categoryId) {
+      const [category] = await store.select().from(categories).where(eq(categories.id, categoryId));
+      if (!category || (type !== "investment_contribution" && category.kind !== type)) throw new ManualEntryError("Choose a category for this transaction type.");
+    }
 
-  await store
-    .update(accounts)
-    .set({ balance: sql`${accounts.balance} + ${signedAmount}`, updatedAt: new Date() })
-    .where(eq(accounts.id, accountId));
-  return { id: inserted.id, currency: account.currency };
+    const [inserted] = await store.insert(transactions).values({
+      ...(requestId ? { id: requestId } : {}),
+      accountId,
+      type,
+      amount: String(signedAmount),
+      currency: account.currency,
+      date,
+      categoryId,
+      description,
+      merchant,
+      source: "manual",
+      isRecurring: repeating,
+      ...savings,
+      cashbackForId,
+    }).onConflictDoNothing({ target: transactions.id }).returning();
+
+    if (!inserted) {
+      const [previous] = await store.select().from(transactions).where(eq(transactions.id, requestId!));
+      if (!previous || previous.accountId !== accountId || Number(previous.amount) !== signedAmount || previous.type !== type || previous.date.getTime() !== date.getTime() || previous.categoryId !== categoryId || previous.description !== description || Number(previous.discountAmount) !== Number(savings.discountAmount) || Number(previous.cashbackExpected) !== Number(savings.cashbackExpected) || previous.cashbackForId !== cashbackForId) {
+        throw new Error("This request was already saved with different details. Check Cash Flow before adding another.");
+      }
+      return { id: previous.id, currency: previous.currency };
+    }
+
+    await store
+      .update(accounts)
+      .set({ balance: sql`${accounts.balance} + ${signedAmount}`, updatedAt: new Date() })
+      .where(eq(accounts.id, accountId));
+    if (repeatCount && type === "expense") {
+      const [bill] = await store.insert(subscriptions).values({
+        name, amount: amount.toFixed(2), currency: account.currency, accountId, categoryId,
+        cadence: "monthly", nextChargeAt: date, occurrences: repeatCount + 1, isBill: true,
+      }).returning({ id: subscriptions.id });
+      const [charge] = await store.insert(subscriptionCharges).values({
+        subscriptionId: bill.id, dueOn: date.toISOString().slice(0, 10), status: "bill", billAmount: amount.toFixed(2),
+      }).returning({ id: subscriptionCharges.id });
+      await store.insert(billPayments).values({ chargeId: charge.id, transactionId: inserted.id });
+    }
+    if (repeatCount && type === "income") {
+      const tomorrow = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+      // Keep the original day as the anchor even when the first forecast clamps to February.
+      await store.insert(expectedMoney).values({
+        name, amount: amount.toFixed(2), currency: account.currency, accountId, categoryId,
+        arrival: "monthly", expectedAt: date, nextAt: nextCharge(date, "monthly", tomorrow),
+        occurrencesRemaining: repeatCount,
+      });
+    }
+    return { id: inserted.id, currency: account.currency };
   });
 
-  revalidatePath("/transactions");
-  revalidatePath("/savings");
-  revalidatePath("/accounts");
-  revalidatePath(`/accounts/${accountId}`);
-  revalidatePath("/");
+  revalidateMoneyRecords([
+    "/transactions", "/savings", "/accounts", `/accounts/${accountId}`, "/",
+    ...(repeating ? [type === "income" ? "/expected" : "/subscriptions"] : []),
+  ]);
   return saved;
 }
 

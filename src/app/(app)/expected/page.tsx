@@ -148,6 +148,7 @@ export default async function ExpectedPage({
                     </td>
                     <td className="text-[var(--muted)]" data-label={uiText("How often")}>
                       {uiText(ARRIVALS.find((a) => a.value === r.arrival)?.label ?? r.arrival)}
+                      {r.occurrencesRemaining != null && <> · {uiText("Payments remaining: {0}", { "0": r.occurrencesRemaining })}</>}
                     </td>
                     <td className={r.overdue ? "text-[var(--red)]" : undefined} data-label={uiText("When")}>
                       {/* No date is a real answer for a debt with no agreed
@@ -191,6 +192,7 @@ export default async function ExpectedPage({
                             remaining: r.remaining,
                             currency: r.currency,
                             arrival: r.arrival,
+                            occurrencesRemaining: r.occurrencesRemaining,
                             anchorDate: r.expectedAt ? localDay(r.expectedAt) : "",
                             anchorDay: r.expectedAt?.getDate() ?? null,
                             anchorWeekday: r.expectedAt?.getDay() ?? null,

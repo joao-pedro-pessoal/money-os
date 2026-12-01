@@ -14,14 +14,14 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/actions/session", () => ({ hasSession: async () => isolated.signedIn }));
 vi.mock("@/actions/fx", () => ({ getRates: async () => ({ EUR: 1, USD: 1.25 }) }));
 vi.mock("@/actions/settings", () => ({ getBaseCurrency: async () => isolated.base, getDefaultAccountId: async () => null }));
-import { createTransaction, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
+import { createTransaction, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
 import { createBucket, submitBucketCreation, submitAllocationAddition, submitBucketEdit, submitExactAllocation, updateBucket, deleteBucket, addToAllocation, setAllocation, listBucketsWithTotals } from "../buckets";
 import { createBudget, submitBudgetCreation, submitBudgetLimit, updateBudget, deleteBudget, listBudgets, getUnbudgetedSpending, getBudgetsLeft, getKeptForBudgets, toggleBudgetCategory } from "../budgets";
 import { createSubscription, submitSubscriptionCreation, submitSubscriptionEdit, updateSubscription, toggleSubscription, deleteSubscription } from "../subscriptions";
 import { createHolding, updateHolding, submitHoldingEdit, submitHoldingOperation, updateHoldingPrice, reinforceHolding, sellHolding, addRewards } from "../investments";
 import { setHoldingAllocation } from "../purpose";
 import { createLiability, updateLiability } from "../liabilities";
-import { createExpected } from "../expected";
+import { createExpected, listExpected, recordExpectedArrival, undoExpectedArrival } from "../expected";
 import { MANUAL_EDIT_RETRY_MESSAGE } from "@/lib/money/manualRequest";
 import { planDistribution, applyDistribution } from "../distribute";
 import { answerSubscriptionCharge, recordSubscriptionCharge } from "../subscriptionCharges";
@@ -85,10 +85,69 @@ afterEach(async () => {
     DROP TRIGGER IF EXISTS fail_money_insert ON transactions;
     DROP TRIGGER IF EXISTS fail_money_insert ON holdings;
     DROP TRIGGER IF EXISTS fail_money_allocation ON bucket_allocations;
+    DROP TRIGGER IF EXISTS fail_expected_plan ON expected_money;
     DROP FUNCTION IF EXISTS synthetic_money_failure();
     SET ROLE money_flows_test;`);
 });
 afterAll(async () => { await engine?.close(); vi.unstubAllEnvs(); });
+
+describe("repeat a movement against isolated PostgreSQL", () => {
+  const deposit = { accountId: "eur-a", type: "income", amount: "20", date: "2026-01-31", categoryId: "salary", description: "Synthetic deposit", repeatCount: "2" };
+
+  it("records the current expense once and carries the original day into future bills", async () => {
+    const data = form({ ...deposit, type: "expense", categoryId: "food" });
+    expect(await Promise.all([submitTransactionCreation(data), submitTransactionCreation(data)])).toEqual([{ saved: true }, { saved: true }]);
+    expect(await txs()).toHaveLength(1);
+    expect(await balance("eur-a")).toBe(980);
+    const bills = await listBillOccurrences();
+    expect(bills.map(({ dueOn, status, remaining }) => [dueOn, status, remaining])).toEqual([
+      ["2026-01-31", "paid", 0], ["2026-02-28", "pending", 20], ["2026-03-31", "pending", 20],
+    ]);
+    data.set("repeatCount", "3");
+    expect(await submitTransactionCreation(data)).toHaveProperty("error");
+    expect(await txs()).toHaveLength(1);
+    expect((await isolated.db.select().from(schema.subscriptions))).toHaveLength(1);
+  });
+
+  it("plans only future income, advances when fully received and restores the final instalment on undo", async () => {
+    expect(await submitTransactionCreation(form(deposit))).toEqual({ saved: true });
+    expect(await txs()).toHaveLength(1);
+    expect(await balance("eur-a")).toBe(1020);
+    const initial = await listExpected();
+    expect(initial.total).toBe(40);
+    expect(initial.rows[0]).toMatchObject({ occurrencesRemaining: 2 });
+    expect(initial.rows[0].next?.toISOString().slice(0, 10)).toBe("2026-02-28");
+    const id = initial.rows[0].id;
+    const arrived = (amount: string, date: string) => form({ id, amount, date, accountId: "eur-a" });
+    await recordExpectedArrival(arrived("5", "2026-02-28"));
+    expect((await listExpected()).rows[0]).toMatchObject({ occurrencesRemaining: 2, remaining: 15 });
+    await recordExpectedArrival(arrived("15", "2026-02-28"));
+    const next = await listExpected();
+    expect(next.total).toBe(20);
+    expect(next.rows[0]).toMatchObject({ occurrencesRemaining: 1, remaining: 20 });
+    expect(next.rows[0].next?.toISOString().slice(0, 10)).toBe("2026-03-31");
+    const final = arrived("20", "2026-03-31");
+    await recordExpectedArrival(final);
+    expect((await listExpected()).rows).toEqual([]);
+    expect(await balance("eur-a")).toBe(1060);
+    await undoExpectedArrival(form({ id: String(final.get("requestId")) + "-arrival" }));
+    expect((await listExpected()).rows[0]).toMatchObject({ occurrencesRemaining: 1, remaining: 20 });
+    expect(await balance("eur-a")).toBe(1040);
+  });
+
+  it("rolls back both the movement and receipt if the plan write fails", async () => {
+    const data = form(deposit);
+    await engine.exec(`RESET ROLE; CREATE FUNCTION synthetic_money_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic failure'; END $$;
+      CREATE TRIGGER fail_expected_plan BEFORE INSERT ON expected_money FOR EACH ROW EXECUTE FUNCTION synthetic_money_failure(); SET ROLE money_flows_test;`);
+    expect(await submitTransactionCreation(data)).toHaveProperty("error");
+    expect(await txs()).toEqual([]);
+    expect(await balance("eur-a")).toBe(1000);
+    await engine.exec("RESET ROLE; DROP TRIGGER fail_expected_plan ON expected_money; SET ROLE money_flows_test");
+    expect(await submitTransactionCreation(data)).toEqual({ saved: true });
+    expect(await txs()).toHaveLength(1);
+    expect(await balance("eur-a")).toBe(1020);
+  });
+});
 
 describe("bills against isolated PostgreSQL", () => {
   it("plans a bill without moving money, then records two partial payments once each", async () => {
