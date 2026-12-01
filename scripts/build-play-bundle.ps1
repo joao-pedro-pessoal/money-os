@@ -27,8 +27,8 @@ try {
     $localProperties = Join-Path $shell 'local.properties'
     if (-not (Test-Path -LiteralPath $localProperties)) {
         if (-not (Test-Path -LiteralPath $sdk)) { throw "Nao encontrei o Android SDK em $sdk." }
-        # Forward slashes: with unescaped backslashes Gradle cannot read the path.
-        Set-Content -LiteralPath $localProperties -Value ('sdk.dir=' + ($sdk -replace '\\', '/')) -Encoding ASCII
+        # Use forward slashes and escape the drive separator for Java properties.
+        Set-Content -LiteralPath $localProperties -Value ('sdk.dir=' + ($sdk -replace '\\', '/' -replace ':', '\:')) -Encoding ASCII
     }
 
     if (-not (Test-Path -LiteralPath $key)) {
@@ -79,6 +79,16 @@ try {
     $versionName = [regex]::Match($gradle, "versionName = '([^']+)'").Groups[1].Value
     $versionCode = [regex]::Match($gradle, 'versionCode = (\d+)').Groups[1].Value
     $built = Join-Path $shell 'app\build\outputs\bundle\storeRelease\app-store-release.aab'
+    $jarsigner = Join-Path $jdk.FullName 'bin\jarsigner.exe'
+    # Strict verification checks entry integrity and the upload certificate.
+    # An unsigned archive can still exit zero, so require its success message.
+    $verification = & $jarsigner '-J-Duser.language=en' '-J-Duser.country=US' `
+        -verify -strict -keystore $key -storetype PKCS12 -storepass:env MONEYOS_UPLOAD_PASSWORD $built upload
+    if ($LASTEXITCODE -ne 0 -or $verification -notcontains 'jar verified.') {
+        $verification | Select-Object -First 12 | ForEach-Object { Write-Host $_ }
+        throw 'O AAB nao tem uma assinatura valida para esta chave de envio. Nada foi copiado.'
+    }
+
     $target = Join-Path $keyDir ("money-os-$versionName-$versionCode.aab")
     Copy-Item -LiteralPath $built -Destination $target -Force
 
@@ -87,6 +97,7 @@ try {
     Write-Host ''
     Write-Host "Ficheiro para enviar a Play Store:"
     Write-Host "  $target"
+    Write-Host ("SHA-256: " + (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash)
     Write-Host ''
     Write-Host "Versao $versionName (codigo $versionCode). Na Play Console: Testes > Teste fechado >"
     Write-Host 'Criar nova versao > carrega este ficheiro. Os passos todos estao em docs\PLAY_STORE.md.'

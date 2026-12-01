@@ -131,7 +131,8 @@ Money OS e usa esse também como contacto de programador na Google.
    palavras-passe.
 3. **Faz uma cópia da pasta `C:\Users\joao2\MoneyOS-PlayStore`** para uma pen ou para
    a nuvem. Se a perderes, a Google consegue trocar a chave, mas demora dias.
-4. O script pede a palavra-passe e compila. No fim mostra o ficheiro, por exemplo
+4. O script pede a palavra-passe, compila e verifica o AAB contra a tua chave de
+   envio. No fim mostra o SHA-256 e o caminho do ficheiro, por exemplo
    `C:\Users\joao2\MoneyOS-PlayStore\money-os-0.10.2-15.aab`.
 
 ### 4. Criar a app na Play Console
