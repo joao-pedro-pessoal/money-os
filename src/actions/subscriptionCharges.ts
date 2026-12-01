@@ -2,7 +2,7 @@
 import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
-import { accounts, auditLog, categories, subscriptionCharges, subscriptions, transactions } from "@/db/schema";
+import { accounts, auditLog, billPayments, categories, subscriptionCharges, subscriptions, transactions } from "@/db/schema";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { hasSession } from "./session";
@@ -53,17 +53,19 @@ export async function getDueSubscriptionCharges(): Promise<{ charges: DueCharge[
   const today = new Date();
   const since = new Date(today.getFullYear(), today.getMonth(), today.getDate() - LOOKBACK_DAYS - MATCH_DAYS);
 
-  const [subRows, handledRows, accountRows, categoryRows, ledgerRows, defaultAccountId] = await Promise.all([
-    db.select().from(subscriptions).where(eq(subscriptions.active, true)),
+  const [subRows, handledRows, accountRows, categoryRows, ledgerRows, defaultAccountId, billLinks] = await Promise.all([
+    db.select().from(subscriptions).where(and(eq(subscriptions.active, true), eq(subscriptions.isBill, false))),
     db.select().from(subscriptionCharges),
     db.select({ id: accounts.id, name: accounts.name, currency: accounts.currency }).from(accounts).where(eq(accounts.active, true)),
     db.select({ id: categories.id, name: categories.name }).from(categories),
     db.select().from(transactions).where(and(eq(transactions.type, "expense"), gte(transactions.date, since))),
     getDefaultAccountId(),
+    db.select({ transactionId: billPayments.transactionId }).from(billPayments),
   ]);
 
   const handled = new Set(handledRows.map((c) => `${c.subscriptionId}|${c.dueOn}`));
   const claimed = new Set(handledRows.map((c) => c.transactionId).filter((id): id is string => id !== null));
+  for (const link of billLinks) claimed.add(link.transactionId);
   const byId = new Map(subRows.map((s) => [s.id, s]));
   const accountById = new Map(accountRows.map((a) => [a.id, a]));
   const categoryName = new Map(categoryRows.map((c) => [c.id, c.name]));
@@ -158,7 +160,7 @@ export async function recordSubscriptionCharge(formData: FormData): Promise<Resu
 
   try {
     await db.transaction(async (store) => {
-      const [sub] = await store.select().from(subscriptions).where(eq(subscriptions.id, subscriptionId)).for("update");
+      const [sub] = await store.select().from(subscriptions).where(and(eq(subscriptions.id, subscriptionId), eq(subscriptions.isBill, false))).for("update");
       if (!sub) throw new Error("Subscription not found.");
       if (!sub.active) throw new Error("This subscription was cancelled. Reload before recording a charge.");
       const [account] = await store.select().from(accounts).where(eq(accounts.id, accountId)).for("update");
@@ -233,7 +235,7 @@ export async function answerSubscriptionCharge(formData: FormData): Promise<Resu
 
   try {
     await db.transaction(async (store) => {
-      const [sub] = await store.select().from(subscriptions).where(eq(subscriptions.id, subscriptionId)).for("update");
+      const [sub] = await store.select().from(subscriptions).where(and(eq(subscriptions.id, subscriptionId), eq(subscriptions.isBill, false))).for("update");
       if (!sub) throw new Error("Subscription not found.");
       if (!sub.active) throw new Error("This subscription was cancelled. Reload before recording a charge.");
       if (answer === "matched") {
@@ -244,7 +246,8 @@ export async function answerSubscriptionCharge(formData: FormData): Promise<Resu
           .where(and(eq(transactions.id, transactionId!), eq(transactions.type, "expense"))).for("update");
         if (!expense) throw new Error("That expense is no longer there. Reload and choose again.");
         const [claimed] = await store.select({ id: subscriptionCharges.id }).from(subscriptionCharges).where(eq(subscriptionCharges.transactionId, expense.id));
-        if (claimed) throw new Error("That expense already answers another subscription charge. Reload and choose again.");
+        const [billLink] = await store.select({ id: billPayments.transactionId }).from(billPayments).where(eq(billPayments.transactionId, expense.id));
+        if (claimed || billLink) throw new Error("That expense already answers another subscription charge. Reload and choose again.");
       }
       const [row] = await store
         .insert(subscriptionCharges)

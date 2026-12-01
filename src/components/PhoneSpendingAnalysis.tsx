@@ -61,7 +61,7 @@ export default function PhoneSpendingAnalysis({
     : [];
   const links = income
     ? [{ href: "/expected", label: "Coming in" }]
-    : [{ href: "/budgets", label: "Budgets" }, { href: "/buckets", label: "Buckets" }, { href: "/subscriptions", label: "Subscriptions" }];
+    : [{ href: "/budgets", label: "Budgets" }, { href: "/buckets", label: "Buckets" }, { href: "/subscriptions#subscriptions", label: "Subscriptions" }];
 
   return (
     <section className="phone-analysis" ref={section} onBlur={event => {

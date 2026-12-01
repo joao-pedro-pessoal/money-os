@@ -418,6 +418,7 @@ export const pt: Messages = {
     Budgets: "Orçamentos",
     Buckets: "Objetivos",
     Subscriptions: "Subscrições",
+    "Bills to pay": "A pagar",
     "Coming in": "A receber",
     Library: "Biblioteca",
     Investments: "Investimentos",

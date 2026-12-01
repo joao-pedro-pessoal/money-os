@@ -81,7 +81,7 @@ const ALL_NAV_GROUPS: { label?: "groupMoney" | "groupLearning" | "groupNotGuaran
       { href: "/savings", label: "Savings" },
       { href: "/budgets", label: "Budgets" },
       { href: "/buckets", label: "Buckets" },
-      { href: "/subscriptions", label: "Subscriptions" },
+      { href: "/subscriptions", label: "Bills to pay" },
       // The other direction. Subscriptions forecast what leaves; this is what
       // is due to arrive, and neither is counted in a balance.
       { href: "/expected", label: "Coming in" },
@@ -107,6 +107,7 @@ export function searchablePages(investmentsEnabled: boolean) { return [
   ...ACCOUNTS_TABS,
   ...analyticsTabs(investmentsEnabled),
   ...investmentTabs(investmentsEnabled),
+  { href: "/subscriptions#subscriptions", label: "Subscriptions" },
   { href: "/import", label: "Import statement" },
   { href: "/manual", label: "Manual" },
   { href: "/settings", label: "Settings" },

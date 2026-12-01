@@ -3,6 +3,7 @@ import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
 import { subscriptions } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { sumInBase } from "@/lib/fx";
 import { chargesUntil, daysLeftInMonth, endOfMonth, monthAhead, type MonthAhead } from "@/lib/accounting/monthAhead";
 import { isCadence } from "@/lib/accounting/subscriptions";
@@ -22,7 +23,7 @@ export async function getMonthAhead(): Promise<MonthAhead> {
   const today = new Date();
   const end = endOfMonth(today);
   const [rows, budgets, expected, rates, base] = await Promise.all([
-    db.select().from(subscriptions),
+    db.select().from(subscriptions).where(eq(subscriptions.isBill, false)),
     getBudgetsLeft(),
     listExpected(),
     getRates(),

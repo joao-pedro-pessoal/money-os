@@ -175,6 +175,19 @@ export function subscriptionAlerts(subs: SubscriptionAlertInput[], confirming: R
     }));
 }
 
+export function overdueBillAlerts(bills: {
+  billId: string; dueOn: string; name: string; remaining: number; currency: string;
+}[]): Alert[] {
+  return bills.map(bill => ({
+    id: `bill:overdue:${bill.billId}:${bill.dueOn}`,
+    severity: "warning",
+    kind: "subscription",
+    title: "Payment overdue",
+    detail: `${bill.name} · ${money(bill.remaining, bill.currency)} · ${bill.dueOn}`,
+    href: "/subscriptions#bills",
+  }));
+}
+
 export interface ChargeToConfirmInput {
   subscriptionId: string;
   /** YYYY-MM-DD. */

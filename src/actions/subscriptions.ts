@@ -3,7 +3,7 @@ import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
 import { subscriptions, accounts, categories, auditLog } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { ManualEntryError, manualAmount, manualDate } from "@/lib/money/manualEntry";
 import { isCurrencyCode } from "@/lib/fx";
@@ -44,7 +44,7 @@ export async function listSubscriptions() {
   await requireServerSession();
   const today = new Date();
   const [rows, allAccounts, allCategories, rates, base] = await Promise.all([
-    db.select().from(subscriptions),
+    db.select().from(subscriptions).where(eq(subscriptions.isBill, false)),
     db.select().from(accounts),
     db.select().from(categories),
     getRates(),
@@ -82,7 +82,7 @@ export async function listSubscriptions() {
 export async function getSubscriptionTotals() {
   await requireServerSession();
   const [rows, rates, base] = await Promise.all([
-    db.select().from(subscriptions),
+    db.select().from(subscriptions).where(eq(subscriptions.isBill, false)),
     getRates(),
     getBaseCurrency(),
   ]);
@@ -135,7 +135,7 @@ async function saveSubscription(formData: FormData, edit?: { id: string; request
 
   await db.transaction(async store => {
     const [original] = id === undefined ? [] : await store.select({ nextChargeAt: subscriptions.nextChargeAt })
-      .from(subscriptions).where(eq(subscriptions.id, id)).for("update");
+      .from(subscriptions).where(and(eq(subscriptions.id, id), eq(subscriptions.isBill, false))).for("update");
     if (id !== undefined && !original) throw new ManualEntryError("Subscription not found");
 
     const values = subscriptionValues(formData);
@@ -192,7 +192,7 @@ export async function toggleSubscription(formData: FormData) {
   if (desired !== "true" && desired !== "false") throw new Error("Choose whether to cancel or resume the subscription.");
   const active = desired === "true";
   await db.transaction(async store => {
-    const [row] = await store.select().from(subscriptions).where(eq(subscriptions.id, id)).for("update");
+    const [row] = await store.select().from(subscriptions).where(and(eq(subscriptions.id, id), eq(subscriptions.isBill, false))).for("update");
     if (!row) throw new Error("Subscription not found");
     if (row.active === active) return;
     await store.update(subscriptions).set({ active, updatedAt: new Date() }).where(eq(subscriptions.id, id));
@@ -210,7 +210,7 @@ export async function toggleSubscription(formData: FormData) {
 export async function deleteSubscription(formData: FormData) {
   await requireServerSession();
   const id = String(formData.get("id"));
-  await db.delete(subscriptions).where(eq(subscriptions.id, id));
+  await db.delete(subscriptions).where(and(eq(subscriptions.id, id), eq(subscriptions.isBill, false)));
   revalidatePath("/subscriptions");
   revalidatePath("/");
 }

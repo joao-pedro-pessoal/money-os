@@ -25,6 +25,7 @@ import { createExpected } from "../expected";
 import { MANUAL_EDIT_RETRY_MESSAGE } from "@/lib/money/manualRequest";
 import { planDistribution, applyDistribution } from "../distribute";
 import { answerSubscriptionCharge, recordSubscriptionCharge } from "../subscriptionCharges";
+import { listBillOccurrences, listOverdueBills, submitBillCancellation, submitBillCreation, submitBillPayment, submitBillSkip } from "../bills";
 
 let engine: PGlite;
 let sequence = 0;
@@ -37,6 +38,11 @@ const form = (data: Record<string, string | string[]>) => {
 const today = () => new Date().toISOString().slice(0, 10);
 const request = () => `quick-00000000-0000-4000-8000-${String(++sequence).padStart(12, "0")}`;
 const operation = (data: Record<string, string>) => form({ requestId: request(), ...data });
+const billStart = "2024-01-31";
+const billForm = (extra: Record<string, string> = {}) => form({
+  name: "Synthetic bill", cadence: "once", currency: "EUR", amount: "20", nextChargeAt: billStart,
+  accountId: "eur-a", categoryId: "food", ...extra,
+});
 const balance = async (id: string) => Number((await isolated.db.select().from(schema.accounts).where(eq(schema.accounts.id, id)))[0].balance);
 const txs = () => isolated.db.select().from(schema.transactions);
 const transfer = (extra: Record<string, string> = {}) => form({ fromAccountId: "eur-a", toAccountId: "eur-b", amount: "25", date: today(), requestId: request(), ...extra });
@@ -83,6 +89,90 @@ afterEach(async () => {
     SET ROLE money_flows_test;`);
 });
 afterAll(async () => { await engine?.close(); vi.unstubAllEnvs(); });
+
+describe("bills against isolated PostgreSQL", () => {
+  it("plans a bill without moving money, then records two partial payments once each", async () => {
+    const plan = billForm();
+    expect(await submitBillCreation(plan)).toEqual({ saved: true });
+    expect(await submitBillCreation(plan)).toEqual({ saved: true });
+    const billId = String(plan.get("requestId"));
+    expect(await listOverdueBills()).toMatchObject([{ billId, dueOn: billStart, remaining: 20, status: "pending" }]);
+    expect(await txs()).toHaveLength(0);
+    expect(await balance("eur-a")).toBe(1000);
+    const first = form({ billId, dueOn: billStart, date: billStart, accountId: "eur-a", amount: "7.20" });
+    expect(await Promise.all([submitBillPayment(first), submitBillPayment(first)])).toEqual([{ saved: true }, { saved: true }]);
+    expect(await listBillOccurrences()).toMatchObject([{ paid: 7.2, remaining: 12.8, status: "partial", overdue: true }]);
+    expect(await balance("eur-a")).toBe(992.8);
+    const second = form({ billId, dueOn: billStart, date: billStart, accountId: "eur-a", amount: "12.80" });
+    expect(await submitBillPayment(second)).toEqual({ saved: true });
+    expect(await listOverdueBills()).toEqual([]);
+    expect(await listBillOccurrences()).toMatchObject([{ paid: 20, remaining: 0, status: "paid" }]);
+    expect(await balance("eur-a")).toBe(980);
+    expect(await txs()).toHaveLength(2);
+    await deleteTransaction(form({ id: String(second.get("requestId")) }));
+    expect(await listBillOccurrences()).toMatchObject([{ paid: 7.2, remaining: 12.8, status: "partial", overdue: true }]);
+  });
+
+  it("rejects other accounts, invalid due dates, wrong currencies and overpayments without writing a movement", async () => {
+    const plan = billForm();
+    expect(await submitBillCreation(plan)).toEqual({ saved: true });
+    const billId = String(plan.get("requestId"));
+    const pay = (extra: Record<string, string>) => form({ billId, dueOn: billStart, date: billStart, accountId: "eur-a", amount: "20", ...extra });
+    const invalidPayments: Record<string, string>[] = [
+      { accountId: "foreign" }, { accountId: "usd-a" }, { dueOn: "2024-02-01" }, { amount: "20.01" },
+    ];
+    for (const fields of invalidPayments) {
+      expect(await submitBillPayment(pay(fields))).toHaveProperty("error");
+    }
+    await engine.exec("SELECT set_config('app.user_id','flow-b',false)");
+    expect(await listBillOccurrences()).toEqual([]);
+    expect(await submitBillPayment(pay({ accountId: "foreign" }))).toHaveProperty("error");
+    await engine.exec("SELECT set_config('app.user_id','flow-a',false)");
+    expect(await txs()).toEqual([]);
+    expect(await balance("eur-a")).toBe(1000);
+  });
+
+  it("reveals the next instalment after paying the first before its due date", async () => {
+    const future = new Date();
+    future.setUTCMonth(future.getUTCMonth() + 2, 15);
+    const first = future.toISOString().slice(0, 10);
+    future.setUTCMonth(future.getUTCMonth() + 1);
+    const second = future.toISOString().slice(0, 10);
+    const plan = billForm({ cadence: "monthly", nextChargeAt: first, occurrences: "2" });
+    expect(await submitBillCreation(plan)).toEqual({ saved: true });
+    const billId = String(plan.get("requestId"));
+    expect(await listBillOccurrences()).toMatchObject([{ dueOn: first, status: "pending" }]);
+    expect(await submitBillPayment(form({ billId, dueOn: first, date: billStart, accountId: "eur-a", amount: "20" }))).toEqual({ saved: true });
+    expect(await listBillOccurrences()).toMatchObject([
+      { dueOn: first, status: "paid" }, { dueOn: second, status: "pending" },
+    ]);
+  });
+
+  it("stops a finite plan and skips only the selected instalment", async () => {
+    const plan = billForm({ cadence: "monthly", occurrences: "3" });
+    expect(await submitBillCreation(plan)).toEqual({ saved: true });
+    const billId = String(plan.get("requestId"));
+    const skip = form({ billId, dueOn: "2024-02-29" });
+    expect(await submitBillSkip(skip)).toEqual({ saved: true });
+    expect(await submitBillSkip(skip)).toEqual({ saved: true });
+    expect((await listBillOccurrences()).map(({ dueOn, status }) => [dueOn, status])).toEqual([
+      ["2024-01-31", "pending"], ["2024-02-29", "skipped"], ["2024-03-31", "pending"],
+    ]);
+    expect(await listOverdueBills()).toHaveLength(2);
+    const payment = form({ billId, dueOn: billStart, date: billStart, accountId: "eur-a", amount: "5" });
+    expect(await submitBillPayment(payment)).toEqual({ saved: true });
+    const cancel = form({ billId });
+    expect(await submitBillCancellation(cancel)).toEqual({ saved: true });
+    expect(await submitBillCancellation(cancel)).toEqual({ saved: true });
+    expect(await listOverdueBills()).toEqual([]);
+    expect(await listBillOccurrences()).toMatchObject([
+      { dueOn: billStart, paid: 5, remaining: 0, status: "partial" },
+      { dueOn: "2024-02-29", status: "skipped" },
+    ]);
+    expect(await txs()).toHaveLength(1);
+    expect(await balance("eur-a")).toBe(995);
+  });
+});
 
 describe("manual money flows against isolated PostgreSQL", () => {
   it("creates, edits and deletes a movement, adjusting the account by each delta exactly once", async () => {

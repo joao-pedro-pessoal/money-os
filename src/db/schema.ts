@@ -900,8 +900,12 @@ export const subscriptions = pgTable("subscriptions", {
   name: text("name").notNull(),
   amount: numeric("amount", { precision: 18, scale: 2 }).notNull(),
   currency: text("currency").notNull().default("EUR"),
-  // "monthly" | "yearly" | "weekly" | "quarterly"
+  // One-off and finite bills share the subscription schedule and charge keys.
+  isBill: boolean("is_bill").notNull().default(false),
+  // "monthly" | "yearly" | "weekly" | "quarterly" | "once" (bills only)
   cadence: text("cadence").notNull().default("monthly"),
+  occurrences: integer("occurrences"),
+  endsOn: text("ends_on"),
   // Which account it is charged to, if known. Null = not tracked.
   accountId: text("account_id").references(() => accounts.id, { onDelete: "set null" }),
   categoryId: text("category_id").references(() => categories.id, { onDelete: "set null" }),
@@ -935,13 +939,25 @@ export const subscriptionCharges = pgTable(
       .references(() => subscriptions.id, { onDelete: "cascade" }),
     // The calendar day the charge fell due, YYYY-MM-DD.
     dueOn: text("due_on").notNull(),
-    // "recorded" | "matched" | "skipped"
+    // "recorded" | "matched" | "skipped" | "bill"
     status: text("status").notNull(),
+    // Agreed amount for this instalment once it has been acted on.
+    billAmount: numeric("bill_amount", { precision: 18, scale: 2 }),
     transactionId: text("transaction_id").references(() => transactions.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [unique("subscription_charges_subscription_due").on(t.subscriptionId, t.dueOn)]
 );
+
+// One due charge can be settled by several distinct expenses.
+export const billPayments = pgTable("bill_payments", {
+  userId: ownedBy(),
+  chargeId: text("charge_id").notNull().references(() => subscriptionCharges.id, { onDelete: "cascade" }),
+  transactionId: text("transaction_id").primaryKey().references(() => transactions.id, { onDelete: "cascade" }),
+}, t => [
+  index("bill_payments_charge_idx").on(t.chargeId),
+  pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
+]).enableRLS();
 
 /**
  * What a stock or fund is exposed to, as the data source reports it: sector and

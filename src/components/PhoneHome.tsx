@@ -200,7 +200,7 @@ export default function PhoneHome({
       )}
 
       {subscriptions.count > 0 && (
-        <Link href="/subscriptions" className="ph-card ph-row">
+        <Link href="/subscriptions#subscriptions" className="ph-card ph-row">
           <span className="ph-icon-box"><PhoneIcon name="repeat" size={18} /></span>
           <span className="ph-row-text">
             <span className="ph-row-title">{uiText("Subscriptions")} · <Money value={subscriptions.monthly} currency={currency} />{uiText(" a month")}</span>

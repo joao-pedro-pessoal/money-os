@@ -25,17 +25,21 @@ import DonutChart from "@/components/DonutChart";
 import SubscriptionEdit from "@/components/SubscriptionEdit";
 import DueSubscriptionCharges from "@/components/DueSubscriptionCharges";
 import { getDueSubscriptionCharges } from "@/actions/subscriptionCharges";
+import { listBillOccurrences } from "@/actions/bills";
+import { localDay } from "@/lib/calendar/localDay";
+import BillsToPay from "@/components/BillsToPay";
 
 export default async function SubscriptionsPage() {
   const language = await currentLanguage();
   const { fmt, locale: numberLocale } = formatFor(language);
   const uiText = await textForRequest();
-  const [subs, totals, accounts, categories, due] = await Promise.all([
+  const [subs, totals, accounts, categories, due, bills] = await Promise.all([
     listSubscriptions(),
     getSubscriptionTotals(),
     listAccountsWithState(),
     listCategories(),
     getDueSubscriptionCharges(),
+    listBillOccurrences(),
   ]);
 
   const expenseCategories = categories.filter((c) => c.kind === "expense");
@@ -61,9 +65,11 @@ export default async function SubscriptionsPage() {
 
   return (
     <div className="space-y-8 ph-route">
+      <BillsToPay bills={bills} accounts={due.accounts} categories={editCategories} baseCurrency={totals.baseCurrency}
+        today={localDay()} locale={numberLocale} uiText={uiText} />
       <div>
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="repeat" /></span>{uiText("Subscriptions")}</h1>
+          <h2 id="subscriptions" className="text-lg font-semibold ph-route-title scroll-mt-24"><span className="phone-only ph-icon-box"><PhoneIcon name="repeat" /></span>{uiText("Subscriptions")}</h2>
           <ArrangeOrder list="subscriptions" title="Subscriptions" items={active.map((s) => ({ id: s.id, label: s.name }))} />
         </div>
         <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("What leaves every month whether you do anything or not. These are commitments, not transactions — the charges themselves arrive with your statement and are counted there, so nothing on this page is added to your balances or your spending totals.")}</p>

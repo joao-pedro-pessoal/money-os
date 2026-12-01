@@ -8,18 +8,20 @@ import { availablePath } from "@/lib/release/edition";
 import { db } from "@/db/client";
 import { subscriptions, watchlistItems, accounts, bucketAllocations, holdings } from "@/db/schema";
 import { valuationAge } from "@/lib/portfolio/valuation";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { listBudgets } from "./budgets";
 import { listConnections } from "./connections";
 import { getPortfolioItems } from "./dashboard";
 import { getBaseCurrency } from "./settings";
 import { getDueSubscriptionCharges } from "./subscriptionCharges";
+import { listOverdueBills } from "./bills";
 import { reconciliationState } from "@/lib/accounting";
 import { nextCharge, daysUntil, isCadence } from "@/lib/accounting/subscriptions";
 import {
   budgetAlerts,
   subscriptionAlerts,
   chargeToConfirmAlerts,
+  overdueBillAlerts,
   valuationAlerts,
   accountAlerts,
   connectionAlerts,
@@ -43,19 +45,20 @@ import {
 async function calculateAlerts(investmentsEnabled: boolean): Promise<{ alerts: Alert[]; currency: string }> {
   const today = new Date();
 
-  const [budgets, connections, portfolio, base, subs, watch, accountRows, allocations, due, holdingRows] =
+  const [budgets, connections, portfolio, base, subs, watch, accountRows, allocations, due, holdingRows, overdueBills] =
     await Promise.all([
       listBudgets(),
       investmentsEnabled ? listConnections() : [],
       investmentsEnabled ? getPortfolioItems() : {items:[],baseCurrency:""},
       getBaseCurrency(),
-      db.select().from(subscriptions).where(eq(subscriptions.active, true)),
+      db.select().from(subscriptions).where(and(eq(subscriptions.active, true), eq(subscriptions.isBill, false))),
       investmentsEnabled ? db.select().from(watchlistItems) : [],
       db.select().from(accounts).where(eq(accounts.active, true)),
       db.select().from(bucketAllocations),
       // The same list the dashboard and Subscriptions page ask you to answer.
       getDueSubscriptionCharges(),
       investmentsEnabled ? db.select().from(holdings) : [],
+      listOverdueBills(),
     ]);
 
   const alerts: Alert[] = [];
@@ -96,7 +99,7 @@ async function calculateAlerts(investmentsEnabled: boolean): Promise<{ alerts: A
     )
   );
 
-  alerts.push(...chargeToConfirmAlerts(due.charges));
+  alerts.push(...chargeToConfirmAlerts(due.charges), ...overdueBillAlerts(overdueBills));
 
   alerts.push(
     ...valuationAlerts(

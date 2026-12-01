@@ -31,6 +31,7 @@ export const TABLES: Record<BackupTable, typeof schema.accounts> = {
   transactions: schema.transactions,
   transactionTags: schema.transactionTags,
   subscriptionCharges: schema.subscriptionCharges,
+  billPayments: schema.billPayments,
   transfers: schema.transfers,
   interestPayments: schema.interestPayments,
   expectedArrivals: schema.expectedArrivals,

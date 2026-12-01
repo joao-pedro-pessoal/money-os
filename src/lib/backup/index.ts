@@ -40,6 +40,7 @@ export const BACKUP_TABLES = [
   "transactions",
   "transactionTags",
   "subscriptionCharges",
+  "billPayments",
   "transfers",
   "interestPayments",
   // After expected money and transactions: it references both.
