@@ -294,6 +294,39 @@ não significa que todas tenham sido pedidas para implementação imediata.
 | F07 | Implementar BloFin | Desenho documentado, conector por construir. Confirmar o âmbito e validar com uma chave de leitura real; seguir os pontos de integração do plano técnico. |
 | F08 | Widgets e ações em notificações | **Feito a 17/09/2026, app 0.6.0** (H09–H13 na secção 5): widget, atalhos, botão nas definições rápidas e notificação abrem o registo rápido; nove widgets com valores. Falta validar no telemóvel real e, se pedido, registar o valor diretamente na notificação sem abrir a app (exige uma rota de escrita própria, sessão e proteção contra duplicados). |
 
+### Críticas a apps de despesas (01/12/2026)
+
+As críticas da Play ao Money Manager e a apps parecidas foram comparadas com este
+código. Análise completa, ordem e o que não fazer: OneDrive
+`Pessoal\money OS\Apoio\plano-criticas-concorrencia\PLANO-FINAL.md`.
+
+As queixas que mais levam a desinstalar já são pontos fortes do Money OS: login só
+com a Google, falta de sincronização, anúncios, preço escondido, permissões e totais
+errados. O buraco é o pedido mais repetido, contas a pagar com estado (F32).
+**Fase 1** (F32–F35) para fazer durante os 14 dias do teste fechado, antes de pedir
+produção. **Fase 2** (F36–F37, e F04 acima) depois de abrir, conforme os testadores
+pedirem. Nada disto foi pedido para implementação imediata.
+
+| ID | Tarefa | Resultado esperado / dependências |
+| --- | --- | --- |
+| F32 | A pagar: estado pago/pendente e repetição com fim | **Fase 1, por fazer.** Um pagamento futuro único (IMI, seguro anual, dívida a alguém) ou repetido, com número de vezes ou data de fim. Cada vencimento fica pendente, pago, parcial ou saltado, e passa a "em atraso", com alerta, depois da data. Marcar como pago cria o movimento, como nas subscrições. Desenho proposto: alargar `subscriptions` (cadência `once`, número de vezes ou `endsOn`) e reaproveitar `subscription_charges` para pago, parcial e saltado, em vez de uma tabela nova. No ecrã chama-se "A pagar", com as subscrições como um tipo. O formulário de movimento ganha "Repetir" (todos os meses, N vezes), que cria a entrada aqui ou em Expected money. A regra de nunca contar no património o que ainda não aconteceu mantém-se. Precisa de migração. |
+| F33 | Bloqueio da app Android | **Fase 1, por fazer.** Impressão digital ou PIN do telemóvel (`BiometricPrompt`) ao abrir e ao voltar à app, opcional e desligado por omissão. Conteúdo escondido no ecrã de apps recentes. Não pede permissões novas. Nova versão da app, com versionCode acima de 14. |
+| F34 | Pesquisa em todo o histórico e edição em lote | **Fase 1, por fazer.** Confirmar que a pesquisa de Movimentos procura em todos os meses e não só no período carregado; corrigir se não procurar. Selecionar vários movimentos para mudar categoria ou conta, ou apagar, com confirmação e auditoria. Mostrar as etiquetas (`tags`/`transaction_tags` existem, mas não aparecem em nenhum ecrã) e permitir pô-las em lote. |
+| F35 | "Vens de outra app?" no Importar | **Fase 1, por fazer.** Um guia com o prompt do formato único já preparado para exportações do Mobills, do Money Manager e de folhas Excel. Testar com um ficheiro de exemplo de cada, com dados inventados. Sem código de importação novo. |
+| F36 | Cartão de crédito com ciclo e prestações | **Fase 2, por fazer.** Dia de fecho e dia de pagamento no cartão. Gastos agrupados por extrato, e o valor a pagar do cartão aparece em "A pagar" (F32). Compras a prestações com o valor da prestação repetido, a começar no extrato certo e não no mês da compra. Depende de F32. |
+| F37 | Vista de calendário | **Fase 2, por fazer.** O mês com os totais de cada dia e os vencimentos de "A pagar". Depende de F32. |
+
+Também nesta análise, fora da numeração:
+- refazer as capturas da Play com uma funcionalidade e um recorte ampliado por imagem;
+- validar os lembretes no Android 14, 15 e 16 com poupança de bateria (faz parte de R05);
+- ícones e cores por categoria;
+- exportar `.xlsx` por mês ou ano.
+
+Ficam de fora:
+- partilha familiar e API, só com procura clara;
+- ler SMS ou notificações do banco (restrições da Play, e contraria o argumento das poucas permissões);
+- anúncios e login só com a Google.
+
 ### Comparação com o getquin (18/09/2026)
 
 O que o getquin oferece e a Money OS ainda não. Ordem = prioridade proposta: as
