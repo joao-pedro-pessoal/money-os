@@ -3573,5 +3573,22 @@
   "App lock": "アプリロック",
   "Require Android authentication when opening Money OS.": "Money OS を開くと Android の認証を求めます。",
   "Search results": "検索結果",
-  "Totals for the transactions shown.": "表示中の取引の合計。"
+  "Totals for the transactions shown.": "表示中の取引の合計。",
+  "Choose movements to edit.": "編集する取引を選択してください。",
+  "One of the selected movements is no longer available.": "選択した取引の一つが利用できなくなりました。",
+  "Transfers cannot be recategorized.": "振替のカテゴリは変更できません。",
+  "Transfers and bank-synced movements cannot be moved.": "振替と銀行から同期した取引は別の口座に移せません。",
+  "Choose an account in the same currency.": "同じ通貨の口座を選択してください。",
+  "Enter a tag name.": "タグ名を入力してください。",
+  "Change category": "カテゴリを変更",
+  "Move to account": "口座を変更",
+  "Add tag": "タグを追加",
+  "Delete selected movements": "選択した取引を削除",
+  "Edit selection": "選択した取引を編集",
+  "Selected movements: {0}": "選択した取引：{0}",
+  "Both sides of selected transfers will be deleted and balances updated.": "選択した振替の両側が削除され、残高が更新されます。",
+  "The selected movements will be deleted and balances updated.": "選択した取引が削除され、残高が更新されます。",
+  "Select movement: {0}": "取引を選択：{0}",
+  "Cancel selection": "選択を取り消す",
+  "Select movements": "取引を選択"
 }

@@ -3573,5 +3573,22 @@
   "App lock": "App-Sperre",
   "Require Android authentication when opening Money OS.": "Beim Öffnen von Money OS ist eine Android-Authentifizierung nötig.",
   "Search results": "Suchergebnisse",
-  "Totals for the transactions shown.": "Summen der angezeigten Buchungen."
+  "Totals for the transactions shown.": "Summen der angezeigten Buchungen.",
+  "Choose movements to edit.": "Wähle die Buchungen aus, die du bearbeiten möchtest.",
+  "One of the selected movements is no longer available.": "Eine der ausgewählten Buchungen ist nicht mehr verfügbar.",
+  "Transfers cannot be recategorized.": "Die Kategorie von Umbuchungen kann nicht geändert werden.",
+  "Transfers and bank-synced movements cannot be moved.": "Umbuchungen und mit der Bank synchronisierte Buchungen können nicht verschoben werden.",
+  "Choose an account in the same currency.": "Wähle ein Konto in derselben Währung.",
+  "Enter a tag name.": "Gib einen Namen für das Schlagwort ein.",
+  "Change category": "Kategorie ändern",
+  "Move to account": "Konto ändern",
+  "Add tag": "Schlagwort hinzufügen",
+  "Delete selected movements": "Ausgewählte Buchungen löschen",
+  "Edit selection": "Auswahl bearbeiten",
+  "Selected movements: {0}": "Ausgewählte Buchungen: {0}",
+  "Both sides of selected transfers will be deleted and balances updated.": "Beide Seiten der ausgewählten Umbuchungen werden gelöscht und die Salden aktualisiert.",
+  "The selected movements will be deleted and balances updated.": "Die ausgewählten Buchungen werden gelöscht und die Salden aktualisiert.",
+  "Select movement: {0}": "Buchung auswählen: {0}",
+  "Cancel selection": "Auswahl abbrechen",
+  "Select movements": "Buchungen auswählen"
 }

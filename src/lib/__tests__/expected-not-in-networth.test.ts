@@ -50,11 +50,12 @@ describe("expected money reaches no total", () => {
       if (OWNERS.some((owner) => relative === owner)) continue;
 
       const source = readFileSync(file, "utf8");
-      // Movements may insert one forecast in the same transaction as the real
-      // movement. Every other reference, including a read here, still fails.
+      // Movements may write a forecast or update an arrival's linked account.
+      // Every other reference, including a read in that file, still fails.
       const checked = relative === join("src", "actions", "transactions.ts")
-        ? source.replace(/(import\s*\{[^}]*?)\bexpectedMoney\b(?=[^}]*\}\s+from "@\/db\/schema";)/, "$1")
+        ? source.replace(/import\s*\{[^}]*\}\s+from "@\/db\/schema";/, imports => imports.replace(/\bexpected(Money|Arrivals)\b/g, ""))
           .replace(/\.insert\(expectedMoney\)\.values\(/, ".insertForecast(")
+          .replace(".update(expectedArrivals).set({ accountId }).where(inArray(expectedArrivals.transactionId, movedIds))", ".updateArrivalAccount()")
         : source;
       if (/\bexpected(Money|Arrivals)\b/.test(checked)) {
         offenders.push(relative);

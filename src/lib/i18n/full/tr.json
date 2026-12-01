@@ -3573,5 +3573,22 @@
   "App lock": "Uygulama kilidi",
   "Require Android authentication when opening Money OS.": "Money OS açıldığında Android kimlik doğrulaması ister.",
   "Search results": "Arama sonuçları",
-  "Totals for the transactions shown.": "Gösterilen işlemlerin toplamları."
+  "Totals for the transactions shown.": "Gösterilen işlemlerin toplamları.",
+  "Choose movements to edit.": "Düzenlenecek işlemleri seçin.",
+  "One of the selected movements is no longer available.": "Seçili işlemlerden biri artık kullanılamıyor.",
+  "Transfers cannot be recategorized.": "Transferlerin kategorisi değiştirilemez.",
+  "Transfers and bank-synced movements cannot be moved.": "Transferler ve bankayla eşitlenen işlemler taşınamaz.",
+  "Choose an account in the same currency.": "Aynı para biriminde bir hesap seçin.",
+  "Enter a tag name.": "Bir etiket adı girin.",
+  "Change category": "Kategoriyi değiştir",
+  "Move to account": "Başka hesaba taşı",
+  "Add tag": "Etiket ekle",
+  "Delete selected movements": "Seçili işlemleri sil",
+  "Edit selection": "Seçimi düzenle",
+  "Selected movements: {0}": "Seçili işlem sayısı: {0}",
+  "Both sides of selected transfers will be deleted and balances updated.": "Seçili transferlerin iki tarafı da silinecek ve bakiyeler güncellenecek.",
+  "The selected movements will be deleted and balances updated.": "Seçili işlemler silinecek ve bakiyeler güncellenecek.",
+  "Select movement: {0}": "İşlemi seç: {0}",
+  "Cancel selection": "Seçimi iptal et",
+  "Select movements": "İşlemleri seç"
 }

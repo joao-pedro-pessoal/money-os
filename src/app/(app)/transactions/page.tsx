@@ -42,6 +42,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       approximate={txData.approximate}
       unconverted={txData.unconverted}
       deleteAction={deleteTransaction}
+      batchAccounts={accounts.filter(account => account.active).map(({ id, name, currency }) => ({ id, name, currency }))}
+      batchCategories={categories.map(({ id, name, kind }) => ({ id, name, kind }))}
     />
   );
 

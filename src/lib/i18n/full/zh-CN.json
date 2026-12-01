@@ -3573,5 +3573,22 @@
   "App lock": "应用锁",
   "Require Android authentication when opening Money OS.": "打开 Money OS 时需要进行 Android 身份验证。",
   "Search results": "搜索结果",
-  "Totals for the transactions shown.": "所显示交易的合计。"
+  "Totals for the transactions shown.": "所显示交易的合计。",
+  "Choose movements to edit.": "请选择要编辑的交易。",
+  "One of the selected movements is no longer available.": "一笔所选交易已不可用。",
+  "Transfers cannot be recategorized.": "转账的类别无法更改。",
+  "Transfers and bank-synced movements cannot be moved.": "转账和银行同步的交易不能移至其他账户。",
+  "Choose an account in the same currency.": "请选择币种相同的账户。",
+  "Enter a tag name.": "请输入标签名称。",
+  "Change category": "更改类别",
+  "Move to account": "移至其他账户",
+  "Add tag": "添加标签",
+  "Delete selected movements": "删除所选交易",
+  "Edit selection": "编辑所选交易",
+  "Selected movements: {0}": "已选交易：{0}",
+  "Both sides of selected transfers will be deleted and balances updated.": "所选转账的两端都将被删除，账户余额将更新。",
+  "The selected movements will be deleted and balances updated.": "所选交易将被删除，账户余额将更新。",
+  "Select movement: {0}": "选择交易：{0}",
+  "Cancel selection": "取消选择",
+  "Select movements": "选择交易"
 }

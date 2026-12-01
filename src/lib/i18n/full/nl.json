@@ -3573,5 +3573,22 @@
   "App lock": "Appvergrendeling",
   "Require Android authentication when opening Money OS.": "Vraagt Android-verificatie bij het openen van Money OS.",
   "Search results": "Zoekresultaten",
-  "Totals for the transactions shown.": "Totalen van de weergegeven transacties."
+  "Totals for the transactions shown.": "Totalen van de weergegeven transacties.",
+  "Choose movements to edit.": "Kies welke transacties je wilt bewerken.",
+  "One of the selected movements is no longer available.": "Een geselecteerde transactie is niet meer beschikbaar.",
+  "Transfers cannot be recategorized.": "De categorie van overboekingen kan niet worden gewijzigd.",
+  "Transfers and bank-synced movements cannot be moved.": "Overboekingen en met de bank gesynchroniseerde transacties kunnen niet worden verplaatst.",
+  "Choose an account in the same currency.": "Kies een rekening met dezelfde valuta.",
+  "Enter a tag name.": "Voer een naam voor het label in.",
+  "Change category": "Categorie wijzigen",
+  "Move to account": "Naar rekening verplaatsen",
+  "Add tag": "Label toevoegen",
+  "Delete selected movements": "Geselecteerde transacties verwijderen",
+  "Edit selection": "Selectie bewerken",
+  "Selected movements: {0}": "Geselecteerde transacties: {0}",
+  "Both sides of selected transfers will be deleted and balances updated.": "Beide kanten van de geselecteerde overboekingen worden verwijderd en de saldi worden bijgewerkt.",
+  "The selected movements will be deleted and balances updated.": "De geselecteerde transacties worden verwijderd en de saldi worden bijgewerkt.",
+  "Select movement: {0}": "Transactie selecteren: {0}",
+  "Cancel selection": "Selectie annuleren",
+  "Select movements": "Transacties selecteren"
 }

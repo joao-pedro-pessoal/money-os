@@ -14,7 +14,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/actions/session", () => ({ hasSession: async () => isolated.signedIn }));
 vi.mock("@/actions/fx", () => ({ getRates: async () => ({ EUR: 1, USD: 1.25 }) }));
 vi.mock("@/actions/settings", () => ({ getBaseCurrency: async () => isolated.base, getDefaultAccountId: async () => null }));
-import { createTransaction, listTransactions, searchTransactionHistory, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
+import { createTransaction, listTransactions, searchTransactionHistory, submitMovementBatch, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
 import { createBucket, submitBucketCreation, submitAllocationAddition, submitBucketEdit, submitExactAllocation, updateBucket, deleteBucket, addToAllocation, setAllocation, listBucketsWithTotals } from "../buckets";
 import { createBudget, submitBudgetCreation, submitBudgetLimit, updateBudget, deleteBudget, listBudgets, getUnbudgetedSpending, getBudgetsLeft, getKeptForBudgets, toggleBudgetCategory } from "../budgets";
 import { createSubscription, submitSubscriptionCreation, submitSubscriptionEdit, updateSubscription, toggleSubscription, deleteSubscription } from "../subscriptions";
@@ -90,6 +90,71 @@ afterEach(async () => {
     SET ROLE money_flows_test;`);
 });
 afterAll(async () => { await engine?.close(); vi.unstubAllEnvs(); });
+
+describe("editing a batch of movements", () => {
+  async function expense(accountId = "eur-a", amount = "20") {
+    const data = form({ type: "expense", accountId, amount, date: today(), categoryId: "food" });
+    const result = await createQuickTransaction(data);
+    if (!result.id) throw new Error("Synthetic movement failed");
+    return result.id;
+  }
+
+  it("moves mixed amounts once, keeps the combined balances, and rejects other owners or currencies", async () => {
+    const first = await expense();
+    const second = await expense("eur-a", "5.20");
+    const update = form({ id: [first, second], operation: "account", value: "eur-b" });
+    expect(await Promise.all([submitMovementBatch(update), submitMovementBatch(update)])).toEqual([{ saved: true }, { saved: true }]);
+    expect(await balance("eur-a")).toBe(1000);
+    expect(await balance("eur-b")).toBe(174.8);
+    expect((await txs()).map(row => row.accountId)).toEqual(["eur-b", "eur-b"]);
+    const refuse = (value: string) => submitMovementBatch(form({ id: [first, second], operation: "account", value }));
+    expect(await refuse("usd-a")).toHaveProperty("error");
+    expect(await refuse("foreign")).toHaveProperty("error");
+    expect(await submitMovementBatch(form({ id: [first, "nonexistent"], operation: "delete" }))).toHaveProperty("error");
+    expect(await balance("eur-b")).toBe(174.8);
+    expect(await txs()).toHaveLength(2);
+  });
+
+  it("changes categories and adds an existing tag without replacing the other tags", async () => {
+    const first = await expense();
+    const second = await expense();
+    const [existing] = await isolated.db.insert(schema.tags).values({ name: "Existing tag" }).returning();
+    await isolated.db.insert(schema.transactionTags).values({ transactionId: first, tagId: existing.id });
+    const selected = [first, second];
+    expect(await submitMovementBatch(form({ id: selected, operation: "category", value: "salary" }))).toHaveProperty("error");
+    expect(await submitMovementBatch(form({ id: selected, operation: "category", value: "" }))).toEqual({ saved: true });
+    const tag = form({ id: selected, operation: "tag", value: "Batch tag" });
+    expect(await submitMovementBatch(tag)).toEqual({ saved: true });
+    expect(await submitMovementBatch(tag)).toEqual({ saved: true });
+    const { rows } = await listTransactions();
+    expect(rows.find(row => row.id === first)).toMatchObject({ categoryName: null, tagNames: ["Batch tag", "Existing tag"] });
+    expect(rows.find(row => row.id === second)).toMatchObject({ categoryName: null, tagNames: ["Batch tag"] });
+    expect(await balance("eur-a")).toBe(960);
+  });
+
+  it("deletes both sides of a transfer only once and rolls back everything when its audit fails", async () => {
+    const single = await expense();
+    await createTransfer(transfer());
+    const [link] = await isolated.db.select().from(schema.transfers);
+    const remove = form({ id: [single, link.fromTransactionId], operation: "delete" });
+    await engine.exec(`RESET ROLE; CREATE FUNCTION synthetic_money_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+      IF NEW.entity_type = 'transaction_batch' THEN RAISE EXCEPTION 'synthetic failure'; END IF; RETURN NEW;
+      END $$; CREATE TRIGGER fail_money_audit BEFORE INSERT ON audit_log FOR EACH ROW EXECUTE FUNCTION synthetic_money_failure(); SET ROLE money_flows_test;`);
+    expect(await submitMovementBatch(remove)).toHaveProperty("error");
+    expect(await txs()).toHaveLength(3);
+    expect(await balance("eur-a")).toBe(955);
+    expect(await balance("eur-b")).toBe(225);
+    await engine.exec("RESET ROLE; DROP TRIGGER fail_money_audit ON audit_log; SET ROLE money_flows_test");
+    expect(await submitMovementBatch(remove)).toEqual({ saved: true });
+    expect(await submitMovementBatch(remove)).toEqual({ saved: true });
+    expect(await txs()).toEqual([]);
+    expect(await balance("eur-a")).toBe(1000);
+    expect(await balance("eur-b")).toBe(200);
+    const audit = await isolated.db.select().from(schema.auditLog).where(eq(schema.auditLog.entityType, "transaction_batch"));
+    expect(audit).toHaveLength(1);
+    expect(JSON.parse(audit[0].details!).ids).toEqual(expect.arrayContaining([single, link.fromTransactionId, link.toTransactionId]));
+  });
+});
 
 describe("search movement history", () => {
   const ordinary = { accountId: "eur-a", currency: "EUR", amount: "-10.00", type: "expense" as const };

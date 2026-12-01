@@ -27,6 +27,7 @@ import MultiSelect from "@/components/MultiSelect";
 import SavedFilters from "@/components/SavedFilters";
 import PhoneTransactionRow from "@/components/PhoneTransactionRow";
 import PhoneIcon from "@/components/PhoneIcon";
+import TransactionBatchEdit, { type BatchAccount, type BatchCategory } from "@/components/TransactionBatchEdit";
 import { NONE } from "@/lib/filters/multi";
 import { localDay } from "@/lib/calendar/localDay";
 import { dayKey } from "@/lib/ui/phoneSummary";
@@ -50,6 +51,8 @@ export default function TransactionList({
   unconverted: recentUnconverted,
   deleteAction,
   initialDirection,
+  batchAccounts = [],
+  batchCategories = [],
 }: {
   rows: TransactionRow[];
   /** What the converted amounts are in. */
@@ -59,6 +62,8 @@ export default function TransactionList({
   deleteAction: (formData: FormData) => Promise<void>;
   /** Arriving from a figure that is only one direction, such as the dashboard's income. */
   initialDirection?: "in" | "out" | null;
+  batchAccounts?: BatchAccount[];
+  batchCategories?: BatchCategory[];
 }) {
   const uiText = useText();
   const { language } = useLanguage();
@@ -78,6 +83,19 @@ export default function TransactionList({
   const detailsDialog = useRef<HTMLDialogElement>(null);
   const [selectedRow, setSelectedRow] = useState<TransactionRow | null>(null);
   const filterTrigger = useRef<HTMLButtonElement | null>(null);
+  const [selection, setSelection] = useState<Set<string> | null>(null);
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [batchSaved, setBatchSaved] = useState(false);
+
+  function toggleSelection(id: string) {
+    setSelection(previous => {
+      if (!previous) return previous;
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   function closeFilter(restoreFocus = false) {
     setOpenFilter(null);
@@ -95,6 +113,7 @@ export default function TransactionList({
 
   const filtered = useMemo(() => applyTransactionFilters(rows, appliedFilters), [rows, appliedFilters]);
   const totals = useMemo(() => transactionTotals(filtered), [filtered]);
+  const selected = selection ? filtered.filter(row => selection.has(row.id)) : [];
   const options = useMemo(() => transactionFilterOptions(rows === recentRows ? rows : [...recentRows, ...rows]), [recentRows, rows]);
 
   /** The phone lists by day (F30), newest first, each day with what it came to. */
@@ -141,6 +160,12 @@ export default function TransactionList({
             <h2 className="text-sm font-medium"><span className="cash-flow-phone-only">{uiText(query ? "Search results" : "Recent activity")}</span><span className="cash-flow-desktop-only">{uiText("Transactions")}</span></h2>
             <p className="cash-flow-phone-only text-xs text-[var(--muted)] mt-1" role="status">{uiText("Showing ")}{filtered.length}{uiText(" of ")}{rows.length}{uiText(" loaded transactions")}</p>
           </div>
+          {(filtered.length > 0 || selection) && (
+            <button type="button" className="btn min-h-11" aria-pressed={selection !== null} onClick={() => {
+              setBatchSaved(false);
+              setSelection(selection ? null : new Set());
+            }}>{uiText(selection ? "Cancel selection" : "Select movements")}</button>
+          )}
           {active && (
             <button
               onClick={() => setFilters(NO_TRANSACTION_FILTERS)}
@@ -151,6 +176,7 @@ export default function TransactionList({
             </button>
           )}
         </div>
+        {batchSaved && <p role="status" className="movement-batch-feedback text-sm text-[var(--green)] mb-3">{uiText("Record saved.")}</p>}
 
         {/*
           In and out kept apart, never netted into one figure. A month with
@@ -338,7 +364,9 @@ export default function TransactionList({
               <div className="ph-day-head"><span>{day.label}</span>{day.net !== 0 && <span>{day.net < 0 ? "−" : "+"}<Money value={Math.abs(day.net)} currency={currency} /></span>}</div>
               <ul className="ph-rows">
                 {day.rows.map(t => (
-                  <PhoneTransactionRow key={t.id} row={t} uiText={uiText} currency={currency} onOpen={() => {
+                  <PhoneTransactionRow key={t.id} row={t} uiText={uiText} currency={currency}
+                    selection={selection ? { checked: selection.has(t.id), toggle: () => toggleSelection(t.id) } : undefined}
+                    onOpen={() => {
                     setSelectedRow(t);
                     detailsDialog.current?.showModal();
                   }} />
@@ -364,6 +392,7 @@ export default function TransactionList({
               <div><dt>{uiText("Category")}</dt><dd translate="no">{selectedRow.categoryName ?? uiText("No category")}</dd></div>
               <div><dt>{uiText("Account")}</dt><dd translate="no">{selectedRow.accountName ?? uiText("No account")}</dd></div>
               <div><dt>{uiText("Date")}</dt><dd>{new Date(selectedRow.date).toLocaleDateString(localeOf(language), { dateStyle: "medium", timeZone: "UTC" })}</dd></div>
+              {!!selectedRow.tagNames?.length && <div><dt>{uiText("Tags")}</dt><dd translate="no">{selectedRow.tagNames.join(" · ")}</dd></div>}
             </dl>
             {selectedRow.type !== "transfer" && <Link href={`/transactions/${selectedRow.id}/edit`} className="btn phone-filter-apply">{uiText("Edit transaction")}</Link>}
             <form action={async formData => {
@@ -380,6 +409,7 @@ export default function TransactionList({
           <div className="table-scroll mobile-records cash-flow-records" role="region" aria-label={uiText("Transactions")} tabIndex={0}><ResponsiveTable className="data-table" role="table">
             <thead>
               <tr>
+                {selection && <th className="sr-only">{uiText("Select movements")}</th>}
                 <th>{uiText("Date")}</th>
                 <th>{uiText("Account")}</th>
                 <th>{uiText("Category")}</th>
@@ -393,6 +423,8 @@ export default function TransactionList({
                 const out = directionOf(t) === "out";
                 return (
                   <tr key={t.id} role="row">
+                    {selection && <td><input type="checkbox" className="size-4" checked={selection.has(t.id)} onChange={() => toggleSelection(t.id)}
+                      aria-label={uiText("Select movement: {0}", { "0": transactionDescription(t.description, uiText) || t.merchant || transactionTypeLabel(t.type, uiText) })} /></td>}
                     <td role="cell" data-label={uiText("Date")}><span className="cash-flow-phone-only">{new Date(t.date).toLocaleDateString(localeOf(language), { day: "numeric", month: "short", year: "numeric" })}</span><span className="cash-flow-desktop-only">{new Date(t.date).toLocaleDateString(localeOf(language))}</span></td>
                     <td role="cell" data-label={uiText("Account")}><span translate="no">{t.accountName ?? "—"}</span></td>
                     <td role="cell" data-label={uiText("Category")}>
@@ -406,7 +438,9 @@ export default function TransactionList({
                         <div className="text-[10px] text-[var(--muted)]">{uiText("internal transfer")}</div>
                       )}
                     </td>
-                    <td role="cell" data-label={uiText("Description")} className="record-description max-w-64 truncate"><span className="cash-flow-phone-only"><span translate="no">{transactionDescription(t.description,uiText) || t.merchant || t.categoryName || (t.type === "transfer" ? uiText("Internal transfer") : t.type === "investment_contribution" ? uiText("Investment contribution") : out ? uiText("Expense") : uiText("Income"))}</span></span><span className="cash-flow-desktop-only"><span translate="no">{transactionDescription(t.description,uiText) || t.merchant || t.categoryName || "—"}</span></span></td>
+                    <td role="cell" data-label={uiText("Description")} className="record-description max-w-64 truncate"><span className="cash-flow-phone-only"><span translate="no">{transactionDescription(t.description,uiText) || t.merchant || t.categoryName || (t.type === "transfer" ? uiText("Internal transfer") : t.type === "investment_contribution" ? uiText("Investment contribution") : out ? uiText("Expense") : uiText("Income"))}</span></span><span className="cash-flow-desktop-only"><span translate="no">{transactionDescription(t.description,uiText) || t.merchant || t.categoryName || "—"}</span></span>
+                      {!!t.tagNames?.length && <div className="text-[10px] text-[var(--muted)] truncate" translate="no">{t.tagNames.join(" · ")}</div>}
+                    </td>
                     <td
                       role="cell" data-label={uiText("Amount")}
                       className={`text-right font-medium ${
@@ -438,6 +472,21 @@ export default function TransactionList({
             </tbody>
           </ResponsiveTable></div>
         </div>
+
+        {selected.length > 0 && (
+          <div className="movement-selection-bar card p-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm" aria-live="polite">{uiText("Selected movements: {0}", { "0": selected.length })}</p>
+            <button type="button" className="btn min-h-11" onClick={() => setBatchOpen(true)}>{uiText("Edit selection")}</button>
+          </div>
+        )}
+        {batchOpen && <TransactionBatchEdit rows={selected} accounts={batchAccounts} categories={batchCategories}
+          tagNames={[...new Set(rows.flatMap(row => row.tagNames ?? []))].sort()}
+          onClose={() => setBatchOpen(false)} onSaved={() => {
+            setBatchOpen(false);
+            setSelection(null);
+            setBatchSaved(true);
+            history.refresh();
+          }} />}
 
         {query && !history.page && !history.failed && <p role="status" className="text-sm text-[var(--muted)] py-3">{uiText("Searching…")}</p>}
         {query && history.failed && (
@@ -518,5 +567,5 @@ function useTransactionHistory(query: string, recent: TransactionRow[]) {
     }
   }
 
-  return { page: current?.page, failed: current?.failed, pending, more, retry };
+  return { page: current?.page, failed: current?.failed, pending, more, retry, refresh: () => setAttempt(value => value + 1) };
 }

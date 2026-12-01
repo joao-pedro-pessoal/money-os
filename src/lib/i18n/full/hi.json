@@ -3573,5 +3573,22 @@
   "App lock": "ऐप लॉक",
   "Require Android authentication when opening Money OS.": "Money OS खोलने पर Android प्रमाणीकरण की ज़रूरत होती है।",
   "Search results": "खोज के नतीजे",
-  "Totals for the transactions shown.": "दिखाए गए लेन-देन के कुल।"
+  "Totals for the transactions shown.": "दिखाए गए लेन-देन के कुल।",
+  "Choose movements to edit.": "बदलने के लिए लेन-देन चुनें।",
+  "One of the selected movements is no longer available.": "चुने गए लेन-देन में से एक अब उपलब्ध नहीं है।",
+  "Transfers cannot be recategorized.": "ट्रांसफ़र की श्रेणी नहीं बदली जा सकती।",
+  "Transfers and bank-synced movements cannot be moved.": "ट्रांसफ़र और बैंक से सिंक हुए लेन-देन दूसरे खाते में नहीं ले जाए जा सकते।",
+  "Choose an account in the same currency.": "उसी मुद्रा वाला खाता चुनें।",
+  "Enter a tag name.": "टैग का नाम दर्ज करें।",
+  "Change category": "श्रेणी बदलें",
+  "Move to account": "दूसरे खाते में ले जाएँ",
+  "Add tag": "टैग जोड़ें",
+  "Delete selected movements": "चुने हुए लेन-देन मिटाएँ",
+  "Edit selection": "चयन में बदलाव करें",
+  "Selected movements: {0}": "चुने हुए लेन-देन: {0}",
+  "Both sides of selected transfers will be deleted and balances updated.": "चुने हुए ट्रांसफ़र के दोनों हिस्से मिट जाएँगे और शेष राशि अपडेट होगी।",
+  "The selected movements will be deleted and balances updated.": "चुने हुए लेन-देन मिट जाएँगे और शेष राशि अपडेट होगी।",
+  "Select movement: {0}": "लेन-देन चुनें: {0}",
+  "Cancel selection": "चयन रद्द करें",
+  "Select movements": "लेन-देन चुनें"
 }

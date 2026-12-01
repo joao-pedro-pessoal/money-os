@@ -2,8 +2,8 @@
 import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
-import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney } from "@/db/schema";
-import { and, eq, desc, sql, inArray, asc } from "drizzle-orm";
+import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney, expectedArrivals, tags, transactionTags } from "@/db/schema";
+import { and, or, eq, desc, sql, inArray, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { toBase } from "@/lib/fx";
 import { getRates } from "./fx";
@@ -105,6 +105,11 @@ function transactionRows() {
     merchant: transactions.merchant,
     accountName: accounts.name,
     categoryName: categories.name,
+    tagNames: sql<string[]>`coalesce((
+      select json_agg(${tags.name} order by ${tags.name}) from ${transactionTags}
+      join ${tags} on ${transactionTags.tagId} = ${tags.id}
+      where ${transactionTags.transactionId} = ${transactions.id}
+    ), '[]'::json)`,
   }).from(transactions)
     .leftJoin(accounts, eq(transactions.accountId, accounts.id))
     .leftJoin(categories, eq(transactions.categoryId, categories.id));
@@ -134,6 +139,7 @@ function convertTransactionRows(
       categoryName: row.categoryName,
       description: row.description,
       merchant: row.merchant,
+      tagNames: row.tagNames,
     });
   }
 
@@ -507,37 +513,124 @@ export async function updateTransaction(formData: FormData) {
 export async function deleteTransaction(formData: FormData) {
   await requireSession();
   const id = String(formData.get("id"));
-  await db.transaction(async (store) => {
-    // Claim the pair before touching either balance. A second delete waits here
-    // and then sees no link or movement left to reverse.
-    const [link] = await store.select().from(transfers)
-      .where(sql`${transfers.fromTransactionId} = ${id} OR ${transfers.toTransactionId} = ${id}`).for("update");
-    if (link) {
-      const legs = await store.select().from(transactions)
-        .where(inArray(transactions.id, [link.fromTransactionId, link.toTransactionId]));
-      const accountIds = [...new Set(legs.map(leg => leg.accountId))];
-      if (accountIds.length) await store.select({ id: accounts.id }).from(accounts)
-        .where(inArray(accounts.id, accountIds)).orderBy(asc(accounts.id)).for("update");
-      for (const leg of legs) await store.update(accounts)
-        .set({ balance: sql`${accounts.balance} - ${leg.amount}`, updatedAt: new Date() }).where(eq(accounts.id, leg.accountId));
-      await store.delete(transfers).where(eq(transfers.id, link.id));
-      await store.delete(transactions).where(inArray(transactions.id, [link.fromTransactionId, link.toTransactionId]));
-    } else {
-      const [removed] = await store.delete(transactions).where(eq(transactions.id, id)).returning();
-      if (removed && isQuickEntryId(removed.id)) {
-        await store.delete(interestPayments).where(eq(interestPayments.id, removed.id));
-      }
-      if (removed) await store.update(accounts)
-        .set({ balance: sql`${accounts.balance} - ${removed.amount}`, updatedAt: new Date() })
-        .where(eq(accounts.id, removed.accountId));
-    }
+  await db.transaction(async store => {
+    await deleteMovements(store, await lockMovements(store, [id], true));
   });
+  refreshMovementPaths();
+}
 
-  revalidatePath("/transactions");
-  revalidatePath("/interest");
-  revalidatePath("/savings");
-  revalidatePath("/accounts");
-  revalidatePath("/");
+type MovementStore = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function lockMovements(store: MovementStore, ids: string[], includeTransferPairs: boolean) {
+  // Lock links before their legs, in the same order as a single deletion.
+  const links = includeTransferPairs ? await store.select().from(transfers).where(or(
+    inArray(transfers.fromTransactionId, ids), inArray(transfers.toTransactionId, ids)
+  )).orderBy(asc(transfers.id)).for("update") : [];
+  const allIds = [...new Set([...ids, ...links.flatMap(link => [link.fromTransactionId, link.toTransactionId])])];
+  const rows = await store.select().from(transactions).where(inArray(transactions.id, allIds))
+    .orderBy(asc(transactions.id)).for("update");
+  return { rows, links };
+}
+
+async function lockMovementAccounts(store: MovementStore, ids: string[]) {
+  return store.select().from(accounts).where(inArray(accounts.id, [...new Set(ids)]))
+    .orderBy(asc(accounts.id)).for("update");
+}
+
+async function reverseMovements(store: MovementStore, ids: string[]) {
+  const sums = await store.select({ accountId: transactions.accountId, amount: sql<string>`sum(${transactions.amount})` })
+    .from(transactions).where(inArray(transactions.id, ids)).groupBy(transactions.accountId);
+  for (const row of sums) {
+    await store.update(accounts).set({ balance: sql`${accounts.balance} - ${row.amount}`, updatedAt: new Date() })
+      .where(eq(accounts.id, row.accountId));
+  }
+}
+
+async function deleteMovements(store: MovementStore, { rows, links }: Awaited<ReturnType<typeof lockMovements>>) {
+  if (!rows.length) return;
+  await lockMovementAccounts(store, rows.map(row => row.accountId));
+  const ids = rows.map(row => row.id);
+  await reverseMovements(store, ids);
+  const interestIds = ids.filter(isQuickEntryId);
+  if (interestIds.length) await store.delete(interestPayments).where(inArray(interestPayments.id, interestIds));
+  if (links.length) await store.delete(transfers).where(inArray(transfers.id, links.map(link => link.id)));
+  await store.delete(transactions).where(inArray(transactions.id, ids));
+}
+
+function refreshMovementPaths() {
+  revalidateMoneyRecords(["/transactions", "/interest", "/savings", "/accounts", "/budgets", "/analytics", "/analytics/report", "/subscriptions", "/expected", "/"]);
+}
+
+export async function submitMovementBatch(form: FormData) {
+  return manualEntryResult(async () => {
+    const requestId = await manualRequestId(form);
+    const ids = [...new Set(form.getAll("id").filter((id): id is string => typeof id === "string" && id.length > 0))].sort();
+    const action = String(form.get("operation") ?? "");
+    const value = String(form.get("value") ?? "").trim();
+    if (!ids.length || !["category", "account", "tag", "delete"].includes(action)) {
+      throw new ManualEntryError("Choose movements to edit.");
+    }
+    const details = JSON.stringify({ ids, action, value });
+    await db.transaction(async store => {
+      if (!(await claimManualRequest(store, requestId, "transaction:batch", requestId, details))) return;
+      const selection = await lockMovements(store, ids, action === "delete");
+      const { rows } = selection;
+      const visibleIds = new Set(rows.map(row => row.id));
+      if (!ids.every(id => visibleIds.has(id))) throw new ManualEntryError("One of the selected movements is no longer available.");
+
+      if (action === "delete") {
+        await deleteMovements(store, selection);
+      } else if (action === "category") {
+        if (rows.some(row => row.type === "transfer")) throw new ManualEntryError("Transfers cannot be recategorized.");
+        if (value) {
+          const [category] = await store.select().from(categories).where(eq(categories.id, value));
+          if (!category || rows.some(row => row.type !== "investment_contribution" && row.type !== category.kind)) {
+            throw new ManualEntryError("Choose a category for this transaction type.");
+          }
+        }
+        const changed = rows.filter(row => row.categoryId !== (value || null));
+        if (changed.length) await store.update(transactions).set({ categoryId: value || null, subcategoryId: null })
+          .where(inArray(transactions.id, changed.map(row => row.id)));
+      } else if (action === "account") {
+        if (rows.some(row => row.type === "transfer" || row.source === "bank")) {
+          throw new ManualEntryError("Transfers and bank-synced movements cannot be moved.");
+        }
+        const ownedAccounts = await lockMovementAccounts(store, [value, ...rows.map(row => row.accountId)]);
+        const currencies = new Map(ownedAccounts.map(account => [account.id, account.currency]));
+        const destination = ownedAccounts.find(account => account.id === value);
+        if (!destination?.active) throw new ManualEntryError("Choose an active account.");
+        if (rows.some(row => row.currency !== destination.currency || currencies.get(row.accountId) !== row.currency)) {
+          throw new ManualEntryError("Choose an account in the same currency.");
+        }
+
+        const movedIds = rows.filter(row => row.accountId !== destination.id).map(row => row.id);
+        if (movedIds.length) {
+          const accountId = destination.id;
+          const interestIds = movedIds.filter(isQuickEntryId);
+          await reverseMovements(store, movedIds);
+          await store.update(accounts).set({
+            balance: sql`${accounts.balance} + (select sum(${transactions.amount}) from ${transactions} where ${inArray(transactions.id, movedIds)})`,
+            updatedAt: new Date(),
+          }).where(eq(accounts.id, accountId));
+          await store.update(transactions).set({ accountId }).where(inArray(transactions.id, movedIds));
+          await store.update(expectedArrivals).set({ accountId }).where(inArray(expectedArrivals.transactionId, movedIds));
+          if (interestIds.length) await store.update(interestPayments).set({ accountId })
+            .where(inArray(interestPayments.id, interestIds));
+        }
+      } else {
+        if (!value || value.includes("\0")) throw new ManualEntryError("Enter a tag name.");
+        const [tag] = await store.insert(tags).values({ name: value })
+          .onConflictDoUpdate({ target: [tags.userId, tags.name], set: { name: value } }).returning();
+        await store.insert(transactionTags).values(ids.map(transactionId => ({ transactionId, tagId: tag.id }))).onConflictDoNothing();
+      }
+
+      await store.insert(auditLog).values({
+        entityType: "transaction_batch", entityId: requestId, action: `transaction_batch_${action}`,
+        details: JSON.stringify({ ids: rows.map(row => row.id), value }),
+      });
+    });
+    refreshMovementPaths();
+  });
 }
 
 export async function listCategories() {

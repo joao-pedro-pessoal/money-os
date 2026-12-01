@@ -3573,5 +3573,22 @@
   "App lock": "قفل التطبيق",
   "Require Android authentication when opening Money OS.": "يطلب مصادقة Android عند فتح Money OS.",
   "Search results": "نتائج البحث",
-  "Totals for the transactions shown.": "إجماليات المعاملات المعروضة."
+  "Totals for the transactions shown.": "إجماليات المعاملات المعروضة.",
+  "Choose movements to edit.": "اختر المعاملات لتعديلها.",
+  "One of the selected movements is no longer available.": "إحدى المعاملات المحددة لم تعد متاحة.",
+  "Transfers cannot be recategorized.": "لا يمكن تغيير فئة التحويلات.",
+  "Transfers and bank-synced movements cannot be moved.": "لا يمكن نقل التحويلات والمعاملات المتزامنة مع البنك إلى حساب آخر.",
+  "Choose an account in the same currency.": "اختر حسابًا بالعملة نفسها.",
+  "Enter a tag name.": "أدخل اسم الوسم.",
+  "Change category": "تغيير الفئة",
+  "Move to account": "النقل إلى حساب",
+  "Add tag": "إضافة وسم",
+  "Delete selected movements": "حذف المعاملات المحددة",
+  "Edit selection": "تعديل التحديد",
+  "Selected movements: {0}": "المعاملات المحددة: {0}",
+  "Both sides of selected transfers will be deleted and balances updated.": "سيُحذف طرفا التحويلات المحددة وتُحدَّث الأرصدة.",
+  "The selected movements will be deleted and balances updated.": "ستُحذف المعاملات المحددة وتُحدَّث الأرصدة.",
+  "Select movement: {0}": "تحديد المعاملة: {0}",
+  "Cancel selection": "إلغاء التحديد",
+  "Select movements": "تحديد المعاملات"
 }

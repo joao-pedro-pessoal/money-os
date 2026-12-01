@@ -29,6 +29,7 @@ export interface TransactionRow {
   categoryName: string | null;
   description: string | null;
   merchant: string | null;
+  tagNames?: string[];
 }
 
 /** Which way the money went, from the sign rather than from the label. */

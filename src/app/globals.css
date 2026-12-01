@@ -993,7 +993,8 @@ main .grid > * { min-width: 0; }
   .cash-flow-header-actions { display: contents; }
   .cash-flow-list { display: flex; flex-direction: column; }
   .cash-flow-list > * { order: 3; }
-  .cash-flow-list > .cash-flow-list-heading { order: 0; }
+  .cash-flow-list > .cash-flow-list-heading,
+  .cash-flow-list > .movement-batch-feedback { order: 0; }
   .cash-flow-list > .cash-flow-advanced { order: 1; }
   .cash-flow-list > .transaction-totals { order: 2; }
   .cash-flow-filter-fields > label { display: contents; }
@@ -1344,6 +1345,19 @@ main .grid > * { min-width: 0; }
   .phone-filter-apply { width: 100%; min-height: 44px; margin-top: 8px; display: flex; justify-content: center; align-items: center; }
   .cash-flow-history .ph-icon-box { background: var(--surface-2); color: var(--accent); }
   .cash-flow-tools > * + * { margin-top: 12px; }
+}
+
+.movement-selection-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+}
+@media (max-width: 767px) {
+  .movement-selection-bar {
+    position: fixed;
+    inset-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
 }
 
 .phone-movement-detail {

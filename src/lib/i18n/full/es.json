@@ -3573,5 +3573,22 @@
   "App lock": "Bloqueo de la aplicación",
   "Require Android authentication when opening Money OS.": "Solicita autenticación de Android al abrir Money OS.",
   "Search results": "Resultados de búsqueda",
-  "Totals for the transactions shown.": "Totales de los movimientos mostrados."
+  "Totals for the transactions shown.": "Totales de los movimientos mostrados.",
+  "Choose movements to edit.": "Elige los movimientos que quieres editar.",
+  "One of the selected movements is no longer available.": "Uno de los movimientos seleccionados ya no está disponible.",
+  "Transfers cannot be recategorized.": "No se puede cambiar la categoría de una transferencia.",
+  "Transfers and bank-synced movements cannot be moved.": "No se pueden mover transferencias ni movimientos sincronizados con el banco.",
+  "Choose an account in the same currency.": "Elige una cuenta en la misma moneda.",
+  "Enter a tag name.": "Introduce un nombre para la etiqueta.",
+  "Change category": "Cambiar categoría",
+  "Move to account": "Cambiar de cuenta",
+  "Add tag": "Añadir etiqueta",
+  "Delete selected movements": "Eliminar movimientos seleccionados",
+  "Edit selection": "Editar selección",
+  "Selected movements: {0}": "Movimientos seleccionados: {0}",
+  "Both sides of selected transfers will be deleted and balances updated.": "Se eliminarán ambos lados de las transferencias seleccionadas y se actualizarán los saldos.",
+  "The selected movements will be deleted and balances updated.": "Se eliminarán los movimientos seleccionados y se actualizarán los saldos.",
+  "Select movement: {0}": "Seleccionar movimiento: {0}",
+  "Cancel selection": "Cancelar selección",
+  "Select movements": "Seleccionar movimientos"
 }

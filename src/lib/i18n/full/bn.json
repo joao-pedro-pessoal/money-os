@@ -3573,5 +3573,22 @@
   "App lock": "অ্যাপ লক",
   "Require Android authentication when opening Money OS.": "Money OS খোলার সময় Android যাচাইকরণের প্রয়োজন হয়।",
   "Search results": "অনুসন্ধানের ফলাফল",
-  "Totals for the transactions shown.": "দেখানো লেনদেনগুলোর মোট।"
+  "Totals for the transactions shown.": "দেখানো লেনদেনগুলোর মোট।",
+  "Choose movements to edit.": "সম্পাদনার জন্য লেনদেন বেছে নিন।",
+  "One of the selected movements is no longer available.": "বেছে নেওয়া একটি লেনদেন আর পাওয়া যাচ্ছে না।",
+  "Transfers cannot be recategorized.": "স্থানান্তরের বিভাগ বদলানো যায় না।",
+  "Transfers and bank-synced movements cannot be moved.": "স্থানান্তর ও ব্যাংকের সঙ্গে সিঙ্ক করা লেনদেন অন্য অ্যাকাউন্টে নেওয়া যায় না।",
+  "Choose an account in the same currency.": "একই মুদ্রার অ্যাকাউন্ট বেছে নিন।",
+  "Enter a tag name.": "ট্যাগের একটি নাম লিখুন।",
+  "Change category": "বিভাগ বদলান",
+  "Move to account": "অন্য অ্যাকাউন্টে নিন",
+  "Add tag": "ট্যাগ যোগ করুন",
+  "Delete selected movements": "বেছে নেওয়া লেনদেন মুছুন",
+  "Edit selection": "বেছে নেওয়া লেনদেন সম্পাদনা করুন",
+  "Selected movements: {0}": "বেছে নেওয়া লেনদেন: {0}",
+  "Both sides of selected transfers will be deleted and balances updated.": "বেছে নেওয়া স্থানান্তরের দুই দিকই মুছে যাবে এবং ব্যালান্স হালনাগাদ হবে।",
+  "The selected movements will be deleted and balances updated.": "বেছে নেওয়া লেনদেন মুছে যাবে এবং ব্যালান্স হালনাগাদ হবে।",
+  "Select movement: {0}": "লেনদেন বেছে নিন: {0}",
+  "Cancel selection": "নির্বাচন বাতিল করুন",
+  "Select movements": "লেনদেন বেছে নিন"
 }
