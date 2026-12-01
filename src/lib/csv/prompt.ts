@@ -44,7 +44,7 @@ export function buildConversionPrompt(options: PromptOptions = {}): string {
       ? `- category: one of exactly these, or empty if none fits. Do not invent new ones.\n  ${categories.join(", ")}`
       : `- category: leave empty.`;
 
-  return `Convert the bank statement below into CSV.
+  return `Convert the bank statement or movement export below into CSV.
 
 Output rules — follow exactly:
 - Output ONLY the CSV. No explanation, no markdown code fences, nothing else.
@@ -59,7 +59,10 @@ Output rules — follow exactly:
   the field in double quotes.
 - merchant: the shop or counterparty if it is clear, otherwise empty.
 ${categoryLine}
-- Currency is ${currency}; do not convert any amounts.
+- Currency is ${currency} when the file does not specify another. Do not convert any amounts.
+- For an export from another finance app or a spreadsheet, keep only the chosen
+  account and currency. Keep completed income and expenses, and omit pending
+  movements and transfers between the person's own accounts.
 - Do NOT add, merge, split, round or "correct" any transaction. If something is
   unreadable, leave the row out entirely rather than guessing a value.
 - Ignore balance rows, subtotals and running totals — only actual transactions.

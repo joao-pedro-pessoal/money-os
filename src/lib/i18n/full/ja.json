@@ -3590,5 +3590,13 @@
   "The selected movements will be deleted and balances updated.": "選択した取引が削除され、残高が更新されます。",
   "Select movement: {0}": "取引を選択：{0}",
   "Cancel selection": "選択を取り消す",
-  "Select movements": "取引を選択"
+  "Select movements": "取引を選択",
+  "Coming from another app?": "ほかのアプリから乗り換えますか？",
+  "Export one account and currency at a time. Choose the matching account in Money OS.": "口座と通貨は一つずつエクスポートしてください。Money OS で対応する口座を選びます。",
+  "Export transactions for the period you need and choose the spreadsheet format.": "必要な期間の取引をエクスポートし、スプレッドシート形式を選びます。",
+  "Use the Excel export from the Transactions tab.": "取引タブの Excel エクスポートを使います。",
+  "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "取引のシートを CSV UTF-8 形式で保存します。必要なシートは個別にエクスポートしてください。",
+  "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "確定した収入と支出を残します。自分の口座間の振替は Money OS で別に記録してください。",
+  "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "下記の指示でファイルを変換するか、CSV をアップロードして列を手動で対応付けます。",
+  "Compare movement counts and income and expense totals with the original before importing.": "インポートの前に、取引件数と収入・支出の合計を元のファイルと照合してください。"
 }

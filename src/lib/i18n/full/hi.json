@@ -3590,5 +3590,13 @@
   "The selected movements will be deleted and balances updated.": "चुने हुए लेन-देन मिट जाएँगे और शेष राशि अपडेट होगी।",
   "Select movement: {0}": "लेन-देन चुनें: {0}",
   "Cancel selection": "चयन रद्द करें",
-  "Select movements": "लेन-देन चुनें"
+  "Select movements": "लेन-देन चुनें",
+  "Coming from another app?": "किसी दूसरे ऐप से आ रहे हैं?",
+  "Export one account and currency at a time. Choose the matching account in Money OS.": "एक बार में एक खाता और एक मुद्रा निर्यात करें। Money OS में उसी से मेल खाता खाता चुनें।",
+  "Export transactions for the period you need and choose the spreadsheet format.": "ज़रूरी अवधि के लेन-देन निर्यात करें और स्प्रेडशीट फ़ॉर्मैट चुनें।",
+  "Use the Excel export from the Transactions tab.": "लेन-देन टैब में Excel में निर्यात करने का विकल्प इस्तेमाल करें।",
+  "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "लेन-देन वाली शीट को CSV UTF-8 में सहेजें। हर ज़रूरी शीट अलग से निर्यात करें।",
+  "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "पूरी हो चुकी आय और खर्च शामिल करें। अपने खातों के बीच के ट्रांसफ़र Money OS में अलग से दर्ज करें।",
+  "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "फ़ाइल बदलने के लिए नीचे का निर्देश इस्तेमाल करें, या CSV अपलोड करके कॉलम खुद मिलाएँ।",
+  "Compare movement counts and income and expense totals with the original before importing.": "आयात से पहले लेन-देन की संख्या, कुल आय और कुल खर्च का मूल फ़ाइल से मिलान करें।"
 }

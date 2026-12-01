@@ -3590,5 +3590,13 @@
   "The selected movements will be deleted and balances updated.": "ستُحذف المعاملات المحددة وتُحدَّث الأرصدة.",
   "Select movement: {0}": "تحديد المعاملة: {0}",
   "Cancel selection": "إلغاء التحديد",
-  "Select movements": "تحديد المعاملات"
+  "Select movements": "تحديد المعاملات",
+  "Coming from another app?": "هل تنتقل من تطبيق آخر؟",
+  "Export one account and currency at a time. Choose the matching account in Money OS.": "صدّر حسابًا واحدًا وعملة واحدة في كل مرة. اختر الحساب المطابق في Money OS.",
+  "Export transactions for the period you need and choose the spreadsheet format.": "صدّر الحركات للفترة المطلوبة واختر تنسيق جدول البيانات.",
+  "Use the Excel export from the Transactions tab.": "استخدم خيار التصدير إلى Excel في علامة تبويب الحركات.",
+  "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "احفظ ورقة الحركات بتنسيق CSV UTF-8. صدّر كل ورقة معنية على حدة.",
+  "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "احتفظ بالإيرادات والمصروفات المكتملة. سجّل التحويلات بين حساباتك في Money OS بشكل منفصل.",
+  "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "استخدم التعليمات أدناه لتحويل الملف، أو ارفع ملف CSV وطابق الأعمدة يدويًا.",
+  "Compare movement counts and income and expense totals with the original before importing.": "قارن عدد الحركات وإجمالي الإيرادات والمصروفات بالملف الأصلي قبل الاستيراد."
 }

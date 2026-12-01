@@ -3590,5 +3590,13 @@
   "The selected movements will be deleted and balances updated.": "所选交易将被删除，账户余额将更新。",
   "Select movement: {0}": "选择交易：{0}",
   "Cancel selection": "取消选择",
-  "Select movements": "选择交易"
+  "Select movements": "选择交易",
+  "Coming from another app?": "从其他应用转过来？",
+  "Export one account and currency at a time. Choose the matching account in Money OS.": "每次只导出一个账户和一种币种。在 Money OS 中选择对应的账户。",
+  "Export transactions for the period you need and choose the spreadsheet format.": "导出所需时段的交易记录，选择电子表格格式。",
+  "Use the Excel export from the Transactions tab.": "在交易记录标签页中使用导出为 Excel 的功能。",
+  "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "将交易记录工作表保存为 CSV UTF-8。逐一导出需要的工作表。",
+  "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "保留已完成的收入和支出。在 Money OS 中单独记录自己账户之间的转账。",
+  "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "按下方指令转换文件，或上传 CSV 并手动匹配各列。",
+  "Compare movement counts and income and expense totals with the original before importing.": "导入之前，请与原文件核对交易笔数、收入总额和支出总额。"
 }

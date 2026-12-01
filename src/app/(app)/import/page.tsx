@@ -134,11 +134,38 @@ export default async function ImportPage() {
         title={uiText("Copy the instruction")}
         subtitle="It already knows your categories and your currency, so you don't have to explain anything."
       >
-        <StatementPrompt
-          categories={categories.map((c) => c.name)}
-          currency={baseCurrency}
-          defaultOpen
-        />
+        <div className="space-y-3">
+          <details className="card p-4">
+            <summary className="cursor-pointer min-h-11 content-center text-sm font-medium">{uiText("Coming from another app?")}</summary>
+            <div className="mt-2 space-y-3 text-xs leading-relaxed text-[var(--muted)]">
+              <p>{uiText("Export one account and currency at a time. Choose the matching account in Money OS.")}</p>
+              <ul className="space-y-2">
+                {[
+                  { name: "Mobills", href: "https://ajuda.mobills.com.br/artigo/360051811854-como-exportar-minhas-transacoes-do-mobills.html",
+                    instruction: "Export transactions for the period you need and choose the spreadsheet format." },
+                  { name: "Money Manager", href: "https://help.realbyteapps.com/hc/en-us/articles/360046150874-Home-tab",
+                    instruction: "Use the Excel export from the Transactions tab." },
+                  { name: "Excel", href: "https://support.microsoft.com/en-us/excel/save-a-workbook-to-text-format-txt-or-csv",
+                    instruction: "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately." },
+                ].map(source => (
+                  <li key={source.name}>
+                    <a href={source.href} target="_blank" rel="noreferrer" translate="no"
+                      className="font-medium text-[var(--accent)] underline">{source.name}</a>
+                    {" · "}{uiText(source.instruction)}
+                  </li>
+                ))}
+              </ul>
+              <p>{uiText("Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.")}</p>
+              <p>{uiText("Use the instruction below to convert the file, or upload a CSV and match its columns by hand.")}</p>
+              <p>{uiText("Compare movement counts and income and expense totals with the original before importing.")}</p>
+            </div>
+          </details>
+          <StatementPrompt
+            categories={categories.map((c) => c.name)}
+            currency={baseCurrency}
+            defaultOpen
+          />
+        </div>
       </Step>
 
       <Step

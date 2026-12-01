@@ -39,8 +39,15 @@ describe("buildConversionPrompt", () => {
     expect(prompt).toMatch(/category: leave empty/);
   });
 
+  it("preserves completed income and expenses when converting an app export", () => {
+    expect(prompt).toContain("bank statement or movement export");
+    expect(prompt).toMatch(/keep only the chosen\s+account and currency/);
+    expect(prompt).toMatch(/Keep completed income and expenses/);
+    expect(prompt).toMatch(/omit pending\s+movements and transfers between the person's own accounts/);
+  });
+
   it("names the currency and forbids converting", () => {
-    expect(buildConversionPrompt({ currency: "USD" })).toMatch(/Currency is USD; do not convert/);
+    expect(buildConversionPrompt({ currency: "USD" })).toMatch(/Currency is USD when the file does not specify another. Do not convert/);
   });
 });
 

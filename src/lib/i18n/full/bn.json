@@ -3590,5 +3590,13 @@
   "The selected movements will be deleted and balances updated.": "বেছে নেওয়া লেনদেন মুছে যাবে এবং ব্যালান্স হালনাগাদ হবে।",
   "Select movement: {0}": "লেনদেন বেছে নিন: {0}",
   "Cancel selection": "নির্বাচন বাতিল করুন",
-  "Select movements": "লেনদেন বেছে নিন"
+  "Select movements": "লেনদেন বেছে নিন",
+  "Coming from another app?": "অন্য অ্যাপ থেকে আসছেন?",
+  "Export one account and currency at a time. Choose the matching account in Money OS.": "একবারে একটি হিসাব ও একটি মুদ্রা রপ্তানি করুন। Money OS-এ সংশ্লিষ্ট হিসাবটি বেছে নিন।",
+  "Export transactions for the period you need and choose the spreadsheet format.": "প্রয়োজনীয় সময়ের লেনদেন রপ্তানি করুন এবং স্প্রেডশিট ফরম্যাট বেছে নিন।",
+  "Use the Excel export from the Transactions tab.": "লেনদেন ট্যাব থেকে Excel-এ রপ্তানি করার বিকল্পটি ব্যবহার করুন।",
+  "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "লেনদেনের শিটটি CSV UTF-8 ফরম্যাটে সংরক্ষণ করুন। প্রয়োজনীয় প্রতিটি শিট আলাদা করে রপ্তানি করুন।",
+  "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "সম্পন্ন আয় ও ব্যয়গুলো রাখুন। নিজের হিসাবগুলোর মধ্যে স্থানান্তর Money OS-এ আলাদা করে নথিভুক্ত করুন।",
+  "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "ফাইল রূপান্তর করতে নিচের নির্দেশনা অনুসরণ করুন, অথবা CSV আপলোড করে কলামগুলো নিজে মেলান।",
+  "Compare movement counts and income and expense totals with the original before importing.": "আমদানির আগে লেনদেনের সংখ্যা এবং মোট আয় ও ব্যয়ের সঙ্গে মূল ফাইলের হিসাব মিলিয়ে নিন।"
 }

@@ -3590,5 +3590,13 @@
   "The selected movements will be deleted and balances updated.": "Seçili işlemler silinecek ve bakiyeler güncellenecek.",
   "Select movement: {0}": "İşlemi seç: {0}",
   "Cancel selection": "Seçimi iptal et",
-  "Select movements": "İşlemleri seç"
+  "Select movements": "İşlemleri seç",
+  "Coming from another app?": "Başka bir uygulamadan mı geçiyorsun?",
+  "Export one account and currency at a time. Choose the matching account in Money OS.": "Her seferinde tek bir hesap ve para birimi dışa aktar. Money OS’te karşılık gelen hesabı seç.",
+  "Export transactions for the period you need and choose the spreadsheet format.": "İhtiyacın olan dönemin işlemlerini dışa aktar ve elektronik tablo biçimini seç.",
+  "Use the Excel export from the Transactions tab.": "İşlemler sekmesindeki Excel’e aktarma seçeneğini kullan.",
+  "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "İşlemlerin olduğu sayfayı CSV UTF-8 olarak kaydet. Gerekli her sayfayı ayrı ayrı dışa aktar.",
+  "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "Tamamlanmış gelir ve giderleri tut. Kendi hesapların arasındaki transferleri Money OS’te ayrı kaydet.",
+  "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "Dosyayı dönüştürmek için aşağıdaki talimatı kullan veya bir CSV yükleyip sütunları elle eşleştir.",
+  "Compare movement counts and income and expense totals with the original before importing.": "İçe aktarmadan önce işlem sayısını ve gelir ve gider toplamlarını özgün dosyayla karşılaştır."
 }

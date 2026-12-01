@@ -3590,5 +3590,13 @@
   "The selected movements will be deleted and balances updated.": "Wybrane transakcje zostaną usunięte, a salda zaktualizowane.",
   "Select movement: {0}": "Wybierz transakcję: {0}",
   "Cancel selection": "Anuluj zaznaczenie",
-  "Select movements": "Wybierz transakcje"
+  "Select movements": "Wybierz transakcje",
+  "Coming from another app?": "Przechodzisz z innej aplikacji?",
+  "Export one account and currency at a time. Choose the matching account in Money OS.": "Eksportuj po jednym koncie i jednej walucie naraz. Wybierz pasujące konto w Money OS.",
+  "Export transactions for the period you need and choose the spreadsheet format.": "Wyeksportuj operacje z wybranego okresu i wybierz format arkusza kalkulacyjnego.",
+  "Use the Excel export from the Transactions tab.": "Użyj eksportu do Excela na karcie Transakcje.",
+  "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "Zapisz arkusz z operacjami jako CSV UTF-8. Wyeksportuj każdy potrzebny arkusz osobno.",
+  "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "Zachowaj zrealizowane wpływy i wydatki. Przelewy między własnymi kontami zapisz oddzielnie w Money OS.",
+  "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "Użyj poniższej instrukcji, aby przekonwertować plik, albo prześlij CSV i ręcznie dopasuj kolumny.",
+  "Compare movement counts and income and expense totals with the original before importing.": "Przed importem porównaj liczbę operacji oraz sumy wpływów i wydatków z oryginałem."
 }

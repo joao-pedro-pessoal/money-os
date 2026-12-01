@@ -3590,5 +3590,13 @@
   "The selected movements will be deleted and balances updated.": "Os movimentos selecionados serão apagados e os saldos serão atualizados.",
   "Select movement: {0}": "Selecionar movimento: {0}",
   "Cancel selection": "Cancelar seleção",
-  "Select movements": "Selecionar movimentos"
+  "Select movements": "Selecionar movimentos",
+  "Coming from another app?": "Vens de outra app?",
+  "Export one account and currency at a time. Choose the matching account in Money OS.": "Exporta uma conta e uma moeda de cada vez. Escolhe a conta correspondente no Money OS.",
+  "Export transactions for the period you need and choose the spreadsheet format.": "Exporta os movimentos do período de que precisas e escolhe o formato de folha de cálculo.",
+  "Use the Excel export from the Transactions tab.": "Usa a exportação para Excel no separador Movimentos.",
+  "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "Guarda a folha de movimentos como CSV UTF-8. Exporta cada folha relevante em separado.",
+  "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "Mantém as receitas e despesas concluídas. Regista em separado no Money OS as transferências entre as tuas contas.",
+  "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "Usa a instrução abaixo para converter o ficheiro ou carrega um CSV e associa as colunas manualmente.",
+  "Compare movement counts and income and expense totals with the original before importing.": "Antes de importar, compara o número de movimentos e os totais de receitas e despesas com o original."
 }

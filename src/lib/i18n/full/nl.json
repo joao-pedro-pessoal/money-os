@@ -3590,5 +3590,13 @@
   "The selected movements will be deleted and balances updated.": "De geselecteerde transacties worden verwijderd en de saldi worden bijgewerkt.",
   "Select movement: {0}": "Transactie selecteren: {0}",
   "Cancel selection": "Selectie annuleren",
-  "Select movements": "Transacties selecteren"
+  "Select movements": "Transacties selecteren",
+  "Coming from another app?": "Stap je over van een andere app?",
+  "Export one account and currency at a time. Choose the matching account in Money OS.": "Exporteer één rekening en valuta tegelijk. Kies de bijbehorende rekening in Money OS.",
+  "Export transactions for the period you need and choose the spreadsheet format.": "Exporteer de transacties uit de gewenste periode en kies een spreadsheetindeling.",
+  "Use the Excel export from the Transactions tab.": "Gebruik de Excel-export op het tabblad Transacties.",
+  "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "Sla het werkblad met transacties op als CSV UTF-8. Exporteer elk relevant werkblad apart.",
+  "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "Behoud afgeronde inkomsten en uitgaven. Registreer overschrijvingen tussen je eigen rekeningen apart in Money OS.",
+  "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "Gebruik de onderstaande instructie om het bestand om te zetten of upload een CSV en koppel de kolommen handmatig.",
+  "Compare movement counts and income and expense totals with the original before importing.": "Vergelijk vóór het importeren het aantal transacties en de totalen van inkomsten en uitgaven met het origineel."
 }
