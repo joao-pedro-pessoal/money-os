@@ -98,7 +98,20 @@ final class AppLock {
         if (!resumed || request != null || activity.isFinishing()) return;
         KeyguardManager keyguard = activity.getSystemService(KeyguardManager.class);
         if (keyguard == null || !keyguard.isDeviceSecure()) {
-            toast("Set up a screen lock in Android settings first.");
+            if (enabled) {
+                // The phone's screen lock was removed after this lock was turned on.
+                // Nothing can be checked any more, and removing it already took the
+                // phone's own PIN, so the lock steps aside instead of shutting the
+                // owner out of the app for good.
+                enabled = false;
+                locked = false;
+                preferences.edit().putBoolean(ENABLED, false).apply();
+                protectWindow();
+                render.run();
+                toast("App lock is off because this phone no longer has a screen lock.");
+            } else {
+                toast("Set up a screen lock in Android settings first.");
+            }
             return;
         }
         request = next;

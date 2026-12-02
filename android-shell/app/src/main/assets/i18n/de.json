@@ -95,5 +95,6 @@
   "Turn on app lock": "App-Sperre aktivieren",
   "Turn off app lock": "App-Sperre deaktivieren",
   "Set up a screen lock in Android settings first.": "Richte zuerst eine Displaysperre in den Android-Einstellungen ein.",
-  "Use screen lock": "Displaysperre verwenden"
+  "Use screen lock": "Displaysperre verwenden",
+  "App lock is off because this phone no longer has a screen lock.": "Die App-Sperre wurde ausgeschaltet, weil dieses Telefon keine Displaysperre mehr hat."
 }

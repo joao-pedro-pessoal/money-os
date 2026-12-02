@@ -95,5 +95,6 @@
   "Turn on app lock": "Turn on app lock",
   "Turn off app lock": "Turn off app lock",
   "Set up a screen lock in Android settings first.": "Set up a screen lock in Android settings first.",
-  "Use screen lock": "Use screen lock"
+  "Use screen lock": "Use screen lock",
+  "App lock is off because this phone no longer has a screen lock.": "App lock is off because this phone no longer has a screen lock."
 }

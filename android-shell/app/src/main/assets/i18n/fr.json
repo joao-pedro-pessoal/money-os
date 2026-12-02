@@ -95,5 +95,6 @@
   "Turn on app lock": "Activer le verrouillage de l’application",
   "Turn off app lock": "Désactiver le verrouillage de l’application",
   "Set up a screen lock in Android settings first.": "Configure d’abord un verrouillage d’écran dans les paramètres Android.",
-  "Use screen lock": "Utiliser le verrouillage d’écran"
+  "Use screen lock": "Utiliser le verrouillage d’écran",
+  "App lock is off because this phone no longer has a screen lock.": "Le verrouillage de l'app a été désactivé, car ce téléphone n'a plus de verrouillage d'écran."
 }

@@ -95,5 +95,6 @@
   "Turn on app lock": "تفعيل قفل التطبيق",
   "Turn off app lock": "إيقاف قفل التطبيق",
   "Set up a screen lock in Android settings first.": "أعدّ قفل الشاشة أولًا في إعدادات Android.",
-  "Use screen lock": "استخدام قفل الشاشة"
+  "Use screen lock": "استخدام قفل الشاشة",
+  "App lock is off because this phone no longer has a screen lock.": "تم إيقاف قفل التطبيق لأن هذا الهاتف لم يعد يحتوي على قفل للشاشة."
 }

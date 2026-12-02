@@ -95,5 +95,6 @@
   "Turn on app lock": "Включить блокировку приложения",
   "Turn off app lock": "Выключить блокировку приложения",
   "Set up a screen lock in Android settings first.": "Сначала настройте блокировку экрана в настройках Android.",
-  "Use screen lock": "Использовать блокировку экрана"
+  "Use screen lock": "Использовать блокировку экрана",
+  "App lock is off because this phone no longer has a screen lock.": "Блокировка приложения отключена, потому что на этом телефоне больше нет блокировки экрана."
 }

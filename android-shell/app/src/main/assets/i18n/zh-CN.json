@@ -95,5 +95,6 @@
   "Turn on app lock": "开启应用锁",
   "Turn off app lock": "关闭应用锁",
   "Set up a screen lock in Android settings first.": "请先在 Android 设置中设置屏幕锁。",
-  "Use screen lock": "使用屏幕锁"
+  "Use screen lock": "使用屏幕锁",
+  "App lock is off because this phone no longer has a screen lock.": "由于此手机已不再设置屏幕锁定，应用锁已关闭。"
 }

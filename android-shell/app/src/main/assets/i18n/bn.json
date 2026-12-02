@@ -95,5 +95,6 @@
   "Turn on app lock": "অ্যাপ লক চালু করুন",
   "Turn off app lock": "অ্যাপ লক বন্ধ করুন",
   "Set up a screen lock in Android settings first.": "আগে Android সেটিংসে স্ক্রিন লক সেট করুন।",
-  "Use screen lock": "স্ক্রিন লক ব্যবহার করুন"
+  "Use screen lock": "স্ক্রিন লক ব্যবহার করুন",
+  "App lock is off because this phone no longer has a screen lock.": "অ্যাপ লক বন্ধ করা হয়েছে, কারণ এই ফোনে আর স্ক্রিন লক নেই।"
 }

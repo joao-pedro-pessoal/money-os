@@ -95,5 +95,6 @@
   "Turn on app lock": "アプリロックを有効にする",
   "Turn off app lock": "アプリロックを無効にする",
   "Set up a screen lock in Android settings first.": "先に Android の設定で画面ロックを設定してください。",
-  "Use screen lock": "画面ロックを使う"
+  "Use screen lock": "画面ロックを使う",
+  "App lock is off because this phone no longer has a screen lock.": "この端末に画面ロックがなくなったため、アプリのロックをオフにしました。"
 }

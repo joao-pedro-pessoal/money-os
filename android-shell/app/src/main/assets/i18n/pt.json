@@ -95,5 +95,6 @@
   "Turn on app lock": "Ativar bloqueio da app",
   "Turn off app lock": "Desativar bloqueio da app",
   "Set up a screen lock in Android settings first.": "Configura primeiro um bloqueio de ecrã nas definições do Android.",
-  "Use screen lock": "Usar bloqueio de ecrã"
+  "Use screen lock": "Usar bloqueio de ecrã",
+  "App lock is off because this phone no longer has a screen lock.": "O bloqueio da app foi desligado porque este telemóvel já não tem bloqueio de ecrã."
 }
