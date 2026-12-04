@@ -18,11 +18,14 @@ import { interpolate } from "@/lib/i18n/catalogs";
 import { legalCatalogs } from "./catalogs";
 import { legalTemplate } from "./translation";
 import type { LegalKind } from "./paths";
+import { INVESTMENTS_ENABLED, type ProductEdition } from "@/lib/release/edition";
 
 export { LEGAL_KINDS, LEGAL_PATHS, type LegalKind } from "./paths";
 
+const BUILD_EDITION: ProductEdition = INVESTMENTS_ENABLED ? "full" : "money";
+
 /** The day the text last changed in substance. */
-export const LEGAL_UPDATED = "2026-11-26";
+export const LEGAL_UPDATED = "2026-12-04";
 
 /** Who runs this copy of Money OS, and how to reach them. Either may be unset. */
 export interface Operator {
@@ -80,7 +83,7 @@ function baseLegalDocument(kind: LegalKind, language: Language, operator: Operat
   };
 }
 
-export function legalDocument(kind: LegalKind, language: Language, operator: Operator): LegalDocument {
+export function legalDocument(kind: LegalKind, language: Language, operator: Operator, edition: ProductEdition = BUILD_EDITION): LegalDocument {
   const document = baseLegalDocument(kind, language, operator);
   // The launch supports en/pt. Other full-edition languages retain their existing
   // translations and show this new provider disclosure in English until reviewed.
@@ -95,6 +98,13 @@ export function legalDocument(kind: LegalKind, language: Language, operator: Ope
         ? "Se a tua conta só usa Google, confirma Google para a eliminação e escreve o email da conta, em vez de uma palavra-passe Money OS. Apagar a conta também apaga a associação Google; não apaga a tua conta Google. Se perderes acesso ao Google, usa o código de recuperação em Esqueceste a palavra-passe? para definir uma palavra-passe Money OS. Continua disponível o pedido de eliminação pelo contacto indicado nesta página."
         : "If your account uses only Google, confirm Google for deletion and type your account email instead of a Money OS password. Deleting the account also deletes its Google link; it does not delete your Google Account. If you lose Google access, use your recovery code through Forgot your password? to set a Money OS password. The deletion request through the contact on this page remains available."];
   const sections = [...document.sections, { heading: portuguese ? "Entrada com Google, quando disponível" : "Google sign-in, when available", paragraphs }];
+  if (kind === "privacy") {
+    // Beside the Android widgets: the other thing the phone keeps on its own.
+    // Like the Google text, languages beyond en/pt read it in English until reviewed.
+    const kept = sections[1];
+    const at = kept.paragraphs.length - 4;
+    sections[1] = { ...kept, paragraphs: [...kept.paragraphs.slice(0, at), portuguese ? APP_LOCK_PT : APP_LOCK_EN, ...kept.paragraphs.slice(at)] };
+  }
   if (kind === "privacy") sections.push({
     heading: portuguese ? "Proteção de pedidos e cópias" : "Protecting requests and backups",
     paragraphs: [portuguese
@@ -104,6 +114,72 @@ export function legalDocument(kind: LegalKind, language: Language, operator: Ope
       ? "Para evitar repetir cálculos, os widgets e alertas podem reutilizar resultados durante 15 segundos. Estes resultados ficam temporariamente na mesma base de dados, separados por pessoa e acessíveis apenas à respetiva conta. São substituídos quando renovados e apagados ao restaurar os dados ou eliminar a conta; não fazem parte da cópia financeira individual. O navegador e serviços intermédios não recebem autorização para guardar estas respostas em cache."
       : "To avoid repeated calculations, widgets and alerts may reuse results for 15 seconds. These results are stored temporarily in the same database, separated by person and accessible only to that account. They are replaced on refresh and removed on financial restore or account deletion; they are excluded from the individual financial backup. Browsers and intermediary services are not instructed to cache these responses."],
   });
+  const result = { ...document, sections };
+  return edition === "money" && (language === "en" || language === "pt") ? moneyEdition(kind, language, result) : result;
+}
+
+const APP_LOCK_EN = "**App lock on Android:** if you turn it on, the app asks for the phone's own screen lock — its PIN, pattern, password or fingerprint — before showing anything, and keeps its content out of screenshots and the recent-apps screen. Android does the check: Money OS never receives your fingerprint, face or PIN. Whether the lock is on is kept only on that phone.";
+const APP_LOCK_PT = "**Bloqueio da app no Android:** se o ligares, a app pede o bloqueio de ecrã do próprio telemóvel — o PIN, padrão, palavra-passe ou impressão digital — antes de mostrar o que quer que seja, e tira o conteúdo das capturas de ecrã e do ecrã de apps recentes. É o Android que faz a verificação: a Money OS nunca recebe a tua impressão digital, rosto ou PIN. Se o bloqueio está ligado fica guardado só nesse telemóvel.";
+
+/**
+ * The money edition has no investments, wallets, broker connections or Library,
+ * so its pages must not describe them. Exact replacements: a sentence that no
+ * longer matches the full text fails loudly instead of being published stale.
+ * Only en/pt: the edition offers no other language.
+ */
+const MONEY_EDITION: Record<"en" | "pt", Record<LegalKind, [string, string | null][]>> = {
+  en: {
+    privacy: [
+      ["**What you put in:** the accounts, balances, movements, categories, budgets, investments, notes", "**What you put in:** the accounts, balances, movements, categories, budgets, goals, bills, notes"],
+      ["**Wallet addresses** you add to follow a public blockchain account, such as a Hyperliquid address.", null],
+      ["**Broker API keys are not accepted on the published site.** Connections that need a key only work on a copy of Money OS that you run on your own computer.", null],
+      ["To show prices, exchange rates and logos, the server asks market-data services such as Yahoo Finance, Stooq and Frankfurter, Parqet's logo service and coins' own websites about the symbols and currencies involved. They are not told who is asking.",
+        "To convert between currencies, the server asks Frankfurter, a public exchange-rate service, for the rates of the currencies involved. It is not told who is asking."],
+      ["In the Library, your browser plays videos from YouTube in its privacy-enhanced mode; YouTube sees your IP address and which video was asked for. Links to brokers and other sites open them under their own terms and privacy policies.",
+        "Links to other sites open them under their own terms and privacy policies."],
+      ["(a backup file, and CSV for movements and holdings)", "(a backup file, and CSV for movements)"],
+    ],
+    terms: [
+      ["accounts, spending, budgets and investments.", "accounts, spending, budgets and savings goals."],
+      ["Prices, exchange rates and anything imported come from other sources and may be late, incomplete or wrong. A price or rate the app does not have is shown as unknown, not as zero. Check with your bank or broker before",
+        "Exchange rates and anything imported come from other sources and may be late, incomplete or wrong. A rate the app does not have is shown as unknown, not as zero. Check with your bank before"],
+    ],
+    deletion: [["budget, investment, connection, note and setting", "budget, goal, note and setting"]],
+  },
+  pt: {
+    privacy: [
+      ["**O que registas:** as contas, saldos, movimentos, categorias, orçamentos, investimentos, notas", "**O que registas:** as contas, saldos, movimentos, categorias, orçamentos, objetivos, pagamentos agendados, notas"],
+      ["**Endereços de carteiras** que acrescentas para acompanhar uma conta pública numa blockchain, como um endereço Hyperliquid.", null],
+      ["**O site publicado não aceita chaves de API de corretoras.** As ligações que precisam de chave só funcionam numa cópia da Money OS a correr no teu próprio computador.", null],
+      ["Para mostrar preços, câmbios e logótipos, o servidor pergunta a serviços de dados de mercado, como o Yahoo Finance, o Stooq e o Frankfurter, ao serviço de logótipos da Parqet e aos sites das próprias criptomoedas pelos símbolos e moedas em causa. Não lhes é dito quem pergunta.",
+        "Para converter entre moedas, o servidor pergunta ao Frankfurter, um serviço público de câmbios, as taxas das moedas em causa. Não lhe é dito quem pergunta."],
+      ["Na Biblioteca, o teu navegador reproduz vídeos do YouTube no modo de privacidade melhorada; o YouTube vê o teu endereço IP e o vídeo pedido. As ligações para corretoras e outros sites abrem-nos com os termos e políticas de privacidade deles.",
+        "As ligações para outros sites abrem-nos com os termos e políticas de privacidade deles."],
+      ["(um ficheiro de backup, e CSV para movimentos e posições)", "(um ficheiro de backup, e CSV para movimentos)"],
+    ],
+    terms: [
+      ["contas, gastos, orçamentos e investimentos.", "contas, gastos, orçamentos e objetivos de poupança."],
+      ["Preços, câmbios e o que é importado vêm de outras fontes e podem estar atrasados, incompletos ou errados. Um preço ou câmbio que a app não tem aparece como desconhecido, não como zero. Confirma com o teu banco ou corretora antes",
+        "Câmbios e o que é importado vêm de outras fontes e podem estar atrasados, incompletos ou errados. Um câmbio que a app não tem aparece como desconhecido, não como zero. Confirma com o teu banco antes"],
+    ],
+    deletion: [["orçamentos, investimentos, ligações, notas e definições", "orçamentos, objetivos, notas e definições"]],
+  },
+};
+
+function moneyEdition(kind: LegalKind, language: "en" | "pt", document: LegalDocument): LegalDocument {
+  let sections = document.sections;
+  for (const [from, to] of MONEY_EDITION[language][kind]) {
+    let found = false;
+    sections = sections.map(section => ({
+      ...section,
+      paragraphs: section.paragraphs.flatMap(paragraph => {
+        if (!paragraph.includes(from)) return [paragraph];
+        found = true;
+        return to === null ? [] : [paragraph.replace(from, () => to)];
+      }),
+    }));
+    if (!found) throw new Error(`Money edition legal text is stale: ${language}: ${from.slice(0, 60)}`);
+  }
   return { ...document, sections };
 }
 

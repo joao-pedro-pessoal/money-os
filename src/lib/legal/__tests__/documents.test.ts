@@ -114,6 +114,28 @@ describe("what the pages claim", () => {
     }
   });
 
+  it("describe the app lock as Android's own check, kept on the phone", () => {
+    expect(all(legalDocument("privacy", "en", someone))).toMatch(/Money OS never receives your fingerprint, face or PIN/);
+    expect(all(legalDocument("privacy", "pt", someone))).toMatch(/a Money OS nunca recebe a tua impressão digital, rosto ou PIN/);
+    const where = (code: "en" | "pt", word: string) =>
+      legalDocument("privacy", code, someone).sections.flatMap((s) => s.paragraphs).findIndex((p) => p.includes(word));
+    expect(where("pt", "Bloqueio da app")).toBe(where("en", "App lock on Android"));
+  });
+
+  it("in the money edition, describe no investments, wallets, brokers or Library", () => {
+    for (const code of ["en", "pt"] as const) {
+      for (const kind of LEGAL_KINDS) {
+        const money = legalDocument(kind, code, someone, "money");
+        expect(all(money)).not.toMatch(/investments|investimentos|Hyperliquid|blockchain|YouTube|Yahoo|Stooq|Parqet|Broker API|chaves de API|posições|holdings/i);
+        expect(money.sections.map((s) => s.paragraphs.length)).toEqual(legalDocument(kind, "en", someone, "money").sections.map((s) => s.paragraphs.length));
+      }
+      expect(all(legalDocument("privacy", code, someone, "money"))).toContain("Frankfurter");
+      expect(all(legalDocument("terms", code, someone, "money"))).toMatch(/cannot buy, sell, transfer or withdraw|Não compra, não vende, não transfere nem levanta/);
+    }
+    // The full edition keeps every disclosure.
+    expect(all(legalDocument("privacy", "en", someone, "full"))).toContain("Hyperliquid");
+  });
+
   it("tell someone uninstalling the app that it does not delete the account", () => {
     expect(all(legalDocument("deletion", "en", someone))).toMatch(/Uninstalling the app does \*\*not\*\* delete the account/);
     expect(all(legalDocument("deletion", "pt", someone))).toMatch(/Desinstalar a app \*\*não\*\* apaga a conta/);

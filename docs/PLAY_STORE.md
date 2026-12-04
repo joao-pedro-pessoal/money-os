@@ -164,6 +164,9 @@ Store: se já houver uma app com esse nome, a Google pode pedir outro.
 - Tipos de dados:
   - **Informações pessoais → Endereço de email** — recolhido, obrigatório; fins:
     **Funcionalidade da app** e **Gestão da conta**.
+  - Só com a entrada com Google ligada (`GOOGLE_LOGIN_ENABLED=true`):
+    **Informações pessoais → IDs de utilizador** (o identificador da conta Google) —
+    recolhido, opcional; fins: **Funcionalidade da app** e **Gestão da conta**.
   - **Informações financeiras → Outras informações financeiras** e **Histórico de
     compras** — recolhidos, opcionais (cada pessoa decide o que regista); fim:
     **Funcionalidade da app**.
