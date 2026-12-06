@@ -39,10 +39,13 @@ revisões da Google (até uma semana cada).
   - `home` — como até aqui: pede o endereço do PC e funciona no Wi-Fi de casa.
   - `store` — abre o site publicado, só por https, sem pedir endereço. Se não houver
     internet, mostra "Sem ligação" com **Tentar outra vez** (sem "Mudar endereço").
-  - As duas têm o mesmo identificador, `com.joaonovais.moneyos.site`. **Para instalar
+  - As duas têm o mesmo identificador, `app.moneyos.finance`. **Para instalar
     a da loja, desinstala primeiro a que puseste por cabo** (as assinaturas são
     diferentes e o Android recusa trocar uma pela outra).
-  - Versão local 0.10.2, código 15 (01/12/2026). Cada envio para a loja precisa de um código maior.
+  - Até 0.10.2 o identificador era `com.joaonovais.moneyos.site`. Essa app da Play
+    (aprovada para teste fechado a 05/12/2026, sem testadores) foi posta de lado para
+    o nome pessoal não aparecer nos links; o nome fica reservado e não volta a servir.
+  - Versão local 0.10.3, código 16 (06/12/2026). Cada envio para a loja precisa de um código maior.
 - **Páginas públicas**, que a Google exige e que abrem sem sessão, em inglês e
   português:
   - Política de privacidade: `/privacy`
@@ -133,7 +136,7 @@ Money OS e usa esse também como contacto de programador na Google.
    a nuvem. Se a perderes, a Google consegue trocar a chave, mas demora dias.
 4. O script pede a palavra-passe, compila e verifica o AAB contra a tua chave de
    envio. No fim mostra o SHA-256 e o caminho do ficheiro, por exemplo
-   `C:\Users\joao2\MoneyOS-PlayStore\money-os-0.10.2-15.aab`.
+   `C:\Users\joao2\MoneyOS-PlayStore\money-os-0.10.3-16.aab`.
 
 ### 4. Criar a app na Play Console
 

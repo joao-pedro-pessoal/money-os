@@ -18,7 +18,7 @@ import android.content.SharedPreferences;
  * gets recorded — this only removes the taps before it.
  */
 final class QuickEntry {
-    static final String ACTION = "com.joaonovais.moneyos.site.QUICK_ENTRY";
+    static final String ACTION = "app.moneyos.finance.QUICK_ENTRY";
     static final String EXTRA_KIND = "quick";
     static final String EXPENSE = "expense";
     static final String INCOME = "income";

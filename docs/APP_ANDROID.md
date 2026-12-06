@@ -182,7 +182,7 @@ contra registos repetidos continuam a valer. Com a sessão terminada, abre o log
 Continua a precisar do PC ligado e do mesmo Wi-Fi.
 
 Como funciona: `QuickEntry.java` cria os `PendingIntent` (ação
-`com.joaonovais.moneyos.site.QUICK_ENTRY`, extra `quick`), `QuickEntryWidget.java` é o
+`app.moneyos.finance.QUICK_ENTRY`, extra `quick`), `QuickEntryWidget.java` é o
 widget, `res/xml/shortcuts.xml` os atalhos e `QuickEntryRestore.java` repõe a
 notificação no arranque. A `MainActivity` (agora `singleTask`) guarda o pedido e, quando
 a página do site acaba de carregar, deixa-o em `window.__moneyOsQuickEntry` e envia o

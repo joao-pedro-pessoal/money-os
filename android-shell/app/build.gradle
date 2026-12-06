@@ -34,15 +34,16 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // Not com.joaonovais.moneyos: that is the encrypted-vault app in mobile/,
-        // and both can be installed on the same phone.
-        applicationId = 'com.joaonovais.moneyos.site'
+        // Shown in every Play link, so it carries no personal name (like FORJA's
+        // app.forja.habits). Until 0.10.2 it was com.joaonovais.moneyos.site; that
+        // Play app was set aside for this one before any tester joined.
+        applicationId = 'app.moneyos.finance'
         // 29 is where saving to Downloads needs no storage permission.
         minSdk = 29
         targetSdk = 36
         // Google Play refuses an upload whose versionCode is not higher than the last.
-        versionCode = 15
-        versionName = '0.10.2'
+        versionCode = 16
+        versionName = '0.10.3'
     }
 
     buildFeatures {

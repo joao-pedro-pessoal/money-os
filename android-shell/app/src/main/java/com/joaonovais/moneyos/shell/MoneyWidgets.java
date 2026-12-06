@@ -26,7 +26,7 @@ import android.widget.RemoteViews;
  * whenever the app is left, which is when something may have been recorded.
  */
 public final class MoneyWidgets {
-    static final String ACTION_REFRESH = "com.joaonovais.moneyos.site.WIDGET_REFRESH";
+    static final String ACTION_REFRESH = "app.moneyos.finance.WIDGET_REFRESH";
 
     private static final Class<?>[] ALL = {
             Dashboard.class, NetWorth.class, WhereMoney.class, CashFlow.class, Investments.class,

@@ -8,9 +8,9 @@
         android:shortcutLongLabel="@string/shortcut_expense_long"
         android:shortcutShortLabel="@string/shortcut_expense">
         <intent
-            android:action="com.joaonovais.moneyos.site.QUICK_ENTRY"
+            android:action="app.moneyos.finance.QUICK_ENTRY"
             android:targetClass="com.joaonovais.moneyos.shell.MainActivity"
-            android:targetPackage="com.joaonovais.moneyos.site">
+            android:targetPackage="app.moneyos.finance">
             <extra android:name="quick" android:value="expense" />
         </intent>
     </shortcut>
@@ -21,9 +21,9 @@
         android:shortcutLongLabel="@string/shortcut_income_long"
         android:shortcutShortLabel="@string/shortcut_income">
         <intent
-            android:action="com.joaonovais.moneyos.site.QUICK_ENTRY"
+            android:action="app.moneyos.finance.QUICK_ENTRY"
             android:targetClass="com.joaonovais.moneyos.shell.MainActivity"
-            android:targetPackage="com.joaonovais.moneyos.site">
+            android:targetPackage="app.moneyos.finance">
             <extra android:name="quick" android:value="income" />
         </intent>
     </shortcut>

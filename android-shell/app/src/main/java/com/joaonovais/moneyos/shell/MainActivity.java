@@ -68,7 +68,7 @@ import java.util.regex.Pattern;
  * check when the computer cannot be reached.
  */
 public class MainActivity extends Activity {
-    static final String ACTION_OPEN_PAGE = "com.joaonovais.moneyos.site.OPEN_PAGE";
+    static final String ACTION_OPEN_PAGE = "app.moneyos.finance.OPEN_PAGE";
     static final String EXTRA_PATH = "path";
     private static final String PREFS = "money-os-shell";
     private static final String KEY_ADDRESS = "address";

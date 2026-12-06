@@ -73,7 +73,7 @@ somente `openid email`, com callback exato `GOOGLE_AUTH_ORIGIN` seguido de
 `/api/auth/google/callback`. Não é necessário ativar Gmail, Drive ou Firebase Auth.
 Verificar a propriedade do domínio e os requisitos de marca antes da abertura.
 
-Para Android, registar **com.joaonovais.moneyos.site**, com SHA-1 do certificado
+Para Android, registar **app.moneyos.finance**, com SHA-1 do certificado
 correto por build: debug para ensaios e certificado **Play App Signing** para a
 instalação pela Play, que pode diferir do certificado de upload. O client ID web
 chega à app pelo pedido autenticado de configuração; nenhum secret vai no APK.
