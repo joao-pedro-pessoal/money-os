@@ -56,6 +56,7 @@ describe("expected money reaches no total", () => {
         ? source.replace(/import\s*\{[^}]*\}\s+from "@\/db\/schema";/, imports => imports.replace(/\bexpected(Money|Arrivals)\b/g, ""))
           .replace(/\.insert\(expectedMoney\)\.values\(/, ".insertForecast(")
           .replace(".update(expectedArrivals).set({ accountId }).where(inArray(expectedArrivals.transactionId, movedIds))", ".updateArrivalAccount()")
+          .replace(".update(expectedArrivals).set({ accountId: target }).where(eq(expectedArrivals.transactionId, id))", ".updateArrivalAccount()")
         : source;
       if (/\bexpected(Money|Arrivals)\b/.test(checked)) {
         offenders.push(relative);

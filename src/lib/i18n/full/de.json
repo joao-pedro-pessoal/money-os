@@ -3598,5 +3598,8 @@
   "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "Speichere das Buchungsblatt als CSV UTF-8. Exportiere jedes benötigte Tabellenblatt einzeln.",
   "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "Übernimm nur abgeschlossene Einnahmen und Ausgaben. Erfasse Umbuchungen zwischen deinen eigenen Konten separat in Money OS.",
   "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "Nutze die folgende Anweisung zum Konvertieren der Datei oder lade eine CSV-Datei hoch und ordne die Spalten manuell zu.",
-  "Compare movement counts and income and expense totals with the original before importing.": "Vergleiche vor dem Import die Anzahl der Buchungen und die Summen der Einnahmen und Ausgaben mit dem Original."
+  "Compare movement counts and income and expense totals with the original before importing.": "Vergleiche vor dem Import die Anzahl der Buchungen und die Summen der Einnahmen und Ausgaben mit dem Original.",
+  "Reserved": "Reserviert",
+  "First card on Home": "Erste Karte auf der Startseite",
+  "Choose up to three figures to show under the total.": "Wähle bis zu drei Beträge, die unter der Summe angezeigt werden."
 }

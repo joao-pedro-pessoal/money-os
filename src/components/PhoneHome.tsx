@@ -18,12 +18,14 @@ type Row = PhoneTransaction;
  * except the month's budget line, from `monthBudgetLine`.
  */
 export default function PhoneHome({
-  uiText, locale, currency, worth, month, series, recent, budgets, goals, coming, subscriptions, due, canSend, hasAccounts, getStarted,
+  uiText, locale, currency, worth, figures, month, series, recent, budgets, goals, coming, subscriptions, due, canSend, hasAccounts, getStarted,
 }: {
   uiText: TextTranslator;
   locale: string;
   currency: string;
-  worth: { total: number; cash: number; liabilities: number };
+  worth: { total: number };
+  /** What goes under the total, as chosen in Settings: at most three. */
+  figures: { id: string; label: string; value: number }[];
   month: { income: number; expenses: number };
   series: { netWorth: number }[];
   recent: Row[];
@@ -68,10 +70,13 @@ export default function PhoneHome({
           </span>
           {spark && <svg aria-hidden="true" className="ph-hero-spark" viewBox="0 0 120 44" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d={spark} /></svg>}
         </span>
-        <span className="ph-hero-split">
-          <span><small>{uiText("In accounts")}</small><strong><Money value={worth.cash} currency={currency} /></strong></span>
-          <span><small>{uiText("What you owe")}</small><strong><Money value={worth.liabilities} currency={currency} /></strong></span>
-        </span>
+        {figures.length > 0 && (
+          <span className="ph-hero-split" style={{ gridTemplateColumns: `repeat(${figures.length}, minmax(0, 1fr))` }}>
+            {figures.map((figure) => (
+              <span key={figure.id}><small>{uiText(figure.label)}</small><strong><Money value={figure.value} currency={currency} /></strong></span>
+            ))}
+          </span>
+        )}
       </Link>
 
       <nav aria-label={uiText("Everyday tasks")} className="ph-actions">

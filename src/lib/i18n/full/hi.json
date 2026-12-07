@@ -3598,5 +3598,8 @@
   "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "लेन-देन वाली शीट को CSV UTF-8 में सहेजें। हर ज़रूरी शीट अलग से निर्यात करें।",
   "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "पूरी हो चुकी आय और खर्च शामिल करें। अपने खातों के बीच के ट्रांसफ़र Money OS में अलग से दर्ज करें।",
   "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "फ़ाइल बदलने के लिए नीचे का निर्देश इस्तेमाल करें, या CSV अपलोड करके कॉलम खुद मिलाएँ।",
-  "Compare movement counts and income and expense totals with the original before importing.": "आयात से पहले लेन-देन की संख्या, कुल आय और कुल खर्च का मूल फ़ाइल से मिलान करें।"
+  "Compare movement counts and income and expense totals with the original before importing.": "आयात से पहले लेन-देन की संख्या, कुल आय और कुल खर्च का मूल फ़ाइल से मिलान करें।",
+  "Reserved": "आरक्षित",
+  "First card on Home": "होम पर पहला कार्ड",
+  "Choose up to three figures to show under the total.": "कुल के नीचे दिखाने के लिए अधिकतम तीन राशियाँ चुनें।"
 }

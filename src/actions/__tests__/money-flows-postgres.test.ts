@@ -348,6 +348,19 @@ describe("manual money flows against isolated PostgreSQL", () => {
     expect(await balance("eur-a")).toBe(1000); expect(await txs()).toEqual([]);
   });
 
+  it("moves an edited entry to another account in the same currency", async () => {
+    await createTransaction(form({ accountId: "eur-a", type: "expense", amount: "20", date: today(), categoryId: "food" }));
+    const [row] = await txs();
+    await updateTransaction(form({ id: row.id, accountId: "eur-b", amount: "30", date: today(), categoryId: "food", description: "Moved" }));
+    expect(await balance("eur-a")).toBe(1000);
+    expect(await balance("eur-b")).toBe(170);
+    expect((await txs())[0].accountId).toBe("eur-b");
+    await expect(updateTransaction(form({ id: row.id, accountId: "usd-a", amount: "30", date: today(), categoryId: "food" }))).rejects.toThrow(/same currency/);
+    expect((await txs())[0].accountId).toBe("eur-b");
+    await deleteTransaction(form({ id: row.id }));
+    expect(await balance("eur-b")).toBe(200);
+  });
+
   it("retries a quick entry and its undo without duplicating money", async () => {
     const data = form({ requestId: request(), accountId: "usd-a", type: "income", amount: "12.50", date: today(), categoryId: "salary" });
     const first = await createQuickTransaction(data); await createQuickTransaction(data);

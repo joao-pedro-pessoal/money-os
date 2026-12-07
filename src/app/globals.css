@@ -1136,7 +1136,7 @@ main .grid > * { min-width: 0; }
 .ph-hero-total { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; overflow-wrap: anywhere; }
 .ph-hero-chip { align-self: flex-start; padding: 5px 10px; border-radius: 999px; background: rgb(0 0 0 / 12%); font-size: 12px; font-weight: 600; }
 .ph-hero-spark { flex-shrink: 0; width: 96px; height: 40px; opacity: 0.75; }
-.ph-hero-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 6px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--accent-contrast) 20%, transparent); }
+.ph-hero-split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--accent-contrast) 20%, transparent); }
 .ph-hero-split > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ph-hero-split small { font-size: 12px; font-weight: 500; }
 .ph-hero-split strong { font-size: 16px; overflow-wrap: anywhere; }

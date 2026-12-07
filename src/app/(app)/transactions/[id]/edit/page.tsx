@@ -1,7 +1,8 @@
 import PhoneIcon from "@/components/PhoneIcon";
 import { transactionTypeLabel } from "@/lib/i18n/systemText";
 import { textForRequest } from "@/actions/pageLanguage";
-import { getTransaction, updateTransaction, listCategories } from "@/actions/transactions";
+import { getTransaction, updateTransaction, listCategories, getQuickEntryOptions } from "@/actions/transactions";
+import { getAccount } from "@/actions/accounts";
 import { notFound, redirect } from "next/navigation";
 import PurchaseSavingsFields from '@/components/PurchaseSavingsFields';
 import Link from 'next/link';
@@ -13,7 +14,10 @@ export default async function EditTransactionPage({ params }: { params: Promise<
   if (!tx) notFound();
   if (tx.type === "transfer") redirect("/transactions");
 
-  const categories = await listCategories();
+  const [categories, options, current] = await Promise.all([listCategories(), getQuickEntryOptions(), getAccount(tx.accountId)]);
+  // Only accounts in the entry's currency: moving it keeps the amount as typed.
+  const accounts = options.accounts.filter((account) => account.currency === tx.currency);
+  if (current && !accounts.some((account) => account.id === current.id)) accounts.unshift({ id: current.id, name: current.name, currency: current.currency });
   const relevantCategories = categories.filter((c) => c.kind === (tx.type === "income" ? "income" : "expense"));
 
   return (
@@ -24,6 +28,17 @@ export default async function EditTransactionPage({ params }: { params: Promise<
         <form action={updateTransaction} className="space-y-3 ph-edit-movement">
           <input type="hidden" name="id" value={tx.id} />
           <div className="text-xs text-[var(--muted)]">{uiText("Type: ")}{transactionTypeLabel(tx.type,uiText)}{uiText(" (can't be changed here)")}</div>
+          {/* A bank-synced entry stays where the bank put it. */}
+          {tx.source !== "bank" && <>
+            <label className="phone-only ph-edit-label" htmlFor="edit-movement-accountId">{uiText("Account")}</label>
+            <select id="edit-movement-accountId" name="accountId" defaultValue={tx.accountId} className="input" aria-label={uiText("Account")}>
+              {accounts.map((account) => (
+                <option translate="no" key={account.id} value={account.id}>
+                  {account.name} · {account.currency}
+                </option>
+              ))}
+            </select>
+          </>}
           <label className="phone-only ph-edit-label" htmlFor="edit-movement-categoryId">{uiText("Category")}</label>
           <select id="edit-movement-categoryId" name="categoryId" defaultValue={tx.categoryId ?? ""} className="input">
             <option value="">{uiText("No category")}</option>

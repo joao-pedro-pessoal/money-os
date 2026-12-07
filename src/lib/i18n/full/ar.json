@@ -3598,5 +3598,8 @@
   "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "احفظ ورقة الحركات بتنسيق CSV UTF-8. صدّر كل ورقة معنية على حدة.",
   "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "احتفظ بالإيرادات والمصروفات المكتملة. سجّل التحويلات بين حساباتك في Money OS بشكل منفصل.",
   "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "استخدم التعليمات أدناه لتحويل الملف، أو ارفع ملف CSV وطابق الأعمدة يدويًا.",
-  "Compare movement counts and income and expense totals with the original before importing.": "قارن عدد الحركات وإجمالي الإيرادات والمصروفات بالملف الأصلي قبل الاستيراد."
+  "Compare movement counts and income and expense totals with the original before importing.": "قارن عدد الحركات وإجمالي الإيرادات والمصروفات بالملف الأصلي قبل الاستيراد.",
+  "Reserved": "محجوز",
+  "First card on Home": "البطاقة الأولى في الرئيسية",
+  "Choose up to three figures to show under the total.": "اختر حتى ثلاثة مبالغ لعرضها أسفل الإجمالي."
 }

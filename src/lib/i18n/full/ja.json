@@ -3598,5 +3598,8 @@
   "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "取引のシートを CSV UTF-8 形式で保存します。必要なシートは個別にエクスポートしてください。",
   "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "確定した収入と支出を残します。自分の口座間の振替は Money OS で別に記録してください。",
   "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "下記の指示でファイルを変換するか、CSV をアップロードして列を手動で対応付けます。",
-  "Compare movement counts and income and expense totals with the original before importing.": "インポートの前に、取引件数と収入・支出の合計を元のファイルと照合してください。"
+  "Compare movement counts and income and expense totals with the original before importing.": "インポートの前に、取引件数と収入・支出の合計を元のファイルと照合してください。",
+  "Reserved": "確保済み",
+  "First card on Home": "ホームの最初のカード",
+  "Choose up to three figures to show under the total.": "合計の下に表示する金額を3つまで選んでください。"
 }

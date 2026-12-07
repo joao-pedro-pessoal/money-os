@@ -464,7 +464,9 @@ export async function updateTransaction(formData: FormData) {
   const categoryId = formData.get("categoryId") ? String(formData.get("categoryId")) : null;
   const description = String(formData.get("description") ?? "");
 
-  const accountId = await db.transaction(async (store) => {
+  const chosenAccount = formData.get("accountId") ? String(formData.get("accountId")) : null;
+
+  const [accountId, previousAccountId] = await db.transaction(async (store) => {
   const [tx] = await store.select().from(transactions).where(eq(transactions.id, id)).for("update");
   if (!tx) throw new Error("Transaction not found");
   if (tx.type === "transfer") throw new Error("Transfers can't be edited — delete and recreate instead");
@@ -472,6 +474,19 @@ export async function updateTransaction(formData: FormData) {
   const oldAmount = Number(tx.amount);
   const signedAmount = tx.type === "expense" || tx.type === "investment_contribution" ? -Math.abs(amount) : Math.abs(amount);
   const delta = signedAmount - oldAmount;
+  // Moving an entry to another account, by the same rules as moving several from
+  // Cash Flow: the old account gets its money back and the new one takes the new
+  // amount. Same currency only, because the amount is a figure in that currency
+  // and nothing here converts it; never a bank-synced entry, which the bank owns.
+  const target = chosenAccount ?? tx.accountId;
+  const moving = target !== tx.accountId;
+  if (moving) {
+    if (tx.source === "bank") throw new ManualEntryError("Transfers and bank-synced movements cannot be moved.");
+    const locked = await lockMovementAccounts(store, [tx.accountId, target]);
+    const next = locked.find((account) => account.id === target);
+    if (!next?.active) throw new ManualEntryError("Choose an active account.");
+    if (next.currency !== tx.currency) throw new ManualEntryError("Choose an account in the same currency.");
+  }
   const savings = purchaseSavings(tx.type, String(amount), {
     discount: String(formData.get("discountAmount") ?? tx.discountAmount),
     originalPrice: String(formData.get("originalPrice") ?? ""),
@@ -485,16 +500,27 @@ export async function updateTransaction(formData: FormData) {
 
   await store
     .update(transactions)
-    .set({ amount: String(signedAmount), date, categoryId, description, ...savings })
+    .set({ amount: String(signedAmount), date, categoryId, description, accountId: target, ...savings })
     .where(eq(transactions.id, id));
 
-  if (delta !== 0) {
+  if (moving) {
+    await store
+      .update(accounts)
+      .set({ balance: sql`${accounts.balance} - ${oldAmount}`, updatedAt: new Date() })
+      .where(eq(accounts.id, tx.accountId));
+    await store
+      .update(accounts)
+      .set({ balance: sql`${accounts.balance} + ${signedAmount}`, updatedAt: new Date() })
+      .where(eq(accounts.id, target));
+    await store.update(expectedArrivals).set({ accountId: target }).where(eq(expectedArrivals.transactionId, id));
+    if (isQuickEntryId(id)) await store.update(interestPayments).set({ accountId: target }).where(eq(interestPayments.id, id));
+  } else if (delta !== 0) {
     await store
       .update(accounts)
       .set({ balance: sql`${accounts.balance} + ${delta}`, updatedAt: new Date() })
       .where(eq(accounts.id, tx.accountId));
   }
-  return tx.accountId;
+  return [target, tx.accountId];
   });
 
   revalidatePath("/transactions");
@@ -502,6 +528,7 @@ export async function updateTransaction(formData: FormData) {
   revalidatePath(`/transactions/${id}/edit`);
   revalidatePath("/accounts");
   revalidatePath(`/accounts/${accountId}`);
+  if (previousAccountId !== accountId) revalidatePath(`/accounts/${previousAccountId}`);
   revalidatePath("/");
 }
 

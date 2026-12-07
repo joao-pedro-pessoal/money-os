@@ -1,7 +1,7 @@
 import { currentInvestments } from "@/actions/releaseEdition";
 import { textForRequest } from "@/actions/pageLanguage";
 import { directionOf } from "@/lib/i18n/languages";
-import {
+import { getHomeCardFigures,
   getBaseCurrency,
   setBaseCurrency,
   getFavouriteCurrencies,
@@ -17,6 +17,7 @@ import { SUPPORTED_CURRENCIES } from "@/lib/fx";
 import ThemePicker from "@/components/ThemePicker";
 import MobileModeSwitch from "@/components/MobileMode";
 import SettingRow from "@/components/SettingRow";
+import HomeCardSettings from "@/components/HomeCardSettings";
 import Link from "next/link";
 import DashboardWindowSettings from "@/components/DashboardWindowSettings";
 import LanguagePicker from "@/components/LanguagePicker";
@@ -46,6 +47,7 @@ export default async function SettingsGeneralPage() {
     listAccountsWithState(),
   ]);
   const { preferences: dashboardWindows } = await getDashboardWindowPreferences();
+  const homeCard = await getHomeCardFigures();
   const userId = await currentUserId();
   const sessionsEndedAt = userId ? await sessionsNotBefore(userId) : null;
   const email = await accountEmail();
@@ -177,6 +179,10 @@ export default async function SettingsGeneralPage() {
               {w.save}
             </button>
           </form>
+        </SettingRow>
+
+        <SettingRow title={uiText("First card on Home")} description={uiText("Choose up to three figures to show under the total.")} stacked>
+          <HomeCardSettings chosen={homeCard} />
         </SettingRow>
 
         <SettingRow title={w.appearanceTitle} description={w.appearanceText} stacked>

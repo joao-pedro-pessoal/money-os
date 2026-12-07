@@ -17,6 +17,8 @@ import {
   type DashboardWindowState,
 } from "@/lib/dashboard/windows";
 
+import { HOME_CARD_FIGURES, normalizeHomeCard, parseHomeCard, type HomeCardFigure } from "@/lib/dashboard/homeCard";
+
 const BASE_CURRENCY_KEY = "base_currency";
 
 /** The currency every total is shown in. Falls back to EUR if never set. */
@@ -222,4 +224,25 @@ export async function setDefaultAccountId(formData: FormData) {
 
   revalidatePath("/settings");
   revalidatePath("/transactions");
+}
+
+const HOME_CARD_KEY = "home_card_figures";
+
+/** The figures under the total on Home's first card (lib/dashboard/homeCard). */
+export async function getHomeCardFigures(): Promise<HomeCardFigure[]> {
+  await requireServerSession();
+  const [row] = await db.select().from(appSettings).where(eq(appSettings.key, HOME_CARD_KEY));
+  return parseHomeCard(row?.value);
+}
+
+export async function setHomeCardFigures(formData: FormData) {
+  await requireServerSession();
+  const chosen = formData.getAll("homeCard").map(String).filter((id) => (HOME_CARD_FIGURES as readonly string[]).includes(id));
+  const value = JSON.stringify(normalizeHomeCard(chosen));
+  await db.insert(appSettings).values({ key: HOME_CARD_KEY, value, updatedAt: new Date() }).onConflictDoUpdate({
+    target: [appSettings.userId, appSettings.key],
+    set: { value, updatedAt: new Date() },
+  });
+  revalidatePath("/");
+  revalidatePath("/settings");
 }

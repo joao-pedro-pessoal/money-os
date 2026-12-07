@@ -29,6 +29,12 @@ import ArrangeOrder from "./ArrangeOrder";
 import { inSavedOrder } from "@/actions/orderStore";
 import { RECORDED_VALUE_COPY } from "@/lib/accounting/recordedHistory";
 import PhoneHome from "./PhoneHome";
+import { getRates } from "@/actions/fx";
+import { getKeptForBudgets } from "@/actions/budgets";
+import { getHomeCardFigures } from "@/actions/settings";
+import { HOME_CARD_LABELS, type HomeCardFigure } from "@/lib/dashboard/homeCard";
+import { sumInBase } from "@/lib/fx";
+import { splitPortfolioCash } from "@/lib/accounting/unallocated";
 
 /** Everyday money, using the same totals as the full edition. Never rewrites old data. */
 export default async function MoneyOverview({ analytics = false }: { analytics?: boolean }) {
@@ -43,6 +49,26 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
   const accountCount = accounts.length || (await listArchivedAccounts()).length;
   const activeSubscriptions = subscriptions.filter(sub => sub.active && sub.monthlyInBase !== null);
   const currency = worth.baseCurrency;
+  /**
+   * Available: the money nothing has claimed. The same sum as the full
+   * dashboard's Free Cash: each account's free part (after buckets, without the
+   * share marked as investing money), less what budgets still have to spend.
+   */
+  const [rates, keptForBudgets, homeCard] = await Promise.all([getRates(), getKeptForBudgets(), getHomeCardFigures()]);
+  const unclaimed = sumInBase(accounts.map(account => ({
+    amount: splitPortfolioCash(account.free, account.portfolioCashPercent === null ? null : Number(account.portfolioCashPercent)).spendable,
+    currency: account.currency,
+  })), rates, currency).total;
+  const available = Math.max(0, Math.round((unclaimed - keptForBudgets.total) * 100) / 100);
+  /** The figures the person chose for under the total (Settings), each with where it comes from. */
+  const figureValue: Record<HomeCardFigure, { value: number; href: string }> = {
+    accounts: { value: worth.cash, href: "/accounts" },
+    available: { value: available, href: "/accounts" },
+    reserved: { value: Math.round((goals.reduce((sum, goal) => sum + goal.total, 0) + keptForBudgets.total) * 100) / 100, href: "/buckets" },
+    coming: { value: coming.total, href: "/expected" },
+    owed: { value: worth.liabilities, href: "/liabilities" },
+  };
+  const homeFigures = homeCard.map((id) => ({ id, label: HOME_CARD_LABELS[id], ...figureValue[id] }));
   const cards = [
     { label: "Net worth", value: worth.total, href: "/accounts" },
     { label: "Income", value: month.flows.income.total, href: "/transactions?direction=in" },
@@ -120,7 +146,7 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
   /** The phone's own home screen (F30); a computer keeps the layout below. */
   const phone = analytics ? null : <div className="phone-only"><PhoneHome
     uiText={t} locale={locale} currency={currency}
-    worth={{ total: worth.total, cash: worth.cash, liabilities: worth.liabilities }}
+    worth={{ total: worth.total }} figures={homeFigures}
     month={{ income: month.flows.income.total, expenses: month.flows.expenses.total }}
     series={series} recent={recent.rows.slice(0, 5)} budgets={budgetItems} goals={goalItems}
     coming={{ total: coming.total, rows: coming.rows }}
@@ -140,8 +166,8 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
       {cards.map(card => <div key={card.label} className="card card-link p-4 min-w-0">
         <Link href={card.href} className="card-link-target block text-xs text-[var(--muted)] mb-2">{t(card.label)} <span aria-hidden="true">→</span></Link>
         <div className="text-xl font-semibold"><Money value={card.value} currency={currency} /></div>
+        {card.label === "Net worth" && homeFigures.map((figure) => <Link key={figure.id} href={figure.href} className="above-card-link text-xs text-[var(--muted)] mt-2 block">{t(figure.label)}: <Money value={figure.value} currency={currency} /></Link>)}
         {card.label === "Net worth" && worth.portfolio > 0 && <p className="text-xs text-[var(--muted)] mt-2">{t("Includes previously recorded assets. Their records remain in your full backup.")}</p>}
-        {card.label === "Net worth" && worth.liabilities > 0 && <Link href="/liabilities" className="above-card-link text-xs text-[var(--accent)] mt-2 block">{t("What you owe")}: <Money value={worth.liabilities} currency={currency} /></Link>}
       </div>)}
     </div>
     <DueSubscriptionCharges charges={due.charges} accounts={due.accounts} compact />

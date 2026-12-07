@@ -500,13 +500,20 @@ export default async function DashboardPage({
           }}
           currency={base}
           // Through <Money>, so privacy mode hides these as it hides the figure above.
+          // Also the money nothing has claimed (the Free Cash figure), so the first
+          // card answers both "what do I have" and "what can I still use".
           note={
-            nw.portfolio > 0 ? (
-              <>
-                {uiText("Cash")} <Money value={inDisplay(nw.cash)} currency={base} /> + {uiText("Investments")}{" "}
-                <Money value={inDisplay(nw.portfolio)} currency={base} />
-              </>
-            ) : undefined
+            <>
+              {nw.portfolio > 0 && (
+                <span className="block">
+                  {uiText("Cash")} <Money value={inDisplay(nw.cash)} currency={base} /> + {uiText("Investments")}{" "}
+                  <Money value={inDisplay(nw.portfolio)} currency={base} />
+                </span>
+              )}
+              <span className="block text-xs">
+                {uiText("Available")} <Money value={freeToSpend} currency={base} />
+              </span>
+            </>
           }
           explain={[
             "Everything you own, added once. Bank balances, broker accounts, crypto and manually recorded holdings.",

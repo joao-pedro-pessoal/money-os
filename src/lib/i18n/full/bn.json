@@ -3598,5 +3598,8 @@
   "Save the movement sheet as CSV UTF-8. Export each relevant sheet separately.": "লেনদেনের শিটটি CSV UTF-8 ফরম্যাটে সংরক্ষণ করুন। প্রয়োজনীয় প্রতিটি শিট আলাদা করে রপ্তানি করুন।",
   "Keep completed income and expenses. Record transfers between your own accounts separately in Money OS.": "সম্পন্ন আয় ও ব্যয়গুলো রাখুন। নিজের হিসাবগুলোর মধ্যে স্থানান্তর Money OS-এ আলাদা করে নথিভুক্ত করুন।",
   "Use the instruction below to convert the file, or upload a CSV and match its columns by hand.": "ফাইল রূপান্তর করতে নিচের নির্দেশনা অনুসরণ করুন, অথবা CSV আপলোড করে কলামগুলো নিজে মেলান।",
-  "Compare movement counts and income and expense totals with the original before importing.": "আমদানির আগে লেনদেনের সংখ্যা এবং মোট আয় ও ব্যয়ের সঙ্গে মূল ফাইলের হিসাব মিলিয়ে নিন।"
+  "Compare movement counts and income and expense totals with the original before importing.": "আমদানির আগে লেনদেনের সংখ্যা এবং মোট আয় ও ব্যয়ের সঙ্গে মূল ফাইলের হিসাব মিলিয়ে নিন।",
+  "Reserved": "সংরক্ষিত",
+  "First card on Home": "হোমের প্রথম কার্ড",
+  "Choose up to three figures to show under the total.": "মোটের নিচে দেখানোর জন্য সর্বোচ্চ তিনটি অঙ্ক বেছে নিন।"
 }
