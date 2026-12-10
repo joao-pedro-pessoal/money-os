@@ -29,7 +29,7 @@ import { getTotalNetWorthOverTime } from "@/actions/analytics";
 import { RECORDED_VALUE_COPY } from "@/lib/accounting/recordedHistory";
 import Link from "next/link";
 import TryQuickEntry from "@/components/TryQuickEntry";
-import { explainFree, splitPortfolioCash } from "@/lib/accounting/unallocated";
+import { availableFromAccount, explainFree, splitPortfolioCash } from "@/lib/accounting/unallocated";
 import { getFavouriteCurrencies, getDashboardCurrency } from "@/actions/settings";
 import { resolveDisplayCurrency } from "@/lib/fx/favourites";
 import CurrencySwitch from "@/components/CurrencySwitch";
@@ -223,7 +223,7 @@ export default async function DashboardPage({
      * investing money; that share is excluded here and reported separately.
      */
     accountRows.map((a) => ({
-      amount: splitPortfolioCash(a.free, a.portfolioCashPercent ?? null).spendable,
+      amount: availableFromAccount({ balance: a.displayValue, free: a.free, portfolioCashPercent: a.portfolioCashPercent ?? null }),
       currency: a.currency,
     })),
     rates,

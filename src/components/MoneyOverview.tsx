@@ -34,7 +34,7 @@ import { getKeptForBudgets } from "@/actions/budgets";
 import { getHomeCardFigures } from "@/actions/settings";
 import { HOME_CARD_LABELS, type HomeCardFigure } from "@/lib/dashboard/homeCard";
 import { sumInBase } from "@/lib/fx";
-import { splitPortfolioCash } from "@/lib/accounting/unallocated";
+import { availableFromAccount } from "@/lib/accounting/unallocated";
 
 /** Everyday money, using the same totals as the full edition. Never rewrites old data. */
 export default async function MoneyOverview({ analytics = false }: { analytics?: boolean }) {
@@ -52,11 +52,12 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
   /**
    * Available: the money nothing has claimed. The same sum as the full
    * dashboard's Free Cash: each account's free part (after buckets, without the
-   * share marked as investing money), less what budgets still have to spend.
+   * share marked as investing money), less any overdrawn balance, less what
+   * budgets still have to spend.
    */
   const [rates, keptForBudgets, homeCard] = await Promise.all([getRates(), getKeptForBudgets(), getHomeCardFigures()]);
   const unclaimed = sumInBase(accounts.map(account => ({
-    amount: splitPortfolioCash(account.free, account.portfolioCashPercent === null ? null : Number(account.portfolioCashPercent)).spendable,
+    amount: availableFromAccount({ balance: account.balance, free: account.free, portfolioCashPercent: account.portfolioCashPercent === null ? null : Number(account.portfolioCashPercent) }),
     currency: account.currency,
   })), rates, currency).total;
   const available = Math.max(0, Math.round((unclaimed - keptForBudgets.total) * 100) / 100);
@@ -66,7 +67,7 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
     available: { value: available, href: "/accounts" },
     reserved: { value: Math.round((goals.reduce((sum, goal) => sum + goal.total, 0) + keptForBudgets.total) * 100) / 100, href: "/buckets" },
     coming: { value: coming.total, href: "/expected" },
-    owed: { value: worth.liabilities, href: "/liabilities" },
+    owed: { value: worth.owed, href: "/liabilities" },
   };
   const homeFigures = homeCard.map((id) => ({ id, label: HOME_CARD_LABELS[id], ...figureValue[id] }));
   const cards = [

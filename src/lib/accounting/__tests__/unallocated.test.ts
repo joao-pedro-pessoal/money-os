@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { unallocatedCash, explainFree, splitPortfolioCash } from "../unallocated";
+import { unallocatedCash, explainFree, splitPortfolioCash, availableFromAccount } from "../unallocated";
 
 describe("what free actually means", () => {
   it("is the balance when nothing is committed", () => {
@@ -131,5 +131,16 @@ describe("explaining the figure", () => {
   it("says so when buckets promise too much", () => {
     const v = unallocatedCash({ availableOnPlatform: 10, allocatedToBuckets: 90 });
     expect(explainFree(v, "EUR").join(" ")).toMatch(/promise more/);
+  });
+});
+
+describe("what an account adds to Available", () => {
+  it("is the spendable free part of an account in credit", () => {
+    expect(availableFromAccount({ balance: 1000, free: 700, portfolioCashPercent: null })).toBe(700);
+    expect(availableFromAccount({ balance: 1000, free: 700, portfolioCashPercent: 50 })).toBe(350);
+  });
+
+  it("takes a card in debit off, rather than counting it as nothing", () => {
+    expect(availableFromAccount({ balance: -500, free: 0, portfolioCashPercent: null })).toBe(-500);
   });
 });

@@ -357,3 +357,18 @@ describe("stopping", () => {
     expect(await arrivals()).toHaveLength(1);
   });
 });
+
+describe("what you owe on Home", () => {
+  it("counts a card in debit as owed, and still takes it off net worth only once", async () => {
+    const before = await getNetWorth();
+    await isolated.db.insert(schema.accounts).values({ id: "card", name: "Synthetic card", institution: "Synthetic", accountType: "other", balance: "-200", currency: "EUR" });
+    await isolated.db.insert(schema.liabilities).values([
+      { id: "card-debt", name: "Synthetic card debt", balance: "200", currency: "EUR", accountId: "card" },
+      { id: "loan", name: "Synthetic loan", balance: "500", currency: "EUR" },
+    ]);
+    const after = await getNetWorth();
+    expect(after.owed).toBe(before.owed + 700);
+    expect(after.liabilities).toBe(before.liabilities + 500);
+    expect(after.total).toBe(Math.round((before.total - 700) * 100) / 100);
+  });
+});

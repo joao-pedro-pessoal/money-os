@@ -66,6 +66,18 @@ export interface UnallocatedView {
 }
 
 /**
+ * What one account adds to the money you could spend: its spendable free part,
+ * and, when it is overdrawn or is a card in debit, the whole negative balance.
+ *
+ * `eligibleCash` floors an account at zero, which is right for what buckets can
+ * take from it, and wrong for "Available": a card at -500 is 500 that has to
+ * come out of the money in your other accounts.
+ */
+export function availableFromAccount(account: { balance: number; free: number; portfolioCashPercent: number | null }): number {
+  return round2(splitPortfolioCash(account.free, account.portfolioCashPercent).spendable + Math.min(0, account.balance));
+}
+
+/**
  * Splits free cash into the part that is investing money and the part you
  * could actually live on.
  *

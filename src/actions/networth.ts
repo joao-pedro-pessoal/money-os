@@ -20,7 +20,7 @@ import { marketExposedInsideBalances } from "@/lib/portfolio/positionView";
  * composition to computeNetWorth. No page should add money figures itself —
  * if a screen needs a patrimony number, it calls this.
  */
-export async function getNetWorth(): Promise<NetWorthResult & { baseCurrency: string }> {
+export async function getNetWorth(): Promise<NetWorthResult & { owed: number; baseCurrency: string }> {
   await requireServerSession();
   const [allAccounts, openPositions, rates, base, portfolio, portfolioItems] = await Promise.all([
     db.select().from(accounts).where(eq(accounts.active, true)),
@@ -178,5 +178,21 @@ export async function getNetWorth(): Promise<NetWorthResult & { baseCurrency: st
     unconverted: [...cashUnconverted, ...portfolio.unconverted, ...owedUnconverted],
   });
 
-  return { ...result, baseCurrency: base };
+  /**
+   * Everything owed, for showing rather than for subtracting: the debts with no
+   * account, plus every account in the negative (a card, an overdraft). Those
+   * balances already came off the total through `cash`, which is why
+   * `liabilities` leaves them out; a "What you owe" figure that left them out
+   * too would hide a card's debt entirely.
+   */
+  const { total: overdrawn } = sumInBase(
+    allAccounts
+      .filter((a) => Number(a.balance) < 0)
+      .map((a) => ({ amount: -Number(a.balance), currency: a.currency })),
+    rates,
+    base
+  );
+  const owedShown = Math.round((result.liabilities + overdrawn) * 100) / 100;
+
+  return { ...result, owed: owedShown, baseCurrency: base };
 }
