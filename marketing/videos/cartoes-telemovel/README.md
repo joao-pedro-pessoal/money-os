@@ -1,0 +1,46 @@
+# Vídeo: cartões a sair do telemóvel
+
+28 segundos, 1080x1920, 60 fps, textos em inglês, sem som (a música põe-se no
+TikTok ou no CapCut). O resultado está em
+[`../finais/2026-12-21-cartoes-telemovel-en-9x16.mp4`](../finais/2026-12-21-cartoes-telemovel-en-9x16.mp4)
+e o guião em [`../guioes/2026-12-21-cartoes-telemovel.md`](../guioes/2026-12-21-cartoes-telemovel.md).
+
+Há uma segunda versão, no tema preto e branco da app com o verde e o vermelho:
+[`../finais/2026-12-21-cartoes-telemovel-preto-branco-en-9x16.mp4`](../finais/2026-12-21-cartoes-telemovel-preto-branco-en-9x16.mp4).
+Gera-se com os mesmos comandos e `THEME=mono` antes; as fotografias dela estão em `ecras-mono/`.
+
+| Ficheiro | O que faz |
+| -------- | --------- |
+| `seed-demo.mjs` | Inventa um ano de contas da "Rita" numa base de dados local e vazia |
+| `capture.cjs` | Fotografa os ecrãs da app e mede os cartões, para `ecras/` |
+| `compose.py` | Desenha o telemóvel, a câmara, os cartões e os textos, e gera o MP4 |
+
+## Mudar um texto, uma cor ou o ritmo
+
+Não é preciso abrir a app: as fotografias já estão em `ecras/`. Os textos, a
+ordem e os tempos estão no início de `compose.py`. São precisos Python com
+`pillow` e `numpy`, o `ffmpeg` e a letra [Inter](https://rsms.me/inter/) em
+`.otf` (`FONT_DIR` diz em que pasta está).
+
+```
+PREVIEW=sheet python3 compose.py    # folha de contacto, alguns segundos
+python3 compose.py                  # o vídeo, uns 5 minutos com 4 núcleos
+```
+
+## Voltar a fotografar a app
+
+Só quando os ecrãs mudarem. Numa cópia da app com um `.env` só para isto (nunca
+o verdadeiro), `APP_EDITION=money` e uma base de dados local, nova, com "demo"
+no nome. Na pasta principal do projeto:
+
+```
+npm run db:migrate && npm run db:app-role
+node marketing/videos/cartoes-telemovel/seed-demo.mjs
+npm run build && npx next start -p 3200
+BASE=http://localhost:3200 APP_SECRET=... node marketing/videos/cartoes-telemovel/capture.cjs
+```
+
+O `seed-demo.mjs` precisa de `DATABASE_ADMIN_URL` no ambiente e recusa qualquer
+base de dados que não seja deste computador. O `capture.cjs` precisa do
+Playwright e do mesmo `APP_SECRET` do `.env` de demonstração. As datas são as do
+dia em que se corre; a partir do dia 20 o mês aparece mais composto.

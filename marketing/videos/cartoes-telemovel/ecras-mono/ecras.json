@@ -1,0 +1,90 @@
+{
+ "home": {
+  "file": "home.png",
+  "nav": "nav-home.png",
+  "height": 1898,
+  "dpr": 3,
+  "boxes": {
+   "networth": {
+    "x": 16,
+    "y": 86.296875,
+    "w": 358,
+    "h": 219.6875,
+    "r": 24
+   },
+   "month": {
+    "x": 16,
+    "y": 797.984375,
+    "w": 358,
+    "h": 213.84375,
+    "r": 20
+   }
+  }
+ },
+ "goals": {
+  "file": "goals.png",
+  "nav": "nav-goals.png",
+  "height": 1694,
+  "dpr": 3,
+  "boxes": {
+   "goal1": {
+    "x": 16,
+    "y": 286.5,
+    "w": 358,
+    "h": 124,
+    "r": 20
+   },
+   "goal2": {
+    "x": 16,
+    "y": 422.5,
+    "w": 358,
+    "h": 124,
+    "r": 20
+   },
+   "goal3": {
+    "x": 16,
+    "y": 558.5,
+    "w": 358,
+    "h": 124,
+    "r": 20
+   }
+  }
+ },
+ "subs": {
+  "file": "subs.png",
+  "nav": "nav-subs.png",
+  "height": 2000,
+  "dpr": 3,
+  "boxes": {
+   "committed": {
+    "x": 16,
+    "y": 446,
+    "w": 358,
+    "h": 106.75,
+    "r": 18
+   },
+   "split": {
+    "x": 16,
+    "y": 692.75,
+    "w": 358,
+    "h": 146,
+    "r": 18
+   }
+  }
+ },
+ "report": {
+  "file": "report.png",
+  "nav": "nav-report.png",
+  "height": 2000,
+  "dpr": 3,
+  "boxes": {
+   "totals": {
+    "x": 6,
+    "y": 566,
+    "r": 28,
+    "w": 378,
+    "h": 264.75
+   }
+  }
+ }
+}
