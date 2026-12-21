@@ -100,6 +100,21 @@ K = 3                                # picture px per CSS px
 SW, SH, BAR = 390, 844, 46           # the glass, and the status bar drawn over the capture
 META = json.load(open(os.path.join(SCREENS, 'ecras.json')))
 PAGES = {n: Image.open(os.path.join(SCREENS, m['file'])).convert('RGB') for n, m in META.items()}
+
+
+def soften(page, box):
+    """A white card turned to silver, lighter at its top left: pure white glares in a video this dark."""
+    x, y, w, h = (round(v * K) for v in box)
+    across, down = np.arange(w)[None, :] / w, np.arange(h)[:, None] / h
+    silver = (0.76 - 0.2 * (across * 0.55 + down * 0.45)) * 255
+    shade = Image.fromarray(silver.astype(np.uint8), 'L').convert('RGB')
+    page.paste(ImageChops.multiply(page.crop((x, y, x + w, y + h)), shade), (x, y))
+
+
+if MONO:
+    _b = META['home']['boxes']['networth']
+    soften(PAGES['home'], (_b['x'], _b['y'], _b['w'], _b['h']))
+    soften(PAGES['goals'], (16, 190, 358, 88))       # "New goal", the other white card
 NAVS = {n: Image.open(os.path.join(SCREENS, m['nav'])).convert('RGBA') for n, m in META.items()}
 
 
