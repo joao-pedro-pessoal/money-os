@@ -11,8 +11,8 @@
  * application's id. Only its location is passed on; this script never opens it.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { randomBytes, randomInt } from "node:crypto";
+import { closeSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, join, relative, isAbsolute } from "node:path";
@@ -24,6 +24,7 @@ import pg from "pg";
 const { default: EmbeddedPostgres } = await import(pathToFileURL(join(import.meta.dirname, "../.local-checkpoints/bank-demo/node_modules/embedded-postgres/dist/index.js")).href);
 
 const SITE_PORT = 3100;
+const SITE_LOG = join(import.meta.dirname, "../.local-checkpoints/bank-demo/site.log");
 
 function sandboxSettings() {
   const at = process.argv.indexOf("--sandbox");
@@ -44,7 +45,7 @@ const freePort = () => new Promise((resolve, reject) => {
   server.listen(0, "127.0.0.1", () => { const { port } = server.address(); server.close(() => resolve(port)); });
 });
 
-const adminPassword = secret(), appPassword = secret(), sitePassword = secret().slice(0, 12);
+const adminPassword = secret(), appPassword = secret(), sitePassword = `teste-${randomInt(100_000, 1_000_000)}`; // Typed by hand, for invented data on this computer only.
 const port = await freePort();
 const folder = mkdtempSync(join(tmpdir(), "moneyos-bank-demo-"));
 const database = new EmbeddedPostgres({
@@ -87,6 +88,11 @@ function script(name) {
 }
 
 try {
+  // Another copy left open would answer here with its own password.
+  await new Promise((resolve, reject) => {
+    const probe = createServer().once("error", () => reject(new Error(`a porta ${SITE_PORT} ja esta a ser usada. Feche a outra janela do Money OS e tente de novo.`)));
+    probe.listen(SITE_PORT, "localhost", () => probe.close(resolve));
+  });
   console.log("A preparar uma base de dados temporaria com dados ficticios...");
   await database.initialise();
   await database.start();
@@ -104,16 +110,46 @@ try {
     VALUES('demo-shop','owner','demo-eur',$1,'-12.50','EUR','expense','Compras da semana')`, [day]);
   await client.end();
 
-  site = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-p", String(SITE_PORT), "-H", "localhost"], { env, stdio: "inherit" });
-  site.on("exit", code => void stop(code ?? 0));
-  console.log(`
-Abra:            http://localhost:${SITE_PORT}/import/bank
+  // The site writes to a file, not to this window: on Windows, selecting text in
+  // a window holds up whatever is printing to it, and the site would stop answering.
+  const log = openSync(SITE_LOG, "w");
+  site = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-p", String(SITE_PORT), "-H", "localhost"], { env, stdio: ["ignore", log, log] });
+  closeSync(log);
+  site.on("exit", (code, signal) => {
+    if (stopping) return;
+    console.error(`\nO site parou sozinho (${signal ?? code}). Ultimas linhas de ${SITE_LOG}:\n`);
+    console.error(readFileSync(SITE_LOG, "utf8").split("\n").slice(-25).join("\n"));
+    void stop(1);
+  });
+
+  console.log("A preparar o site. A primeira vez pode demorar alguns minutos; nao feche esta janela.");
+  // Each page is built when first asked for, so ask here before inviting anyone.
+  const started = Date.now();
+  for (const page of ["/login", "/import/bank"]) {
+    for (;;) {
+      if (stopping) break;
+      try {
+        const answer = await fetch(`http://localhost:${SITE_PORT}${page}`, { redirect: "manual", signal: AbortSignal.timeout(180_000) });
+        if (answer.status < 500) break;
+      } catch { /* not listening yet */ }
+      if (Date.now() - started > 10 * 60_000) throw new Error(`o site nao respondeu em 10 minutos. Registo: ${SITE_LOG}`);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+  if (!stopping) {
+    const address = `http://localhost:${SITE_PORT}/import/bank`;
+    console.log(`
+PRONTO. O navegador vai abrir. Se nao abrir, escreva la este endereco:
+
+Endereco:        ${address}
 Email:           demo@example.test
 Palavra-passe:   ${sitePassword}
 
 Ao entrar aparece um codigo de recuperacao. Aqui nao e preciso guarda-lo.
 Mantenha esta janela aberta. Para parar e apagar tudo: Ctrl+C.
 `);
+    if (process.platform === "win32") spawn("explorer.exe", [address], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+  }
 } catch (error) {
   console.error("Nao foi possivel arrancar a demonstracao:", error instanceof Error ? error.message : error);
   await stop(1);
