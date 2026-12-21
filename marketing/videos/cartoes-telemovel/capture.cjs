@@ -4,8 +4,9 @@
  *
  *   BASE=http://localhost:3200 APP_SECRET=... node capture.cjs
  *
- * Writes ecras/<screen>.png, ecras/nav-<screen>.png and ecras/ecras.json. The
- * status bar is not in the picture: compose.py draws it above.
+ * Writes ecras/<screen>.png, ecras/nav-<screen>.png and ecras/ecras.json, or the
+ * same in ecras-mono/ with THEME=mono: the app's black and white, with green and
+ * red. The status bar is not in the picture: compose.py draws it above.
  */
 const { chromium } = require("playwright");
 const { createHmac, randomBytes } = require("node:crypto");
@@ -14,7 +15,13 @@ const { join } = require("node:path");
 
 const BASE = process.env.BASE || "http://localhost:3200";
 if (!["localhost", "127.0.0.1"].includes(new URL(BASE).hostname)) throw new Error("Only a copy of the app on this computer.");
-const OUT = join(__dirname, "ecras");
+/** The app's own choices in Settings, as it keeps them in the browser. */
+const THEMES = {
+  gold: { folder: "ecras", stored: { moneyos_accent: "gold", moneyos_mode: "dark" } },
+  mono: { folder: "ecras-mono", stored: { moneyos_accent: "mono", moneyos_mode: "dark", moneyos_signal: "colour" } },
+};
+const theme = THEMES[process.env.THEME || "gold"];
+const OUT = join(__dirname, theme.folder);
 const VW = 390, VH = 798, DPR = 3;
 
 /** Rita's session, signed as src/lib/auth.ts signs one, with the demo copy's own secret. */
@@ -78,6 +85,10 @@ async function boxOf(page, card) {
     viewport: { width: VW, height: VH }, deviceScaleFactor: DPR, colorScheme: "dark", locale: "en-GB", isMobile: true, hasTouch: true,
   });
   await context.addCookies([{ name: "moneyos_session", value: session(), domain: new URL(BASE).hostname, path: "/" }]);
+
+  await context.addInitScript((stored) => {
+    for (const [key, value] of Object.entries(stored)) localStorage.setItem(key, value);
+  }, theme.stored);
 
   const shots = await Promise.all(SCREENS.map(async ({ name, path, cards }) => {
     const page = await context.newPage();

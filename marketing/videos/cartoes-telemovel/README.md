@@ -5,6 +5,10 @@ TikTok ou no CapCut). O resultado está em
 [`../finais/2026-12-21-cartoes-telemovel-en-9x16.mp4`](../finais/2026-12-21-cartoes-telemovel-en-9x16.mp4)
 e o guião em [`../guioes/2026-12-21-cartoes-telemovel.md`](../guioes/2026-12-21-cartoes-telemovel.md).
 
+Há uma segunda versão, no tema preto e branco da app com o verde e o vermelho:
+[`../finais/2026-12-21-cartoes-telemovel-preto-branco-en-9x16.mp4`](../finais/2026-12-21-cartoes-telemovel-preto-branco-en-9x16.mp4).
+Gera-se com os mesmos comandos e `THEME=mono` antes; as fotografias dela estão em `ecras-mono/`.
+
 | Ficheiro | O que faz |
 | -------- | --------- |
 | `seed-demo.mjs` | Inventa um ano de contas da "Rita" numa base de dados local e vazia |

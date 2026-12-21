@@ -2,6 +2,7 @@
 
   python3 compose.py                          the video, to ../finais/
   PREVIEW=sheet python3 compose.py            16 stills on one contact sheet
+  THEME=mono python3 compose.py               black and white, with green and red
   PREVIEW=1.2,5.4 OUT=/tmp/f python3 compose.py   stills at those seconds, one PNG each
 
 Reads ecras/ (made by capture.cjs). Needs Pillow, numpy, ffmpeg and the Inter
@@ -20,15 +21,30 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FINAL = os.path.join(HERE, '..', 'finais')
-NAME = '2026-12-21-cartoes-telemovel-en-9x16'
+THEME = os.environ.get('THEME', 'gold')
+MONO = THEME == 'mono'
+SCREENS = os.path.join(HERE, 'ecras-mono' if MONO else 'ecras')
+NAME = '2026-12-21-cartoes-telemovel-' + ('preto-branco-' if MONO else '') + 'en-9x16'
 FONT_DIR = os.environ.get('FONT_DIR', '/usr/share/fonts/opentype/inter/')
 W, H, FPS = 1080, 1920, 60
 
-GOLD, IVORY, INK = (201, 168, 106), (242, 234, 217), (20, 18, 16)
-GOLD_TEXT = (222, 188, 122)          # the app's gold, a little brighter: it is read over black
+
+def tone(*rgb):
+    """A colour of the gold version, or the grey as bright as it in the black and white one."""
+    if not MONO:
+        return rgb
+    grey = round(0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2])
+    return (grey, grey, grey)
+
+
+GOLD, IVORY = tone(201, 168, 106), (245, 245, 245) if MONO else (242, 234, 217)
+INK = (0, 0, 0) if MONO else (20, 18, 16)
+# The word that matters. In gold, the app's gold a little brighter, as it is read over black. In black
+# and white, the app's own green and red: red for money that leaves, green for the rest.
+KEY = {'plus': (52, 211, 153), 'minus': (248, 113, 113)} if MONO else {'plus': (222, 188, 122), 'minus': (222, 188, 122)}
 
 # ---------- the script ----------
-HOOK = dict(t0=0.25, t1=2.45, text='Where did your money go?', key={'money'})
+HOOK = dict(t0=0.25, t1=2.45, text='Where did your money go?', key={'money'}, sign='minus')
 F0, FD = 2.6, 4.3                    # first feature starts; how long each one lasts
 FEATURES = [
     dict(screen='home', scroll=0, label='Net worth', text='All your money. One number.', key={'One', 'number.'},
@@ -37,7 +53,7 @@ FEATURES = [
          cards=[('month', 1040, 960)]),
     dict(screen='goals', scroll=90, label='Goals', text='Watch your goals fill up.', key={'goals'},
          cards=[('goal1', 760, 880), ('goal2', 1085, 880), ('goal3', 1410, 880)]),
-    dict(screen='subs', scroll=330, label='Subscriptions', text='See what every subscription costs.', key={'subscription'},
+    dict(screen='subs', scroll=330, label='Subscriptions', text='See what every subscription costs.', key={'subscription'}, sign='minus',
          cards=[('committed', 800, 940), ('split', 1190, 980)]),
     dict(screen='report', scroll=330, label='Reports', text='Your whole month. One report.', key={'One', 'report.'},
          cards=[('totals', 1050, 960)]),
@@ -82,9 +98,9 @@ def scaled(mask, a):
 # ---------- the screens ----------
 K = 3                                # picture px per CSS px
 SW, SH, BAR = 390, 844, 46           # the glass, and the status bar drawn over the capture
-META = json.load(open(os.path.join(HERE, 'ecras', 'ecras.json')))
-PAGES = {n: Image.open(os.path.join(HERE, 'ecras', m['file'])).convert('RGB') for n, m in META.items()}
-NAVS = {n: Image.open(os.path.join(HERE, 'ecras', m['nav'])).convert('RGBA') for n, m in META.items()}
+META = json.load(open(os.path.join(SCREENS, 'ecras.json')))
+PAGES = {n: Image.open(os.path.join(SCREENS, m['file'])).convert('RGB') for n, m in META.items()}
+NAVS = {n: Image.open(os.path.join(SCREENS, m['nav'])).convert('RGBA') for n, m in META.items()}
 
 
 def make_chrome():
@@ -118,7 +134,7 @@ def make_band(width, slope, strength):
     w, h = SW * K // 4, SH * K // 4
     xx = np.arange(w * 3)[None, :] - w * 1.5 + (np.arange(h)[:, None] - h / 2) * slope
     g = np.exp(-(xx / (w * width)) ** 2) * strength
-    tint = np.array([255, 240, 212]) / 255
+    tint = np.array(tone(255, 240, 212)) / 255
     return Image.fromarray((g[..., None] * tint).clip(0, 255).astype(np.uint8), 'RGB').resize((SW * K * 3, SH * K), Image.BILINEAR)
 
 
@@ -161,8 +177,8 @@ def page(i, t):
         if e > 0:                    # the place the card left
             b = META[f['screen']]['boxes'][key]
             size = (round(b['w'] * K), round(b['h'] * K))
-            hole = Image.new('RGB', size, (13, 12, 10))
-            ImageDraw.Draw(hole).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), b['r'] * K, outline=(46, 39, 27), width=4)
+            hole = Image.new('RGB', size, tone(13, 12, 10))
+            ImageDraw.Draw(hole).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), b['r'] * K, outline=tone(46, 39, 27), width=4)
             out.paste(hole, (round(b['x'] * K), round((b['y'] + BAR) * K) - top), scaled(round_mask(*size, round(b['r'] * K)), clamp(e * 30)))
     nav = NAVS[f['screen']]
     out.paste(nav, (0, BAR * K), nav)
@@ -196,14 +212,14 @@ def make_body():
     x0, x1 = BUTTON * K, BW - BUTTON * K
     for y0, y1, left in ((150, 180, True), (212, 270, True), (284, 342, True), (232, 326, False)):
         x = 0 if left else x1 - 2 * K
-        d.rounded_rectangle((x, (EDGE + y0) * K, x + (BUTTON + 2) * K, (EDGE + y1) * K), 2 * K, fill=(112, 104, 92, 255))
+        d.rounded_rectangle((x, (EDGE + y0) * K, x + (BUTTON + 2) * K, (EDGE + y1) * K), 2 * K, fill=tone(112, 104, 92) + (255,))
     yy, xx = np.mgrid[0:BH // 4, 0:(x1 - x0) // 4].astype(np.float32)
     nx, ny = xx / xx.max() * 2 - 1, yy / yy.max() * 2 - 1
     v = 118 + 58 * (-0.5 * nx - 0.7 * ny) + 26 * np.sin(nx * 7 + ny * 5)
-    metal = np.stack([v, v * 0.95, v * 0.86], -1).clip(20, 250).astype(np.uint8)
+    metal = np.stack([v, v, v] if MONO else [v, v * 0.95, v * 0.86], -1).clip(20, 250).astype(np.uint8)
     shape = round_mask(x1 - x0, BH, R_BODY * K)
     im.paste(Image.fromarray(metal, 'RGB').resize((x1 - x0, BH), Image.BICUBIC), (x0, 0), shape)
-    d.rounded_rectangle((x0 + K, K, x1 - K, BH - K), (R_BODY - 1) * K, outline=(236, 224, 200, 255), width=2)
+    d.rounded_rectangle((x0 + K, K, x1 - K, BH - K), (R_BODY - 1) * K, outline=tone(236, 224, 200) + (255,), width=2)
     d.rounded_rectangle((x0 + RIM * K, RIM * K, x1 - RIM * K, BH - RIM * K), (R_BODY - RIM) * K, fill=(3, 3, 3, 255))
     side = Image.new('L', (BW, BH), 0)
     side.paste(shape, (x0, 0))
@@ -260,7 +276,7 @@ def padded(im, fill):
     return out
 
 
-BODY_PAD = Image.new('RGBA', (BW + 2 * PAD, BH + 2 * PAD), (150, 141, 124, 0))
+BODY_PAD = Image.new('RGBA', (BW + 2 * PAD, BH + 2 * PAD), tone(150, 141, 124) + (0,))
 BODY_PAD.paste(BODY, (PAD, PAD))
 SIDE_SMALL = padded(SIDE, 0).reduce(4)
 
@@ -288,7 +304,7 @@ class Phone:
         sub = im.crop(box)
         for n, q in enumerate(layers[:-1]):       # the thickness, back to front, lit towards the front
             k = n / 5
-            sub.paste((round(34 + 84 * k), round(30 + 74 * k), round(25 + 56 * k)), (0, 0), warp(SIDE_SMALL, q, box, Image.BILINEAR, PAD / 4))
+            sub.paste(tone(round(34 + 84 * k), round(30 + 74 * k), round(25 + 56 * k)), (0, 0), warp(SIDE_SMALL, q, box, Image.BILINEAR, PAD / 4))
         face = BODY_PAD.copy()
         face.paste(ImageChops.add(glass(t), slide(GLARE, clamp(0.5 + self.yaw / 50))), (GX + PAD, GY + PAD), GLASS_MASK)
         if self.scale < 2.35:                     # fewer source px per frame px: no shimmer on small text
@@ -369,9 +385,9 @@ class Card:
         ImageDraw.Draw(rim).rounded_rectangle((1, 1, w - 2, h - 2), self.r, outline=255, width=5)
         fall = np.interp(np.linspace(0, 1, h), [0, 0.5, 1], [1.0, 0.35, 0.6])[:, None]
         rim = Image.fromarray((np.asarray(rim) * fall).astype(np.uint8), 'L')
-        self.rim = Image.composite(Image.new('RGB', (w, h), (255, 236, 196)), self.face, rim)
+        self.rim = Image.composite(Image.new('RGB', (w, h), tone(255, 236, 196)), self.face, rim)
         xx = np.arange(w * 3)[None, :] - w * 1.5 + (np.arange(h)[:, None] - h / 2) * 0.5
-        shine = (np.exp(-(xx / (w * 0.09)) ** 2) * 62)[..., None] * np.array([1.0, 0.95, 0.84])
+        shine = (np.exp(-(xx / (w * 0.09)) ** 2) * 62)[..., None] * np.array(tone(255, 242, 214)) / 255
         self.shine = Image.fromarray(shine.astype(np.uint8), 'RGB')
 
     def draw(self, im, t, phone):
@@ -427,7 +443,7 @@ CARDS = [[Card(i, n) for n in range(len(f['cards']))] for i, f in enumerate(FEAT
 class Words:
     """A small label and a sentence under it, word by word."""
 
-    def __init__(self, text, key, t0, t1, label=None, size=92, top=232, width=900):
+    def __init__(self, text, key, t0, t1, label=None, sign='plus', size=92, top=232, width=900):
         self.t0, self.t1, self.items = t0, t1, []
         f = font('InterDisplay-Bold.otf', size)
         space = f.getlength(' ')
@@ -446,7 +462,7 @@ class Words:
             x = 540 - (sum(f.getlength(w) for w in line) + space * (len(line) - 1)) / 2
             for word in line:
                 w = f.getlength(word)
-                sprite = Image.new('RGBA', (round(w) + 24, round(size * 1.5)), (GOLD_TEXT if word.strip('?') in key else IVORY) + (0,))
+                sprite = Image.new('RGBA', (round(w) + 24, round(size * 1.5)), (KEY[sign] if word.strip('?') in key else IVORY) + (0,))
                 m = Image.new('L', sprite.size, 0)
                 ImageDraw.Draw(m).text((12, size * 1.1), word, font=f, fill=255, anchor='ls')
                 sprite.putalpha(m)
@@ -483,10 +499,10 @@ class Words:
                 im.paste(sprite, (round(cx - sprite.width / 2), round(y - sprite.height / 2)), scaled(sprite.getchannel('A'), a))
 
 
-WORDS = [Words(HOOK['text'], HOOK['key'], HOOK['t0'], HOOK['t1'], size=124, top=250, width=880)]
+WORDS = [Words(HOOK['text'], HOOK['key'], HOOK['t0'], HOOK['t1'], sign=HOOK['sign'], size=124, top=250, width=880)]
 for _i, _f in enumerate(FEATURES):
     _s = F0 + FD * _i
-    WORDS.append(Words(_f['text'], _f['key'], _s + 0.1, _s + FD - 0.42, label=_f['label']))
+    WORDS.append(Words(_f['text'], _f['key'], _s + 0.1, _s + FD - 0.42, label=_f['label'], sign=_f.get('sign', 'plus')))
 
 
 # ---------- light, dark and the end ----------
@@ -498,9 +514,9 @@ def radial(size, reach, colour):
 
 
 _y = np.linspace(0, 1, H)[:, None, None]
-BASE = Image.fromarray((np.array([9, 8, 7]) + _y * np.array([5, 4, 2]) * np.ones((H, W, 1))).astype(np.uint8), 'RGB')
-GLOW = radial(480, 0.5, (112, 86, 44))
-LOGO_GLOW = radial(480, 0.36, (178, 140, 76))
+BASE = Image.fromarray((np.array(tone(9, 8, 7)) + _y * np.array(tone(5, 4, 2)) * np.ones((H, W, 1))).astype(np.uint8), 'RGB')
+GLOW = radial(480, 0.5, tone(112, 86, 44))
+LOGO_GLOW = radial(480, 0.36, tone(178, 140, 76))
 _s = np.where(np.arange(860) < 420, 1.0, np.clip(1 - (np.arange(860) - 420) / 440, 0, 1) ** 1.6)
 SHADE = Image.fromarray((_s[:, None] * np.ones((1, W)) * 222).astype(np.uint8), 'L')
 _yy, _xx = np.mgrid[-1:1:H * 1j, -1:1:W * 1j]
@@ -511,9 +527,11 @@ del _yy, _xx, _y
 
 LOGO_PX = 300
 LOGO = Image.open(os.path.join(HERE, '..', '..', '..', 'public', 'icons', 'icon-512.png')).convert('RGB').resize((LOGO_PX, LOGO_PX), Image.LANCZOS)
+if MONO:                             # the same mark, its gold turned to white
+    LOGO = LOGO.convert('L').point([min(255, round(max(0, v - 18) * 1.62)) for v in range(256)]).convert('RGB')
 LOGO_MASK = round_mask(LOGO_PX, LOGO_PX, round(LOGO_PX * 96 / 512))
 _lx = np.arange(LOGO_PX * 3)[None, :] - LOGO_PX * 1.5 + (np.arange(LOGO_PX)[:, None] - LOGO_PX / 2) * 0.5
-LOGO_SHINE = Image.fromarray((np.exp(-(_lx / 34) ** 2)[..., None] * np.array([150, 138, 112])).astype(np.uint8), 'RGB')
+LOGO_SHINE = Image.fromarray((np.exp(-(_lx / 34) ** 2)[..., None] * np.array(tone(150, 138, 112))).astype(np.uint8), 'RGB')
 END_NAME = Words('Money OS', set(), END0 + 1.0, 999, size=128, top=1090)
 END_SLOGAN = Words(SLOGAN, set(), END0 + 1.35, 999, size=56, top=1262)
 NOTE_FONT = font('Inter-Regular.otf', 27)
@@ -551,7 +569,7 @@ def frame(t):
     im.paste((0, 0, 0), (0, 0), VIGNETTE)
     dark = max(w.presence(t) for w in WORDS)
     if dark > 0:
-        im.paste((6, 5, 4), (0, 0), scaled(SHADE, dark))
+        im.paste(tone(6, 5, 4), (0, 0), scaled(SHADE, dark))
         for w in WORDS:
             if w.presence(t) > 0:
                 w.draw(im, t)
@@ -574,7 +592,7 @@ def frame(t):
         if a > 0:
             m = Image.new('L', (520, 50), 0)
             ImageDraw.Draw(m).text((260, 25), NOTE, font=NOTE_FONT, fill=255, anchor='mm')
-            im.paste((150, 142, 126), (280, 1500), scaled(m, a))
+            im.paste(tone(150, 142, 126), (280, 1500), scaled(m, a))
 
     # Fine grain, which also keeps the dark gradients from showing steps.
     im = ImageChops.add(im, GRAIN[round(t * FPS) // 2 % len(GRAIN)], 1, -4)
