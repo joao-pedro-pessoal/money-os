@@ -5,6 +5,7 @@ import {
   transactionFilterOptions,
   hasActiveTransactionFilters,
   transactionTotals,
+  sliceTransactions,
   directionOf,
   NO_TRANSACTION_FILTERS,
   type TransactionRow,
@@ -224,5 +225,27 @@ describe("filters of filters on movements", () => {
       from: "2026-09-01",
     });
     expect(parseTransactionFilters("not json", options)).toEqual(NO_TRANSACTION_FILTERS);
+  });
+});
+
+describe("a slice of the whole history", () => {
+  it("limits the rows drawn and never the totals", () => {
+    const all = sliceTransactions(ROWS, [], NO_TRANSACTION_FILTERS, 2);
+    expect(all.rows.map((r) => r.id)).toEqual(["1", "2"]);
+    expect(all.totals).toEqual(transactionTotals(ROWS));
+  });
+
+  it("finds what lies past the limit", () => {
+    const august = sliceTransactions(ROWS, [], { ...NO_TRANSACTION_FILTERS, to: "2026-08-31" }, 2);
+    expect(august.rows.map((r) => r.id)).toEqual(["5"]);
+    expect(august.totals).toEqual({ inflow: 0, outflow: 12, net: -12, count: 1 });
+  });
+
+  /** 5000 yen is not "over 1000 euros"; with no rate, nobody knows what it is. */
+  it("reports an unpriced row the filters let through, whatever its size", () => {
+    const yen = [tx({ id: "y", amount: -5000, currency: "JPY" }), tx({ id: "z", amount: -1, currency: "JPY", categoryName: "Travel" })];
+    const slice = sliceTransactions(ROWS, yen, { ...NO_TRANSACTION_FILTERS, categories: ["Food"], maxAmount: 1000 }, 200);
+    expect(slice.totals.outflow).toBe(300);
+    expect(slice.unconverted).toEqual([{ amount: -5000, currency: "JPY" }]);
   });
 });

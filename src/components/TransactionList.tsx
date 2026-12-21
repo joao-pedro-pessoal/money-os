@@ -7,14 +7,11 @@ import { useText } from "@/components/useText";
 import ResponsiveTable from "@/components/ResponsiveTable";
 
 
-import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { searchTransactionHistory } from "@/actions/transactions";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { filterTransactionHistory } from "@/actions/transactions";
 import Link from "next/link";
 import {
-  applyTransactionFilters,
-  transactionFilterOptions,
   hasActiveTransactionFilters,
-  transactionTotals,
   directionOf,
   NO_TRANSACTION_FILTERS,
   parseTransactionFilters,
@@ -35,9 +32,10 @@ import { dayKey } from "@/lib/ui/phoneSummary";
 /**
  * The transaction list, over whatever slice is chosen.
  *
- * The filters narrow **one** array and the totals recompute from it, so there
- * is never a figure describing the year sitting above a table describing one
- * month. Same rule as `TradeHistory` and `SpendingAnalysis`.
+ * The server narrows the **whole** history and adds up that same slice, so
+ * there is never a figure describing the year sitting above a table describing
+ * one month. The table draws the newest 200 of the slice and offers the rest;
+ * the totals always cover all of it, and the line under them says how many.
  *
  * Colour carries the direction, and only the direction. It is `--green` and
  * `--red` from the theme, so the monochrome mode turns it off along with
@@ -45,20 +43,14 @@ import { dayKey } from "@/lib/ui/phoneSummary";
  * being replaced by the colour.
  */
 export default function TransactionList({
-  rows: recentRows,
-  currency: recentCurrency,
-  approximate: recentApproximate,
-  unconverted: recentUnconverted,
+  history: initialHistory,
   deleteAction,
   initialDirection,
   batchAccounts = [],
   batchCategories = [],
 }: {
-  rows: TransactionRow[];
-  /** What the converted amounts are in. */
-  currency: string;
-  approximate: boolean;
-  unconverted: { amount: number; currency: string }[];
+  /** The slice for the filters the screen opens with. */
+  history: TransactionHistory;
   deleteAction: (formData: FormData) => Promise<void>;
   /** Arriving from a figure that is only one direction, such as the dashboard's income. */
   initialDirection?: "in" | "out" | null;
@@ -68,13 +60,9 @@ export default function TransactionList({
   const uiText = useText();
   const { language } = useLanguage();
   const [filters, setFilters] = useState<TransactionFilters>({ ...NO_TRANSACTION_FILTERS, direction: initialDirection ?? null });
-  const query = filters.search.trim().slice(0, 200);
-  const history = useTransactionHistory(query, recentRows);
-  const rows = query ? history.page?.rows ?? EMPTY_ROWS : recentRows;
-  const currency = history.page?.baseCurrency ?? recentCurrency;
-  const approximate = query ? history.page?.approximate ?? false : recentApproximate;
-  const unconverted = query ? history.page?.unconverted ?? [] : recentUnconverted;
-  const appliedFilters = useMemo(() => query ? { ...filters, search: "" } : filters, [query, filters]);
+  const [opening] = useState(filters);
+  const history = useTransactionHistory(filters, opening, initialHistory);
+  const { rows, totals, unconverted, approximate, baseCurrency: currency, options } = history.page;
 
   const [openFilter, setOpenFilter] = useState<"period" | "accounts" | "categories" | "more" | null>(null);
   const [draft, setDraft] = useState(filters);
@@ -109,12 +97,12 @@ export default function TransactionList({
     { label: "Last month", from: localDay(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: localDay(new Date(now.getFullYear(), now.getMonth(), 0)) },
   ];
   const periodLabel = periods.find(period => period.from === filters.from && period.to === filters.to)?.label;
-  const draftCount = openFilter ? applyTransactionFilters(rows, query ? { ...draft, search: "" } : draft).length : 0;
 
-  const filtered = useMemo(() => applyTransactionFilters(rows, appliedFilters), [rows, appliedFilters]);
-  const totals = useMemo(() => transactionTotals(filtered), [filtered]);
-  const selected = selection ? filtered.filter(row => selection.has(row.id)) : [];
-  const options = useMemo(() => transactionFilterOptions(rows === recentRows ? rows : [...recentRows, ...rows]), [recentRows, rows]);
+  /** What the choice being made would show, asked only while a filter panel is open. */
+  const preview = useTransactionHistory(openFilter && openFilter !== "more" ? draft : opening, opening, initialHistory);
+  const draftCount = preview.ready ? preview.page.totals.count : null;
+
+  const selected = selection ? rows.filter(row => selection.has(row.id)) : [];
 
   /** The phone lists by day (F30), newest first, each day with what it came to. */
   const days = useMemo(() => {
@@ -122,7 +110,7 @@ export default function TransactionList({
     const today = new Date();
     const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
     const groups: { key: string; label: string; net: number; rows: TransactionRow[] }[] = [];
-    for (const row of filtered) {
+    for (const row of rows) {
       const date = new Date(row.date);
       const key = dayKey(date);
       let group = groups.find(g => g.key === key);
@@ -136,10 +124,9 @@ export default function TransactionList({
       if (row.type !== "transfer") group.net = Math.round((group.net + row.amount) * 100) / 100;
     }
     return groups;
-  }, [filtered, language, uiText]);
+  }, [rows, language, uiText]);
 
   const active = hasActiveTransactionFilters(filters);
-  const hidden = rows.length - filtered.length;
 
   const set = <K extends keyof TransactionFilters>(key: K, value: TransactionFilters[K]) =>
     setFilters((f) => ({ ...f, [key]: value }));
@@ -157,10 +144,9 @@ export default function TransactionList({
       <div className="cash-flow-list card p-4">
         <div className="cash-flow-list-heading flex items-baseline justify-between gap-3 flex-wrap mb-3">
           <div>
-            <h2 className="text-sm font-medium"><span className="cash-flow-phone-only">{uiText(query ? "Search results" : "Recent activity")}</span><span className="cash-flow-desktop-only">{uiText("Transactions")}</span></h2>
-            <p className="cash-flow-phone-only text-xs text-[var(--muted)] mt-1" role="status">{uiText("Showing ")}{filtered.length}{uiText(" of ")}{rows.length}{uiText(" loaded transactions")}</p>
+            <h2 className="text-sm font-medium"><span className="cash-flow-phone-only">{uiText(filters.search.trim() ? "Search results" : "Recent activity")}</span><span className="cash-flow-desktop-only">{uiText("Transactions")}</span></h2>
           </div>
-          {(filtered.length > 0 || selection) && (
+          {(rows.length > 0 || selection) && (
             <button type="button" className="btn min-h-11" aria-pressed={selection !== null} onClick={() => {
               setBatchSaved(false);
               setSelection(selection ? null : new Set());
@@ -171,8 +157,7 @@ export default function TransactionList({
               onClick={() => setFilters(NO_TRANSACTION_FILTERS)}
               className="text-xs text-[var(--accent)]"
             >
-              <span className="cash-flow-phone-only">{uiText("Clear filters")}</span>
-              <span className="cash-flow-desktop-only">{query ? uiText("Clear filters") : <>{uiText("Clear (")}{uiText(hidden === 1 ? "{count} row" : "{count} rows", { count: hidden })}{uiText(" hidden)")}</>}</span>
+              {uiText("Clear filters")}
             </button>
           )}
         </div>
@@ -183,7 +168,7 @@ export default function TransactionList({
           3 000 in and 2 900 out is not the same as one with 100 in and nothing
           out, and a single number renders them identically.
         */}
-        <div className="transaction-totals grid grid-cols-1 sm:grid-cols-3 gap-3 my-3">
+        {!history.failed && <div aria-busy={!history.ready} className={`transaction-totals grid grid-cols-1 sm:grid-cols-3 gap-3 my-3 ${history.ready ? "" : "opacity-50"}`}>
           <div>
             <div className="text-[10px] text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Money in")}</span><span className="cash-flow-desktop-only">{uiText("In")}</span></div>
             <div className="text-sm font-semibold text-[var(--green)]">
@@ -208,8 +193,11 @@ export default function TransactionList({
               <Money value={totals.net} currency={currency} />
             </div>
           </div>
-        </div>
-        <p className="cash-flow-phone-only text-xs text-[var(--muted)] mb-3">{uiText("Totals for the transactions shown. Up to 200 recent transactions are loaded.")}</p>
+        </div>}
+        <p className="transaction-count text-xs text-[var(--muted)] mb-3" role="status">
+          {history.failed ? "" : !history.ready ? uiText("Searching…")
+            : uiText(totals.count === 1 ? "{0} movement in your whole history, added up." : "{0} movements in your whole history, all added up.", { 0: totals.count })}
+        </p>
 
         <div className="cash-flow-phone-only phone-movement-controls">
           <input type="search" aria-label={uiText("Search transactions")} className="input" placeholder={uiText("Search description or merchant…")} maxLength={200} value={filters.search} onChange={(event) => set("search", event.target.value)} />
@@ -271,7 +259,7 @@ export default function TransactionList({
                       </div>
                     )}
                     <button type="button" className="btn phone-filter-apply" onClick={() => { setFilters(draft); closeFilter(true); }}>
-                      {uiText(draftCount === 1 ? "Show {0} movement" : "Show {0} movements", { 0: draftCount })}
+                      {draftCount === null ? uiText("Searching…") : uiText(draftCount === 1 ? "Show {0} movement" : "Show {0} movements", { 0: draftCount })}
                     </button>
                   </section>
                 )}
@@ -317,7 +305,7 @@ export default function TransactionList({
             onChange={(e) => set("maxAmount", amountOf(e.target.value))}
           />
           </label>
-          <label className="text-xs text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("From date")}</span>
+          <label className="text-xs text-[var(--muted)]"><span className="block md:text-[10px] md:mb-1">{uiText("From date")}</span>
           <input
             type="date"
             aria-label={uiText("From date")}
@@ -326,7 +314,7 @@ export default function TransactionList({
             onChange={(e) => set("from", pick(e.target.value))}
           />
           </label>
-          <label className="text-xs text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("To date")}</span>
+          <label className="text-xs text-[var(--muted)]"><span className="block md:text-[10px] md:mb-1">{uiText("To date")}</span>
           <input
             type="date"
             aria-label={uiText("To date")}
@@ -358,7 +346,7 @@ export default function TransactionList({
           </div>
         )}
 
-        <ul className="cash-flow-phone-only ph-days" aria-label={uiText("Transactions")}>
+        <ul className={`cash-flow-phone-only ph-days ${history.ready ? "" : "opacity-50"}`} aria-label={uiText("Transactions")}>
           {days.map(day => (
             <li key={day.key}>
               <div className="ph-day-head"><span>{day.label}</span>{day.net !== 0 && <span>{day.net < 0 ? "−" : "+"}<Money value={Math.abs(day.net)} currency={currency} /></span>}</div>
@@ -375,8 +363,6 @@ export default function TransactionList({
             </li>
           ))}
         </ul>
-
-        {!query && rows.length >= 200 && <p className="cash-flow-phone-only text-xs text-[var(--muted)] mt-3">{uiText("Totals for the transactions shown. Up to 200 recent transactions are loaded.")}</p>}
 
         <dialog ref={detailsDialog} className="phone-movement-detail" aria-labelledby={detailsId}
           onClose={() => setSelectedRow(null)} onClick={event => {
@@ -405,7 +391,7 @@ export default function TransactionList({
           </div>}
         </dialog>
 
-        <div className="overflow-x-auto cash-flow-desktop-only">
+        <div className={`overflow-x-auto cash-flow-desktop-only ${history.ready ? "" : "opacity-50"}`}>
           <div className="table-scroll mobile-records cash-flow-records" role="region" aria-label={uiText("Transactions")} tabIndex={0}><ResponsiveTable className="data-table" role="table">
             <thead>
               <tr>
@@ -419,7 +405,7 @@ export default function TransactionList({
               </tr>
             </thead>
             <tbody>
-              {filtered.map((t) => {
+              {rows.map((t) => {
                 const out = directionOf(t) === "out";
                 return (
                   <tr key={t.id} role="row">
@@ -488,20 +474,18 @@ export default function TransactionList({
             history.refresh();
           }} />}
 
-        {query && !history.page && !history.failed && <p role="status" className="text-sm text-[var(--muted)] py-3">{uiText("Searching…")}</p>}
-        {query && history.failed && (
-          <button type="button" className="btn min-h-11 mt-3" onClick={history.retry}>{uiText("Try again")}</button>
+        {history.failed && (
+          <button type="button" className="btn min-h-11 mt-3" onClick={history.refresh}>{uiText("Try again")}</button>
         )}
-        {query && history.page?.next && !history.failed && (
+        {!history.failed && rows.length < totals.count && (
           <div className="flex flex-wrap gap-2 items-center mt-3">
-            <button type="button" className="btn min-h-11" disabled={history.pending}
-              onClick={history.more}>{uiText(history.pending ? "Loading…" : "Show more")}</button>
-            <span className="text-xs text-[var(--muted)]">{uiText("Totals for the transactions shown.")}</span>
+            <button type="button" className="btn min-h-11" disabled={!history.ready} onClick={history.more}>{uiText(history.ready ? "Show more" : "Loading…")}</button>
+            <span className="text-xs text-[var(--muted)]">{uiText("The list shows the latest {0}. The totals cover all {1}.", { 0: rows.length, 1: totals.count })}</span>
           </div>
         )}
-        {filtered.length === 0 && (!query || (history.page && !history.page.next)) && (
+        {history.ready && rows.length === 0 && (
           <div className="text-xs text-[var(--muted)] py-8 text-center" role="status">
-            {!query && recentRows.length === 0 && recentUnconverted.length === 0
+            {history.page.recorded === 0
               ? uiText("No transactions yet. Add your first transaction above or import a statement.")
               : uiText("No matching transactions. Try another search or clear the filters.")}
             {active && <div className="cash-flow-phone-only mt-3"><button type="button" className="ph-quiet-button" onClick={() => setFilters(NO_TRANSACTION_FILTERS)}>{uiText("Clear filters")}</button></div>}
@@ -512,60 +496,48 @@ export default function TransactionList({
   );
 }
 
-const EMPTY_ROWS: TransactionRow[] = [];
-type HistoryPage = Awaited<ReturnType<typeof searchTransactionHistory>>;
+type TransactionHistory = Awaited<ReturnType<typeof filterTransactionHistory>>;
+const PAGE = 200;
 
-function useTransactionHistory(query: string, recent: TransactionRow[]) {
-  const [result, setResult] = useState<{ query: string; page: HistoryPage | null; failed: boolean } | null>(null);
+/**
+ * The slice for a set of filters, read from the server over the whole history.
+ *
+ * While a new answer is on its way the previous one stays on screen with
+ * `ready` false, and the list says it is searching: the totals of the old
+ * filters must never pass for those of the new. A failure empties the slice
+ * for the same reason.
+ */
+function useTransactionHistory(filters: TransactionFilters, opening: TransactionFilters, initial: TransactionHistory) {
+  const slice = JSON.stringify({ ...filters, search: filters.search.trim() });
+  const [grown, setGrown] = useState({ slice: "", limit: PAGE });
+  const limit = grown.slice === slice ? grown.limit : PAGE;
   const [attempt, setAttempt] = useState(0);
-  const [pending, startTransition] = useTransition();
-  const current = query && result?.query === query ? result : null;
+  const [result, setResult] = useState<{ key: string; initial: TransactionHistory; page: TransactionHistory | null } | null>(null);
+  const key = `${slice}|${limit}|${attempt}`;
+  // The page already brought this one.
+  const opened = attempt === 0 && limit === PAGE && slice === JSON.stringify(opening);
 
   useEffect(() => {
-    if (!query) return;
+    if (opened) return;
     let cancelled = false;
     const timer = window.setTimeout(async () => {
+      let page: TransactionHistory | null = null;
       try {
-        const page = await searchTransactionHistory(query);
-        if (!cancelled) setResult({ query, page, failed: false });
-      } catch {
-        if (!cancelled) setResult({ query, page: null, failed: true });
-      }
+        page = await filterTransactionHistory(JSON.parse(slice), limit);
+      } catch { /* `page` stays null: said on screen, with a way to try again. */ }
+      if (!cancelled) setResult({ key, initial, page });
     }, 250);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [query, recent, attempt]);
+  }, [opened, slice, limit, key, initial]);
 
-  function more() {
-    if (!current?.page?.next || pending) return;
-    const first = current.page;
-    const cursor = current.page.next;
-    startTransition(async () => {
-      try {
-        const next = await searchTransactionHistory(query, cursor);
-        if (next.baseCurrency !== first.baseCurrency) {
-          const refreshed = await searchTransactionHistory(query);
-          setResult(saved => saved === current ? { query, failed: false, page: refreshed } : saved);
-          return;
-        }
-        setResult(saved => saved === current ? { query, failed: false, page: {
-          ...next, rows: Array.from(new Map([...first.rows, ...next.rows].map(row => [row.id, row])).values()),
-          unconverted: [...first.unconverted, ...next.unconverted],
-          approximate: first.approximate || next.approximate,
-        }} : saved);
-      } catch {
-        setResult(saved => saved === current ? { ...current, failed: true } : saved);
-      }
-    });
-  }
-
-  function retry() {
-    if (current?.page) {
-      more();
-    } else {
-      setResult(null);
-      setAttempt(value => value + 1);
-    }
-  }
-
-  return { page: current?.page, failed: current?.failed, pending, more, retry, refresh: () => setAttempt(value => value + 1) };
+  const answered = opened || (result?.key === key && result.initial === initial);
+  const failed = !opened && answered && result?.page === null;
+  const page = opened ? initial
+    : failed ? { ...initial, rows: [], unconverted: [], totals: { inflow: 0, outflow: 0, net: 0, count: 0 } }
+    : result?.page ?? initial;
+  return {
+    page, failed, ready: answered && !failed,
+    more: () => setGrown({ slice, limit: limit + PAGE }),
+    refresh: () => setAttempt(value => value + 1),
+  };
 }

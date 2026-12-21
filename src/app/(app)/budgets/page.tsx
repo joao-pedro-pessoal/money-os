@@ -18,17 +18,10 @@ import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import Section from "@/components/Section";
 import ArrangeOrder from "@/components/ArrangeOrder";
 import { inSavedOrder } from "@/actions/orderStore";
-import ProgressBars, { budgetTone } from "@/components/ProgressBars";
+import ProgressBars, { budgetTone, TONE_COLOR } from "@/components/ProgressBars";
 import Link from "next/link";
 import FilterLink from "@/components/FilterLink";
 import { localDay } from "@/lib/calendar/localDay";
-
-const STATUS_COLOR: Record<string, string> = {
-  under: "var(--green)",
-  close: "var(--amber)",
-  over: "var(--red)",
-  none: "var(--muted)",
-};
 
 export default async function BudgetsPage({
   searchParams,
@@ -131,7 +124,7 @@ export default async function BudgetsPage({
                   className="h-full rounded-full transition-all"
                   style={{
                     width: `${Math.min(b.percent, 100)}%`,
-                    background: STATUS_COLOR[b.status],
+                    background: TONE_COLOR[budgetTone(b)],
                   }}
                 />
                 {/* Where the period is, so "80% spent" reads against "40% gone". */}

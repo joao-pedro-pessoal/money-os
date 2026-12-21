@@ -3,12 +3,12 @@ import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
 import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney, expectedArrivals, tags, transactionTags } from "@/db/schema";
-import { and, or, eq, desc, sql, inArray, asc } from "drizzle-orm";
+import { or, eq, desc, sql, inArray, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { toBase } from "@/lib/fx";
 import { getRates } from "./fx";
 import { getBaseCurrency } from "./settings";
-import type { TransactionRow } from "@/lib/money/transactionFilter";
+import { cleanTransactionFilters, sliceTransactions, transactionFilterOptions, type TransactionFilters, type TransactionRow } from "@/lib/money/transactionFilter";
 import { hasSession } from "./session";
 import { manualAmount, manualDate, isQuickEntryId, ManualEntryError } from "@/lib/money/manualEntry";
 import { nextCharge } from "@/lib/accounting/subscriptions";
@@ -62,34 +62,59 @@ export async function listTransactions(limit = 100) {
 
 const HISTORY_PAGE_SIZE = 200;
 
-export interface TransactionHistoryCursor {
-  /** Raw database timestamp keeps microseconds when paging through equal dates. */
-  date: string;
-  id: string;
-}
-
-export async function searchTransactionHistory(input: string, cursor?: TransactionHistoryCursor) {
+/**
+ * The movements a set of filters lets through, over the whole history.
+ *
+ * Every row is read and handed to `sliceTransactions`, rather than filtered in
+ * SQL: direction and size are judged on the converted amount, which only this
+ * side of the query knows, and a second spelling of the filters in SQL is how
+ * the list and its totals would come to disagree. Only `limit` rows travel to
+ * the browser; the totals cover all of them.
+ */
+export async function filterTransactionHistory(filters: TransactionFilters, limit = HISTORY_PAGE_SIZE) {
   await requireServerSession();
-  const needle = typeof input === "string" ? input.trim().slice(0, 200) : "";
-  if (cursor && (typeof cursor.id !== "string" || typeof cursor.date !== "string" || !Number.isFinite(Date.parse(cursor.date)))) {
-    throw new ManualEntryError("Choose a valid date.");
-  }
-  // strpos treats percentage signs, underscores and backslashes as literal
-  // characters, matching the existing text filter rather than SQL wildcards.
-  const text = sql`lower(coalesce(${transactions.description}, '') || ' ' || coalesce(${transactions.merchant}, ''))`;
+  const wanted = Number.isInteger(limit) && limit > 0 ? limit : HISTORY_PAGE_SIZE;
   const [rows, rates, base] = await Promise.all([
-    needle ? transactionRows().where(and(
-      sql`strpos(${text}, lower(${needle})) > 0`,
-      cursor ? sql`(${transactions.date}, ${transactions.id}) < (${cursor.date}::timestamptz, ${cursor.id})` : undefined
-    )).orderBy(desc(transactions.date), desc(transactions.id)).limit(HISTORY_PAGE_SIZE + 1) : [],
+    db.select({
+      id: transactions.id,
+      date: transactions.date,
+      amount: transactions.amount,
+      currency: transactions.currency,
+      type: transactions.type,
+      description: transactions.description,
+      merchant: transactions.merchant,
+      accountName: accounts.name,
+      categoryName: categories.name,
+    }).from(transactions)
+      .leftJoin(accounts, eq(transactions.accountId, accounts.id))
+      .leftJoin(categories, eq(transactions.categoryId, categories.id))
+      .orderBy(desc(transactions.date), desc(transactions.id)),
     getRates(),
     getBaseCurrency(),
   ]);
-  const page = rows.slice(0, HISTORY_PAGE_SIZE);
-  const last = page.at(-1);
+  const all = convertTransactionRows(rows, rates, base);
+  const slice = sliceTransactions(all.rows, all.unpriced, cleanTransactionFilters(filters), wanted);
+
+  // Tags only for the rows that are drawn: nothing filters by them.
+  const ids = slice.rows.map((row) => row.id);
+  const tagged = ids.length === 0 ? [] : await db
+    .select({ transactionId: transactionTags.transactionId, name: tags.name })
+    .from(transactionTags)
+    .innerJoin(tags, eq(transactionTags.tagId, tags.id))
+    .where(inArray(transactionTags.transactionId, ids))
+    .orderBy(asc(tags.name));
+  const tagNames = new Map<string, string[]>();
+  for (const { transactionId, name } of tagged) tagNames.set(transactionId, [...(tagNames.get(transactionId) ?? []), name]);
+
   return {
-    ...convertTransactionRows(page, rates, base),
-    next: rows.length > HISTORY_PAGE_SIZE && last ? { date: last.cursorDate, id: last.id } : null,
+    rows: slice.rows.map((row) => ({ ...row, tagNames: tagNames.get(row.id) ?? [] })),
+    totals: slice.totals,
+    unconverted: slice.unconverted,
+    options: transactionFilterOptions([...all.rows, ...all.unpriced]),
+    /** Movements in the whole history, whatever the filters. */
+    recorded: rows.length,
+    approximate: all.approximate,
+    baseCurrency: base,
   };
 }
 
@@ -97,7 +122,6 @@ function transactionRows() {
   return db.select({
     id: transactions.id,
     date: transactions.date,
-    cursorDate: sql<string>`${transactions.date}::text`,
     amount: transactions.amount,
     currency: transactions.currency,
     type: transactions.type,
@@ -116,24 +140,21 @@ function transactionRows() {
 }
 
 function convertTransactionRows(
-  rows: Awaited<ReturnType<typeof transactionRows>>,
+  rows: (Omit<TransactionRow, "date" | "amount"> & { date: Date; amount: string })[],
   rates: Awaited<ReturnType<typeof getRates>>,
   base: string,
 ) {
   const converted: TransactionRow[] = [];
-  const unconverted: { amount: number; currency: string }[] = [];
+  const unpriced: TransactionRow[] = [];
 
   for (const row of rows) {
-    const amount = toBase(Number(row.amount), row.currency, rates, base);
-    if (amount === null) {
-      unconverted.push({ amount: Number(row.amount), currency: row.currency });
-      continue;
-    }
-    converted.push({
+    const recorded = Number(row.amount);
+    const amount = toBase(recorded, row.currency, rates, base);
+    (amount === null ? unpriced : converted).push({
       id: row.id,
       date: new Date(row.date).toISOString(),
       type: row.type,
-      amount,
+      amount: amount ?? recorded,
       currency: row.currency,
       accountName: row.accountName,
       categoryName: row.categoryName,
@@ -145,8 +166,10 @@ function convertTransactionRows(
 
   return {
     rows: converted,
+    /** Whole rows with no rate; their amount is still in their own currency. */
+    unpriced,
     /** Left out for want of a rate, and said rather than counted as nothing. */
-    unconverted,
+    unconverted: unpriced.map(({ amount, currency }) => ({ amount, currency })),
     /** True while any row needed converting, so the table can say "approximate". */
     approximate: rows.some((r) => r.currency !== base),
     baseCurrency: base,

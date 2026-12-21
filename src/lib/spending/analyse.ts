@@ -102,7 +102,9 @@ function groupBy(
       spent: round2(e.spent),
       count: e.count,
       // Zero spending means no shares, not shares of zero.
-      share: overall === 0 ? 0 : round2((e.spent / overall) * 100),
+      // Rounded once, to the one decimal it is shown with: 4.947 kept as 4.95
+      // was then drawn as 5.0 beside a chart saying 4.9.
+      share: overall === 0 ? 0 : Math.round((e.spent / overall) * 1000) / 10,
       largest: round2(e.largest),
     }))
     .sort((a, b) => b.spent - a.spent);

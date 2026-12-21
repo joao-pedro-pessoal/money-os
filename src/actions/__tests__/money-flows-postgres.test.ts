@@ -14,7 +14,8 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/actions/session", () => ({ hasSession: async () => isolated.signedIn }));
 vi.mock("@/actions/fx", () => ({ getRates: async () => ({ EUR: 1, USD: 1.25 }) }));
 vi.mock("@/actions/settings", () => ({ getBaseCurrency: async () => isolated.base, getDefaultAccountId: async () => null }));
-import { createTransaction, listTransactions, searchTransactionHistory, submitMovementBatch, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
+import { createTransaction, filterTransactionHistory, listTransactions, submitMovementBatch, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
+import { NO_TRANSACTION_FILTERS } from "@/lib/money/transactionFilter";
 import { createBucket, submitBucketCreation, submitAllocationAddition, submitBucketEdit, submitExactAllocation, updateBucket, deleteBucket, addToAllocation, setAllocation, listBucketsWithTotals } from "../buckets";
 import { createBudget, submitBudgetCreation, submitBudgetLimit, updateBudget, deleteBudget, listBudgets, getUnbudgetedSpending, getBudgetsLeft, getKeptForBudgets, toggleBudgetCategory } from "../budgets";
 import { createSubscription, submitSubscriptionCreation, submitSubscriptionEdit, updateSubscription, toggleSubscription, deleteSubscription } from "../subscriptions";
@@ -171,25 +172,48 @@ describe("search movement history", () => {
     await engine.exec("SELECT set_config('app.user_id','flow-a',false)");
 
     expect((await listTransactions(200)).rows.some(row => row.id === "archive")).toBe(false);
-    const result = await searchTransactionHistory("market 10%_OFF");
+    const result = await filterTransactionHistory({ ...NO_TRANSACTION_FILTERS, search: "market 10%_OFF" });
     expect(result.rows.map(row => row.id)).toEqual(["archive"]);
-    expect(result.next).toBeNull();
+    expect(result.totals).toEqual({ inflow: 0, outflow: 10, net: -10, count: 1 });
+    expect(result.recorded).toBe(207);
   });
 
-  it("pages past equal dates and rows omitted for lack of an exchange rate", async () => {
+  it("adds up an old period even when 200 newer movements come before it", async () => {
+    await isolated.db.insert(schema.transactions).values(Array.from({ length: 205 }, (_, i) => ({
+      ...ordinary, id: `recent-${i}`, date: new Date("2026-11-25T12:00:00Z"),
+    })));
+    await isolated.db.insert(schema.transactions).values([
+      { ...ordinary, id: "january", date: new Date("2024-01-31T12:00:00Z") },
+      { ...ordinary, id: "february", amount: "-2.50", date: new Date("2024-02-01T12:00:00Z") },
+      { ...ordinary, id: "march", date: new Date("2024-03-01T12:00:00Z") },
+    ]);
+    const old = await filterTransactionHistory({ ...NO_TRANSACTION_FILTERS, from: "2024-01-01", to: "2024-02-29" });
+    expect(old.rows.map(row => row.id)).toEqual(["february", "january"]);
+    expect(old.totals).toMatchObject({ outflow: 12.5, count: 2 });
+  });
+
+  it("draws a page, totals everything, and says which rows had no exchange rate", async () => {
     await isolated.db.insert(schema.transactions).values(Array.from({ length: 205 }, (_, i) => ({
       ...ordinary, id: `batch-${String(i).padStart(3, "0")}`, date: new Date("2024-01-02T12:00:00Z"),
       description: "Synthetic batch", currency: i === 5 ? "JPY" : "EUR",
     })));
+    const filters = { ...NO_TRANSACTION_FILTERS, search: "synthetic batch" };
 
-    const first = await searchTransactionHistory("synthetic batch");
-    expect(first.rows).toHaveLength(199);
-    expect(first.unconverted).toHaveLength(1);
-    expect(first.next?.id).toBe("batch-005");
-    const second = await searchTransactionHistory("synthetic batch", first.next!);
-    expect(second.rows.map(row => row.id)).toEqual(["batch-004", "batch-003", "batch-002", "batch-001", "batch-000"]);
-    expect(second.next).toBeNull();
-    expect(new Set([...first.rows, ...second.rows].map(row => row.id)).size).toBe(204);
+    const first = await filterTransactionHistory(filters);
+    expect(first.rows).toHaveLength(200);
+    expect(first.totals).toMatchObject({ outflow: 2040, count: 204 });
+    expect(first.unconverted).toEqual([{ amount: -10, currency: "JPY" }]);
+    const more = await filterTransactionHistory(filters, 400);
+    expect(more.rows).toHaveLength(204);
+    expect(more.rows.slice(0, 200)).toEqual(first.rows);
+    expect(more.totals).toEqual(first.totals);
+  });
+
+  it("answers a name nothing is filed under with nothing, not with everything", async () => {
+    await isolated.db.insert(schema.transactions).values({ ...ordinary, id: "only", date: new Date("2024-01-02T12:00:00Z") });
+    const none = await filterTransactionHistory({ ...NO_TRANSACTION_FILTERS, accounts: ["No such account"] });
+    expect(none.rows).toEqual([]);
+    expect(none.recorded).toBe(1);
   });
 });
 

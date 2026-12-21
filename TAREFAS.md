@@ -1,6 +1,6 @@
 # Money OS — tarefas e estado do projeto
 
-Atualizado em **1 de dezembro de 2026**.
+Atualizado em **21 de dezembro de 2026**.
 
 **Esta é a única lista de tarefas do projeto.** Atualizar estados, prioridades e
 novos pedidos aqui. Os outros documentos guardam instruções de utilização,
@@ -11,6 +11,8 @@ recentes. Não constitui uma nova validação completa de todas as funcionalidad
 Valores históricos de auditorias referem-se às datas indicadas, não a valores a fixar no código.
 
 ## 1. Direção atual
+
+- **F39 — revisão de UX, grupo A: seis erros (21/12/2026, Claude):** (1) em Movimentos, filtros e totais passam a contar todo o histórico; antes só viam os 200 mais recentes e um período antigo dava 0,00 €. A lista desenha 200 de cada vez, com "Mostrar mais", e diz quantos movimentos somou. (2) Etiquetas "Valor de/até" e "Desde/Até" por cima dos campos no computador. (3) Em "Para onde foi", o gráfico e a tabela mostram a mesma percentagem (o gráfico junta o que passa da oitava categoria em "Outro"). (4) O mesmo orçamento tem a mesma cor em cima e em baixo. (5) As perguntas antes de apagar aparecem na língua escolhida (15 línguas), com teste que falha se faltar uma. (6) Páginas próprias para endereço inexistente (404) e base de dados sem resposta (503). 4203 testes, TypeScript, ESLint, compilação das duas edições e percurso em navegador a 375, 768, 1024 e 1280 px com dados fictícios. Num ramo, por aceitar e publicar. **Por decidir:** as transferências entre contas próprias contam em "Entradas" e "Saídas" de Movimentos, mas não na Análise. As restantes propostas da revisão (7 a 22) ainda não foram aprovadas.
 
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 

@@ -203,7 +203,7 @@ const entries = [
   ["symbolNames","getSymbolNames"],
   ["symbolNames","listSymbolsToName"],
   ["transactions","listTransactions"],
-  ["transactions","searchTransactionHistory"],
+  ["transactions","filterTransactionHistory"],
   ["transactions","getTransaction"],
   ["transactions","isTransferLeg"],
   ["transactions","listCategories"],

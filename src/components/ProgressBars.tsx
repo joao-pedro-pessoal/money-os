@@ -3,7 +3,7 @@ import { Money } from "./PrivacyContext";
 
 export type ProgressTone = "good" | "close" | "over";
 
-const TONE_COLOR: Record<ProgressTone, string> = {
+export const TONE_COLOR: Record<ProgressTone, string> = {
   good: "var(--green)",
   close: "var(--amber)",
   over: "var(--red)",

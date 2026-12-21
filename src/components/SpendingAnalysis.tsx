@@ -17,7 +17,7 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import DonutChart from "./DonutChart";
+import DonutChart, { topSlices } from "./DonutChart";
 import { Money } from "./PrivacyContext";
 import {
   byCategory,
@@ -297,7 +297,9 @@ export default function SpendingAnalysis({
         ) : (
           <div className="grid lg:grid-cols-2 gap-6">
             <DonutChart
-              data={view.groups.slice(0, 8).map((g) => ({ name: g.name, value: g.spent }))}
+              // Everything past the eighth is one slice: left out, the chart's
+              // shares were of a smaller total than the table's beside it.
+              data={topSlices(view.groups.map((g) => ({ name: g.name, value: g.spent })), 8, uiText("Other"))}
               currency={currency}
             />
             <div className="overflow-auto max-h-72">

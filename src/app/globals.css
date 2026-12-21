@@ -996,8 +996,12 @@ main .grid > * { min-width: 0; }
   .cash-flow-list > .cash-flow-list-heading,
   .cash-flow-list > .movement-batch-feedback { order: 0; }
   .cash-flow-list > .cash-flow-advanced { order: 1; }
-  .cash-flow-list > .transaction-totals { order: 2; }
-  .cash-flow-filter-fields > label { display: contents; }
+  .cash-flow-list > .transaction-totals,
+  .cash-flow-list > .transaction-count { order: 2; }
+  /* A field with its name above it and one without still share a bottom edge. */
+  .cash-flow-filter-fields { align-items: end; }
+  .cash-flow-filter-fields > label { min-width: 0; }
+  .cash-flow-filter-fields > label > .input { width: 100%; }
 }
 @media (max-width: 767px) {
   .cash-flow-phone-only { display: revert; }

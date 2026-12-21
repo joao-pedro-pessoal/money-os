@@ -243,7 +243,7 @@ export default function Distributor({
                 onClick={(e) => {
                   if (
                     !confirm(
-                      `Allocate ${fmt(plan.distributed, plan.baseCurrency)} across ${plan.moves.length} goal(s)?`
+                      uiText("Allocate {0} across {1} goal(s)?", { 0: fmt(plan.distributed, plan.baseCurrency), 1: plan.moves.length })
                     )
                   )
                     e.preventDefault();
