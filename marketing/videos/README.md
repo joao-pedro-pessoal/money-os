@@ -7,6 +7,7 @@ Tudo o que serve para fazer os vídeos de publicidade do Money OS.
 | `guioes/` | O texto de cada vídeo. Copiar `modelo.md` para começar um novo. |
 | `recursos/` | Imagens, capturas de ecrã, logótipos, música e legendas. |
 | `finais/` | Vídeos prontos a publicar. |
+| `cartoes-telemovel/` | Os scripts do vídeo em que os cartões saem do telemóvel, e como o voltar a gerar. |
 | `brutos/` | Gravações por editar. Criar no computador: o Git ignora esta pasta e não a envia para o GitHub. |
 
 ## Nomes dos ficheiros
