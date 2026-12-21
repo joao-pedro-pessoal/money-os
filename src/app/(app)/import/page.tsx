@@ -2,6 +2,7 @@ import Link from "next/link";
 import PhoneIcon from "@/components/PhoneIcon";
 import { transferLimits } from "@/actions/transferConfig";
 import { currentInvestments } from "@/actions/releaseEdition";
+import { bankingAllowed } from "@/actions/bankingAccess";
 import { currentLanguage } from "@/actions/language";
 import { formatFor } from "@/lib/format";
 import { textForRequest } from "@/actions/pageLanguage";
@@ -59,6 +60,7 @@ async function importStatementAction(formData: FormData) {
 
 export default async function ImportPage() {
   const investmentsEnabled = await currentInvestments();
+  const bankPreview = await bankingAllowed();
   const language = await currentLanguage();
   const { locale: numberLocale } = formatFor(language);
   const uiText = await textForRequest();
@@ -76,6 +78,17 @@ export default async function ImportPage() {
         <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="import" /></span>{uiText("Import a statement")}</h1>
         <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("Every bank writes a different file, and reading them directly needs an Open Banking licence. So instead of chasing formats, the app states one format and hands you an instruction that converts anything into it — your bank's CSV, text copied out of a PDF, even a table off the screen.")}</p>
       </div>
+
+      {/* Only the owner of a private copy with banks turned on ever sees this. */}
+      {bankPreview && (
+        <Link href="/import/bank" className="card p-4 flex items-center justify-between gap-3">
+          <span>
+            <span className="block text-sm font-medium">{uiText("Bank")}</span>
+            <span className="block text-xs mt-1" style={{ color: "var(--amber)" }}>{uiText("Simulation · fictional data")}</span>
+          </span>
+          <span aria-hidden className="text-[var(--muted)]">→</span>
+        </Link>
+      )}
 
       {/* A broker export is a different animal: it has trades, dividends,
           interest and — crucially — deposits, which the bank importer would

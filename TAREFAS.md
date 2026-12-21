@@ -12,12 +12,40 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
 
 ## 1. Direção atual
 
-- **F38 — Open Banking (21/12/2026).** Investigação e especificação concluídas.
-  Proposta para começar por um piloto exclusivo do dono no PC, com a Enable
-  Banking como candidata e o CSV disponível para todos. A primeira entrega
-  prevista é uma simulação local sem dados reais. Sem implementação, ativação
-  ou decisão de oferta pública. Ver [análise](docs/OPEN_BANKING.md) e
-  [guia para o Claude Code](docs/OPEN_BANKING_CLAUDE_CODE.md).
+- **F38 — Open Banking (21/12/2026).** Investigação e especificação em
+  [análise](docs/OPEN_BANKING.md) e [guia para o Claude Code](docs/OPEN_BANKING_CLAUDE_CODE.md).
+  Piloto exclusivo do dono no PC, com a Enable Banking como candidata e o CSV
+  disponível para todos. Sem decisão de oferta pública.
+
+  **Entrega A implementada localmente (21/12/2026), por rever; sem push nem publicação.**
+  Importar → Banco com cinco bancos inventados: consentimento simulado, escolha da
+  conta, saldos contabilístico e disponível, movimentos, pendentes, linhas por rever
+  e comparação com uma conta bancária do Money OS. Dois débitos iguais contam como
+  dois; um registo existente só pode ser associado a um deles, por escolha da pessoa.
+  Só leitura: sem gravações, chamadas externas, chaves, migrações ou agendamento.
+  Desligado por omissão; exige `BANKING_MODE=owner`, `BANKING_PROVIDER=fixture`,
+  `BANKING_ENV=test` e `BANKING_ORIGIN` igual ao endereço local aberto. Recusado na
+  Vercel e a outras contas, pedidos sem sessão, sessões revogadas, outros endereços
+  e trabalho interno, com verificação no servidor em cada operação. Independente da
+  edição e de `OWNER_FULL_EDITION`. Contrato de fornecedor em `src/lib/banking/types.ts`.
+  O ramo `wip/enable-banking` não existe no GitHub; por verificar no PC onde foi criado.
+
+  Validação: 4262 testes em 271 ficheiros (PostgreSQL em memória com RLS, duas pessoas
+  e um utilizador da base sem permissão de escrita), TypeScript, ESLint de `src` e
+  `scripts`, compilações `money` e `full` e segundo generate sem alterações. 90
+  verificações no navegador a 390 e 1280 px, PT e EN, nas duas edições, com base local
+  idêntica antes e depois, ação chamada diretamente por outra pessoa, sem sessão e com
+  sessão revogada, e CSV com o modo desligado. `npm run lint` completo mantém 8 erros
+  em `mobile/`, sem alterações nesta entrega. Os textos novos têm português e inglês;
+  as outras 13 línguas mostram inglês. A biblioteca `xlsx` foi instalada na versão
+  0.18.5 só no ambiente de ensaio, por o endereço da 0.20.3 estar bloqueado.
+  Para experimentar com dados fictícios: `EXPERIMENTAR_BANCO.cmd` (testado em Linux;
+  falta confirmar no Windows).
+
+  **Entrega B por autorizar.** Antes dela: confirmar com a Enable Banking a adesão de
+  particulares, o banco pretendido, custos, limites e o retorno HTTPS no PC; decidir se
+  os dados ficam só numa base local; implementar o cliente em sandbox, o retorno
+  protegido e a revogação; atualizar o aviso de privacidade.
 
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 
@@ -471,7 +499,7 @@ existem em `main`. Verificar o ramo no PC antes de recuperar trabalho antigo.
   credenciais de login. Ver a decisão técnica de referência.
 - **Bybit EU e sessão IBKR:** limitações documentadas dos fornecedores; confirmar
   as condições atuais antes de propor integrações ou alternativas.
-- **Bancos/Open Banking (F38).** O pedido atual abrange pesquisa e documentação.
+- **Bancos/Open Banking (F38).** Só a simulação da entrega A está implementada.
   Antes de ligar contas reais, verificar elegibilidade, cobertura e termos do
   fornecedor. Uma oferta a terceiros, mesmo gratuita ou por convite, exige
   avaliação contratual, jurídica, económica e de segurança própria.

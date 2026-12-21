@@ -1432,7 +1432,7 @@ main .grid > * { min-width: 0; }
   .ph-route table.responsive-table[data-phone-records] td { white-space: normal; overflow-wrap: anywhere; }
   .ph-route table.responsive-table[data-phone-records] td:first-child { grid-column: 1 / -1; font-size: 15px; font-weight: 650; }
   .ph-route table.responsive-table[data-phone-records] td:first-child::before { display: none; }
-  .ph-route table.responsive-table[data-phone-records] td:has(> form, > details) { grid-column: 1 / -1; }
+  .ph-route table.responsive-table[data-phone-records] td:has(> form, > details, > .bank-match) { grid-column: 1 / -1; }
   .ph-route .ph-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; reading-flow: grid-rows; }
   .ph-route .ph-metrics > .card { min-width: 0; padding: 12px; overflow-wrap: anywhere; }
   .ph-route .ph-metric-main { grid-row: 1; grid-column: 1 / -1; border-color: var(--border-strong); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
