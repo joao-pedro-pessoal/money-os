@@ -46,7 +46,7 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   sem push nem publicação.** Autorizada pelo dono apenas para sandbox. O mesmo ecrã
   liga ao ambiente de testes da Enable Banking: lista de bancos, ida à página do banco,
   regresso em `/api/banking/callback`, contas, saldos, movimentos paginados e desligar
-  com revogação. Continua sem gravações, migrações ou agendamento. Exige
+  com revogação. Sem gravações, migrações ou agendamento nesta entrega. Exige
   `BANKING_PROVIDER=enable_banking`, `BANKING_ENV=sandbox`, `ENABLE_BANKING_APP_ID` e
   `ENABLE_BANKING_PRIVATE_KEY_PATH` fora da pasta do projeto. `restricted` e `production`
   não existem no código, e uma aplicação que não responda `SANDBOX` é recusada antes
@@ -68,6 +68,28 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   erro vêm em parte de clientes de terceiros, porque essa secção oficial não foi lida.
   Consultar uma conta real exige nova autorização, confirmar com a Enable Banking a adesão
   de particulares, custos e limites, modo restrito, HTTPS e a revisão dos textos legais; estes não mudaram, porque o site publicado não tem esta função.
+
+  **Entrega C, só com bancos e base de dados de teste, implementada localmente
+  (21/12/2026), por rever; sem push nem publicação.** Autorizada pelo dono só para
+  movimentos de teste. O ecrã do banco passa a gravar os movimentos contabilizados numa
+  conta bancária em euros, com dia inicial, e a anular essa importação. O servidor só
+  grava se a base se chamar `bank_demo`, a temporária de `EXPERIMENTAR_BANCO*.cmd`;
+  noutra base não há botão e o pedido é recusado. Os valores vêm da leitura guardada no
+  servidor; o navegador envia só as escolhas. A tabela nova `bank_movement_links`
+  (migração 0079, com RLS e na cópia pessoal) reconhece cada movimento por resumos, sem
+  IBAN nem sessão. Repetidos não voltam a entrar; possíveis duplicados, transferências
+  entre contas próprias e registos retirados esperam decisão; um valor alterado no banco
+  nunca é escrito por cima. O saldo só muda por pedido explícito. Anular retira o que
+  ninguém alterou ou usou e mantém o resto. Apagar ou editar um movimento vindo do banco
+  não mexe no saldo, porque a importação também não mexeu.
+
+  Validação de C: 4351 testes em 274 ficheiros, TypeScript, ESLint de `src` e `scripts`,
+  compilações `money` e `full`, segundo generate sem alterações, auditoria da base
+  fictícia e 151 verificações no navegador (390 e 1280 px, PT e EN, duas edições), com
+  duas janelas a importar ao mesmo tempo em PostgreSQL verdadeiro e a Enable Banking
+  **imitada**. Falta o ensaio do dono com o banco de teste verdadeiro. Antes de contas
+  reais, substituir a regra `isTestLedger` em `src/actions/bankingImport.ts` por uma
+  decisão própria, com nova autorização.
 
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 
@@ -521,7 +543,8 @@ existem em `main`. Verificar o ramo no PC antes de recuperar trabalho antigo.
   credenciais de login. Ver a decisão técnica de referência.
 - **Bybit EU e sessão IBKR:** limitações documentadas dos fornecedores; confirmar
   as condições atuais antes de propor integrações ou alternativas.
-- **Bancos/Open Banking (F38).** Existem a simulação (A) e o ambiente de testes (B).
+- **Bancos/Open Banking (F38).** Existem a simulação (A), o ambiente de testes (B) e a
+  importação de movimentos de teste para uma base de dados temporária (C).
   Antes de ligar contas reais, verificar elegibilidade, cobertura e termos do
   fornecedor. Uma oferta a terceiros, mesmo gratuita ou por convite, exige
   avaliação contratual, jurídica, económica e de segurança própria.

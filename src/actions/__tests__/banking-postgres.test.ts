@@ -53,6 +53,9 @@ const everyAction = (attemptId = "x", account = "y"): [string, () => Promise<unk
   ["complete", () => banking.completeBankConsent(attemptId, true)],
   ["resume", () => banking.resumeBankConsent(attemptId)],
   ["read", () => banking.readBankAccount(attemptId, account, "mine")],
+  ["import", () => banking.importBankMovements(attemptId, "r", "2026-12-01", {}, "quick-00000000-0000-4000-8000-000000000000")],
+  ["undo import", () => banking.undoBankMovements("i")],
+  ["adopt balance", () => banking.adoptBankBalance(attemptId, "r", "1.00", "quick-00000000-0000-4000-8000-000000000000")],
   ["end", () => banking.endBankConsent(attemptId)],
 ];
 

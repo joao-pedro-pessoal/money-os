@@ -41,27 +41,78 @@ export function findCandidates(movements: Movement[], entries: RecordedEntry[]):
   return result;
 }
 
+/**
+ * What is already known about a movement before anyone is asked:
+ *  - "imported": recorded here from this same bank movement.
+ *  - "changed": recorded, but the bank now gives it another amount or currency.
+ *  - "removed": was recorded from this movement and then taken out here.
+ *  - "transfer": the opposite amount is in another of the person's accounts.
+ */
+export type Mark = "imported" | "changed" | "removed" | "transfer";
+
+export interface KnownLink { entryId: string | null; amount: string; currency: string }
+
+/** What an earlier import says about each movement, looked up by its key. */
+export function markKnown(movements: Movement[], keys: Record<string, string>, links: Map<string, KnownLink>): Record<string, Mark> {
+  const marks: Record<string, Mark> = {};
+  for (const { id, amount, currency } of movements) {
+    const link = links.get(keys[id]);
+    if (!link) continue;
+    const same = link.currency === currency && decimalCents(link.amount) === decimalCents(amount);
+    marks[id] = !same ? "changed" : link.entryId === null ? "removed" : "imported";
+  }
+  return marks;
+}
+
 /** What the person answered: an entry's id, or "new" for "none of these". */
 export type Choices = Record<string, string>;
 export type MovementState =
   | { state: "new" }
   | { state: "linked"; entryId: string }
-  | { state: "undecided"; options: string[] };
+  | { state: "undecided"; why: "duplicate" | "removed" | "transfer"; options: string[] }
+  | { state: "imported" | "changed" };
 
-export function movementStates(movements: Movement[], candidates: Record<string, string[]>, choices: Choices): Record<string, MovementState> {
+export function movementStates(movements: Movement[], candidates: Record<string, string[]>, choices: Choices, marks: Record<string, Mark> = {}): Record<string, MovementState> {
+  const settled = (id: string) => marks[id] === "imported" || marks[id] === "changed";
   // The first movement to claim an entry keeps it; a second claim is ignored.
   const owner = new Map<string, string>();
   for (const { id } of movements) {
     const choice = choices[id];
-    if (choice && choice !== "new" && candidates[id]?.includes(choice) && !owner.has(choice)) owner.set(choice, id);
+    if (!settled(id) && choice && choice !== "new" && candidates[id]?.includes(choice) && !owner.has(choice)) owner.set(choice, id);
   }
   const states: Record<string, MovementState> = {};
   for (const { id } of movements) {
+    const mark = marks[id];
+    if (mark === "imported" || mark === "changed") { states[id] = { state: mark }; continue; }
     const linked = [...owner].find(([, movement]) => movement === id)?.[0];
     const options = (candidates[id] ?? []).filter(entry => !owner.has(entry));
     states[id] = linked ? { state: "linked", entryId: linked }
-      : options.length === 0 || choices[id] === "new" ? { state: "new" }
-      : { state: "undecided", options };
+      : choices[id] === "new" || (options.length === 0 && !mark) ? { state: "new" }
+      : { state: "undecided", why: mark ?? "duplicate", options };
   }
   return states;
+}
+
+export interface ImportPlan {
+  create: Movement[];
+  link: { movement: Movement; entryId: string }[];
+  /** Left out because nobody decided, or because the bank changed them. */
+  waiting: number;
+}
+
+/**
+ * What an import would write. The page counts with it and the server writes
+ * from it, so the button cannot promise something else. `from` is an inclusive
+ * day: before it is what a CSV already covers.
+ */
+export function planImport(movements: Movement[], states: Record<string, MovementState>, from: string): ImportPlan {
+  const plan: ImportPlan = { create: [], link: [], waiting: 0 };
+  for (const movement of movements) {
+    if (movement.day === null || movement.day < from) continue;
+    const state = states[movement.id];
+    if (state.state === "new") plan.create.push(movement);
+    else if (state.state === "linked") plan.link.push({ movement, entryId: state.entryId });
+    else if (state.state !== "imported") plan.waiting++;
+  }
+  return plan;
 }

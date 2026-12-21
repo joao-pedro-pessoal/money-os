@@ -1,6 +1,7 @@
 // Internal: short-lived bank authorisations in this process. Never a Server Action.
 import { createHash, randomBytes } from "node:crypto";
 import { BankingProviderError, type BankAccount, type BankingFailure, type BankingProvider, type Consent, type Institution } from "@/lib/banking/types";
+import type { Statement } from "./bankingImport";
 
 /**
  * One authorisation, from "connect" to "disconnect".
@@ -24,6 +25,8 @@ export interface Attempt {
   failure: BankingFailure | null;
   /** The browser's name for each account, in place of the bank's own id. */
   accounts: Map<string, BankAccount>;
+  /** The last reading compared with an account, which is the one that can be imported. */
+  statement: Statement | null;
   expiresAt: number;
 }
 
@@ -37,11 +40,11 @@ const attempts = (shared.moneyosBankingAttempts ??= new Map());
 export const randomHandle = () => randomBytes(24).toString("base64url");
 export const browserDigest = (sessionCookie: string) => createHash("sha256").update(sessionCookie).digest("base64url");
 
-export function openAttempt(attempt: Omit<Attempt, "expiresAt" | "consent" | "failure" | "accounts">, now = Date.now()): string {
+export function openAttempt(attempt: Omit<Attempt, "expiresAt" | "consent" | "failure" | "accounts" | "statement">, now = Date.now()): string {
   for (const [id, old] of attempts) if (old.expiresAt <= now) void endAttempt(id);
   while (attempts.size >= MAX_ATTEMPTS) void endAttempt(attempts.keys().next().value!);
   const id = randomHandle();
-  attempts.set(id, { ...attempt, consent: null, failure: null, accounts: new Map(), expiresAt: now + ATTEMPT_MS });
+  attempts.set(id, { ...attempt, consent: null, failure: null, accounts: new Map(), statement: null, expiresAt: now + ATTEMPT_MS });
   // Forgetting is not enough once a bank has said yes: its side is ended too.
   setTimeout(() => void endAttempt(id), ATTEMPT_MS).unref();
   return id;

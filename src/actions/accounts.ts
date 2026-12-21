@@ -370,11 +370,14 @@ export async function setAccountBalance(formData: FormData) {
   const accountId = String(formData.get("accountId") ?? "");
   const newBalance = manualBalance(String(formData.get("newBalance") ?? ""));
   const classification = String(formData.get("classification") ?? "correction");
+  // What the person was looking at when they answered, where the form says so.
+  const expected = formData.get("expectedBalance");
 
   const currency = await db.transaction(async (store) => {
     const [acc] = await store.select().from(accounts).where(eq(accounts.id, accountId)).for("update");
     if (!acc) throw new ManualEntryError("Account not found");
     if (!(await claimManualRequest(store, requestId, "balance:set", accountId, JSON.stringify({ newBalance, classification })))) return null;
+    if (expected !== null && acc.balance !== expected) throw new ManualEntryError("The balance changed in the meantime. Check it and try again.");
     await recordBalance(store, acc, Number(newBalance), classification);
     return acc.currency;
   });

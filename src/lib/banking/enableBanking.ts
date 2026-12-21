@@ -9,6 +9,8 @@
  *  - `transactions_extended_history` counts as true when left out.
  *  - An OPBD balance opens the *day*, not the period asked for, so it can never
  *    be checked against ninety days of movements and is not "opening" here.
+ *  - `uid` belongs to one session. `identification_hash` is the one that says two
+ *    sessions are looking at the same account.
  *  - An account without `uid` was authorised but cannot be read.
  */
 import { BANK_RETURN_PATH } from "./config";
@@ -93,7 +95,7 @@ function accountFrom(row: Json): BankAccount | null {
   const id = object(row.account_id);
   const number = text(id.iban) || text(object(id.other).identification);
   // `name` is the holder's name, so it is not used as the account's.
-  return { ref: uid as BankAccountRef, name: (text(row.product) || text(row.details)).slice(0, 80), ending: number.slice(-4), currency: text(row.currency) };
+  return { ref: uid as BankAccountRef, name: (text(row.product) || text(row.details)).slice(0, 80), ending: number.slice(-4), currency: text(row.currency), identity: orNull(row.identification_hash) };
 }
 
 /**

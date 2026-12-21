@@ -6,6 +6,7 @@ import { transactions, imports, accounts } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { dedupKey } from "@/lib/csv";
 
+import { BANK_IMPORT } from "./bankingImport";
 import { commitValidatedImport, undoBankImport } from "./importService";
 import { shortText, type ValidImportRow, type ValidIntegrity } from "@/lib/csv/validation";
 export type ImportRow = ValidImportRow;
@@ -39,6 +40,7 @@ export async function listImports() {
     .map((i) => ({
       ...i,
       accountName: i.accountId ? (accountName.get(i.accountId) ?? "—") : "—",
+      fromBank: i.columnMapping === BANK_IMPORT,
       rowsImported: Number(i.rowsImported),
       rowsInFile: i.rowsInFile === null ? null : Number(i.rowsInFile),
       debitTotal: i.debitTotal === null ? null : Number(i.debitTotal),

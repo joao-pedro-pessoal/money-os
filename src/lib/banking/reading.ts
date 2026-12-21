@@ -158,6 +158,17 @@ function balanceOf(raw: RawBalance[], type: string, currency: string): { balance
 }
 
 export function buildReading(currency: string, balances: RawBalance[], collected: CollectedPages): Reading {
+  return buildStatement(currency, balances, collected).reading;
+}
+
+/**
+ * The reading, and what tells each booked movement apart from one day to the
+ * next. The keys come from the bank's references, so they stay on the server.
+ *
+ * A repeated key gets a number: two equal purchases without a reference, or two
+ * lines the bank gave one reference, are two movements and have to stay two.
+ */
+export function buildStatement(currency: string, balances: RawBalance[], collected: CollectedPages): { reading: Reading; keys: Record<string, string> } {
   const incomplete = new Set(collected.incomplete);
   const rows: { row: Checked; reason: ReviewReason | null }[] = [];
 
@@ -181,11 +192,16 @@ export function buildReading(currency: string, balances: RawBalance[], collected
     else if (row.status === "booked" && row.movement.day === null) entry.reason = "no_date";
   }
 
+  const keys: Record<string, string> = {}, seen = new Map<string, number>();
   const booked: Movement[] = [], pending: Movement[] = [], review: ReviewMovement[] = [];
   rows.forEach(({ row, reason }, index) => {
     const movement = { id: `m${index + 1}`, ...row.movement };
     if (reason) review.push({ ...movement, reason });
     else (row.status === "booked" ? booked : pending).push(movement);
+    if (reason || row.status !== "booked") return;
+    const same = row.reference ?? `content:${row.content}`;
+    seen.set(same, (seen.get(same) ?? 0) + 1);
+    keys[movement.id] = JSON.stringify([same, seen.get(same)]);
   });
 
   let debits = BigInt(0), credits = BigInt(0);
@@ -202,7 +218,7 @@ export function buildReading(currency: string, balances: RawBalance[], collected
   const bookedBalance = read("booked"), availableBalance = read("available"), openingBalance = read("opening");
   const checkable = bookedBalance && openingBalance && incomplete.size === 0 && review.length === 0;
 
-  return {
+  return { keys, reading: {
     currency,
     booked: booked.sort(byDay),
     pending: pending.sort(byDay),
@@ -215,7 +231,7 @@ export function buildReading(currency: string, balances: RawBalance[], collected
       ? centsText(decimalCents(bookedBalance.amount)! - decimalCents(openingBalance.amount)! - (credits - debits))
       : null,
     incomplete: [...incomplete],
-  };
+  } };
 }
 
 /** The window asked for: inclusive calendar days ending on `today`. */

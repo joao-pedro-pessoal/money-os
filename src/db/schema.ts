@@ -23,7 +23,7 @@ export const transactionTypeEnum = pgEnum("transaction_type", [
   "investment_contribution",
 ]);
 
-// "bank": read from a bank connection (Enable Banking), with the bank's id in externalId.
+// "bank": read from a bank connection. What identifies it at the bank is in bank_movement_links.
 export const importSourceEnum = pgEnum("import_source", ["manual", "csv", "bank"]);
 
 // ---------- Users ----------
@@ -956,6 +956,39 @@ export const billPayments = pgTable("bill_payments", {
   transactionId: text("transaction_id").primaryKey().references(() => transactions.id, { onDelete: "cascade" }),
 }, t => [
   index("bill_payments_charge_idx").on(t.chargeId),
+  pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
+]).enableRLS();
+
+/**
+ * Which bank movement each entry came from, so reading the bank again never
+ * records one twice (F38). Written only by an import a person confirmed.
+ *
+ * `bankAccount` and `reference` are digests: enough to recognise the same
+ * movement, and neither an account number nor anything that gives access.
+ *
+ * A link outlives its entry on purpose. With `transactionId` null it remembers
+ * that the entry was removed here, so the next import asks instead of quietly
+ * bringing it back.
+ */
+export const bankMovementLinks = pgTable("bank_movement_links", {
+  userId: ownedBy(),
+  id: text("id").primaryKey().$defaultFn(() => createId()),
+  /** Provider, institution and account at the bank, as one digest. */
+  bankAccount: text("bank_account").notNull(),
+  reference: text("reference").notNull(),
+  // What the bank said then: the same reference with another figure is a conflict.
+  amount: numeric("amount", { precision: 18, scale: 2 }).notNull(),
+  currency: text("currency").notNull(),
+  accountId: text("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  transactionId: text("transaction_id").references(() => transactions.id, { onDelete: "set null" }),
+  importId: text("import_id").references(() => imports.id, { onDelete: "set null" }),
+  /** Digest of the entry as the import wrote it; null when it was already here. */
+  writtenAs: text("written_as"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, t => [
+  unique("bank_movement_links_reference").on(t.userId, t.bankAccount, t.reference),
+  unique("bank_movement_links_transaction").on(t.userId, t.transactionId),
+  index("bank_movement_links_import").on(t.importId),
   pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
 ]).enableRLS();
 

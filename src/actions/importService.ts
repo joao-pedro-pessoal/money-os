@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import { accounts, auditLog, categories, imports, transactions } from "@/db/schema";
@@ -7,11 +7,12 @@ import { dedupKey } from "@/lib/csv";
 import { centsText, importCents, shortText, validateImportRows, validateIntegrity, validateMapping, type ValidImportRow, type ValidIntegrity } from "@/lib/csv/validation";
 import { TransferInputError } from "@/lib/backup/limits";
 import { transferLimits } from "./transferConfig";
+import { BANK_IMPORT, removeBankImport } from "./bankingImport";
 import { withWork } from "./workGate";
 
 type Result = { importId: string; created: number; net: number; categorised: number; duplicated: number };
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
-const invalidate = () => { for (const path of ["/transactions", "/savings", "/accounts", "/", "/import"]) revalidatePath(path); };
+export const invalidate = () => { for (const path of ["/transactions", "/savings", "/accounts", "/", "/import"]) revalidatePath(path); };
 
 export async function commitValidatedImport(accountId: string, fileName: string, input: ValidImportRow[], mapping: string, adjustBalance: boolean, supplied?: ValidIntegrity, requestId?: string) {
   const limit = transferLimits();
@@ -84,18 +85,20 @@ export async function commitValidatedImport(accountId: string, fileName: string,
   return result;
 }
 
-export async function undoBankImport(importId: string) {
-  await db.transaction(async store => {
+/** Undoes an import of either kind. Says what became of the entries of one read from a bank. */
+export async function undoBankImport(importId: string): Promise<{ removed: number; kept: number } | null> {
+  const outcome = await db.transaction(async store => {
     // Account first, matching the commit order; re-read the import under lock.
     const [before] = await store.select().from(imports).where(eq(imports.id, importId));
     if (!before) {
-      const [undone] = await store.select().from(auditLog).where(and(eq(auditLog.entityId, importId), eq(auditLog.action, "csv_import_undone")));
-      if (undone) return;
+      const [undone] = await store.select().from(auditLog).where(and(eq(auditLog.entityId, importId), inArray(auditLog.action, ["csv_import_undone", "bank_import_undone"])));
+      if (undone) return null;
       throw new Error("Import not found");
     }
     if (before.accountId) await store.select().from(accounts).where(eq(accounts.id, before.accountId)).for("update");
     const [record] = await store.select().from(imports).where(eq(imports.id, importId)).for("update");
-    if (!record) return;
+    if (!record) return null;
+    if (record.columnMapping === BANK_IMPORT) return removeBankImport(store, record.id);
     const [total] = await store.select({ net: sql<string>`coalesce(sum(${transactions.amount}), 0)::text`, count: sql<number>`count(*)::int` }).from(transactions).where(eq(transactions.importId, importId));
     const logs = await store.select().from(auditLog).where(and(eq(auditLog.entityId, importId), eq(auditLog.action, "csv_imported")));
     const adjusted = logs.some(log => { try { return JSON.parse(log.details ?? "{}").adjustBalance === true; } catch { return false; } });
@@ -103,6 +106,8 @@ export async function undoBankImport(importId: string) {
     if (adjusted && record.accountId) await store.update(accounts).set({ balance: sql`${accounts.balance} - ${total.net}`, updatedAt: new Date() }).where(eq(accounts.id, record.accountId));
     await store.delete(imports).where(eq(imports.id, importId));
     await store.insert(auditLog).values({ entityType: "import", entityId: importId, action: "csv_import_undone", details: JSON.stringify({ removed: total.count, net: total.net, balanceReverted: adjusted }) });
+    return null;
   });
   invalidate();
+  return outcome;
 }

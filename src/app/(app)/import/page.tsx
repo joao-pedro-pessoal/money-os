@@ -236,7 +236,9 @@ export default async function ImportPage() {
                         <input type="hidden" name="importId" value={i.id} />
                         <ConfirmSubmitButton
                           label={uiText("Undo")}
-                          confirmMessage={`Remove the ${i.rowsImported} transactions imported from "${i.fileName}"?`}
+                          confirmMessage={i.fromBank
+                            ? uiText("Remove the movements imported from {name}? Any you changed since then stay.", { name: i.fileName })
+                            : `Remove the ${i.rowsImported} transactions imported from "${i.fileName}"?`}
                         />
                       </form>
                     </td>

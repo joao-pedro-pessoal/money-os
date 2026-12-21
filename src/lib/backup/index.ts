@@ -41,6 +41,8 @@ export const BACKUP_TABLES = [
   "transactionTags",
   "subscriptionCharges",
   "billPayments",
+  // Without it a restored copy would import the same bank movements again.
+  "bankMovementLinks",
   "transfers",
   "interestPayments",
   // After expected money and transactions: it references both.

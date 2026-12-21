@@ -3,7 +3,7 @@ import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
 import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney, expectedArrivals, tags, transactionTags } from "@/db/schema";
-import { and, or, eq, desc, sql, inArray, asc } from "drizzle-orm";
+import { and, or, eq, desc, sql, inArray, asc, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { toBase } from "@/lib/fx";
 import { getRates } from "./fx";
@@ -514,7 +514,7 @@ export async function updateTransaction(formData: FormData) {
       .where(eq(accounts.id, target));
     await store.update(expectedArrivals).set({ accountId: target }).where(eq(expectedArrivals.transactionId, id));
     if (isQuickEntryId(id)) await store.update(interestPayments).set({ accountId: target }).where(eq(interestPayments.id, id));
-  } else if (delta !== 0) {
+  } else if (delta !== 0 && tx.source !== "bank") { // An imported bank entry never moved the balance.
     await store
       .update(accounts)
       .set({ balance: sql`${accounts.balance} + ${delta}`, updatedAt: new Date() })
@@ -565,8 +565,9 @@ async function lockMovementAccounts(store: MovementStore, ids: string[]) {
 }
 
 async function reverseMovements(store: MovementStore, ids: string[]) {
+  // A bank import never moved the balance, so removing its entry gives nothing back.
   const sums = await store.select({ accountId: transactions.accountId, amount: sql<string>`sum(${transactions.amount})` })
-    .from(transactions).where(inArray(transactions.id, ids)).groupBy(transactions.accountId);
+    .from(transactions).where(and(inArray(transactions.id, ids), ne(transactions.source, "bank"))).groupBy(transactions.accountId);
   for (const row of sums) {
     await store.update(accounts).set({ balance: sql`${accounts.balance} - ${row.amount}`, updatedAt: new Date() })
       .where(eq(accounts.id, row.accountId));

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { completeBankConsent, endBankConsent, readBankAccount, resumeBankConsent, startBankConsent, type BankAccountView, type BankInstitutionView, type BankReadingView } from "@/actions/banking";
-import { movementStates, type Choices, type RecordedEntry } from "@/lib/banking/reconcile";
+import { adoptBankBalance, completeBankConsent, endBankConsent, importBankMovements, readBankAccount, resumeBankConsent, startBankConsent, undoBankMovements, type BankAccountView, type BankInstitutionView, type BankReadingView } from "@/actions/banking";
+import { movementStates, planImport, type Choices, type RecordedEntry } from "@/lib/banking/reconcile";
 import type { Balance, IncompleteReason, Movement, ReviewReason } from "@/lib/banking/reading";
 import type { BankingFailure, FixtureScenario } from "@/lib/banking/types";
 import { formatFor } from "@/lib/format";
+import { newQuickEntryId } from "@/lib/money/quickEntryId";
+import type { ImportBlock, ImportOutcome } from "@/actions/bankingImport";
 import { useLanguage } from "./LanguageContext";
 import { Money } from "./PrivacyContext";
 import ResponsiveTable from "./ResponsiveTable";
@@ -47,6 +49,22 @@ const REVIEW: Record<ReviewReason, string> = {
   possible_repeat: "May be listed twice",
 };
 
+const BLOCKED: Record<ImportBlock, string> = {
+  real_ledger: "Importing is only possible in the test copy with a temporary database, so test movements never mix with your own.",
+  incomplete: "An incomplete reading cannot be imported. Read the account again.",
+  no_identity: "The bank did not identify this account in a lasting way, so a repeat could not be recognised. It cannot be imported.",
+  account_kind: "Only a bank account that holds just money can receive these movements.",
+  not_euro: "For now only accounts in euros can receive these movements.",
+  other_sync: "This account already receives data from another connection, so nothing is imported into it.",
+};
+const REFUSED: Record<Extract<ImportOutcome, { ok: false }>["reason"], string> = {
+  ...BLOCKED,
+  changed: "Something changed since this reading. Nothing was imported. Read the account again.",
+  undone: "This import was undone. Read the account again to import it.",
+  nothing: "There is nothing to import with these choices.",
+};
+const UNDECIDED = { duplicate: "Possible duplicate", removed: "Imported before and removed here", transfer: "May be a transfer between your accounts" } as const;
+
 type Stage = "choose" | "consent" | "leaving" | "accounts";
 
 export default function BankPreview({ institutions, accounts, failed = null, returnAddress = null }: {
@@ -70,6 +88,12 @@ export default function BankPreview({ institutions, accounts, failed = null, ret
   const [choices, setChoices] = useState<Choices>({});
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(failed ? FAILURES[failed] : "");
+  const [imported, setImported] = useState<{ importId: string; created: number; linked: number } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; values?: Record<string, number> } | null>(null);
+  /** First day to import; empty until chosen, which means the whole period. */
+  const [from, setFrom] = useState("");
+  // One id per intention: pressing again after a lost answer repeats it, and changing anything starts another.
+  const intention = useRef({ what: "", id: "" });
   // An answer that arrives after cancelling belongs to nothing on screen.
   const run = useRef(0);
 
@@ -95,7 +119,7 @@ export default function BankPreview({ institutions, accounts, failed = null, ret
     run.current++;
     sessionStorage.removeItem(PENDING_KEY);
     setStage("choose"); setAttemptId(""); setValidUntil(""); setBankAccounts([]); setBankAccountId(""); setBankName("");
-    setReading(null); setChoices({}); setBusy(false); setProblem(message);
+    setReading(null); setChoices({}); setBusy(false); setProblem(message); setFrom(""); setImported(null); setNotice(null);
   }
 
   const connect = () => attempt(() => startBankConsent(institutionId), result => {
@@ -137,6 +161,41 @@ export default function BankPreview({ institutions, accounts, failed = null, ret
     );
   }
 
+  function requestId(...what: unknown[]) {
+    const key = JSON.stringify(what);
+    if (intention.current.what !== key) intention.current = { what: key, id: newQuickEntryId() };
+    return intention.current.id;
+  }
+
+  /** Reads again so the page shows what is recorded now, keeping what was just said. */
+  const readAgain = () => void read(bankAccountId, compareWith);
+
+  function importMovements(readingId: string, from: string) {
+    setNotice(null);
+    void attempt(() => importBankMovements(attemptId, readingId, from, choices, requestId(readingId, from, choices)), result => {
+      if (!result.ok) return setProblem(REFUSED[result.reason]);
+      setImported(result);
+      readAgain();
+    });
+  }
+  function undo(importId: string) {
+    void attempt(() => undoBankMovements(importId), result => {
+      setImported(null);
+      setNotice(result && result.kept > 0
+        ? { text: "Import undone. {removed} removed; {kept} kept because you changed them.", values: result }
+        : { text: "Import undone." });
+      readAgain();
+    });
+  }
+  function adoptBalance(readingId: string, seen: string) {
+    setNotice(null);
+    void attempt(() => adoptBankBalance(attemptId, readingId, seen, requestId(readingId, seen)), result => {
+      if (result.error) return setProblem(result.error);
+      setNotice({ text: "Balance updated." });
+      readAgain();
+    });
+  }
+
   const read = (account: string, compare: string) => attempt(() => readBankAccount(attemptId, account, compare || null), result => {
     // The previous reading stays, with its own time on it.
     if (!result.ok) return setProblem(FAILURES[result.reason]);
@@ -144,11 +203,11 @@ export default function BankPreview({ institutions, accounts, failed = null, ret
   });
 
   function chooseBankAccount(id: string) {
-    setBankAccountId(id); setReading(null); setChoices({});
+    setBankAccountId(id); setReading(null); setChoices({}); setFrom(""); setImported(null); setNotice(null);
     if (id) void read(id, compareWith);
   }
   function chooseComparison(id: string) {
-    setCompareWith(id);
+    setCompareWith(id); setFrom(""); setImported(null); setNotice(null);
     setReading(current => current && { ...current, comparison: null }); setChoices({});
     if (bankAccountId) void read(bankAccountId, id);
   }
@@ -193,7 +252,7 @@ export default function BankPreview({ institutions, accounts, failed = null, ret
             <li>{uiText("It can read accounts, balances and movements.")}</li>
             <li>{uiText("It cannot make payments or transfers.")}</li>
             <li>{uiText("With a real bank you would sign in on the bank's own page. Money OS never asks for your bank password.")}</li>
-            <li>{uiText("The answer is only shown on this page. It is forgotten when you disconnect, and after 15 minutes.")}</li>
+            <li>{uiText("The connection is forgotten when you disconnect, and after 15 minutes.")}</li>
           </ul>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn" disabled={busy} onClick={() => answer(true)}>{uiText("Allow")}</button>
@@ -237,8 +296,15 @@ export default function BankPreview({ institutions, accounts, failed = null, ret
             )}
           </div>
           {busy && !reading && <p role="status" className="text-sm text-[var(--muted)]">{uiText("Reading the account…")}</p>}
+          {imported && (
+            <div role="status" className="card p-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span>{uiText("Imported: {created} new, {linked} matched to entries you already had.", { created: imported.created, linked: imported.linked })}</span>
+              <button type="button" className="btn-secondary" disabled={busy} onClick={() => undo(imported.importId)}>{uiText("Undo import")}</button>
+            </div>
+          )}
+          {notice && <p role="status" className="text-sm">{uiText(notice.text, notice.values)}</p>}
           {reading && bankAccount && (
-            <BankReading reading={reading} choices={choices} setChoices={setChoices} busy={busy} day={day} locale={locale}
+            <BankReading from={from || reading.period.from} setFrom={setFrom} accountName={accounts.find(a => a.id === compareWith)?.name ?? ""} importMovements={importMovements} adoptBalance={adoptBalance} reading={reading} choices={choices} setChoices={setChoices} busy={busy} day={day} locale={locale}
               refresh={() => read(bankAccountId, compareWith)} />
           )}
         </>
@@ -247,14 +313,19 @@ export default function BankPreview({ institutions, accounts, failed = null, ret
   );
 }
 
-function BankReading({ reading, choices, setChoices, busy, day, locale, refresh }: {
+function BankReading({ from, setFrom, accountName, importMovements, adoptBalance, reading, choices, setChoices, busy, day, locale, refresh }: {
   reading: BankReadingView; choices: Choices; setChoices: (choices: Choices) => void; busy: boolean;
-  day: (value: string) => string; locale: string; refresh: () => void;
+  day: (value: string) => string; locale: string; refresh: () => void; accountName: string;
+  from: string; setFrom: (day: string) => void;
+  importMovements: (readingId: string, from: string) => void; adoptBalance: (readingId: string, seen: string) => void;
 }) {
   const uiText = useText();
   const { comparison, totals, currency } = reading;
   const compared = comparison?.status === "compared" ? comparison : null;
-  const states = compared ? movementStates(reading.booked, compared.candidates, choices) : null;
+  const states = compared ? movementStates(reading.booked, compared.candidates, choices, compared.marks) : null;
+  const plan = states ? planImport(reading.booked, states, from) : null;
+  const importable = compared && compared.blocked === null ? compared : null;
+  const difference = importable && reading.bookedBalance ? Number(reading.bookedBalance.amount) - Number(importable.balance) : 0;
   const entries = new Map(compared?.entries.map(e => [e.id, e]));
   const count = (state: string) => Object.values(states ?? {}).filter(s => s.state === state).length;
   const describe = (e: RecordedEntry) =>
@@ -303,7 +374,7 @@ function BankReading({ reading, choices, setChoices, busy, day, locale, refresh 
         {comparison?.status === "other_currency" && <p className="text-xs text-[var(--amber)]">{uiText("Your account is in another currency, so nothing was compared.")}</p>}
         {states && (
           <p className="text-xs" role="status">
-            {uiText("New: {new} · Already recorded: {linked} · To decide: {undecided}", { new: count("new"), linked: count("linked"), undecided: count("undecided") })}
+            {uiText("New: {new} · Already recorded: {linked} · To decide: {undecided}", { new: count("new"), linked: count("linked") + count("imported"), undecided: count("undecided") + count("changed") })}
           </p>
         )}
         {reading.booked.length === 0 ? <p className="text-sm text-[var(--muted)]">{uiText("No movements in this period.")}</p> : (
@@ -323,17 +394,20 @@ function BankReading({ reading, choices, setChoices, busy, day, locale, refresh 
                     <td className="text-right">{money(m.amount, m.currency)}</td>
                     <td>
                       {!state ? <span className="text-[var(--muted)]">{uiText("Not compared")}</span>
-                        : offered.length === 0 ? <span className="text-[var(--green)]">{uiText("New")}</span>
+                        : state.state === "imported" ? <span className="text-[var(--muted)]">{uiText("Already imported")}</span>
+                        : state.state === "changed" ? <span className="text-[var(--amber)]">{uiText("Already imported, but the bank now shows another amount. Check it yourself.")}</span>
+                        : offered.length === 0 && !compared?.marks[m.id] ? <span className="text-[var(--green)]">{uiText("New")}</span>
                         : <label className="block bank-match">
                             <span className={state.state === "undecided" ? "text-[var(--amber)]" : "text-[var(--muted)]"}>
-                              {state.state === "undecided" ? uiText("Possible duplicate") : linked ? uiText("Already recorded") : uiText("New")}
+                              {state.state === "undecided" ? uiText(UNDECIDED[state.why]) : linked ? uiText("Already recorded") : uiText("New")}
                             </span>
+                            {compared?.mirrors[m.id]?.slice(0, 3).map(id => <span key={id} className="block text-[var(--muted)]" translate="no">{describe(entries.get(id)!)}</span>)}
                             <select className="input mt-1" value={linked ? linked.id : state.state === "new" ? "new" : ""}
                               aria-label={uiText("Is this already recorded?")}
                               onChange={e => setChoices({ ...choices, [m.id]: e.target.value })}>
                               <option value="">{uiText("— decide —")}</option>
                               {offered.map(id => <option key={id} value={id} translate="no">{describe(entries.get(id)!)}</option>)}
-                              <option value="new">{uiText("None of these, it is new")}</option>
+                              <option value="new">{offered.length > 0 ? uiText("None of these, it is new") : uiText("Import it as new")}</option>
                             </select>
                           </label>}
                     </td>
@@ -343,8 +417,32 @@ function BankReading({ reading, choices, setChoices, busy, day, locale, refresh 
             </tbody>
           </ResponsiveTable></div>
         )}
-        <p className="text-xs text-[var(--muted)]">{uiText("Your choices only change this page. Nothing is imported, and your entries keep their category and notes.")}</p>
+        <p className="text-xs text-[var(--muted)]">{importable ? uiText("Your choices are saved only when you import. Entries you already had keep their category and notes.") : uiText("Your choices only change this page. Nothing is imported, and your entries keep their category and notes.")}</p>
       </div>
+
+      {compared && compared.blocked && <p className="text-xs text-[var(--muted)]">{uiText(BLOCKED[compared.blocked])}</p>}
+      {importable && (
+        <div className="card p-4 space-y-3">
+          <h2 className="text-sm font-semibold">{uiText("Import into {account}", { account: accountName })}</h2>
+          <label className="text-xs block max-w-60">
+            <span className="text-[var(--muted)]">{uiText("From this day, included")}</span>
+            <input type="date" className="input mt-1" value={from} min={reading.period.from} max={reading.period.to} disabled={busy} onChange={e => setFrom(e.target.value)} />
+          </label>
+          <p className="text-xs text-[var(--muted)]">{uiText("Choose a later day if a file already covers the earlier ones.")}</p>
+          <p className="text-xs" role="status">{uiText("Will add {created} and match {linked}. Left out until you decide: {waiting}.", { created: plan?.create.length ?? 0, linked: plan?.link.length ?? 0, waiting: plan?.waiting ?? 0 })}</p>
+          <button type="button" className="btn" disabled={busy || !plan || plan.create.length + plan.link.length === 0} onClick={() => importMovements(importable.readingId, from)}>
+            {busy ? uiText("Please wait…") : uiText("Import movements")}
+          </button>
+          <p className="text-xs text-[var(--muted)]">{uiText("Importing does not change the account's balance, and it can be undone.")}</p>
+        </div>
+      )}
+      {importable && difference !== 0 && (
+        <div className="card p-4 space-y-3">
+          <h2 className="text-sm font-semibold">{uiText("The balances differ")}</h2>
+          <p className="text-xs text-[var(--muted)]">{uiText("Money OS")} {money(importable.balance)}{" · "}{uiText("Bank")} {money(reading.bookedBalance!.amount)}</p>
+          <button type="button" className="btn-secondary" disabled={busy} onClick={() => adoptBalance(importable.readingId, importable.balance)}>{uiText("Use the bank's balance")}</button>
+        </div>
+      )}
 
       {reading.pending.length > 0 && (
         <div className="card p-4 space-y-2">

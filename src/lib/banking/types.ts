@@ -40,6 +40,12 @@ export interface BankAccount {
   /** Last characters of the account number. The full number is never asked for. */
   ending: string;
   currency: string;
+  /**
+   * The provider's word for "the same account as last time": `ref` may change
+   * with each consent and this may not. Null when it gave none, and then
+   * nothing from the account can be saved, because a repeat would go unseen.
+   */
+  identity: string | null;
 }
 
 /** As a provider answers it: unchecked, amounts still as written. */

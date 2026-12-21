@@ -194,7 +194,7 @@ export async function replaceBackup(json: string, requestId?: string, checksum?:
       }
       // Keep import/restore receipts across later restores: an old network
       // retry must never reapply money or erase later edits. Owner comes from RLS.
-      retained = await tx.select().from(auditLog).where(inArray(auditLog.action, ["backup_restored", "csv_imported", "csv_import_undone"]));
+      retained = await tx.select().from(auditLog).where(inArray(auditLog.action, ["backup_restored", "csv_imported", "csv_import_undone", "bank_imported", "bank_import_undone"]));
     }
     for (const name of [...BACKUP_TABLES].reverse()) await tx.delete(TABLES[name]);
     for (const name of BACKUP_TABLES) {

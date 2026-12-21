@@ -23,9 +23,9 @@ export const FIXTURE_APPROVAL = "fixture-approved";
 const CONSENT_DAYS = 90;
 
 const ACCOUNTS: BankAccount[] = [
-  { ref: "fixture-uid-current" as BankAccountRef, name: "Conta à ordem", ending: "0001", currency: "EUR" },
-  { ref: "fixture-uid-overdrawn" as BankAccountRef, name: "Conta a descoberto", ending: "0002", currency: "EUR" },
-  { ref: "fixture-uid-dollars" as BankAccountRef, name: "Conta em dólares", ending: "0003", currency: "USD" },
+  { ref: "fixture-uid-current" as BankAccountRef, name: "Conta à ordem", ending: "0001", currency: "EUR", identity: "fixture-current" },
+  { ref: "fixture-uid-overdrawn" as BankAccountRef, name: "Conta a descoberto", ending: "0002", currency: "EUR", identity: "fixture-overdrawn" },
+  { ref: "fixture-uid-dollars" as BankAccountRef, name: "Conta em dólares", ending: "0003", currency: "USD", identity: "fixture-dollars" },
 ];
 
 function dayBefore(today: string, days: number): string {

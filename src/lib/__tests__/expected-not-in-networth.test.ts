@@ -57,7 +57,11 @@ describe("expected money reaches no total", () => {
           .replace(/\.insert\(expectedMoney\)\.values\(/, ".insertForecast(")
           .replace(".update(expectedArrivals).set({ accountId }).where(inArray(expectedArrivals.transactionId, movedIds))", ".updateArrivalAccount()")
           .replace(".update(expectedArrivals).set({ accountId: target }).where(eq(expectedArrivals.transactionId, id))", ".updateArrivalAccount()")
-        : source;
+        // Undoing a bank import asks whether an entry is some arrival's, to keep it.
+        // It reads the entry's id and nothing about the money expected.
+        : relative === join("src", "actions", "bankingImport.ts")
+          ? source.replace("expectedArrivals, imports,", "imports,").replace("expectedArrivals.transactionId, transactions.cashbackForId]", "transactions.cashbackForId]")
+          : source;
       if (/\bexpected(Money|Arrivals)\b/.test(checked)) {
         offenders.push(relative);
       }
