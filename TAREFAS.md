@@ -59,11 +59,12 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   compilações `money` e `full`, segundo generate sem alterações, auditoria da base
   fictícia e 114 verificações no navegador (390 e 1280 px, PT e EN, duas edições),
   com a Enable Banking **imitada**. `EXPERIMENTAR_BANCO_SANDBOX.cmd` foi ensaiado em
-  Linux através do seu script, não em Windows. `npm run lint` mantém 8 erros em `mobile/`.
+  Linux através do seu script e pelo dono em Windows. `npm run lint` mantém 8 erros em `mobile/`.
 
-  Falta em B: ensaiar com uma aplicação Sandbox verdadeira do dono, no PC. Confirmar aí
-  que o painel aceita `http://localhost:3100/api/banking/callback` (o guia do Firefly III
-  indica que Sandbox aceita HTTP; a documentação oficial lida não o diz). Os códigos de
+  Ensaio do dono em Windows (21/12/2026) com uma aplicação Sandbox verdadeira: chave e
+  regresso `http://localhost:3100/api/banking/callback` aceites, três bancos de teste e,
+  no Mock ASPSP, conta fictícia com os 12 movimentos e os dois saldos esperados. Falta
+  confirmar nesse ensaio a comparação com uma conta e o botão de desligar. Os códigos de
   erro vêm em parte de clientes de terceiros, porque essa secção oficial não foi lida.
   Consultar uma conta real exige nova autorização, confirmar com a Enable Banking a adesão
   de particulares, custos e limites, modo restrito, HTTPS e a revisão dos textos legais; estes não mudaram, porque o site publicado não tem esta função.
