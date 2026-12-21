@@ -1,15 +1,19 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { and, eq, gte, inArray, lt, or } from "drizzle-orm";
 import { db } from "@/db/client";
 import { accounts, categories, transactions, transfers } from "@/db/schema";
 import { localDay } from "@/lib/calendar/localDay";
+import { SESSION_COOKIE_NAME } from "@/lib/auth";
+import { enableBankingProvider } from "@/lib/banking/enableBanking";
 import { fixtureProvider, FIXTURE_APPROVAL } from "@/lib/banking/fixture";
 import { buildReading, collectPages, periodEnding, type Reading } from "@/lib/banking/reading";
 import { findCandidates, NEARBY_DAYS, type RecordedEntry } from "@/lib/banking/reconcile";
-import { BankingProviderError, type BankingFailure, type FixtureScenario, type Period } from "@/lib/banking/types";
-import { requireBanking } from "./bankingAccess";
-import { closeAttempt, findAttempt, openAttempt, randomHandle } from "./bankingAttempts";
+import { BankingProviderError, type BankingFailure, type BankingProvider, type FixtureScenario, type Period } from "@/lib/banking/types";
+import { bankingHere, requireBanking } from "./bankingAccess";
+import { answerAttempt, browserDigest, endAttempt, findAttempt, openAttempt, randomHandle, type Attempt } from "./bankingAttempts";
+import { enableBankingCall } from "./bankingTransport";
 
 /**
  * Looking at a bank account, for the owner, on their own computer. Reads only:
@@ -20,6 +24,8 @@ import { closeAttempt, findAttempt, openAttempt, randomHandle } from "./bankingA
  */
 
 const PERIOD_DAYS = 90;
+const SHORT_PERIOD_DAYS = 30;
+const COUNTRY = "PT";
 
 type Failure = { ok: false; reason: BankingFailure };
 export type BankInstitutionView = { id: string; name: string; country: string; scenario: FixtureScenario | null };
@@ -36,43 +42,66 @@ function failure(error: unknown): Failure {
   return { ok: false, reason: "unavailable" };
 }
 
-export async function listBankInstitutions(): Promise<BankInstitutionView[]> {
-  await requireBanking();
-  const institutions = await fixtureProvider(localDay()).listInstitutions();
-  return institutions.map(({ ref, name, country, scenario }) => ({ id: ref, name, country, scenario }));
+async function providerHere(): Promise<BankingProvider> {
+  const config = await bankingHere();
+  if (config?.provider === "enable_banking") return enableBankingProvider(enableBankingCall(config.applicationId, config.keyPath), config.origin, COUNTRY);
+  return fixtureProvider(localDay());
 }
 
-export async function startBankConsent(institutionId: string): Promise<{ ok: true; attemptId: string } | Failure> {
-  const userId = await requireBanking();
+export async function listBankInstitutions(): Promise<{ ok: true; institutions: BankInstitutionView[] } | Failure> {
+  await requireBanking();
   try {
-    const provider = fixtureProvider(localDay());
-    const institution = (await provider.listInstitutions()).find(i => i.ref === institutionId);
-    if (!institution) return { ok: false, reason: "unavailable" };
-    const { request } = await provider.startConsent(institution.ref);
-    return { ok: true, attemptId: openAttempt({ userId, institution, provider, request, consent: null, accounts: new Map() }) };
+    const institutions = await (await providerHere()).listInstitutions();
+    return { ok: true, institutions: institutions.map(({ ref, name, country, scenario }) => ({ id: ref, name, country, scenario })) };
   } catch (error) { return failure(error); }
 }
 
+/** `url` is the bank's own page to go to, or null when the bank is simulated here. */
+export async function startBankConsent(institutionId: string): Promise<{ ok: true; attemptId: string; url: string | null } | Failure> {
+  const userId = await requireBanking();
+  try {
+    const provider = await providerHere();
+    const institution = (await provider.listInstitutions()).find(i => i.ref === institutionId);
+    if (!institution) return { ok: false, reason: "unavailable" };
+    const state = randomHandle();
+    const { request, url } = await provider.startConsent(institution.ref, state);
+    const session = url === null ? undefined : (await cookies()).get(SESSION_COOKIE_NAME)?.value;
+    if (url !== null && !session) return { ok: false, reason: "authentication_required" };
+    return { ok: true, url, attemptId: openAttempt({ userId, institution, provider, state, browser: session ? browserDigest(session) : null, request }) };
+  } catch (error) { return failure(error); }
+}
+
+type Connected = { ok: true; institution: string; validUntil: string; accounts: BankAccountView[] };
+
+/**
+ * What came of an attempt. Asking twice gives the same answer; asking while it
+ * still waits means the person came back without one, and closes it to a later one.
+ */
+function outcome(attempt: Attempt | null): Connected | Failure {
+  if (attempt?.consent) return {
+    ok: true,
+    institution: attempt.institution.name,
+    validUntil: attempt.consent.validUntil,
+    accounts: [...attempt.accounts].map(([id, { name, ending, currency }]) => ({ id, name, ending, currency })),
+  };
+  if (attempt) { attempt.request = null; attempt.failure ??= "authentication_required"; }
+  return { ok: false, reason: attempt?.failure ?? "authentication_required" };
+}
+
 /** The answer given on the pretend bank page. Accepted once per attempt. */
-export async function completeBankConsent(attemptId: string, approved: boolean): Promise<{ ok: true; validUntil: string; accounts: BankAccountView[] } | Failure> {
+export async function completeBankConsent(attemptId: string, approved: boolean): Promise<Connected | Failure> {
   const userId = await requireBanking();
   const attempt = findAttempt(attemptId, userId);
-  const request = attempt?.request;
-  if (!attempt || !request) return { ok: false, reason: "authentication_required" };
-  attempt.request = null; // Before the first await: a second answer finds nothing.
-  try {
-    const consent = await attempt.provider.completeConsent(request, approved === true ? FIXTURE_APPROVAL : "declined");
-    attempt.consent = consent;
-    for (const account of await attempt.provider.listAccounts(consent.ref)) attempt.accounts.set(randomHandle(), account);
-    return {
-      ok: true,
-      validUntil: consent.validUntil,
-      accounts: [...attempt.accounts].map(([id, { name, ending, currency }]) => ({ id, name, ending, currency })),
-    };
-  } catch (error) {
-    closeAttempt(attemptId);
-    return failure(error);
-  }
+  // A real bank answers at its return address, never from this page.
+  if (!attempt?.request || attempt.browser !== null) return { ok: false, reason: "authentication_required" };
+  await answerAttempt(attemptId, attempt, approved === true ? FIXTURE_APPROVAL : null);
+  return outcome(attempt);
+}
+
+/** Asked by the page once the bank has sent the person back to it. */
+export async function resumeBankConsent(attemptId: string): Promise<Connected | Failure> {
+  const userId = await requireBanking();
+  return outcome(findAttempt(attemptId, userId));
 }
 
 /** Balances and movements of one authorised account, optionally beside one of yours. */
@@ -83,11 +112,17 @@ export async function readBankAccount(attemptId: string, bankAccountId: string, 
   if (!attempt?.consent || !account) return { ok: false, reason: "authentication_required" };
   const { provider, consent } = attempt;
 
-  const period = periodEnding(localDay(), PERIOD_DAYS);
+  let period = periodEnding(localDay(), PERIOD_DAYS);
+  const pagesOf = () => collectPages(cursor => provider.movements(consent.ref, account.ref, period, cursor));
   let reading: Reading;
   try {
     const balances = await provider.balances(consent.ref, account.ref);
-    const pages = await collectPages(cursor => provider.movements(consent.ref, account.ref, period, cursor));
+    const pages = await pagesOf().catch(error => {
+      if (!(error instanceof BankingProviderError) || error.reason !== "period") throw error;
+      // Some banks refuse ninety days. The shorter period is the one shown.
+      period = periodEnding(localDay(), SHORT_PERIOD_DAYS);
+      return pagesOf();
+    });
     reading = buildReading(account.currency, balances, pages);
   } catch (error) { return failure(error); }
 
@@ -128,10 +163,5 @@ async function compareWithRecorded(accountId: string, reading: Reading): Promise
 /** Cancels or disconnects: this copy forgets first, then tells the provider. */
 export async function endBankConsent(attemptId: string): Promise<{ revoked: boolean }> {
   const userId = await requireBanking();
-  const attempt = findAttempt(attemptId, userId);
-  if (!attempt) return { revoked: true };
-  closeAttempt(attemptId);
-  if (!attempt.consent) return { revoked: true };
-  try { await attempt.provider.revoke(attempt.consent.ref); return { revoked: true }; }
-  catch { console.error("banking_revoke_failed"); return { revoked: false }; }
+  return { revoked: findAttempt(attemptId, userId) ? await endAttempt(attemptId) : true };
 }

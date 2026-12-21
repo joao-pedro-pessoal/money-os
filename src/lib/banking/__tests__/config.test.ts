@@ -32,4 +32,13 @@ describe("banks are off unless every setting is exactly right", () => {
     for (const [host, forwarded] of [[null, null], ["192.168.1.10:3000", null], ["localhost:3001", null], ["127.0.0.1:3000", null], ["money.example", "localhost:3000"], ["localhost:3000", "money.example"]] as const)
       expect(requestAtOrigin(config, host, forwarded)).toBe(false);
   });
+  const sandbox = { ...on, BANKING_PROVIDER: "enable_banking", BANKING_ENV: "sandbox", ENABLE_BANKING_APP_ID: "11111111-2222-4333-8444-555555555555", ENABLE_BANKING_PRIVATE_KEY_PATH: "/keys/app.pem" };
+  it("knows the provider's test environment, and no way to a real account", () => {
+    expect(bankingConfig(sandbox)).toMatchObject({ provider: "enable_banking", environment: "sandbox", keyPath: "/keys/app.pem" });
+    for (const env of ["restricted", "production", "PRODUCTION", "test", ""]) expect(bankingConfig({ ...sandbox, BANKING_ENV: env }), env).toBeNull();
+    expect(bankingConfig({ ...sandbox, BANKING_PROVIDER: "fixture" })).toBeNull();
+  });
+  it.each([["ENABLE_BANKING_APP_ID", "my-app"], ["ENABLE_BANKING_APP_ID", ""], ["ENABLE_BANKING_PRIVATE_KEY_PATH", ""], ["VERCEL", "1"], ["BANKING_ORIGIN", "https://money.example"]])("the test environment needs a right %s (%j)", (key, value) => {
+    expect(bankingConfig({ ...sandbox, [key]: value })).toBeNull();
+  });
 });

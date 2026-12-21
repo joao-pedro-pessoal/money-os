@@ -3671,5 +3671,16 @@
   "Pending at the bank": "Pending at the bank",
   "Not booked yet and not in the totals above. They can change or disappear.": "Not booked yet and not in the totals above. They can change or disappear.",
   "To review": "To review",
-  "Left out of the totals because something about them is not clear.": "Left out of the totals because something about them is not clear."
+  "Left out of the totals because something about them is not clear.": "Left out of the totals because something about them is not clear.",
+  "The bank is limiting requests. Wait before trying again; it can take several hours.": "The bank is limiting requests. Wait before trying again; it can take several hours.",
+  "The bank does not give movements for this period.": "The bank does not give movements for this period.",
+  "The answer was lost on the way, so access may have been given. Check it at your bank or at Enable Banking, and remove it there.": "The answer was lost on the way, so access may have been given. Check it at your bank or at Enable Banking, and remove it there.",
+  "The Enable Banking key file could not be used. Check its location, that it is outside the Money OS folder and that only you can read it.": "The Enable Banking key file could not be used. Check its location, that it is outside the Money OS folder and that only you can read it.",
+  "Enable Banking did not accept this application. Check the application ID and that it is active.": "Enable Banking did not accept this application. Check the application ID and that it is active.",
+  "This Enable Banking application is not a test one. Only the Sandbox environment is allowed here.": "This Enable Banking application is not a test one. Only the Sandbox environment is allowed here.",
+  "This return address is not registered in the Enable Banking application. Add it there exactly as shown:": "This return address is not registered in the Enable Banking application. Add it there exactly as shown:",
+  "You will leave Money OS and come back to this tab. Use only the test sign-in, never the one of your real bank.": "You will leave Money OS and come back to this tab. Use only the test sign-in, never the one of your real bank.",
+  "Opening the bank's page…": "Opening the bank's page…",
+  "Enable Banking · test environment": "Enable Banking · test environment",
+  "These are the test banks of Enable Banking, with test accounts. Nothing on this page is saved in Money OS, and it is forgotten after 15 minutes.": "These are the test banks of Enable Banking, with test accounts. Nothing on this page is saved in Money OS, and it is forgotten after 15 minutes."
 }

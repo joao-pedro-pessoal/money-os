@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { completeBankConsent, endBankConsent, readBankAccount, startBankConsent, type BankAccountView, type BankInstitutionView, type BankReadingView } from "@/actions/banking";
+import { useEffect, useRef, useState } from "react";
+import { completeBankConsent, endBankConsent, readBankAccount, resumeBankConsent, startBankConsent, type BankAccountView, type BankInstitutionView, type BankReadingView } from "@/actions/banking";
 import { movementStates, type Choices, type RecordedEntry } from "@/lib/banking/reconcile";
 import type { Balance, IncompleteReason, Movement, ReviewReason } from "@/lib/banking/reading";
 import type { BankingFailure, FixtureScenario } from "@/lib/banking/types";
@@ -23,7 +23,16 @@ const FAILURES: Record<BankingFailure, string> = {
   expired: "This bank connection has expired. Connect again to read the account.",
   authentication_required: "The bank needs you to sign in again. Start the connection again.",
   unavailable: "The bank is not answering. Try again later.",
+  rate_limited: "The bank is limiting requests. Wait before trying again; it can take several hours.",
+  period: "The bank does not give movements for this period.",
+  uncertain: "The answer was lost on the way, so access may have been given. Check it at your bank or at Enable Banking, and remove it there.",
+  setup_key: "The Enable Banking key file could not be used. Check its location, that it is outside the Money OS folder and that only you can read it.",
+  setup_application: "Enable Banking did not accept this application. Check the application ID and that it is active.",
+  setup_environment: "This Enable Banking application is not a test one. Only the Sandbox environment is allowed here.",
+  setup_redirect: "This return address is not registered in the Enable Banking application. Add it there exactly as shown:",
 };
+/** Survives going to the bank and back in this tab, and nothing else. */
+const PENDING_KEY = "moneyos_bank_attempt";
 const INCOMPLETE: Record<IncompleteReason, string> = {
   page_failed: "The bank stopped answering before the end of the list.",
   repeated_page: "The bank repeated a page, so the rest could not be read.",
@@ -38,11 +47,15 @@ const REVIEW: Record<ReviewReason, string> = {
   possible_repeat: "May be listed twice",
 };
 
-type Stage = "choose" | "consent" | "accounts";
+type Stage = "choose" | "consent" | "leaving" | "accounts";
 
-export default function BankPreview({ institutions, accounts }: {
+export default function BankPreview({ institutions, accounts, failed = null, returnAddress = null }: {
   institutions: BankInstitutionView[];
   accounts: { id: string; name: string; currency: string }[];
+  /** Why there are no banks to choose from. */
+  failed?: BankingFailure | null;
+  /** Where the real provider sends people back to; null while the banks are invented. */
+  returnAddress?: string | null;
 }) {
   const uiText = useText();
   const { locale } = formatFor(useLanguage().language);
@@ -56,11 +69,12 @@ export default function BankPreview({ institutions, accounts }: {
   const [reading, setReading] = useState<BankReadingView | null>(null);
   const [choices, setChoices] = useState<Choices>({});
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState(failed ? FAILURES[failed] : "");
   // An answer that arrives after cancelling belongs to nothing on screen.
   const run = useRef(0);
 
   const institution = institutions.find(i => i.id === institutionId);
+  const [bankName, setBankName] = useState("");
   const bankAccount = bankAccounts.find(a => a.id === bankAccountId);
   const day = (value: string) => new Date(`${value.slice(0, 10)}T00:00:00Z`).toLocaleDateString(locale, { timeZone: "UTC" });
 
@@ -79,19 +93,40 @@ export default function BankPreview({ institutions, accounts }: {
 
   function reset(message = "") {
     run.current++;
-    setStage("choose"); setAttemptId(""); setValidUntil(""); setBankAccounts([]); setBankAccountId("");
+    sessionStorage.removeItem(PENDING_KEY);
+    setStage("choose"); setAttemptId(""); setValidUntil(""); setBankAccounts([]); setBankAccountId(""); setBankName("");
     setReading(null); setChoices({}); setBusy(false); setProblem(message);
   }
 
   const connect = () => attempt(() => startBankConsent(institutionId), result => {
     if (!result.ok) return setProblem(FAILURES[result.reason]);
-    setAttemptId(result.attemptId); setStage("consent");
+    setAttemptId(result.attemptId);
+    if (result.url === null) return setStage("consent");
+    sessionStorage.setItem(PENDING_KEY, result.attemptId);
+    setStage("leaving");
+    window.location.assign(result.url);
   });
 
-  const answer = (approved: boolean) => attempt(() => completeBankConsent(attemptId, approved), result => {
+  function connected(result: Awaited<ReturnType<typeof resumeBankConsent>>) {
     if (!result.ok) return reset(FAILURES[result.reason]);
-    setValidUntil(result.validUntil); setBankAccounts(result.accounts); setStage("accounts");
-  });
+    setBankName(result.institution); setValidUntil(result.validUntil); setBankAccounts(result.accounts); setStage("accounts");
+  }
+
+  // Back from the bank: the return address said nothing, so ask.
+  useEffect(() => {
+    const pending = returnAddress && sessionStorage.getItem(PENDING_KEY);
+    if (!pending) return;
+    let current = true;
+    resumeBankConsent(pending).then(
+      result => { if (current) { setAttemptId(pending); connected(result); } },
+      () => { if (current) setProblem("Could not reach Money OS. Try again."); },
+    );
+    return () => { current = false; };
+    // Once per visit; nothing it reads changes while the page is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const answer = (approved: boolean) => attempt(() => completeBankConsent(attemptId, approved), connected);
 
   function stop() {
     const ending = attemptId;
@@ -121,23 +156,31 @@ export default function BankPreview({ institutions, accounts }: {
   return (
     <div className="space-y-4" aria-busy={busy}>
       {problem && <p role="alert" className="text-sm text-[var(--red)]">{uiText(problem)}</p>}
+      {problem === FAILURES.setup_redirect && returnAddress && <p className="text-xs break-all" translate="no"><code>{returnAddress}</code></p>}
 
-      {stage === "choose" && (
+      {stage === "choose" && institutions.length > 0 && (
         <div className="card p-4 space-y-3">
           <h2 className="text-sm font-semibold">{uiText("Choose the bank")}</h2>
-          <ul className="space-y-2">
-            {institutions.map(i => (
-              <li key={i.id}>
-                <label className="flex items-center gap-3 min-h-11 text-sm cursor-pointer">
-                  <input type="radio" name="bank" value={i.id} checked={i.id === institutionId} disabled={busy} onChange={() => setInstitutionId(i.id)} />
-                  <span>
-                    <span translate="no">{i.name}</span>
-                    {i.scenario && <span className="block text-xs text-[var(--muted)]">{uiText(SCENARIOS[i.scenario])}</span>}
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ul>
+          {returnAddress ? (
+            <select className="input" aria-label={uiText("Choose the bank")} value={institutionId} disabled={busy} onChange={e => setInstitutionId(e.target.value)}>
+              {institutions.map(i => <option key={i.id} value={i.id} translate="no">{i.name}</option>)}
+            </select>
+          ) : (
+            <ul className="space-y-2">
+              {institutions.map(i => (
+                <li key={i.id}>
+                  <label className="flex items-center gap-3 min-h-11 text-sm cursor-pointer">
+                    <input type="radio" name="bank" value={i.id} checked={i.id === institutionId} disabled={busy} onChange={() => setInstitutionId(i.id)} />
+                    <span>
+                      <span translate="no">{i.name}</span>
+                      {i.scenario && <span className="block text-xs text-[var(--muted)]">{uiText(SCENARIOS[i.scenario])}</span>}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+          {returnAddress && <p className="text-xs text-[var(--muted)]">{uiText("You will leave Money OS and come back to this tab. Use only the test sign-in, never the one of your real bank.")}</p>}
           <button type="button" className="btn" disabled={busy || !institution} onClick={connect}>{busy ? uiText("Connecting…") : uiText("Connect")}</button>
         </div>
       )}
@@ -160,12 +203,14 @@ export default function BankPreview({ institutions, accounts }: {
         </div>
       )}
 
-      {stage === "accounts" && institution && (
+      {stage === "leaving" && <p role="status" className="text-sm text-[var(--muted)]">{uiText("Opening the bank's page…")}</p>}
+
+      {stage === "accounts" && (
         <>
           <div className="card p-4 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold" translate="no">{institution.name}</h2>
+                <h2 className="text-sm font-semibold" translate="no">{bankName}</h2>
                 <p className="text-xs text-[var(--muted)] mt-1">{uiText("Reading allowed until {date}", { date: day(validUntil) })}</p>
               </div>
               <button type="button" className="btn-secondary" onClick={stop}>{uiText("Disconnect")}</button>
@@ -178,7 +223,7 @@ export default function BankPreview({ institutions, accounts }: {
                   <span className="text-[var(--muted)]">{uiText("Account at the bank")}</span>
                   <select className="input mt-1" value={bankAccountId} disabled={busy} onChange={e => chooseBankAccount(e.target.value)}>
                     <option value="">{uiText("— choose —")}</option>
-                    {bankAccounts.map(a => <option key={a.id} value={a.id} translate="no">{`${a.name} •••• ${a.ending} · ${a.currency}`}</option>)}
+                    {bankAccounts.map(a => <option key={a.id} value={a.id} translate="no">{[`${a.name || uiText("Account")}${a.ending ? ` •••• ${a.ending}` : ""}`, a.currency].filter(Boolean).join(" · ")}</option>)}
                   </select>
                 </label>
                 <label className="text-xs block">

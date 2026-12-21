@@ -5,13 +5,17 @@
  * accounts and opens the site at http://localhost:3100. Every address and
  * secret is set here, so a `.env` in this folder, and the database it names,
  * are never used. Everything is thrown away on Ctrl+C.
+ *
+ * With `--sandbox <file.pem>` the banks are the test ones of Enable Banking. The
+ * file is the key its site downloads for a Sandbox application, named after the
+ * application's id. Only its location is passed on; this script never opens it.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join, relative, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import pg from "pg";
 
@@ -20,6 +24,20 @@ import pg from "pg";
 const { default: EmbeddedPostgres } = await import(pathToFileURL(join(import.meta.dirname, "../.local-checkpoints/bank-demo/node_modules/embedded-postgres/dist/index.js")).href);
 
 const SITE_PORT = 3100;
+
+function sandboxSettings() {
+  const at = process.argv.indexOf("--sandbox");
+  if (at < 0) return { BANKING_PROVIDER: "fixture", BANKING_ENV: "test", ENABLE_BANKING_APP_ID: "", ENABLE_BANKING_PRIVATE_KEY_PATH: "" };
+  let file;
+  try { file = realpathSync((process.argv[at + 1] ?? "").trim().replace(/^"|"$/g, "")); } catch { return "Nao encontrei o ficheiro .pem indicado."; }
+  const id = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.exec(basename(file))?.[0];
+  if (!file.toLowerCase().endsWith(".pem") || !id) return "O ficheiro tem de ser o .pem descarregado do Enable Banking, com o nome original.";
+  const inside = relative(realpathSync(process.cwd()), file);
+  if (!inside.startsWith("..") && !isAbsolute(inside)) return "Tire o ficheiro .pem de dentro da pasta do Money OS e tente de novo.";
+  return { BANKING_PROVIDER: "enable_banking", BANKING_ENV: "sandbox", ENABLE_BANKING_APP_ID: id, ENABLE_BANKING_PRIVATE_KEY_PATH: file };
+}
+const banking = sandboxSettings();
+if (typeof banking === "string") { console.error(banking); process.exit(1); }
 const secret = () => randomBytes(24).toString("hex");
 const freePort = () => new Promise((resolve, reject) => {
   const server = createServer().once("error", reject);
@@ -45,7 +63,7 @@ const env = {
   APP_SECRET: secret(), APP_EMAIL: "demo@example.test", APP_PASSWORD: sitePassword,
   ENCRYPTION_KEY: "", SYNC_SECRET: "", CRON_SECRET: "", COOKIE_SECURE: "false",
   APP_EDITION: process.argv.includes("--money") ? "money" : "full", OWNER_FULL_EDITION: "",
-  BANKING_MODE: "owner", BANKING_PROVIDER: "fixture", BANKING_ENV: "test",
+  BANKING_MODE: "owner", ...banking,
   BANKING_ORIGIN: `http://localhost:${SITE_PORT}`,
 };
 for (const key of Object.keys(env)) if (key.startsWith("VERCEL")) delete env[key];

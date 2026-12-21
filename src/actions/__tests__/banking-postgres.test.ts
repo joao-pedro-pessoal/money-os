@@ -51,6 +51,7 @@ const everyAction = (attemptId = "x", account = "y"): [string, () => Promise<unk
   ["list", () => banking.listBankInstitutions()],
   ["start", () => banking.startBankConsent("fixture-normal")],
   ["complete", () => banking.completeBankConsent(attemptId, true)],
+  ["resume", () => banking.resumeBankConsent(attemptId)],
   ["read", () => banking.readBankAccount(attemptId, account, "mine")],
   ["end", () => banking.endBankConsent(attemptId)],
 ];
@@ -84,7 +85,7 @@ describe("who can reach a bank by calling the actions directly", () => {
   it.each(["", "1"])("the owner is let in whatever OWNER_FULL_EDITION says (%j)", async value => {
     vi.stubEnv("OWNER_FULL_EDITION", value);
     expect(await bankingAllowed()).toBe(true);
-    expect(await banking.listBankInstitutions()).toHaveLength(5);
+    expect(await banking.listBankInstitutions()).toMatchObject({ ok: true, institutions: { length: 5 } });
   });
 });
 

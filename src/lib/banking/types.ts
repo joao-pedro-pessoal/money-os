@@ -76,8 +76,12 @@ export interface Period { from: string; to: string }
 
 export interface BankingProvider {
   listInstitutions(): Promise<Institution[]>;
-  /** Begins an authorisation. The person signs in at the bank, never here. */
-  startConsent(institution: InstitutionRef): Promise<{ request: string }>;
+  /**
+   * Begins an authorisation. The person signs in at the bank, never here: `url`
+   * is where, and the answer comes back carrying `state`. A simulated bank has
+   * no page of its own, so its `url` is null.
+   */
+  startConsent(institution: InstitutionRef, state: string): Promise<{ request: string; url: string | null }>;
   /** Exchanges what the bank sent back, once. */
   completeConsent(request: string, code: string): Promise<Consent>;
   listAccounts(consent: ConsentRef): Promise<BankAccount[]>;
@@ -87,7 +91,16 @@ export interface BankingProvider {
 }
 
 /** The ways a bank says no that a person can do something about. */
-export type BankingFailure = "refused" | "expired" | "authentication_required" | "unavailable";
+export type BankingFailure =
+  | "refused" | "expired" | "authentication_required" | "unavailable"
+  /** Asked too often; asking again now makes it worse. */
+  | "rate_limited"
+  /** The bank does not give a period this long. */
+  | "period"
+  /** The answer to a one-time exchange was lost, so access may exist unseen. */
+  | "uncertain"
+  /** Something in this copy's own settings, each named so it can be put right. */
+  | "setup_key" | "setup_application" | "setup_environment" | "setup_redirect";
 
 export class BankingProviderError extends Error {
   constructor(public readonly reason: BankingFailure) {

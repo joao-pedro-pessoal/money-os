@@ -42,10 +42,31 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   Para experimentar com dados fictícios: `EXPERIMENTAR_BANCO.cmd` (testado em Linux;
   falta confirmar no Windows).
 
-  **Entrega B por autorizar.** Antes dela: confirmar com a Enable Banking a adesão de
-  particulares, o banco pretendido, custos, limites e o retorno HTTPS no PC; decidir se
-  os dados ficam só numa base local; implementar o cliente em sandbox, o retorno
-  protegido e a revogação; atualizar o aviso de privacidade.
+  **Entrega B, só ambiente de testes, implementada localmente (21/12/2026), por rever;
+  sem push nem publicação.** Autorizada pelo dono apenas para sandbox. O mesmo ecrã
+  liga ao ambiente de testes da Enable Banking: lista de bancos, ida à página do banco,
+  regresso em `/api/banking/callback`, contas, saldos, movimentos paginados e desligar
+  com revogação. Continua sem gravações, migrações ou agendamento. Exige
+  `BANKING_PROVIDER=enable_banking`, `BANKING_ENV=sandbox`, `ENABLE_BANKING_APP_ID` e
+  `ENABLE_BANKING_PRIVATE_KEY_PATH` fora da pasta do projeto. `restricted` e `production`
+  não existem no código, e uma aplicação que não responda `SANDBOX` é recusada antes
+  de qualquer banco. O código de regresso é usado uma vez, só no navegador e na sessão
+  que começaram, e não aparece no endereço final nem no registo do servidor. O acesso
+  é pedido por um dia e devolvido ao desligar, cancelar ou ao fim de 15 minutos; se o
+  programa fechar antes, resta retirá-lo na Enable Banking ou esperar esse dia.
+
+  Validação de B: 4313 testes em 273 ficheiros, TypeScript, ESLint de `src` e `scripts`,
+  compilações `money` e `full`, segundo generate sem alterações, auditoria da base
+  fictícia e 114 verificações no navegador (390 e 1280 px, PT e EN, duas edições),
+  com a Enable Banking **imitada**. `EXPERIMENTAR_BANCO_SANDBOX.cmd` foi ensaiado em
+  Linux através do seu script, não em Windows. `npm run lint` mantém 8 erros em `mobile/`.
+
+  Falta em B: ensaiar com uma aplicação Sandbox verdadeira do dono, no PC. Confirmar aí
+  que o painel aceita `http://localhost:3100/api/banking/callback` (o guia do Firefly III
+  indica que Sandbox aceita HTTP; a documentação oficial lida não o diz). Os códigos de
+  erro vêm em parte de clientes de terceiros, porque essa secção oficial não foi lida.
+  Consultar uma conta real exige nova autorização, confirmar com a Enable Banking a adesão
+  de particulares, custos e limites, modo restrito, HTTPS e a revisão dos textos legais; estes não mudaram, porque o site publicado não tem esta função.
 
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 
@@ -499,7 +520,7 @@ existem em `main`. Verificar o ramo no PC antes de recuperar trabalho antigo.
   credenciais de login. Ver a decisão técnica de referência.
 - **Bybit EU e sessão IBKR:** limitações documentadas dos fornecedores; confirmar
   as condições atuais antes de propor integrações ou alternativas.
-- **Bancos/Open Banking (F38).** Só a simulação da entrega A está implementada.
+- **Bancos/Open Banking (F38).** Existem a simulação (A) e o ambiente de testes (B).
   Antes de ligar contas reais, verificar elegibilidade, cobertura e termos do
   fornecedor. Uma oferta a terceiros, mesmo gratuita ou por convite, exige
   avaliação contratual, jurídica, económica e de segurança própria.

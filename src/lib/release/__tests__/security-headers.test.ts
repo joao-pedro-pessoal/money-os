@@ -3,7 +3,11 @@ import nextConfig, { SECURITY_HEADERS } from "../../../../next.config";
 
 describe("headers sent with every page", () => {
   it("cover every path", async () => {
-    expect(await nextConfig.headers!()).toEqual([{ source: "/:path*", headers: [...SECURITY_HEADERS, {key:"X-MoneyOS-Edition",value:process.env.APP_EDITION || "full"}] }]);
+    // The bank's return address only narrows one of them: its query has a one-time code.
+    expect(await nextConfig.headers!()).toEqual([
+      { source: "/:path*", headers: [...SECURITY_HEADERS, {key:"X-MoneyOS-Edition",value:process.env.APP_EDITION || "full"}] },
+      { source: "/api/banking/callback", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+    ]);
   });
 
   it("refuse framing by other sites, sniffing and full referrers, and keep scripts unrestricted", () => {

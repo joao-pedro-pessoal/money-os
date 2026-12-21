@@ -3671,5 +3671,16 @@
   "Pending at the bank": "Pendentes no banco",
   "Not booked yet and not in the totals above. They can change or disappear.": "Ainda não contabilizados e fora dos totais acima. Podem mudar ou desaparecer.",
   "To review": "Por rever",
-  "Left out of the totals because something about them is not clear.": "Fora dos totais porque há algo neles que não está claro."
+  "Left out of the totals because something about them is not clear.": "Fora dos totais porque há algo neles que não está claro.",
+  "The bank is limiting requests. Wait before trying again; it can take several hours.": "O banco está a limitar os pedidos. Espera antes de tentar de novo; pode demorar várias horas.",
+  "The bank does not give movements for this period.": "O banco não fornece movimentos para este período.",
+  "The answer was lost on the way, so access may have been given. Check it at your bank or at Enable Banking, and remove it there.": "A resposta perdeu-se pelo caminho, por isso o acesso pode ter sido dado. Confirma no teu banco ou no Enable Banking e remove-o lá.",
+  "The Enable Banking key file could not be used. Check its location, that it is outside the Money OS folder and that only you can read it.": "Não foi possível usar o ficheiro da chave do Enable Banking. Confirma onde está, que fica fora da pasta do Money OS e que só tu o podes ler.",
+  "Enable Banking did not accept this application. Check the application ID and that it is active.": "O Enable Banking não aceitou esta aplicação. Confirma o ID da aplicação e que está ativa.",
+  "This Enable Banking application is not a test one. Only the Sandbox environment is allowed here.": "Esta aplicação do Enable Banking não é de testes. Aqui só é permitido o ambiente Sandbox.",
+  "This return address is not registered in the Enable Banking application. Add it there exactly as shown:": "Este endereço de regresso não está registado na aplicação do Enable Banking. Acrescenta-o lá exatamente assim:",
+  "You will leave Money OS and come back to this tab. Use only the test sign-in, never the one of your real bank.": "Vais sair do Money OS e voltar a este separador. Usa só os dados de acesso de teste, nunca os do teu banco real.",
+  "Opening the bank's page…": "A abrir a página do banco…",
+  "Enable Banking · test environment": "Enable Banking · ambiente de testes",
+  "These are the test banks of Enable Banking, with test accounts. Nothing on this page is saved in Money OS, and it is forgotten after 15 minutes.": "Estes são os bancos de teste do Enable Banking, com contas de teste. Nada desta página fica guardado no Money OS, e tudo é esquecido ao fim de 15 minutos."
 }

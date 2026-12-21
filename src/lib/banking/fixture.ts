@@ -86,7 +86,7 @@ export function fixtureProvider(today: string): BankingProvider {
       if (!institution) throw new BankingProviderError("unavailable");
       scenario = institution.scenario;
       request = `fixture-request-${ref}`;
-      return { request };
+      return { request, url: null };
     },
     async completeConsent(given, code): Promise<Consent> {
       const expected = request;

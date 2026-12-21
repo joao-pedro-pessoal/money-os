@@ -2,7 +2,7 @@ import Link from "next/link";
 import PhoneIcon from "@/components/PhoneIcon";
 import { transferLimits } from "@/actions/transferConfig";
 import { currentInvestments } from "@/actions/releaseEdition";
-import { bankingAllowed } from "@/actions/bankingAccess";
+import { bankingAllowed, bankingHere } from "@/actions/bankingAccess";
 import { currentLanguage } from "@/actions/language";
 import { formatFor } from "@/lib/format";
 import { textForRequest } from "@/actions/pageLanguage";
@@ -60,7 +60,7 @@ async function importStatementAction(formData: FormData) {
 
 export default async function ImportPage() {
   const investmentsEnabled = await currentInvestments();
-  const bankPreview = await bankingAllowed();
+  const bankPreview = (await bankingAllowed()) ? await bankingHere() : null;
   const language = await currentLanguage();
   const { locale: numberLocale } = formatFor(language);
   const uiText = await textForRequest();
@@ -84,7 +84,7 @@ export default async function ImportPage() {
         <Link href="/import/bank" className="card p-4 flex items-center justify-between gap-3">
           <span>
             <span className="block text-sm font-medium">{uiText("Bank")}</span>
-            <span className="block text-xs mt-1" style={{ color: "var(--amber)" }}>{uiText("Simulation · fictional data")}</span>
+            <span className="block text-xs mt-1" style={{ color: "var(--amber)" }}>{bankPreview.provider === "fixture" ? uiText("Simulation · fictional data") : uiText("Enable Banking · test environment")}</span>
           </span>
           <span aria-hidden className="text-[var(--muted)]">→</span>
         </Link>

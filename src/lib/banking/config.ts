@@ -5,13 +5,23 @@
  * mode from a later delivery or a hosted copy all mean off: bank data is the
  * one feature where "probably meant yes" is the wrong guess.
  */
-export interface BankingConfig {
+interface Installation {
   mode: "owner";
-  provider: "fixture";
-  environment: "test";
   /** The exact origin this private copy is opened at, e.g. http://localhost:3000. */
   origin: string;
 }
+export type BankingConfig =
+  | (Installation & { provider: "fixture"; environment: "test" })
+  /**
+   * The provider's test environment, and only that one. "restricted", which
+   * reads real accounts, is deliberately not a value this version knows.
+   */
+  | (Installation & { provider: "enable_banking"; environment: "sandbox"; applicationId: string; keyPath: string });
+
+/** Where a bank sends the person back to. Registered with the provider exactly as this. */
+export const BANK_RETURN_PATH = "/api/banking/callback";
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
@@ -36,9 +46,13 @@ function loopbackOrigin(value: string | undefined): string | null {
 
 export function bankingConfig(env: Env): BankingConfig | null {
   if (env.BANKING_MODE !== "owner" || hosted(env)) return null;
-  if (env.BANKING_PROVIDER !== "fixture" || env.BANKING_ENV !== "test") return null;
   const origin = loopbackOrigin(env.BANKING_ORIGIN);
-  return origin ? { mode: "owner", provider: "fixture", environment: "test", origin } : null;
+  if (!origin) return null;
+  if (env.BANKING_PROVIDER === "fixture" && env.BANKING_ENV === "test") return { mode: "owner", provider: "fixture", environment: "test", origin };
+  if (env.BANKING_PROVIDER !== "enable_banking" || env.BANKING_ENV !== "sandbox") return null;
+  const applicationId = env.ENABLE_BANKING_APP_ID ?? "", keyPath = env.ENABLE_BANKING_PRIVATE_KEY_PATH ?? "";
+  if (!UUID.test(applicationId) || !keyPath) return null;
+  return { mode: "owner", provider: "enable_banking", environment: "sandbox", origin, applicationId, keyPath };
 }
 
 /**
