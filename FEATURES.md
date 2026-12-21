@@ -126,9 +126,9 @@ Receitas, despesas e transferências entre contas próprias.
 
 ## Importar extratos
 
-O problema: cada banco escreve um ficheiro diferente, e ler diretamente as
-contas precisa de licença de Open Banking. O tier gratuito em que projetos
-pessoais se apoiavam (Nordigen) fechou.
+Cada banco escreve um ficheiro diferente. O Money OS aceita extratos e mantém
+as ligações diretas desligadas. A [análise F38](docs/OPEN_BANKING.md) distingue
+o piloto pessoal da oferta de informação sobre contas a terceiros.
 
 A solução: a app fixa **um** formato e dá-te uma instrução que converte
 qualquer coisa nesse formato.
@@ -180,8 +180,8 @@ próprio, e o ecrã de ligação diz isso.
 Para **corretoras**, ao contrário das exchanges, quase nenhuma dá API de leitura
 a pessoas singulares: eram a IBKR e a Trading 212, e ambas já estão ligadas. A
 Degiro não tem API pública, e os clientes que existem são engenharia inversa
-sobre o login — mesma objeção da Trade Republic. A Revolut e os bancos passam por
-PSD2 e exigem licença AISP.
+sobre o login — mesma objeção da Trade Republic. A cobertura de contas de
+pagamento pela PSD2 não garante acesso à carteira de títulos da mesma entidade.
 
 O caminho que funciona é o extrato, e o importador aprendeu três coisas:
 
@@ -1297,6 +1297,11 @@ contra o histórico de ficheiros.
 
 # PARTE 4 — Publicar
 
+> **Nota de 21/12/2026.** Esta parte descreve a análise de setembro.
+> O site já admite várias pessoas. Para bancos, prevalece a
+> [avaliação F38](docs/OPEN_BANKING.md), incluindo as condições para o piloto
+> pessoal e a avaliação separada de uma eventual oferta ao público.
+
 Escrito a 5 de setembro de 2026, depois de uma conversa longa sobre lojas,
 licenças e agregadores. Está aqui para não voltarmos a discutir do zero, e
 sobretudo para não repetirmos as conclusões erradas a que se chega quando se
@@ -1319,7 +1324,7 @@ que não precise de instalar?"*, isso também é uma resposta, e poupa meses.
 O repositório é público e AGPL. Qualquer pessoa faz `git clone`, preenche
 quatro segredos e corre `docker compose up -d --build` — migrations e seed
 correm no arranque. Funcionalidades todas, connectors incluídos, na máquina
-dela. **Zero responsabilidade legal de quem publicou.**
+dela. A responsabilidade depende do serviço efetivamente prestado.
 
 Falta divulgação, não código: descrição e *topics* no GitHub, capturas de ecrã
 no README, e mostrá-lo onde essas pessoas estão.
@@ -1335,14 +1340,13 @@ contas reais. Exige empresa, segurança a sério e seguro. Maior valor, e o risc
 é assimétrico: o lado bom é uma subscrição, o lado mau é perder credenciais de
 contas de investimento de outras pessoas.
 
-**3. Open source, cada um aloja a sua.** Zero responsabilidade, funcionalidades
-todas, sem receita direta. É o estado atual.
+**3. Open source, cada um aloja a sua.** O utilizador gere a instalação.
+O modelo exige verificar os termos de cada fornecedor e o papel do operador.
 
-Um **meio-termo** — grátis local, Open Banking no premium — foi considerado e é
-o pior dos dois mundos: tem a responsabilidade legal do caminho 2 **com** as
-funcionalidades cortadas do caminho 1. E os dados de Open Banking são mais
-sensíveis do que os saldos de exchange, não menos: são o extrato bancário
-completo de uma pessoa.
+Em setembro foi descartada a hipótese de oferecer Open Banking no plano
+Premium e manter a instalação local gratuita. Os movimentos bancários podem
+revelar hábitos e informação sensível sobre uma pessoa. A avaliação F38
+mantém a oferta pública em aberto e propõe testar primeiro o uso pessoal.
 
 ## O plano escolhido: lojas sem licenças
 
@@ -1393,13 +1397,10 @@ desenho e exige que sejas tu a fornecer os dados. Serve como decoração ao lado
 do teu número, nunca como fonte dele — e nesse caso tem de dizer de onde vem o
 preço dele, ou os dois vão discordar.
 
-**Agregadores (Tink, TrueLayer, Yapily, Salt Edge).** Alugam-te a licença AISP
-que não tens. Resolvem bancos e **não** corretoras nem cripto, que é onde está
-a maior parte do dinheiro. Metem um custo por utilizador por mês — um piso nas
-contas antes de haver clientes — e fazem os dados bancários atravessar um
-terceiro, o que é incompatível com prometer privacidade. Boa decisão quando já
-há utilizadores a pagar e a entrada de dados é o que os faz desistir; má
-decisão como forma de os conseguir.
+**Agregadores (Tink, TrueLayer, Yapily, Salt Edge).** Uma API pode dar acesso
+técnico a bancos. O contrato deve esclarecer quem presta o serviço regulado
+ao utilizador e que obrigações tem o Money OS. Comparar a cobertura efetiva,
+o tratamento de dados e as condições comerciais com a procura pelo produto.
 
 **Duas apps, iniciante e avançada.** Duplica exatamente aquilo em que este
 projeto falha mais — o mesmo número calculado em dois sítios, treze vezes até

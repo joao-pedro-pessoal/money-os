@@ -1,6 +1,6 @@
 # Money OS — tarefas e estado do projeto
 
-Atualizado em **1 de dezembro de 2026**.
+Atualizado em **21 de dezembro de 2026**.
 
 **Esta é a única lista de tarefas do projeto.** Atualizar estados, prioridades e
 novos pedidos aqui. Os outros documentos guardam instruções de utilização,
@@ -11,6 +11,13 @@ recentes. Não constitui uma nova validação completa de todas as funcionalidad
 Valores históricos de auditorias referem-se às datas indicadas, não a valores a fixar no código.
 
 ## 1. Direção atual
+
+- **F38 — Open Banking (21/12/2026).** Investigação e especificação concluídas.
+  Proposta para começar por um piloto exclusivo do dono no PC, com a Enable
+  Banking como candidata e o CSV disponível para todos. A primeira entrega
+  prevista é uma simulação local sem dados reais. Sem implementação, ativação
+  ou decisão de oferta pública. Ver [análise](docs/OPEN_BANKING.md) e
+  [guia para o Claude Code](docs/OPEN_BANKING_CLAUDE_CODE.md).
 
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 
@@ -345,9 +352,8 @@ Investing Hub, Fight to FIRE).
 | F15 | Análise assistida por IA | Perguntas sobre a carteira e resumo de risco/custos. Exige uma chave de API paga e enviar dados para fora do PC: só com decisão explícita do utilizador; nunca recomendações de compra/venda (ver "What it deliberately won't do"). |
 | F16 | Comunidade e partilha | Partilhar uma vista da carteira (percentagens, sem valores) por link. Depende de E01 (acesso fora de casa) e de publicação; comunidade/fórum fica fora do âmbito de uma app pessoal. |
 
-Já coberto noutras tarefas: ligações a milhares de bancos e corretoras (F06/F07;
-bancos exigem Open Banking, que exige licença — decisão registada) e usar a app fora
-de casa (E01–E05).
+Os conectores de corretoras estão em F06/F07, a avaliação de ligações bancárias
+em F38 e o acesso fora de casa em E01–E05.
 
 ## 4. Acesso fora de casa e evolução independente do PC
 
@@ -455,8 +461,9 @@ resultados não certificam os fluxos futuros da secção 4.
 **Posto de parte (21/09/2026):** a ligação a bancos pela Enable Banking, começada
 noutra sessão a 18/09 e deixada a meio (conector e sincronização feitos; sem entrada
 no seletor de plataformas nem ecrãs de ligação; nunca testada com uma conta real),
-está no ramo local `wip/enable-banking`, intacta. Não está no `main` nem no GitHub.
-Ver também "Bancos/Open Banking" na secção 6 antes de a retomar.
+ficou então no ramo local `wip/enable-banking`. Na revisão de F38 esse ramo
+não apareceu na nuvem nem no remoto. A migração 0049 e os campos de preparação
+existem em `main`. Verificar o ramo no PC antes de recuperar trabalho antigo.
 
 ## 6. Limites e decisões que não são tarefas de implementação
 
@@ -464,8 +471,10 @@ Ver também "Bancos/Open Banking" na secção 6 antes de a retomar.
   credenciais de login. Ver a decisão técnica de referência.
 - **Bybit EU e sessão IBKR:** limitações documentadas dos fornecedores; confirmar
   as condições atuais antes de propor integrações ou alternativas.
-- **Bancos/Open Banking:** requer uma avaliação própria dos fornecedores e do
-  enquadramento aplicável; não está autorizado como integração nesta lista.
+- **Bancos/Open Banking (F38).** O pedido atual abrange pesquisa e documentação.
+  Antes de ligar contas reais, verificar elegibilidade, cobertura e termos do
+  fornecedor. Uma oferta a terceiros, mesmo gratuita ou por convite, exige
+  avaliação contratual, jurídica, económica e de segurança própria.
 - **Não bloquear saldos negativos:** podem ser legítimos; um eventual aviso é
   diferente de proibir a operação.
 - **Metas de rendimento por fonte:** ficaram fora da direção anterior; só
