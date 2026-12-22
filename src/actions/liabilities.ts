@@ -7,7 +7,8 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getRates } from "./fx";
 import { getBaseCurrency } from "./settings";
-import { manualBalance } from "@/lib/money/manualEntry";
+import { claimManualRequest, manualEntryResult, manualRequestId } from "./manualRequest";
+import { ManualEntryError, manualBalance } from "@/lib/money/manualEntry";
 import { isCurrencyCode } from "@/lib/fx";
 import { toBase } from "@/lib/fx";
 import { LIABILITY_KINDS, monthlyInterest, payoffMonths } from "@/lib/accounting/liabilities";
@@ -88,11 +89,11 @@ function nonNegative(formData: FormData, field: string, optional = false): strin
   if (optional && raw === "") return null;
   if (field === "apr") {
     const normalized = raw.replace(",", ".");
-    if (!/^\d{1,4}(\.\d{1,4})?$/.test(normalized)) throw new Error("Enter a valid annual interest rate.");
+    if (!/^\d{1,4}(\.\d{1,4})?$/.test(normalized)) throw new ManualEntryError("Enter a valid annual interest rate.");
     return normalized;
   }
   const value = manualBalance(raw);
-  if (Number(value) < 0) throw new Error("Enter zero or a positive amount.");
+  if (Number(value) < 0) throw new ManualEntryError("Enter zero or a positive amount.");
   return value;
 }
 
@@ -106,28 +107,24 @@ function revalidate() {
 
 export async function createLiability(formData: FormData) {
   await requireServerSession();
+  const requestId = await manualRequestId(formData);
   const name = String(formData.get("name") ?? "").trim();
-  if (!name) throw new Error("Give it a name — you'll want to recognise it later.");
+  if (!name) throw new ManualEntryError("Give it a name — you'll want to recognise it later.");
 
   const balance = nonNegative(formData, "balance")!;
   if (Number(balance) < 0) {
     // A negative debt is an asset, and letting one in would add money to net
     // worth through the field that exists to take it away.
-    throw new Error("A balance owed cannot be negative. Enter what you still owe.");
+    throw new ManualEntryError("A balance owed cannot be negative. Enter what you still owe.");
   }
 
   const accountId = String(formData.get("accountId") ?? "").trim();
 
   const currency = String(formData.get("currency") ?? "EUR").trim().toUpperCase();
   const kind = String(formData.get("kind") ?? "other");
-  if (!isCurrencyCode(currency)) throw new Error("Choose a valid currency.");
-  if (!LIABILITY_KINDS.some(k => k.value === kind)) throw new Error("Choose a valid debt type.");
-  await db.transaction(async store => {
-    if (accountId) {
-      const [account] = await store.select().from(accounts).where(eq(accounts.id, accountId));
-      if (!account?.active) throw new Error("Choose an active account.");
-    }
-    await store.insert(liabilities).values({
+  if (!isCurrencyCode(currency)) throw new ManualEntryError("Choose a valid currency.");
+  if (!LIABILITY_KINDS.some(k => k.value === kind)) throw new ManualEntryError("Choose a valid debt type.");
+  const debt = {
     name,
     kind,
     balance,
@@ -136,10 +133,21 @@ export async function createLiability(formData: FormData) {
     monthlyPayment: nonNegative(formData, "monthlyPayment", true),
     accountId: accountId === "" ? null : accountId,
     notes: String(formData.get("notes") ?? "").trim() || null,
-  });
+  };
+  await db.transaction(async store => {
+    if (!(await claimManualRequest(store, requestId, "liability:create", requestId, JSON.stringify(debt)))) return;
+    if (accountId) {
+      const [account] = await store.select().from(accounts).where(eq(accounts.id, accountId));
+      if (!account?.active) throw new ManualEntryError("Choose an active account.");
+    }
+    await store.insert(liabilities).values(debt);
   });
 
   revalidate();
+}
+
+export async function submitLiabilityCreation(formData: FormData) {
+  return manualEntryResult(() => createLiability(formData));
 }
 
 export async function updateLiability(formData: FormData) {

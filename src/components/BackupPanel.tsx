@@ -99,8 +99,8 @@ export default function BackupPanel({ maxBytes, maxRows }: { maxBytes: number; m
           <button onClick={() => download("json")} className="btn" disabled={busy !== null}>
             {busy === "json" ? uiText("Preparing…") : uiText("Download full backup (JSON)")}
           </button>
-          <button onClick={() => download("tx")} className="btn" disabled={busy !== null}>{uiText("Transactions (CSV)")}</button>
-          {investmentsEnabled && <button onClick={() => download("holdings")} className="btn" disabled={busy !== null}>{uiText("Holdings (CSV)")}</button>}
+          <button onClick={() => download("tx")} className="btn-secondary" disabled={busy !== null}>{uiText("Transactions (CSV)")}</button>
+          {investmentsEnabled && <button onClick={() => download("holdings")} className="btn-secondary" disabled={busy !== null}>{uiText("Holdings (CSV)")}</button>}
         </div>
       </div>
 

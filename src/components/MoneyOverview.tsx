@@ -87,7 +87,7 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
     <Section title="Accounts" defaultOpen essential summary={<>{!analytics && <ArrangeOrder list="accounts" title="Accounts" items={accounts.map(account => ({ id: account.id, label: account.name }))} />} {openLink("/accounts")}</>}>
       {accounts.length === 0 ? <Link href="/accounts" className="btn">{t("Add account by hand")}</Link> : <>
         <DonutChart compact currency={currency} data={composition.filter(row => row.composition.total > 0).map(row => ({ name: row.name, value: row.composition.total }))} />
-        <p className="text-xs text-[var(--muted)] mt-4">{t("Tap an account to set its balance or add an entry.")}</p>
+        <p className="text-xs text-[var(--muted)] mt-4">{t("Choose an account to set its balance or add an entry.")}</p>
         <ul className="divide-y divide-[var(--border)]">
           {accounts.map(account => <li key={account.id}>
             <AccountQuick canSend={accounts.length > 1} account={{ id: account.id, name: account.name, currency: account.currency, balance: account.balance }} className="flex w-full justify-between gap-3 py-3 min-h-11 text-left">

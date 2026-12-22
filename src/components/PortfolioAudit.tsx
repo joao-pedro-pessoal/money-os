@@ -55,7 +55,7 @@ export default function PortfolioAudit({
                 <td>
                   {r.platform}
                   {r.mayOverlap && (
-                    <span className="text-[10px] ml-1" style={{ color: "var(--amber)" }}>
+                    <span className="text-xs ml-1" style={{ color: "var(--amber)" }}>
                       ⚠
                     </span>
                   )}

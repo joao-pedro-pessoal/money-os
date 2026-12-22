@@ -46,7 +46,7 @@ export default function AdoptStatementPositions({
         ))}
       </div>
 
-      <p className="text-[10px] text-[var(--muted)] mt-3 leading-snug">{uiText("Nothing is added to your net worth: the account's balance already contains these, and it says so. They open at cost, showing no profit until you set a current price — a made-up opening price would show a gain nobody measured.")}</p>
+      <p className="text-xs text-[var(--muted)] mt-3 leading-snug">{uiText("Nothing is added to your net worth: the account's balance already contains these, and it says so. They open at cost, showing no profit until you set a current price — a made-up opening price would show a gain nobody measured.")}</p>
     </div>
   );
 }

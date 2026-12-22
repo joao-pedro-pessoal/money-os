@@ -1,9 +1,10 @@
 import { currentInvestments } from "@/actions/releaseEdition";
 import { textForRequest } from "@/actions/pageLanguage";
+import RetryableForm from "@/components/RetryableForm";
 import ResponsiveTable from "@/components/ResponsiveTable";
 import {
   listAccountsWithState,
-  createAccount,
+  submitAccountCreation,
   listArchivedAccounts,
   unarchiveAccount,
   listRemovableAccounts,
@@ -63,7 +64,7 @@ export default async function AccountsPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-lg font-semibold">{uiText("Accounts")}</h1>
-      <p className="simple-only text-sm text-[var(--muted)]">{uiText("Each account’s balance and available cash. Tap its name for details and reserved money.")}</p>
+      <p className="simple-only text-sm text-[var(--muted)]">{uiText("Each account’s balance and available cash. Choose its name for details and reserved money.")}</p>
       <PageTabs tabs={ACCOUNTS_TABS} />
       <div className="phone-only">
         <PhoneAccounts uiText={uiText} currency={baseCurrency} cash={worth.cash}
@@ -87,7 +88,7 @@ export default async function AccountsPage() {
         {composition.some((row) => row.composition.total > 0) && (
           <div className="mb-4">
             <DonutChart compact currency={baseCurrency} data={composition.filter((row) => row.composition.total > 0).map((row) => ({ name: row.name, value: row.composition.total }))} />
-            <p className="text-xs text-[var(--muted)] mt-3">{uiText("Tap a balance to change it or add an entry.")}</p>
+            <p className="text-xs text-[var(--muted)] mt-3">{uiText("Choose a balance to change it or add an entry.")}</p>
           </div>
         )}
         <div className="table-scroll mobile-records account-records" role="region" aria-label={uiText("Accounts")} tabIndex={0}><ResponsiveTable className="data-table" role="table">
@@ -133,7 +134,7 @@ export default async function AccountsPage() {
                           </span>
                         )}
                         {investmentsEnabled && p && p.spot > 0 && (
-                          <div className="account-balance-detail text-[10px] text-[var(--muted)]">
+                          <div className="account-balance-detail text-xs text-[var(--muted)]">
                             {p.equity.toFixed(2)}{uiText(" in positions + ")}{p.spot.toFixed(2)}{" "}{uiText("spot")}</div>
                         )}
                       </>
@@ -156,7 +157,7 @@ export default async function AccountsPage() {
       <ConnectablePlatforms options={options}>
         <div id="add-account" className="scroll-mt-4">
         <Section title="Add account by hand" defaultOpen essential={accounts.length === 0} className="max-w-md">
-          <form action={createAccount} className="space-y-3">
+          <RetryableForm action={submitAccountCreation}>
             <input
               name="institution"
               placeholder={uiText("Institution (e.g. Trade Republic)")}
@@ -197,7 +198,7 @@ export default async function AccountsPage() {
             <BalanceMeaningField />
 
             <button type="submit" className="btn w-full">{uiText("Add")}</button>
-          </form>
+          </RetryableForm>
         </Section>
         </div>
       </ConnectablePlatforms>

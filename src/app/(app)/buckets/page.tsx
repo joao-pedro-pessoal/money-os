@@ -99,7 +99,7 @@ export default async function BucketsPage() {
                   <Link href={`/buckets/${g.id}`} className="bucket-priority-name flex-1 truncate hover:underline">
                     <span translate="no">{g.name}</span>
                   </Link>
-                  <span className="bucket-priority-share text-[10px] text-[var(--accent)] whitespace-nowrap w-12 text-right">
+                  <span className="bucket-priority-share text-xs text-[var(--accent)] whitespace-nowrap w-12 text-right">
                     {shareOf.get(g.id)?.toFixed(1) ?? "0"}%
                   </span>
                   <span className="bucket-priority-remaining text-xs text-[var(--muted)] whitespace-nowrap">
@@ -125,7 +125,7 @@ export default async function BucketsPage() {
                       className="bucket-priority-input input input-narrow text-xs py-0.5"
                       title={uiText("Rank — lower is more important. Equal numbers share equally.")}
                     />
-                    <button type="submit" className="text-[10px] text-[var(--accent)] hover:underline">{uiText("Set")}</button>
+                    <button type="submit" className="text-xs text-[var(--accent)] hover:underline">{uiText("Set")}</button>
                   </form>
                   <div className="bucket-priority-moves flex gap-1">
                     <form action={moveGoal}>
@@ -213,7 +213,7 @@ export default async function BucketsPage() {
                         ) : (
                           <>
                             {p.progress.percent.toFixed(0)}%
-                            <div className="text-[10px] text-[var(--muted)]">
+                            <div className="text-xs text-[var(--muted)]">
                               {p.progress.conservativePercent?.toFixed(0)}{uiText("% guaranteed")}</div>
                           </>
                         )}

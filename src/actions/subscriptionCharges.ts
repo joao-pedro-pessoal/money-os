@@ -16,6 +16,7 @@ import {
 } from "@/lib/accounting/subscriptionCharges";
 import { manualAmount, manualDate } from "@/lib/money/manualEntry";
 import { getDefaultAccountId } from "./settings";
+import { inSavedOrder } from "./orderStore";
 
 async function requireSession() {
   if (!(await hasSession())) {
@@ -56,7 +57,7 @@ export async function getDueSubscriptionCharges(): Promise<{ charges: DueCharge[
   const [subRows, handledRows, accountRows, categoryRows, ledgerRows, defaultAccountId, billLinks] = await Promise.all([
     db.select().from(subscriptions).where(and(eq(subscriptions.active, true), eq(subscriptions.isBill, false))),
     db.select().from(subscriptionCharges),
-    db.select({ id: accounts.id, name: accounts.name, currency: accounts.currency }).from(accounts).where(eq(accounts.active, true)),
+    db.select({ id: accounts.id, name: accounts.name, currency: accounts.currency }).from(accounts).where(eq(accounts.active, true)).orderBy(accounts.createdAt, accounts.id),
     db.select({ id: categories.id, name: categories.name }).from(categories),
     db.select().from(transactions).where(and(eq(transactions.type, "expense"), gte(transactions.date, since))),
     getDefaultAccountId(),
@@ -130,7 +131,7 @@ export async function getDueSubscriptionCharges(): Promise<{ charges: DueCharge[
     };
   });
 
-  return { charges, accounts: accountRows };
+  return { charges, accounts: await inSavedOrder("accounts", accountRows, (account) => account.id) };
 }
 
 type Result = { ok: true } | { error: string };

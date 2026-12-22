@@ -56,7 +56,7 @@ export default async function StatisticsPage() {
                 <div className="text-lg font-semibold">
                   {s.avgSavingsRate === null ? "—" : `${s.avgSavingsRate.toFixed(1)}%`}
                 </div>
-                <div className="text-[10px] text-[var(--muted)]">{uiText("Average monthly rate across recorded months with income")}</div>
+                <div className="text-xs text-[var(--muted)]">{uiText("Average monthly rate across recorded months with income")}</div>
               </div>
               <Stat label={uiText("Average monthly surplus")} value={s.avgMonthlySaving} currency={c} note={basis} />
               <Stat label={uiText("Average monthly spending")} value={s.avgMonthlyExpenses} currency={c} note={basis} />
@@ -65,7 +65,7 @@ export default async function StatisticsPage() {
                 <div className="text-lg font-semibold">
                   {s.runwayMonths === null ? "—" : uiText("{0} months", { "0": s.runwayMonths.toFixed(1) })}
                 </div>
-                <div className="text-[10px] text-[var(--muted)]">{uiText("Current cash divided by average monthly spending")}</div>
+                <div className="text-xs text-[var(--muted)]">{uiText("Current cash divided by average monthly spending")}</div>
               </div>
             </div>
 
@@ -285,7 +285,7 @@ async function Stat({
       <div className={`text-lg font-semibold truncate ${className}`}>
         <Money value={value} currency={currency} />
       </div>
-      {note && <div className="text-[10px] text-[var(--muted)]">{uiText(note)}</div>}
+      {note && <div className="text-xs text-[var(--muted)]">{uiText(note)}</div>}
     </div>
   );
 }
@@ -326,7 +326,7 @@ async function ConcentrationCard({
         <div>
           <div className="text-xs text-[var(--muted)] mb-1">{uiText("Equivalent equal-sized spread")}</div>
           <div className="text-lg font-semibold">{data.effectiveCount.toFixed(1)}</div>
-          <div className="text-[10px] text-[var(--muted)]">{uiText("behaves like this many equal ")}{what}{uiText("s")}</div>
+          <div className="text-xs text-[var(--muted)]">{uiText("behaves like this many equal ")}{what}{uiText("s")}</div>
         </div>
       </div>
       {risky && (

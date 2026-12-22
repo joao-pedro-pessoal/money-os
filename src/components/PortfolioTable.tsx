@@ -372,7 +372,7 @@ export default function PortfolioTable({
               </span>
             </label>
           ))}
-          <span className="text-[10px] text-[var(--muted)] ml-auto">{uiText("Remembered on this device. &ldquo;Symbol&rdquo; is the full name as your broker wrote it; &ldquo;Name&rdquo; is the short form, with the full one on hover.")}</span>
+          <span className="text-xs text-[var(--muted)] ml-auto">{uiText("Remembered on this device. &ldquo;Symbol&rdquo; is the full name as your broker wrote it; &ldquo;Name&rdquo; is the short form, with the full one on hover.")}</span>
         </div>
       )}
 
@@ -484,7 +484,7 @@ export default function PortfolioTable({
                                 but never added on top of it. */}
                             {i.insideBalance && (
                               <span
-                                className="text-[10px] text-[var(--muted)] ml-1"
+                                className="text-xs text-[var(--muted)] ml-1"
                                 title={uiText("Part of the account balance, not money on top of it. Counted once, in Net Worth.")}
                               >{uiText("in balance")}</span>
                             )}
@@ -494,7 +494,7 @@ export default function PortfolioTable({
                                 among them is worse than no column at all. */}
                             {i.atCost && (
                               <span
-                                className="text-[10px] ml-1"
+                                className="text-xs ml-1"
                                 style={{ color: "var(--amber)" }}
                                 title={uiText("Rebuilt from an imported statement. The quantity is exact; the figure shown is what you paid, because the statement carries no current price.")}
                               >{uiText("at cost")}</span>
@@ -516,7 +516,7 @@ export default function PortfolioTable({
                                         one: a fund stored by its legal name is not
                                         something you can type into a broker. */}
                                     {i.listing && i.listing !== i.symbol && (
-                                      <span className="text-[10px] text-[var(--muted)] ml-2">{i.listing}</span>
+                                      <span className="text-xs text-[var(--muted)] ml-2">{i.listing}</span>
                                     )}
                                     {badges}
                                   </span>
@@ -575,7 +575,7 @@ export default function PortfolioTable({
                                     "value" would overstate the portfolio by the
                                     leverage factor. */}
                                 {i.leverage !== null && i.leverage > 1 && (
-                                  <div className="text-[10px] text-[var(--muted)]">
+                                  <div className="text-xs text-[var(--muted)]">
                                     {i.leverage}× · <span translate="no">{fmt(i.notional, currency)}</span>
                                   </div>
                                 )}
@@ -679,7 +679,7 @@ export default function PortfolioTable({
           ) : (
             <>
               <DonutChart data={allocation.map((row) => ({ ...row, name: group === "none" ? uiText(tagLabel(row.name, "assetType") ?? row.name) : label(row.name) }))} currency={currency} />
-              <p className="text-[10px] text-[var(--muted)] mt-3">
+              <p className="text-xs text-[var(--muted)] mt-3">
                 {group === "none"
                   ? uiText("By asset type")
                   : uiText("By {0}", { "0": GROUP_OPTIONS.find((o) => o.value === group)?.label.toLowerCase() })}{uiText(", by capital committed, following the filters above.")}</p>

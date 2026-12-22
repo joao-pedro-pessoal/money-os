@@ -61,7 +61,7 @@ export default function UnitemisedInvestments({
         ))}
       </ul>
 
-      <div className="text-[10px] text-[var(--muted)] mt-3 leading-snug">{uiText("Import the broker's transaction export and the individual positions appear here, rebuilt from your own buys and sells.")}{" "}
+      <div className="text-xs text-[var(--muted)] mt-3 leading-snug">{uiText("Import the broker's transaction export and the individual positions appear here, rebuilt from your own buys and sells.")}{" "}
         <Link href="/import" className="text-[var(--accent)]">{uiText("Import a statement")}</Link>
       </div>
     </div>

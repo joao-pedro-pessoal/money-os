@@ -71,7 +71,7 @@ export default function BalanceMeaningField({
             placeholder={uiText("e.g. the value of your ETFs")}
             className="input mt-1"
           />
-          <span className="text-[10px] text-[var(--muted)] leading-snug block mt-1">{uiText("The rest is treated as spendable cash. Both halves stay in one account, so the total never changes — only which side of the guaranteed/at-risk line each part sits on.")}</span>
+          <span className="text-xs text-[var(--muted)] leading-snug block mt-1">{uiText("The rest is treated as spendable cash. Both halves stay in one account, so the total never changes — only which side of the guaranteed/at-risk line each part sits on.")}</span>
         </label>
       )}
     </div>

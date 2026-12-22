@@ -18,17 +18,11 @@ import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import Section from "@/components/Section";
 import ArrangeOrder from "@/components/ArrangeOrder";
 import { inSavedOrder } from "@/actions/orderStore";
-import ProgressBars, { budgetTone } from "@/components/ProgressBars";
+import ProgressBars, { budgetTone, TONE_COLOR } from "@/components/ProgressBars";
 import Link from "next/link";
+import BudgetPeriodFields from "@/components/BudgetPeriodFields";
 import FilterLink from "@/components/FilterLink";
 import { localDay } from "@/lib/calendar/localDay";
-
-const STATUS_COLOR: Record<string, string> = {
-  under: "var(--green)",
-  close: "var(--amber)",
-  over: "var(--red)",
-  none: "var(--muted)",
-};
 
 export default async function BudgetsPage({
   searchParams,
@@ -56,22 +50,23 @@ export default async function BudgetsPage({
         {/* Each budget has its own cycle now, so stepping moves every one of
             them by one of its own periods rather than by a shared month. */}
         <div className="flex items-center gap-2 text-sm">
-          <FilterLink href={`/budgets?offset=${offset - 1}`} className="btn" aria-label={uiText("Previous budget period")}>
+          <FilterLink href={`/budgets?offset=${offset - 1}`} className="btn-secondary" aria-label={uiText("Previous budget period")}>
             ←
           </FilterLink>
           <span className="text-xs text-[var(--muted)] min-w-[7rem] text-center">
             {offset === 0 ? uiText("Current period") : uiText("{0} period{1} {2}", { "0": Math.abs(offset), "1": Math.abs(offset) === 1 ? "" : "s", "2": offset < 0 ? "back" : "ahead" })}
           </span>
-          <FilterLink href={`/budgets?offset=${offset + 1}`} className="btn" aria-label={uiText("Next budget period")}>
+          <FilterLink href={`/budgets?offset=${offset + 1}`} className="btn-secondary" aria-label={uiText("Next budget period")}>
             →
           </FilterLink>
         </div>
       </div>
 
       {data.items.length > 0 && (
-        <div className="card p-4">
+        <div className="card p-4 budget-summary">
           <div className="flex justify-end -mt-1 mb-2"><ArrangeOrder list="budgets" title="Budgets" items={data.items.map((b) => ({ id: b.id, label: b.name }))} /></div>
-          <ProgressBars currency={data.baseCurrency} items={data.items.map((b) => ({ id: b.id, name: b.name, value: b.spent, max: b.available, tone: budgetTone(b) }))} />
+          {/* A phone goes straight to the cards below, which say the same and more. */}
+          <div className="desktop-only"><ProgressBars currency={data.baseCurrency} items={data.items.map((b) => ({ id: b.id, name: b.name, value: b.spent, max: b.available, tone: budgetTone(b) }))} /></div>
         </div>
       )}
 
@@ -82,7 +77,7 @@ export default async function BudgetsPage({
           <div className="text-xl font-semibold mt-1">
             <Money value={data.totalMonthly} currency={data.baseCurrency} />
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("every period normalised to a month, so they can be compared")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("every period normalised to a month, so they can be compared")}</div>
         </div>
         <div className="card p-4">
           <div className="text-xs text-[var(--muted)]">{uiText("Budgets")}</div>
@@ -131,7 +126,7 @@ export default async function BudgetsPage({
                   className="h-full rounded-full transition-all"
                   style={{
                     width: `${Math.min(b.percent, 100)}%`,
-                    background: STATUS_COLOR[b.status],
+                    background: TONE_COLOR[budgetTone(b)],
                   }}
                 />
                 {/* Where the period is, so "80% spent" reads against "40% gone". */}
@@ -145,7 +140,7 @@ export default async function BudgetsPage({
               </div>
 
               <div className="flex justify-between items-center mt-2 gap-3 flex-wrap">
-                <div className="text-[10px] text-[var(--muted)]">
+                <div className="text-xs text-[var(--muted)]">
                   {b.categories.join(", ") || uiText("no categories — watching nothing")}
                   {b.carried !== 0 && (
                     <>
@@ -166,7 +161,7 @@ export default async function BudgetsPage({
                     <input type="hidden" name="rollover" value={String(!b.rollover)} />
                     <button
                       type="submit"
-                      className="badge border text-[10px]"
+                      className="badge border text-xs"
                       style={{
                         borderColor: b.rollover ? "var(--accent)" : "var(--border)",
                         color: b.rollover ? "var(--accent)" : "var(--muted)",
@@ -240,14 +235,7 @@ export default async function BudgetsPage({
               className="input"
               required
             />
-            <select name="period" className="input" defaultValue="monthly">
-              {PERIODS.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {uiText(p.label ?? "")}
-                </option>
-              ))}
-            </select>
-            <input name="anchorDate" type="date" defaultValue={today} className="input" />
+            <BudgetPeriodFields today={today} />
           </div>
 
           <div>
@@ -275,7 +263,7 @@ export default async function BudgetsPage({
           </label>
 
           <button type="submit" className="btn w-full">{uiText("Create budget")}</button>
-          <p className="text-xs text-[var(--muted)]">{uiText("The period runs from the date you pick, not from the 1st. A weekly budget started on a Wednesday runs Wednesday to Wednesday.")}</p>
+          <p className="text-xs text-[var(--muted)]">{uiText("A monthly budget starts on the 1st and a weekly one on Monday. Change the date if yours starts on another day.")}</p>
         </RetryableForm>
       </Section>
     </div>

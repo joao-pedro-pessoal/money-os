@@ -60,7 +60,7 @@ export default function ArrivalFields({ defaultArrival, defaultDate, defaultDay,
           />
           {/* The 31st stays the 31st. A month without one is skipped, and
               February lands on the 28th without the day being forgotten. */}
-          <span className="text-[10px] text-[var(--muted)]">{uiText("A 29th, 30th or 31st lands on the last day of a month too short for it, and goes back to the day you chose in the months that have it.")}</span>
+          <span className="text-xs text-[var(--muted)]">{uiText("A 29th, 30th or 31st lands on the last day of a month too short for it, and goes back to the day you chose in the months that have it.")}</span>
         </label>
       )}
 

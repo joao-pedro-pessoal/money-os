@@ -21,7 +21,7 @@ export default async function WatchlistPage() {
           <h1 className="text-lg font-semibold">{uiText("Watchlist")}</h1>
           <p className="text-xs text-[var(--muted)] mt-1">{uiText("Assets you're following but don't own. Nothing here counts toward portfolio value or Net Worth.")}</p>
         </div>
-        <Link href="/investments" className="btn whitespace-nowrap">{uiText("Back to positions")}</Link>
+        <Link href="/investments" className="btn-secondary whitespace-nowrap">{uiText("Back to positions")}</Link>
       </div>
 
       <div className="card p-4">

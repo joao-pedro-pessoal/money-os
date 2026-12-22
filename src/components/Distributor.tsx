@@ -129,7 +129,7 @@ export default function Distributor({
           alternative is silently ignoring what you typed. */}
       {strategy !== "waterfall" && shares.length > 0 && (
         <div className="border border-[var(--border)] rounded-lg p-3 space-y-1">
-          <div className="flex justify-between text-[10px] text-[var(--muted)] mb-1">
+          <div className="flex justify-between text-xs text-[var(--muted)] mb-1">
             <span>{uiText("Where each share goes")}</span>
             <span style={{ color: Math.abs(shareTotal - 100) > 0.01 ? "var(--amber)" : undefined }}>
               {shareTotal}%{Math.abs(shareTotal - 100) > 0.01 && " — will be scaled to 100"}
@@ -143,7 +143,7 @@ export default function Distributor({
               {/* What this share is worth at the amount typed — a percentage of
                   an unknown number is hard to judge, a euro figure isn't. */}
               {valid && (
-                <span className="text-[10px] text-[var(--muted)] whitespace-nowrap">
+                <span className="text-xs text-[var(--muted)] whitespace-nowrap">
                   <span translate="no">{fmt((value * s.percent) / 100, currency)}</span>
                 </span>
               )}
@@ -167,7 +167,7 @@ export default function Distributor({
                 setStrategy("priority");
                 setPlan(null);
               }}
-              className="text-[10px] text-[var(--accent)] hover:underline pt-1"
+              className="text-xs text-[var(--accent)] hover:underline pt-1"
             >{uiText("Back to the priority split")}</button>
           )}
         </div>
@@ -243,7 +243,7 @@ export default function Distributor({
                 onClick={(e) => {
                   if (
                     !confirm(
-                      `Allocate ${fmt(plan.distributed, plan.baseCurrency)} across ${plan.moves.length} goal(s)?`
+                      uiText("Allocate {0} across {1} goal(s)?", { 0: fmt(plan.distributed, plan.baseCurrency), 1: plan.moves.length })
                     )
                   )
                     e.preventDefault();

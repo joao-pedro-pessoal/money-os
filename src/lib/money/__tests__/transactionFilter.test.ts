@@ -5,6 +5,7 @@ import {
   transactionFilterOptions,
   hasActiveTransactionFilters,
   transactionTotals,
+  sliceTransactions,
   directionOf,
   NO_TRANSACTION_FILTERS,
   type TransactionRow,
@@ -177,6 +178,7 @@ describe("what the visible slice adds up to", () => {
       outflow: 312,
       net: 213,
       count: 5,
+      transfers: 0,
     });
   });
 
@@ -187,11 +189,22 @@ describe("what the visible slice adds up to", () => {
 
   it("recomputes over whatever is left, which is the point", () => {
     const income = applyTransactionFilters(ROWS, { ...NO_TRANSACTION_FILTERS, direction: "in" });
-    expect(transactionTotals(income)).toEqual({ inflow: 525, outflow: 0, net: 525, count: 3 });
+    expect(transactionTotals(income)).toEqual({ inflow: 525, outflow: 0, net: 525, count: 3, transfers: 0 });
+  });
+
+  /** 500 moved to savings is not 500 earned and 500 spent. */
+  it("leaves transfers between own accounts out of both sides, and says how many", () => {
+    const moved = [
+      tx({ id: "t", type: "transfer", amount: -500, categoryName: null }),
+      tx({ id: "t-to", type: "transfer", amount: 500, categoryName: null, accountName: "Savings" }),
+    ];
+    expect(transactionTotals([...ROWS, ...moved])).toEqual({ ...transactionTotals(ROWS), count: 7, transfers: 2 });
+    // One account shows one leg: still not money earned.
+    expect(transactionTotals(moved.slice(1))).toEqual({ inflow: 0, outflow: 0, net: 0, count: 1, transfers: 1 });
   });
 
   it("has nothing to say about nothing", () => {
-    expect(transactionTotals([])).toEqual({ inflow: 0, outflow: 0, net: 0, count: 0 });
+    expect(transactionTotals([])).toEqual({ inflow: 0, outflow: 0, net: 0, count: 0, transfers: 0 });
   });
 });
 
@@ -224,5 +237,27 @@ describe("filters of filters on movements", () => {
       from: "2026-09-01",
     });
     expect(parseTransactionFilters("not json", options)).toEqual(NO_TRANSACTION_FILTERS);
+  });
+});
+
+describe("a slice of the whole history", () => {
+  it("limits the rows drawn and never the totals", () => {
+    const all = sliceTransactions(ROWS, [], NO_TRANSACTION_FILTERS, 2);
+    expect(all.rows.map((r) => r.id)).toEqual(["1", "2"]);
+    expect(all.totals).toEqual(transactionTotals(ROWS));
+  });
+
+  it("finds what lies past the limit", () => {
+    const august = sliceTransactions(ROWS, [], { ...NO_TRANSACTION_FILTERS, to: "2026-08-31" }, 2);
+    expect(august.rows.map((r) => r.id)).toEqual(["5"]);
+    expect(august.totals).toEqual({ inflow: 0, outflow: 12, net: -12, count: 1, transfers: 0 });
+  });
+
+  /** 5000 yen is not "over 1000 euros"; with no rate, nobody knows what it is. */
+  it("reports an unpriced row the filters let through, whatever its size", () => {
+    const yen = [tx({ id: "y", amount: -5000, currency: "JPY" }), tx({ id: "z", amount: -1, currency: "JPY", categoryName: "Travel" })];
+    const slice = sliceTransactions(ROWS, yen, { ...NO_TRANSACTION_FILTERS, categories: ["Food"], maxAmount: 1000 }, 200);
+    expect(slice.totals.outflow).toBe(300);
+    expect(slice.unconverted).toEqual([{ amount: -5000, currency: "JPY" }]);
   });
 });

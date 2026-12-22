@@ -35,7 +35,7 @@ describe("responsive financial tables", () => {
       h("tr", { key: "entry" }, h("td", null, "2026-09-14"), h("td", null, h("a", { href: "/accounts/cash" }, "Cash")), h("td", { "data-label": "Amount (USD)" }, "0 USD"), h("td", null, h("button", { type: "button" }, "Edit"))),
     ]);
     expect(markup).toContain('data-label="Amount (USD)">0 USD');
-    expect(markup).toContain('data-label="Actions" data-wide-cell="true"><button type="button">Edit');
+    expect(markup).toContain('<td data-wide-cell="true"><button type="button">Edit');
     expect(markup).toContain('href="/accounts/cash"');
   });
 

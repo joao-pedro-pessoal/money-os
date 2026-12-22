@@ -122,40 +122,43 @@ function investedValueFrom(formData: FormData, meaning: string): string | null {
 }
 
 export async function createAccount(formData: FormData) {
-  await requireServerSession();
+  const id = await manualRequestId(formData);
   const institution = String(formData.get("institution") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   const accountType = String(formData.get("accountType") ?? "other");
   const currency = String(formData.get("currency") ?? "EUR");
   const balance = manualBalance(String(formData.get("balance") ?? ""));
   const balanceMeaning = meaningOf(String(formData.get("balanceMeaning") ?? ""));
+  const investedValue = investedValueFrom(formData, balanceMeaning);
 
-  if (!institution || !name) throw new Error("Institution and name are required");
+  if (!institution || !name) throw new ManualEntryError("Institution and name are required");
 
-  const [acc] = await db
-    .insert(accounts)
-    .values({
-      institution,
-      name,
-      accountType,
-      currency,
-      balance,
-      balanceMeaning,
-      investedValue: investedValueFrom(formData, balanceMeaning),
+  const details = JSON.stringify({ institution, name, accountType, currency, balance, balanceMeaning, investedValue });
+  await db.transaction(async (store) => {
+    if (!(await claimManualRequest(store, id, "account:create", id, details))) {
+      const [existing] = await store.select({ id: accounts.id }).from(accounts).where(eq(accounts.id, id));
+      if (!existing) throw new ManualEntryError("This entry has already been deleted.");
+      return;
+    }
+    await store.insert(accounts).values({
+      id, institution, name, accountType, currency, balance, balanceMeaning, investedValue,
       lastManualUpdate: new Date(),
-    })
-    .returning();
-
-  await writeSnapshot(acc.id, Number(balance), currency);
-  await db.insert(auditLog).values({
-    entityType: "account",
-    entityId: acc.id,
-    action: "account_created",
-    details: JSON.stringify({ institution, name, balance }),
+    });
+    await store.insert(auditLog).values({
+      entityType: "account",
+      entityId: id,
+      action: "account_created",
+      details: JSON.stringify({ institution, name, balance }),
+    });
   });
+  await writeSnapshot(id, Number(balance), currency);
 
   revalidatePath("/accounts");
   revalidatePath("/");
+}
+
+export async function submitAccountCreation(formData: FormData) {
+  return manualEntryResult(() => createAccount(formData));
 }
 
 /** Edit the descriptive fields of an account. Does NOT touch balance (use setAccountBalance for that). */

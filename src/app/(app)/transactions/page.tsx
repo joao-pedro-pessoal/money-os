@@ -1,5 +1,5 @@
 import { textForRequest } from "@/actions/pageLanguage";
-import { listTransactions, submitTransactionCreation, listCategories, deleteTransaction } from "@/actions/transactions";
+import { filterTransactionHistory, submitTransactionCreation, listCategories, deleteTransaction } from "@/actions/transactions";
 import { listAccountsWithState } from "@/actions/accounts";
 import TransferForm from "@/components/TransferForm";
 import TransactionList from "@/components/TransactionList";
@@ -8,6 +8,7 @@ import { getDefaultAccountId } from "@/actions/settings";
 import PurchaseSavingsFields from '@/components/PurchaseSavingsFields';
 import MobileFold from "@/components/MobileFold";
 import { localDay } from "@/lib/calendar/localDay";
+import { NO_TRANSACTION_FILTERS } from "@/lib/money/transactionFilter";
 import { getMonthlySpending } from "@/actions/dashboard";
 import { currentLanguage } from "@/actions/language";
 import { formatFor } from "@/lib/format";
@@ -22,8 +23,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const uiText = await textForRequest();
   const { direction: asked } = await searchParams;
   const direction = asked === "in" || asked === "out" ? asked : null;
-  const [txData, accounts, categories, defaultAccountId, spending, language] = await Promise.all([
-    listTransactions(200),
+  const [history, accounts, categories, defaultAccountId, spending, language] = await Promise.all([
+    filterTransactionHistory({ ...NO_TRANSACTION_FILTERS, direction }),
     listAccountsWithState(),
     listCategories(),
     getDefaultAccountId(),
@@ -32,15 +33,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   ]);
 
   const today = localDay();
-  const empty = txData.rows.length === 0 && txData.unconverted.length === 0;
+  const empty = history.recorded === 0;
   const list = (
     <TransactionList
       key={direction ?? "all"}
       initialDirection={direction}
-      rows={txData.rows}
-      currency={txData.baseCurrency}
-      approximate={txData.approximate}
-      unconverted={txData.unconverted}
+      history={history}
       deleteAction={deleteTransaction}
       batchAccounts={accounts.filter(account => account.active).map(({ id, name, currency }) => ({ id, name, currency }))}
       batchCategories={categories.map(({ id, name, kind }) => ({ id, name, kind }))}
@@ -54,10 +52,11 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       <div className="transaction-page-header flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-lg font-semibold">{uiText("Cash Flow")}</h1>
+          <p className="cash-flow-desktop-only text-sm text-[var(--muted)] mt-1">{uiText("Everything that came into and went out of your accounts.")}</p>
         </div>
         <div className="cash-flow-header-actions cash-flow-desktop-only flex gap-2 flex-wrap">
-        <Link href="/savings" className="btn">{uiText("Savings / cashback")}</Link>
-        <Link href="/import" className="btn whitespace-nowrap">{uiText("Import statement")}</Link>
+        <Link href="/savings" className="btn-secondary">{uiText("Savings / cashback")}</Link>
+        <Link href="/import" className="btn-secondary whitespace-nowrap">{uiText("Import statement")}</Link>
         </div>
       </div>
 
@@ -65,8 +64,8 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       <div className="cash-flow-phone-only">
         <MobileFold title="Actions" persistKey="cash-flow-actions">
           <div className="flex flex-wrap gap-2">
-            <Link href="/savings" className="btn">{uiText("Savings / cashback")}</Link>
-            <Link href="/import" className="btn">{uiText("Import statement")}</Link>
+            <Link href="/savings" className="btn-secondary">{uiText("Savings / cashback")}</Link>
+            <Link href="/import" className="btn-secondary">{uiText("Import statement")}</Link>
           </div>
         </MobileFold>
       </div>

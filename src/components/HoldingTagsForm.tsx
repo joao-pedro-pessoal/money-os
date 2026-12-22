@@ -62,7 +62,7 @@ export default function HoldingTagsForm({
     options: readonly { value: string; label: string }[],
     current: string | null
   ) => (
-    <label className="block text-[10px]">
+    <label className="block text-xs">
       <span className="text-[var(--muted)]">{uiText(label ?? "")}</span>
       <select name={name} defaultValue={current ?? ""} className="input input-narrow text-xs py-1 mt-0.5">
         <option value="">—</option>
@@ -95,7 +95,7 @@ export default function HoldingTagsForm({
         <button
           type="button"
           onClick={() => setOpen(!open)}
-          className="text-[10px]"
+          className="text-xs"
           style={{ color: "var(--accent)" }}
         >
           {open ? uiText("Cancel") : assetType === null ? uiText("Set type") : uiText("Edit tags")}
@@ -105,7 +105,7 @@ export default function HoldingTagsForm({
       {open && (
         <form action={action} className="mt-2 flex flex-wrap gap-2 items-end">
           <input type="hidden" name="id" value={id} />
-          <label className="block text-[10px]">
+          <label className="block text-xs">
             <span className="text-[var(--muted)]">{uiText("Type")}</span>
             <select
               name="assetType"
@@ -129,7 +129,7 @@ export default function HoldingTagsForm({
           <PlaylistPicker playlists={playlists} selected={playlistIds} compact />
 
           {yieldLabel && (
-            <label className="block text-[10px]">
+            <label className="block text-xs">
               <span className="text-[var(--muted)]">{uiText(yieldLabel ?? "")} %</span>
               <input
                 name="apr"

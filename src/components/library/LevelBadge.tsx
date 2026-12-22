@@ -44,7 +44,7 @@ export default function LevelBadge({
     <span
       title={info.hint}
       className={`inline-block rounded whitespace-nowrap ${
-        size === "md" ? "text-[11px] px-2 py-1" : "text-[10px] px-1.5 py-0.5"
+        size === "md" ? "text-xs px-2 py-1" : "text-xs px-1.5 py-0.5"
       }`}
       style={{ color: c.fg, background: c.bg, border: `1px solid ${c.border}` }}
     >

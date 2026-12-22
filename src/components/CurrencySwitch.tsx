@@ -51,7 +51,7 @@ export default async function CurrencySwitch({
       </div>
 
       {isConverted(display, base) && (
-        <span className="text-[10px] text-[var(--muted)]">{uiText("converted from ")}{base}{uiText(" at today's rate")}</span>
+        <span className="text-xs text-[var(--muted)]">{uiText("converted from ")}{base}{uiText(" at today's rate")}</span>
       )}
     </div>
   );

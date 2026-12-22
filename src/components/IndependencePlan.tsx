@@ -159,8 +159,8 @@ export default function IndependencePlan({
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={plan.path} margin={{ top: 8, right: 10, left: 0, bottom: 4 }}>
                   <CartesianGrid stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="year" tick={{ fontSize: 11 }} tickFormatter={(v) => (v === 0 ? "Now" : `${v}y`)} />
-                  <YAxis width={55} tick={{ fontSize: 11 }} tickFormatter={(v) => formatNumeric(v, { notation: "compact" })} />
+                  <XAxis dataKey="year" tick={{ fontSize: 12 }} tickFormatter={(v) => (v === 0 ? "Now" : `${v}y`)} />
+                  <YAxis width={55} tick={{ fontSize: 12 }} tickFormatter={(v) => formatNumeric(v, { notation: "compact" })} />
                   <Tooltip
                     formatter={(v) => fmt(Number(v), currency)}
                     labelFormatter={(v) => (Number(v) === 0 ? "Now" : `After ${v} ${Number(v) === 1 ? "year" : "years"}`)}

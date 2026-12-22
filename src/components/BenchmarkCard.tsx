@@ -84,7 +84,7 @@ export default async function BenchmarkCard() {
                 {data.comparison.portfolioReturn >= 0 ? "+" : ""}
                 {(data.comparison.portfolioReturn * 100).toFixed(2)}%
               </div>
-              <div className="text-[10px] text-[var(--muted)]">{uiText("deposits taken out")}</div>
+              <div className="text-xs text-[var(--muted)]">{uiText("deposits taken out")}</div>
             </div>
             <div>
               <div className="text-xs text-[var(--muted)] mb-1"><span translate="no">{data.benchmark.name}</span></div>
@@ -95,7 +95,7 @@ export default async function BenchmarkCard() {
                 {data.comparison.indexReturn >= 0 ? "+" : ""}
                 {(data.comparison.indexReturn * 100).toFixed(2)}%
               </div>
-              <div className="text-[10px] text-[var(--muted)]">{uiText("same window")}</div>
+              <div className="text-xs text-[var(--muted)]">{uiText("same window")}</div>
             </div>
             <div>
               <div className="text-xs text-[var(--muted)] mb-1">{uiText("Difference")}</div>
@@ -107,7 +107,7 @@ export default async function BenchmarkCard() {
               >
                 {data.comparison.differencePoints >= 0 ? "+" : ""}
                 {data.comparison.differencePoints.toFixed(2)}{uiText(" pp")}</div>
-              <div className="text-[10px] text-[var(--muted)]">{uiText("percentage points")}</div>
+              <div className="text-xs text-[var(--muted)]">{uiText("percentage points")}</div>
             </div>
           </div>
 

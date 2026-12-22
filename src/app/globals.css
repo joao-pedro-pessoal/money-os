@@ -320,6 +320,12 @@ body {
 .btn-secondary:disabled { opacity: 0.6; cursor: default; }
 .btn-secondary.w-full { display: flex; }
 
+/* The page's name, on a computer: larger than anything a card says. Phones have
+   their own sizes further down. */
+@media (min-width: 768px) {
+  .app-main h1, .app-main h2.ph-route-title { font-size: 26px; line-height: 32px; letter-spacing: -0.02em; }
+}
+
 /* The way in: AuthFrame, on the sign-in page and a vault not yet open. */
 .auth-hero {
   position: relative;
@@ -477,6 +483,7 @@ table.data-table td {
   min-width: 16rem;
 }
 
+.form-saved { margin-bottom: 12px; padding: 10px 12px; border: 1px solid var(--green); border-radius: 8px; color: var(--green); font-size: 14px; scroll-margin-top: 96px; }
 .quick-entry {
   margin: auto;
   width: min(28rem, calc(100% - 2rem));
@@ -503,6 +510,10 @@ table.data-table td {
 .above-card-link:hover, .above-card-link:focus-within { z-index: 2; }
 .quick-entry .btn, .quick-kind { text-align: center; justify-content: center; }
 .quick-kind { min-height: 44px; border: 1px solid var(--border); border-radius: 8px; }
+.quick-categories { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-height: 164px; overflow-y: auto; }
+.quick-categories button { min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.quick-categories button:hover { border-color: var(--border-strong); }
+.quick-categories button[aria-pressed="true"] { border-color: var(--accent); color: var(--foreground); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .quick-kind[aria-pressed="true"] { background: var(--accent); color: var(--accent-contrast); }
 
 /* Keep semantic tables intact and scroll only their data, including on keyboard. */
@@ -567,7 +578,7 @@ main .grid > * { min-width: 0; }
   table.responsive-table[data-phone-records] > :is(tbody, tfoot) { display: grid; gap: 10px; }
   table.responsive-table[data-phone-records] > :is(tbody, tfoot) > tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
   table.responsive-table[data-phone-records] > :is(tbody, tfoot) > tr > :is(td, th) { display: block; max-width: none; padding: 0; border: 0; text-align: left; }
-  table.responsive-table[data-phone-records] td::before { content: attr(data-label); display: block; margin-bottom: 3px; color: var(--muted); font-size: 10px; font-weight: 400; }
+  table.responsive-table[data-phone-records] td::before { content: attr(data-label); display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; font-weight: 400; }
   table.responsive-table[data-phone-records] td:not([data-label])::before { display: none; }
   table.responsive-table[data-phone-records] [data-wide-cell] { grid-column: 1 / -1; }
   table.responsive-table[data-phone-records] td > :is(form, .flex) { max-width: 100%; flex-wrap: wrap; }
@@ -752,6 +763,7 @@ main .grid > * { min-width: 0; }
 .mobile-bottom-nav, .mobile-brand, .quick-entry-label { display: none; }
 .panel-heading-button { text-align: left; width: 100%; cursor: pointer; }
 .input.budget-limit { width: 7rem; }
+.input.bucket-priority-input { width: 4rem; }
 :where(button, a, input, select, summary):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -783,7 +795,7 @@ main .grid > * { min-width: 0; }
     gap: 4px;
     min-height: 56px;
     border-radius: 12px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--muted);
     text-decoration: none;
@@ -841,7 +853,6 @@ main .grid > * { min-width: 0; }
   .dashboard-overview > :first-child .card { padding: 20px; border-color: var(--border-strong); background: var(--surface-2); }
   .dashboard-overview > :first-child .text-xl { font-size: 30px; }
   .dashboard-overview .text-xl { overflow-wrap: anywhere; }
-  .dashboard-overview .text-\[10px\] { font-size: 11px; line-height: 1.5; }
   .alerts-popover { position: fixed; top: calc(72px + env(safe-area-inset-top)); left: 16px; right: 16px; width: auto; }
 
   /* The same cells become labeled records; no second set of financial values. */
@@ -850,7 +861,7 @@ main .grid > * { min-width: 0; }
   .mobile-records tbody { display: grid; gap: 12px; }
   .mobile-records tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 14px; padding: 12px; gap: 12px; }
   .mobile-records table.data-table td { display: block; min-width: 0; max-width: none; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
-  .mobile-records td::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; font-weight: 400; }
+  .mobile-records td::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
   .mobile-records td.record-description { overflow: visible; white-space: normal; }
   .mobile-records table.data-table td.record-actions { display: flex; grid-column: 1 / -1; gap: 8px; align-items: center; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 10px; }
   .mobile-records td.record-actions::before, table.responsive-table[data-phone-records] td.record-actions::before { display: none; }
@@ -864,12 +875,12 @@ main .grid > * { min-width: 0; }
   .account-records table.responsive-table[data-phone-records] tr:last-child { border-bottom: 0; }
   .account-records table.responsive-table[data-phone-records] td:is([data-label="Institution"], [data-label="Allocated"]) { display: none; }
   .account-records table.responsive-table[data-phone-records] td[data-label="Balance"] { grid-column: 2; grid-row: 1; text-align: right; font-size: 14px; }
-  .account-records table.responsive-table[data-phone-records] td[data-label="Free"] { grid-column: 2; grid-row: 2; text-align: right; font-size: 11px; color: var(--muted); }
+  .account-records table.responsive-table[data-phone-records] td[data-label="Free"] { grid-column: 2; grid-row: 2; text-align: right; font-size: 12px; color: var(--muted); }
   .account-records table.responsive-table[data-phone-records] td[data-label="Free"]::before { display: inline; margin-right: 4px; }
   .account-records table.responsive-table[data-phone-records] td[data-label="Balance"]::before, .account-records table.responsive-table[data-phone-records] td[data-label="Status"]::before { display: none; }
   .account-records table.responsive-table[data-phone-records] .account-balance-detail { display: none; }
   .account-records table.responsive-table[data-phone-records] td[data-label="Balance"]::before, .account-records table.responsive-table[data-phone-records] td[data-label="Allocated"]::before, .account-records table.responsive-table[data-phone-records] td[data-label="Free"]::before { margin-bottom: 2px; }
-  .account-records table.responsive-table[data-phone-records] td[data-label="Status"] { grid-column: 1; grid-row: 2; font-size: 11px; }
+  .account-records table.responsive-table[data-phone-records] td[data-label="Status"] { grid-column: 1; grid-row: 2; font-size: 12px; }
 }
 
 .holdings-phone-search { display: none; }
@@ -886,7 +897,6 @@ main .grid > * { min-width: 0; }
   .holdings-summary > :first-child .text-xl { font-size: 26px; }
   .holdings-summary .truncate { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
   .holdings-summary .text-xl { font-size: 18px; }
-  .holdings-summary .text-\[10px\] { font-size: 11px; }
   .holdings-phone-search { display: flex; align-items: center; gap: 8px; }
   .holdings-phone-search input { min-width: 0; flex: 1; }
   .holdings-phone-search button { min-height: 44px; flex-shrink: 0; }
@@ -905,7 +915,7 @@ main .grid > * { min-width: 0; }
   .holdings-browser table.responsive-table[data-phone-records] .holding-row td[data-label="Name"]::before { display: none; }
   .holdings-browser table.responsive-table[data-phone-records] .holding-row td[data-label="Name"] a { display: inline-flex; min-height: 44px; align-items: center; }
   .holdings-browser table.responsive-table[data-phone-records] .holding-row td:is([data-label="At risk"], [data-label="Unrealized P&L"]) { font-size: 14px; font-weight: 600; padding-top: 6px; border-top: 1px solid var(--border); }
-  .holdings-browser table.responsive-table[data-phone-records] .holding-row td:is([data-label="Type"], [data-label="Playlist"], [data-label="Account"]) { font-size: 11px; }
+  .holdings-browser table.responsive-table[data-phone-records] .holding-row td:is([data-label="Type"], [data-label="Playlist"], [data-label="Account"]) { font-size: 12px; }
 }
 
 /* Cash flow enhancements are restricted to phones. */
@@ -962,7 +972,7 @@ main .grid > * { min-width: 0; }
   .dividend-badge {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 36px; height: 36px; border-radius: 999px;
-    font-size: 10px; font-weight: 600; letter-spacing: 0.02em;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
     color: var(--accent);
     background: color-mix(in srgb, var(--accent) 16%, transparent);
   }
@@ -972,7 +982,7 @@ main .grid > * { min-width: 0; }
   .dividends-item:first-child { border-top: 0; padding-top: 0; }
   .dividends-chip {
     display: inline-block; padding: 3px 8px; border-radius: 999px;
-    font-size: 10px; color: var(--muted); background: var(--surface-2);
+    font-size: 12px; color: var(--muted); background: var(--surface-2);
   }
   .dividends-years { display: grid; gap: 12px; }
   .dividends-years > * + * { margin-top: 0 !important; }
@@ -980,9 +990,9 @@ main .grid > * { min-width: 0; }
   .dividends-year > .dividends-year-label { width: auto; font-weight: 600; font-size: 0.875rem; }
   .dividends-year > .dividends-year-amount { width: auto; grid-column: 2; grid-row: 1; font-weight: 600; font-size: 0.875rem; }
   .dividends-year > div { grid-column: 1 / -1; grid-row: 2; height: 8px; }
-  .dividends-year > .dividends-year-count { width: auto; grid-column: 1 / -1; grid-row: 3; text-align: left; font-size: 11px; }
+  .dividends-year > .dividends-year-count { width: auto; grid-column: 1 / -1; grid-row: 3; text-align: left; font-size: 12px; }
   .dividends-month {
-    padding: 14px 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 14px 0 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
     color: var(--muted);
   }
   .dividends-payment { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
@@ -996,8 +1006,12 @@ main .grid > * { min-width: 0; }
   .cash-flow-list > .cash-flow-list-heading,
   .cash-flow-list > .movement-batch-feedback { order: 0; }
   .cash-flow-list > .cash-flow-advanced { order: 1; }
-  .cash-flow-list > .transaction-totals { order: 2; }
-  .cash-flow-filter-fields > label { display: contents; }
+  .cash-flow-list > .transaction-totals,
+  .cash-flow-list > .transaction-count { order: 2; }
+  /* A field with its name above it and one without still share a bottom edge. */
+  .cash-flow-filter-fields { align-items: end; }
+  .cash-flow-filter-fields > label { min-width: 0; }
+  .cash-flow-filter-fields > label > .input { width: 100%; }
 }
 @media (max-width: 767px) {
   .cash-flow-phone-only { display: revert; }
@@ -1016,11 +1030,11 @@ main .grid > * { min-width: 0; }
   .cash-flow-records table.responsive-table[data-phone-records] td::before { display: none; }
   .cash-flow-records table.responsive-table[data-phone-records] td.record-description { grid-column: 1; grid-row: 1; font-weight: 600; font-size: 13px; }
   .cash-flow-records table.responsive-table[data-phone-records] td[data-label="Amount"] { grid-column: 2; grid-row: 1; text-align: right; font-size: 14px; }
-  .cash-flow-records table.responsive-table[data-phone-records] td[data-label="Account"] { grid-column: 1; grid-row: 2; color: var(--muted); font-size: 11px; }
-  .cash-flow-records table.responsive-table[data-phone-records] td[data-label="Date"] { grid-column: 2; grid-row: 2; text-align: right; color: var(--muted); font-size: 11px; }
-  .cash-flow-records table.responsive-table[data-phone-records] td[data-label="Category"] { grid-column: 1 / -1; grid-row: 3; color: var(--muted); font-size: 11px; }
+  .cash-flow-records table.responsive-table[data-phone-records] td[data-label="Account"] { grid-column: 1; grid-row: 2; color: var(--muted); font-size: 12px; }
+  .cash-flow-records table.responsive-table[data-phone-records] td[data-label="Date"] { grid-column: 2; grid-row: 2; text-align: right; color: var(--muted); font-size: 12px; }
+  .cash-flow-records table.responsive-table[data-phone-records] td[data-label="Category"] { grid-column: 1 / -1; grid-row: 3; color: var(--muted); font-size: 12px; }
   .cash-flow-records table.responsive-table[data-phone-records] td.record-actions { padding-top: 4px; border-top: 0; gap: 8px; }
-  .cash-flow-records .record-actions a, .cash-flow-records .record-actions button { font-size: 11px; }
+  .cash-flow-records .record-actions a, .cash-flow-records .record-actions button { font-size: 12px; }
 }
 
 /* Mobile modes only change presentation. The existing interface is the default. */
@@ -1036,7 +1050,7 @@ main .grid > * { min-width: 0; }
   .mobile-mode-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
   .mobile-mode-picker button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; border: 1px solid transparent; border-radius: 10px; color: var(--muted); cursor: pointer; }
   .mobile-mode-picker button > span { font-size: 14px; font-weight: 600; }
-  .mobile-mode-picker small { font-size: 11px; }
+  .mobile-mode-picker small { font-size: 12px; }
   .mobile-mode-picker [aria-pressed="true"] { background: var(--surface-2); border-color: var(--border-strong); color: var(--foreground); }
   [data-mobile-ui="simple"] .mobile-fold[data-simple-only] > .mobile-fold-toggle { display: flex; }
   [data-mobile-ui="simple"] .mobile-fold[data-simple-only][data-open="false"] > .mobile-fold-body { display: none; }
@@ -1211,7 +1225,7 @@ main .grid > * { min-width: 0; }
 .ph-bars li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
 .ph-bars-bar { display: block; width: 100%; border-radius: 8px; background: var(--border-strong); }
 .ph-bars li[data-current] .ph-bars-bar { background: var(--accent); }
-.ph-bars-label { font-size: 11px; color: var(--muted); }
+.ph-bars-label { font-size: 12px; color: var(--muted); }
 .ph-bars li[data-current] .ph-bars-label { color: var(--accent); font-weight: 700; }
 .ph-days { list-style: none; margin: 0; padding: 0; }
 .ph-day-head { display: flex; justify-content: space-between; gap: 12px; padding: 16px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -1433,6 +1447,19 @@ main .grid > * { min-width: 0; }
   .ph-route table.responsive-table[data-phone-records] td:first-child { grid-column: 1 / -1; font-size: 15px; font-weight: 650; }
   .ph-route table.responsive-table[data-phone-records] td:first-child::before { display: none; }
   .ph-route table.responsive-table[data-phone-records] td:has(> form, > details) { grid-column: 1 / -1; }
+  .budget-summary { padding: 0; border: 0; background: none; }
+  /* A subscription in two lines: what and how much, when and how often. */
+  .ph-route .subscription-records table.responsive-table[data-phone-records] > tbody { gap: 0; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] > tbody > tr { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] > tbody > tr:last-child { border-bottom: 0; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] td::before { display: none; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] td:is(:nth-child(1), :nth-child(5)) { grid-column: 1; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] td:is(:nth-child(2), :nth-child(3)) { grid-column: 2; text-align: right; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] td:is(:nth-child(1), :nth-child(2)) { grid-row: 1; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] td:is(:nth-child(3), :nth-child(5)) { grid-row: 2; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] td:nth-child(2) { font-size: 15px; font-weight: 650; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] td:is(:nth-child(4), :nth-child(6)) { display: none; }
+  .ph-route .subscription-records table.responsive-table[data-phone-records] td:nth-child(7) > div { justify-content: flex-start; gap: 20px; }
   .ph-route .ph-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; reading-flow: grid-rows; }
   .ph-route .ph-metrics > .card { min-width: 0; padding: 12px; overflow-wrap: anywhere; }
   .ph-route .ph-metric-main { grid-row: 1; grid-column: 1 / -1; border-color: var(--border-strong); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
@@ -1522,7 +1549,7 @@ main .grid > * { min-width: 0; }
    are big enough to hit without zooming. */
 @media (max-width: 767px) {
   .app-main button:not(.panel-toggle), .app-main select, .app-main .ph-link, .app-main .ph-pill, .panel-heading-button { min-height: 44px; }
-  .app-main button.text-xs, .app-main button.text-\[10px\] { display: inline-flex; align-items: center; }
+  .app-main button.text-xs { display: inline-flex; align-items: center; }
   .app-main .flex-col > a, .app-main a.text-xs, .bucket-priority-name { display: inline-flex; align-items: center; min-height: 44px; }
   .app-main input[type="checkbox"], .app-main input[type="radio"] { width: 22px; height: 22px; }
 }

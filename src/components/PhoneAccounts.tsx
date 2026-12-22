@@ -73,7 +73,7 @@ export default function PhoneAccounts({ uiText, currency, cash, accounts, compos
             </li>
           ))}
         </ul>
-        <p className="ph-sub">{uiText("Tap an account to set its balance or add an entry.")}</p>
+        <p className="ph-sub">{uiText("Choose an account to set its balance or add an entry.")}</p>
       </>}
 
       {debts.length > 0 && (

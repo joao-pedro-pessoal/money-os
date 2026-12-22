@@ -27,10 +27,10 @@ export default function TradePnlCalendar({ rows, currency }: { rows: TradeHistor
     <p className="text-xs text-[var(--muted)] mt-2">{uiText("Realised P&L by closing day (UTC), before separately reported fees. Uses the filters above.")}</p>
     <div className="flex flex-wrap items-center justify-between gap-3 my-4">
       <div className="calendar-controls flex items-center gap-2">
-        <button type="button" className="btn" aria-label={uiText("Previous month")} onClick={() => changeMonth(shiftMonth(month, -1))}>‹</button>
+        <button type="button" className="btn-secondary" aria-label={uiText("Previous month")} onClick={() => changeMonth(shiftMonth(month, -1))}>‹</button>
         <label className="text-xs">{uiText("Month ")}<input aria-label={uiText("P&L month")} type="month" className="input" value={month}
           onChange={e => { if (/^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)) changeMonth(e.target.value); }} /></label>
-        <button type="button" className="btn" aria-label={uiText("Next month")} onClick={() => changeMonth(shiftMonth(month, 1))}>›</button>
+        <button type="button" className="btn-secondary" aria-label={uiText("Next month")} onClick={() => changeMonth(shiftMonth(month, 1))}>›</button>
         <button type="button" className="text-xs hover:underline" onClick={() => { setChosenMonth(null); setSelectedDay(null); }}>{uiText("Latest trades")}</button>
       </div>
       <div className="text-sm"><span style={{ color: color(pnl) }}><Money value={pnl} currency={currency} /></span>
@@ -48,9 +48,9 @@ export default function TradePnlCalendar({ rows, currency }: { rows: TradeHistor
             className="min-w-0 rounded border p-1 sm:p-2 min-h-20 text-left disabled:cursor-default focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
             style={{ borderColor: selectedDay === date ? 'var(--accent)' : 'var(--border)', background: day ? 'var(--surface-2)' : 'transparent' }}>
             <time dateTime={date} className="block text-xs">{Number(date.slice(-2))}</time>
-            {day ? <><div className="text-[10px] sm:text-xs break-words mt-2" style={{ color: color(day.pnl) }}><Money value={day.pnl} currency={currency} /></div>
-              <div className="text-[10px] text-[var(--muted)]">{uiText(day.trades.length === 1 ? "{count} trade" : "{count} trades", { count: day.trades.length })}</div></>
-              : <span className="text-[10px] text-[var(--muted)]">—</span>}
+            {day ? <><div className="text-xs break-words mt-2" style={{ color: color(day.pnl) }}><Money value={day.pnl} currency={currency} /></div>
+              <div className="text-xs text-[var(--muted)]">{uiText(day.trades.length === 1 ? "{count} trade" : "{count} trades", { count: day.trades.length })}</div></>
+              : <span className="text-xs text-[var(--muted)]">—</span>}
           </button>;
         })}
       </div>

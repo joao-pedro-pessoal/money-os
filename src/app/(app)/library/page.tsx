@@ -252,7 +252,7 @@ export default async function LibraryPage({
                   className="card px-3 py-2 hover:opacity-90 transition-opacity"
                 >
                   <div className="text-xs font-medium"><span translate="no">{c.name}</span></div>
-                  <div className="text-[10px] text-[var(--muted)]">
+                  <div className="text-xs text-[var(--muted)]">
                     {c.count} {c.count === 1 ? uiText("resource") : uiText("resources")} · {c.subtags.length}{uiText(" subtags")}</div>
                 </FilterLink>
               ))}
@@ -279,7 +279,7 @@ export default async function LibraryPage({
                   <div key={t.value} className="card p-3">
                     <div className="text-xs text-[var(--muted)]">{uiText(t.label)}</div>
                     <div className="text-lg font-semibold mt-1">{s.completed}{uiText(" completed")}</div>
-                    <div className="text-[10px] text-[var(--muted)] mt-1">
+                    <div className="text-xs text-[var(--muted)] mt-1">
                       {s.unitsDone} {s.unit.toLowerCase()} · {s.inProgress}{uiText(" in progress")}</div>
                   </div>
                 );

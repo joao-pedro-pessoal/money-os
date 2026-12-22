@@ -36,7 +36,7 @@ function Figure({
   return (
     <div className="card p-4">
       <div className="text-sm font-medium">{uiText(label ?? "")}</div>
-      <div className="text-[10px] text-[var(--muted)] mb-3">{uiText(question)}</div>
+      <div className="text-xs text-[var(--muted)] mb-3">{uiText(question)}</div>
 
       {withheld ? (
         <>
@@ -45,7 +45,7 @@ function Figure({
             dash alone reads as zero, and zero is a measurement.
           */}
           <div className="text-lg font-semibold text-[var(--muted)]">{uiText("Not measurable yet")}</div>
-          <p className="text-[11px] text-[var(--muted)] mt-2">{uiText(withheld)}</p>
+          <p className="text-xs text-[var(--muted)] mt-2">{uiText(withheld)}</p>
         </>
       ) : (
         <>
@@ -56,7 +56,7 @@ function Figure({
             {value === null ? "—" : `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`}
             {suffix && <span className="text-xs font-normal text-[var(--muted)] ml-1">{uiText(suffix)}</span>}
           </div>
-          {note && <p className="text-[11px] text-[var(--muted)] mt-2">{uiText(note)}</p>}
+          {note && <p className="text-xs text-[var(--muted)] mt-2">{uiText(note)}</p>}
         </>
       )}
     </div>
@@ -126,7 +126,7 @@ export default function PortfolioReturns({
         reading a three-week window as a lifetime record.
       */}
       {coverage.flowsBeforeHistory > 0 && coverage.historyStarts && (
-        <p className="text-[11px] text-[var(--muted)]">
+        <p className="text-xs text-[var(--muted)]">
           {uiText(coverage.flowsBeforeHistory === 1 ? "{count} deposit" : "{count} deposits", { count: coverage.flowsBeforeHistory })}{uiText(" or withdrawal")}{coverage.flowsBeforeHistory === 1 ? "" : uiText("s")}{uiText(" happened before")}{" "}
           {coverage.historyStarts}{uiText(", which is as far back as the portfolio's value is recorded. Anything earlier than that is genuinely unmeasured rather than zero.")}</p>
       )}

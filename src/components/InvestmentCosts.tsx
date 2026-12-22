@@ -110,7 +110,7 @@ export default function InvestmentCosts({
                     <td>
                       <div>{y.year}</div>
                       {y.accounts.length > 0 && (
-                        <div className="text-[11px] text-[var(--muted)]">
+                        <div className="text-xs text-[var(--muted)]">
                           {y.accounts.map((a, i) => (
                             <span key={a.name}>
                               {i > 0 && " · "}

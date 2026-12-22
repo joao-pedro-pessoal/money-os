@@ -5,7 +5,7 @@ import { textForRequest } from "@/actions/pageLanguage";
 import ResponsiveTable from "@/components/ResponsiveTable";
 import {
   listLiabilities,
-  createLiability,
+  submitLiabilityCreation,
   updateLiability,
   deleteLiability,
 } from "@/actions/liabilities";
@@ -13,6 +13,7 @@ import { getNetWorth } from "@/actions/networth";
 import { Money } from "@/components/PrivacyContext";
 import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import { describeMonths, liabilityLabel } from "@/lib/accounting/liabilities";
+import RetryableForm from "@/components/RetryableForm";
 import Section from "@/components/Section";
 
 /**
@@ -43,7 +44,7 @@ export default async function LiabilitiesPage() {
           <div className="text-xl font-semibold truncate">
             <Money value={netWorth.assets} currency={base} />
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("everything you hold")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("everything you hold")}</div>
         </div>
 
         <div className="card p-4 ph-metric-main">
@@ -51,7 +52,7 @@ export default async function LiabilitiesPage() {
           <div className="text-xl font-semibold truncate" style={{ color: "var(--red)" }}>
             <Money value={netWorth.liabilities} currency={base} />
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">
+          <div className="text-xs text-[var(--muted)] mt-1">
             {data.items.some((i) => i.accountId !== null)
               ? uiText("excludes debts an account already shows")
               : uiText("subtracted from net worth")}
@@ -66,7 +67,7 @@ export default async function LiabilitiesPage() {
           >
             <Money value={netWorth.total} currency={base} />
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("assets − owed")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("assets − owed")}</div>
         </div>
 
         <div className="card p-4">
@@ -78,7 +79,7 @@ export default async function LiabilitiesPage() {
               <span className="text-[var(--muted)]">—</span>
             )}
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("what owing costs before repaying a cent")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("what owing costs before repaying a cent")}</div>
         </div>
       </div>
 
@@ -115,7 +116,7 @@ export default async function LiabilitiesPage() {
                   <tr key={l.id}>
                     <td>
                       <div className="font-medium"><span translate="no">{l.name}</span></div>
-                      <div className="text-[10px] text-[var(--muted)]">
+                      <div className="text-xs text-[var(--muted)]">
                         {uiText(liabilityLabel(l.kind) ?? "")}
                         {/* A debt already inside an account balance is shown but
                             never subtracted again — the same rule holdings use. */}
@@ -148,9 +149,9 @@ export default async function LiabilitiesPage() {
                           className="input input-narrow text-xs py-1 w-24 text-right"
                           aria-label={uiText("Amount still owed on {0}", { "0": l.name })}
                         />
-                        <button type="submit" className="text-[10px]" style={{ color: "var(--accent)" }}>{uiText("Save")}</button>
+                        <button type="submit" className="text-xs" style={{ color: "var(--accent)" }}>{uiText("Save")}</button>
                       </form>
-                      <div className="text-[10px] text-[var(--muted)] mt-0.5">{l.currency}</div>
+                      <div className="text-xs text-[var(--muted)] mt-0.5">{l.currency}</div>
                     </td>
                     <td className="text-right text-[var(--muted)]">
                       {l.apr === null ? "—" : `${l.apr}%`}
@@ -204,7 +205,7 @@ export default async function LiabilitiesPage() {
       <Section title="Record a debt" defaultOpen className="max-w-lg">
         <p className="text-xs text-[var(--muted)] mb-4">{uiText("The rate and monthly payment are optional, but without them the app cannot tell you what the debt costs or when it ends.")}</p>
 
-        <form action={createLiability} className="space-y-3">
+        <RetryableForm action={submitLiabilityCreation}>
           <input name="name" placeholder={uiText("Name, e.g. Mortgage")} className="input" required />
 
           <div className="flex gap-2">
@@ -271,7 +272,7 @@ export default async function LiabilitiesPage() {
           <input name="notes" placeholder={uiText("Notes (optional)")} className="input" />
 
           <button type="submit" className="btn w-full">{uiText("Record it")}</button>
-        </form>
+        </RetryableForm>
       </Section>
 
       <Section

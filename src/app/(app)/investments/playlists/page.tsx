@@ -23,7 +23,7 @@ export default async function PlaylistsPage() {
           <h1 className="text-lg font-semibold">{uiText("Playlists")}</h1>
           <p className="text-xs text-[var(--muted)] mt-1">{uiText("Group your positions by purpose (Retirement, Speculation, …) and see which group is actually performing. A position can be in several playlists; tick them on the position.")}</p>
         </div>
-        <Link href="/investments" className="btn whitespace-nowrap">{uiText("Back to positions")}</Link>
+        <Link href="/investments" className="btn-secondary whitespace-nowrap">{uiText("Back to positions")}</Link>
       </div>
 
       <div className="card p-4">
@@ -138,13 +138,13 @@ export default async function PlaylistsPage() {
                               <Link href={`/investments/asset/${encodeURIComponent(i.symbol)}?type=${encodeURIComponent(i.assetType ?? "")}`} className="break-words hover:underline">
                                 <SymbolName symbol={i.symbol} short />
                               </Link>
-                              {i.side === "short" && <span className="text-[10px] text-[var(--muted)] ml-1">{uiText("short")}</span>}
-                              {i.leverage !== null && i.leverage > 1 && <span className="text-[10px] text-[var(--muted)] ml-1">{i.leverage}×</span>}
+                              {i.side === "short" && <span className="text-xs text-[var(--muted)] ml-1">{uiText("short")}</span>}
+                              {i.leverage !== null && i.leverage > 1 && <span className="text-xs text-[var(--muted)] ml-1">{i.leverage}×</span>}
                             </td>
                             <td className="text-xs text-[var(--muted)]"><span translate="no">{i.accountName}</span></td>
                             <td className="text-right">
                               <Money value={i.value} currency={p.currency} />
-                              {i.atCost && <div className="text-[10px] text-[var(--muted)]">{uiText("at cost")}</div>}
+                              {i.atCost && <div className="text-xs text-[var(--muted)]">{uiText("at cost")}</div>}
                             </td>
                             {i.measured ? (
                               <td className={`text-right ${i.pnl >= 0 ? "text-[var(--green)]" : "text-[var(--red)]"}`}>

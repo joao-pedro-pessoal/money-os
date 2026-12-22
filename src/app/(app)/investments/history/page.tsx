@@ -71,11 +71,11 @@ export default async function InvestmentHistoryPage() {
 
       <MobileFold title="Statements and imports" persistKey="trade-history-imports" className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
-        <div className="card p-3"><div className="text-[10px] text-[var(--muted)] uppercase tracking-wide">{uiText("Events")}</div><div className="text-xl font-semibold mt-1">{data.activity.length}</div></div>
-        <div className="card p-3"><div className="text-[10px] text-[var(--muted)] uppercase tracking-wide">{uiText("Trades")}</div><div className="text-xl font-semibold mt-1">{data.activity.filter((row) => row.type === "BUY" || row.type === "SELL").length}</div></div>
-        <div className="card p-3"><div className="text-[10px] text-[var(--muted)] uppercase tracking-wide">{uiText("Distributions")}</div><div className="text-xl font-semibold mt-1">{distributions}</div></div>
-        <div className="card p-3"><div className="text-[10px] text-[var(--muted)] uppercase tracking-wide">{uiText("Realized P&L")}</div><div className="text-xs font-medium mt-1">{uiText(realizedLabel ?? "")}</div></div>
-        <div className="card p-3"><div className="text-[10px] text-[var(--muted)] uppercase tracking-wide">{uiText("Net cash by currency")}</div><div className="text-xs font-medium mt-1">{byCurrency.size ? [...byCurrency].map(([currency, value]) => `${value.toFixed(2)} ${currency}`).join(" · ") : "—"}</div></div>
+        <div className="card p-3"><div className="text-xs text-[var(--muted)] uppercase tracking-wide">{uiText("Events")}</div><div className="text-xl font-semibold mt-1">{data.activity.length}</div></div>
+        <div className="card p-3"><div className="text-xs text-[var(--muted)] uppercase tracking-wide">{uiText("Trades")}</div><div className="text-xl font-semibold mt-1">{data.activity.filter((row) => row.type === "BUY" || row.type === "SELL").length}</div></div>
+        <div className="card p-3"><div className="text-xs text-[var(--muted)] uppercase tracking-wide">{uiText("Distributions")}</div><div className="text-xl font-semibold mt-1">{distributions}</div></div>
+        <div className="card p-3"><div className="text-xs text-[var(--muted)] uppercase tracking-wide">{uiText("Realized P&L")}</div><div className="text-xs font-medium mt-1">{uiText(realizedLabel ?? "")}</div></div>
+        <div className="card p-3"><div className="text-xs text-[var(--muted)] uppercase tracking-wide">{uiText("Net cash by currency")}</div><div className="text-xs font-medium mt-1">{byCurrency.size ? [...byCurrency].map(([currency, value]) => `${value.toFixed(2)} ${currency}`).join(" · ") : "—"}</div></div>
       </div>
 
       <InvestmentActivityImporter

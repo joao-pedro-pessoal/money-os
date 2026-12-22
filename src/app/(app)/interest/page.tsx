@@ -154,7 +154,7 @@ export default async function InterestPage() {
                   <tr key={o.accountId}>
                     <td className="font-medium">
                       <span translate="no">{o.name}</span>
-                      <div className="text-[10px] text-[var(--muted)]">{uiText("since")}{" "}
+                      <div className="text-xs text-[var(--muted)]">{uiText("since")}{" "}
                         {o.lastPaid
                           ? o.lastPaid.toLocaleDateString(numberLocale)
                           : uiText("the account was created")}
@@ -162,7 +162,7 @@ export default async function InterestPage() {
                     </td>
                     <td className="text-right">
                       {o.apr}%
-                      <div className="text-[10px] text-[var(--muted)]">
+                      <div className="text-xs text-[var(--muted)]">
                         {o.effectiveMonthly}{uiText("% if paid monthly")}</div>
                     </td>
                     <td className="text-right text-[var(--muted)]">
@@ -172,7 +172,7 @@ export default async function InterestPage() {
                     <td className="text-right font-medium">
                       <Money value={o.accrual.net} currency={o.currency} />
                       {o.accrual.tax > 0 && (
-                        <div className="text-[10px] text-[var(--muted)]">
+                        <div className="text-xs text-[var(--muted)]">
                           {o.accrual.gross.toFixed(2)}{uiText(" before ")}{o.withholding}{uiText("% tax")}</div>
                       )}
                     </td>

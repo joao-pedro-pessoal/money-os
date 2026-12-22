@@ -111,7 +111,7 @@ export default async function HoldingDetailPage({ params }: { params: Promise<{ 
 
       <HoldingPurposes holdingId={holding.id} />
 
-      <Link href={`/investments/asset/${encodeURIComponent(holding.symbol)}?type=${encodeURIComponent(holding.assetType ?? "")}&name=${encodeURIComponent(holding.name ?? "")}`} className="btn">{uiText("View asset information")}</Link>
+      <Link href={`/investments/asset/${encodeURIComponent(holding.symbol)}?type=${encodeURIComponent(holding.assetType ?? "")}&name=${encodeURIComponent(holding.name ?? "")}`} className="btn-secondary">{uiText("View asset information")}</Link>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Section

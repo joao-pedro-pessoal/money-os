@@ -19,7 +19,7 @@ export interface TransactionRow {
   id: string;
   /** ISO timestamp. */
   date: string;
-  /** "income" | "expense" | "investment_contribution". */
+  /** "income" | "expense" | "transfer" | "investment_contribution". */
   type: string;
   /** Signed and already in the base currency: negative is money leaving. */
   amount: number;
@@ -166,20 +166,27 @@ export function hasActiveTransactionFilters(filters: TransactionFilters): boolea
  * still occur, so a saved set opens on what is left rather than on nothing.
  */
 export function parseTransactionFilters(raw: string, options: TransactionFilterOptions): TransactionFilters {
-  let value: Record<string, unknown>;
   try {
-    const parsed: unknown = JSON.parse(raw);
-    value = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+    return cleanTransactionFilters(JSON.parse(raw), options);
   } catch {
     return NO_TRANSACTION_FILTERS;
   }
+}
+
+/**
+ * Filters from outside this code, reduced to ones it can apply. Without
+ * `options` a name nothing is filed under is kept and matches nothing, which
+ * is what the screen asked; dropping it would answer with everything instead.
+ */
+export function cleanTransactionFilters(raw: unknown, options?: TransactionFilterOptions): TransactionFilters {
+  const value = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const day = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
   const amount = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
   return {
-    accounts: cleanChoices(value.accounts, options.accounts),
-    categories: cleanChoices(value.categories, options.categories),
+    accounts: cleanChoices(value.accounts, options?.accounts),
+    categories: cleanChoices(value.categories, options?.categories),
     direction: value.direction === "in" || value.direction === "out" ? value.direction : null,
-    types: cleanChoices(value.types, options.types),
+    types: cleanChoices(value.types, options?.types),
     search: typeof value.search === "string" ? value.search.slice(0, 200) : "",
     minAmount: amount(value.minAmount),
     maxAmount: amount(value.maxAmount),
@@ -195,7 +202,10 @@ export interface TransactionTotals {
   outflow: number;
   /** What is left: inflow − outflow. */
   net: number;
+  /** Every row in the slice, transfers included: it is how many the list holds. */
   count: number;
+  /** Rows that only moved money between own accounts, in neither side above. */
+  transfers: number;
 }
 
 /**
@@ -208,12 +218,22 @@ export interface TransactionTotals {
  *
  * Outflow is reported positive: the sign lives in the word above the number,
  * not in the number, so the two can be compared by eye without reading a minus.
+ *
+ * A transfer between own accounts is neither. Its two rows cancel in `net`, so
+ * counting them went unnoticed there while 500 moved to savings read as 500
+ * earned and 500 spent; Analytics and the phone's day totals never did. They
+ * are counted apart, so the screen can say what the sums leave out.
  */
 export function transactionTotals(rows: readonly TransactionRow[]): TransactionTotals {
   let inflow = 0;
   let outflow = 0;
+  let transfers = 0;
 
   for (const row of rows) {
+    if (row.type === "transfer") {
+      transfers++;
+      continue;
+    }
     if (row.amount < 0) outflow += Math.abs(row.amount);
     else inflow += row.amount;
   }
@@ -223,6 +243,46 @@ export function transactionTotals(rows: readonly TransactionRow[]): TransactionT
     outflow: round2(outflow),
     net: round2(inflow - outflow),
     count: rows.length,
+    transfers,
+  };
+}
+
+/** A movement whose currency has no rate: `amount` is still in that currency. */
+export type UnpricedTransaction = TransactionRow;
+
+export interface TransactionSlice {
+  /** The newest of the matching rows, at most as many as were asked for. */
+  rows: TransactionRow[];
+  /** Over every matching row, not only the ones in `rows`. `count` says how many. */
+  totals: TransactionTotals;
+  /** Matching rows left out of the totals for want of a rate. */
+  unconverted: { amount: number; currency: string }[];
+}
+
+/**
+ * One slice of the whole history, with the totals of all of it.
+ *
+ * The list used to filter and add up only the 200 rows it had loaded, so
+ * filtering to last January answered "0,00" about a month with fifty
+ * movements in it. How many rows are drawn is a limit on the screen; it must
+ * never become a limit on the figures above it.
+ *
+ * `rows` and `unpriced` are the complete history, newest first. The size of an
+ * unpriced row is not known in the base currency, so amount bounds cannot rule
+ * it out: it stays among what was left out, where the screen says so.
+ */
+export function sliceTransactions(
+  rows: readonly TransactionRow[],
+  unpriced: readonly UnpricedTransaction[],
+  filters: TransactionFilters,
+  limit: number
+): TransactionSlice {
+  const matching = applyTransactionFilters(rows, filters);
+  return {
+    rows: matching.slice(0, limit),
+    totals: transactionTotals(matching),
+    unconverted: applyTransactionFilters(unpriced, { ...filters, minAmount: null, maxAmount: null })
+      .map(({ amount, currency }) => ({ amount, currency })),
   };
 }
 

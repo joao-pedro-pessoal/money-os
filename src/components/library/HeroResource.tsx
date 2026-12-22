@@ -73,7 +73,7 @@ export default function HeroResource({ resource }: { resource: LibraryResource }
         <div className="min-w-0 flex-1">
           {r.specialBadge && (
             <div
-              className="inline-block text-[10px] uppercase tracking-[0.12em] px-2 py-1 rounded"
+              className="inline-block text-xs uppercase tracking-[0.12em] px-2 py-1 rounded"
               style={{ color: EDITORIAL, border: `1px solid ${EDITORIAL_LINE}` }}
             >
               {r.specialBadge}
@@ -104,7 +104,7 @@ export default function HeroResource({ resource }: { resource: LibraryResource }
                 <Link
                   key={c.id}
                   href={`/library?category=${c.slug}`}
-                  className="badge border text-[10px]"
+                  className="badge border text-xs"
                   style={{ borderColor: EDITORIAL_LINE, color: EDITORIAL }}
                 >
                   <span translate="no">{c.name}</span>
@@ -123,7 +123,7 @@ export default function HeroResource({ resource }: { resource: LibraryResource }
                   style={{ width: `${r.progress.percent}%`, background: EDITORIAL }}
                 />
               </div>
-              <div className="text-[10px] text-[var(--muted)] mt-1">{uiText(r.progress.label ?? "")}</div>
+              <div className="text-xs text-[var(--muted)] mt-1">{uiText(r.progress.label ?? "")}</div>
             </div>
           )}
 

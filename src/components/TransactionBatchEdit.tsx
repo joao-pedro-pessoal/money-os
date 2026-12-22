@@ -69,7 +69,7 @@ export default function TransactionBatchEdit({ rows, accounts, categories, tagNa
                 disabled={hasTransfer && (key === "account" || key === "category")}
                 onClick={() => setOperation(key as keyof typeof OPERATIONS)}>{uiText(label)}</button>
             ))}
-            <button type="button" className="btn min-h-11" onClick={() => dialog.current?.close()}>{uiText("Close")}</button>
+            <button type="button" className="btn-secondary min-h-11" onClick={() => dialog.current?.close()}>{uiText("Close")}</button>
           </div>
         ) : (
           <form action={submit}>
@@ -107,7 +107,7 @@ export default function TransactionBatchEdit({ rows, accounts, categories, tagNa
                 <button type="submit" className="btn" disabled={operation === "account" && !destinations.length}>
                   {uiText(operation === "delete" ? "Delete" : "Save changes")}
                 </button>
-                <button type="button" className="btn" onClick={() => { setError(""); setOperation(null); }}>{uiText("Cancel")}</button>
+                <button type="button" className="btn-secondary" onClick={() => { setError(""); setOperation(null); }}>{uiText("Cancel")}</button>
               </div>
             </fieldset>
             {pending && <p className="mt-2 text-sm" role="status">{uiText("Saving…")}</p>}

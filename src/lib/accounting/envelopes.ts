@@ -25,6 +25,23 @@ export function isPeriod(value: string): value is Period {
   return PERIODS.some((p) => p.value === value);
 }
 
+/**
+ * The day a period containing `today` starts by the calendar: Monday, the 1st,
+ * the first day of the quarter or of the year.
+ *
+ * What a new budget offers. It used to offer today, so a monthly budget made on
+ * the 22nd ran from the 22nd to the 22nd and ignored what the month had spent.
+ */
+export function naturalPeriodStart(period: Period, today: string): string {
+  const [year, month, day] = today.split("-").map(Number);
+  const start = new Date(Date.UTC(year, month - 1, day));
+  if (period === "weekly") start.setUTCDate(day - ((start.getUTCDay() + 6) % 7));
+  else start.setUTCDate(1);
+  if (period === "quarterly") start.setUTCMonth(month - 1 - ((month - 1) % 3));
+  if (period === "yearly") start.setUTCMonth(0);
+  return start.toISOString().slice(0, 10);
+}
+
 export interface Bounds {
   start: Date;
   /** Exclusive: the first moment of the next period. */
