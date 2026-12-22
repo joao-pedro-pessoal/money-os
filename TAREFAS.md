@@ -117,8 +117,14 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   compilações `money` e `full`, segundo generate sem alterações, auditoria da base
   fictícia e 240 verificações no navegador (390 e 1280 px, PT e EN, duas edições), além
   das 151 de C repetidas. O arranque, o fecho e a recuperação de um fecho forçado foram
-  ensaiados em Linux com a Enable Banking **imitada**. Falta o ensaio do dono no Windows
-  com o banco de teste verdadeiro.
+  ensaiados em Linux com a Enable Banking **imitada**.
+
+  Ensaio no Windows do dono (22/12/2026): arranca em 43 s e reabre sem pedir o `.pem`,
+  com os dados guardados. Fechar a janela cortava a base de dados à força; passou a ser
+  o PostgreSQL a correr fora da consola da janela e a fechar primeiro. Uma segunda janela
+  aberta por engano também já não fecha a base da primeira. As duas correções foram
+  ensaiadas em Linux; falta confirmá-las no Windows, tal como a importação automática com
+  o banco de teste verdadeiro, que pede a entrada do dono na Enable Banking.
 
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 

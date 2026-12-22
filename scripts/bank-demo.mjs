@@ -27,12 +27,13 @@ import pg from "pg";
 // a database server is not something the app depends on.
 const HOME = join(import.meta.dirname, "../.local-checkpoints/bank-demo");
 const { default: EmbeddedPostgres } = await import(pathToFileURL(join(HOME, "node_modules/embedded-postgres/dist/index.js")).href);
-// It ends PostgreSQL by force on these. `stop` below asks it to close first.
+const { pg_ctl } = await import(pathToFileURL(join(HOME, `node_modules/@embedded-postgres/${{ win32: "windows", darwin: "darwin", linux: "linux" }[process.platform]}-${process.arch}/dist/index.js`)).href);
+// Importing it ends the process at once on these. `stop` below closes things first.
 const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"];
 for (const signal of SIGNALS) process.removeAllListeners(signal);
 
 const SITE_PORT = 3100;
-const SITE_LOG = join(HOME, "site.log");
+const SITE_LOG = join(HOME, "site.log"), DATABASE_LOG = join(HOME, "base.log");
 
 const sandboxAt = process.argv.indexOf("--sandbox");
 const KEPT = join(HOME, "guardado"), SETTINGS = join(KEPT, "definicoes.json");
@@ -72,7 +73,6 @@ const database = new EmbeddedPostgres({
   databaseDir,
   user: "postgres", password: adminPassword, port, persistent: true, onLog: () => {},
   initdbFlags: ["--encoding=UTF8", "--locale=C"],
-  postgresFlags: ["-c", "listen_addresses=127.0.0.1"],
 });
 
 const adminUrl = `postgres://postgres:${adminPassword}@127.0.0.1:${port}/bank_demo`;
@@ -89,27 +89,31 @@ const env = {
 };
 for (const key of Object.keys(env)) if (key.startsWith("VERCEL")) delete env[key];
 
-/** Lets PostgreSQL finish writing and close. Also ends one left running by a window that was closed. */
-async function closeDatabase() {
-  if (!existsSync(databaseLock)) return;
-  const system = { win32: "windows", darwin: "darwin", linux: "linux" }[process.platform];
-  const { pg_ctl } = await import(pathToFileURL(join(HOME, `node_modules/@embedded-postgres/${system}-${process.arch}/dist/index.js`)).href);
-  spawnSync(pg_ctl, ["stop", "-D", databaseDir, "-m", "fast", "-w", "-t", "20"], { stdio: "ignore" });
+/**
+ * Closing the window on Windows ends every program that shares its console, and
+ * PostgreSQL would be cut off mid-write. `windowsHide` gives it a hidden console
+ * of its own, so it is still there for `closeDatabase` to close properly.
+ */
+const control = (...args) => spawnSync(pg_ctl, [...args, "-D", databaseDir, "-w"], { stdio: "ignore", windowsHide: true }).status === 0;
+const openDatabase = () => control("start", "-t", "60", "-l", DATABASE_LOG, "-o", `-p ${port} -c listen_addresses=127.0.0.1`);
+/** Lets PostgreSQL finish writing and close. Also ends one left running by a copy that was killed. */
+function closeDatabase() {
+  if (existsSync(databaseLock) && !control("stop", "-m", "fast", "-t", "20")) control("stop", "-m", "immediate", "-t", "5");
 }
 
 let site;
+/** Not until the site's port is free: the saved database may belong to a copy already open. */
+let ours = false;
 let stopping = false;
-async function stop(code) {
+function stop(code) {
   if (stopping) return;
   stopping = true;
   site?.kill();
-  await closeDatabase().catch(() => {});
-  // By force only if it did not listen; waiting for one already closed would never end.
-  if (existsSync(databaseLock)) try { await database.stop(); } catch { /* it never started */ }
+  if (ours) closeDatabase();
   if (sandboxAt < 0) try { rmSync(folder, { recursive: true, force: true }); } catch { /* still in use; it is only the temporary folder */ }
   process.exit(code);
 }
-for (const signal of SIGNALS) process.on(signal, () => void stop(0));
+for (const signal of SIGNALS) process.on(signal, () => stop(0));
 
 function script(name) {
   const done = spawnSync(process.execPath, ["--import", "tsx", `scripts/${name}`], { env, encoding: "utf8" });
@@ -123,15 +127,20 @@ try {
     probe.listen(SITE_PORT, "localhost", () => probe.close(resolve));
   });
   console.log(kept ? "A abrir a base de dados de teste da ultima vez..." : "A preparar uma base de dados separada, com dados ficticios...");
-  await closeDatabase();
+  ours = true;
+  closeDatabase();
   if (!kept) {
     rmSync(databaseDir, { recursive: true, force: true });
     mkdirSync(folder, { recursive: true });
     await database.initialise();
   }
-  // It says nothing more than "no" when it cannot start.
-  await database.start().catch(() => { throw new Error(`a base de dados de teste nao arrancou. Pasta: ${databaseDir}`); });
-  if (!kept) await database.createDatabase("bank_demo");
+  if (!openDatabase()) throw new Error(`a base de dados de teste nao arrancou. Registo: ${DATABASE_LOG}`);
+  if (!kept) {
+    const client = new pg.Client({ connectionString: adminUrl.replace(/bank_demo$/, "postgres") });
+    await client.connect();
+    await client.query("CREATE DATABASE bank_demo");
+    await client.end();
+  }
   script("migrate.ts");
   script("app-role.ts");
   if (!kept) {
@@ -157,7 +166,7 @@ try {
     if (stopping) return;
     console.error(`\nO site parou sozinho (${signal ?? code}). Ultimas linhas de ${SITE_LOG}:\n`);
     console.error(readFileSync(SITE_LOG, "utf8").split("\n").slice(-25).join("\n"));
-    void stop(1);
+    stop(1);
   });
 
   console.log("A preparar o site. A primeira vez pode demorar alguns minutos; nao feche esta janela.");
@@ -189,5 +198,5 @@ ${kept ? "" : "Ao entrar aparece um codigo de recuperacao. Aqui nao e preciso gu
   }
 } catch (error) {
   console.error("Nao foi possivel arrancar a demonstracao:", error instanceof Error ? error.message : error);
-  await stop(1);
+  stop(1);
 }
