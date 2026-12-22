@@ -3,7 +3,7 @@ import { formatFor } from "@/lib/format";
 import { textForRequest } from "@/actions/pageLanguage";
 import AssetSearch from "@/components/AssetSearch";
 import {
-  createHolding,
+  submitHoldingCreation,
   getPortfolioValueOverTime,
   listAccountsForHoldings,
 } from "@/actions/investments";
@@ -16,6 +16,7 @@ import { portfolioSummary } from "@/lib/portfolio/positionView";
 import { getPortfolioContribution } from "@/actions/investments";
 import { Money } from "@/components/PrivacyContext";
 import TimeSeriesCard from "@/components/TimeSeriesCard";
+import RetryableForm from "@/components/RetryableForm";
 import Section from "@/components/Section";
 import AutoSync from "@/components/AutoSync";
 import { autoRefreshPricesAction, lastQuoteRefreshAt } from "@/actions/quotes";
@@ -268,7 +269,7 @@ export default async function InvestmentsPage() {
       </MobileFold>
 
       <Section title="Add a position by hand" summary={uiText("for anything not synced")}>
-        <form action={createHolding} className="space-y-3 max-w-2xl">
+        <RetryableForm action={submitHoldingCreation} className="max-w-2xl">
           <AssetSearch />
           <select name="accountId" className="input" required defaultValue="">
             <option value="">{uiText("Account holding this position…")}</option>
@@ -297,7 +298,7 @@ export default async function InvestmentsPage() {
           <HoldingFormFields playlistOptions={playlistList} />
 
           <button type="submit" className="btn w-full">{uiText("Add position")}</button>
-        </form>
+        </RetryableForm>
       </Section>
     </div>
   );

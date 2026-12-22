@@ -8,7 +8,7 @@ import {
   listExpectedOptions,
   listExpectedArrivals,
   countExpectedArrived,
-  createExpected,
+  submitExpectedCreation,
   undoExpectedArrival,
 } from "@/actions/expected";
 import { Money } from "@/components/PrivacyContext";
@@ -17,6 +17,7 @@ import ArrivalFields from "@/components/ArrivalFields";
 import ExpectedSheet from "@/components/ExpectedSheet";
 import { localDay } from "@/lib/calendar/localDay";
 import Link from "next/link";
+import RetryableForm from "@/components/RetryableForm";
 import Section from "@/components/Section";
 
 /**
@@ -248,7 +249,7 @@ export default async function ExpectedPage({
         essential={Boolean(filling) || data.rows.length === 0}
         className="max-w-md"
       >
-        <form action={createExpected} className="space-y-3" key={filling?.id ?? "blank"}>
+        <RetryableForm action={submitExpectedCreation} key={filling?.id ?? "blank"}>
           <input
             name="name"
             placeholder={uiText("What is it? (e.g. Salary, refund)")}
@@ -303,7 +304,7 @@ export default async function ExpectedPage({
           <input name="notes" placeholder={uiText("Notes")} className="input" />
 
           <button type="submit" className="btn">{uiText("Add")}</button>
-        </form>
+        </RetryableForm>
       </Section>
     </div>
   );

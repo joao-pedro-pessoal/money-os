@@ -2165,7 +2165,7 @@
   "Connection not found": "Conexão não encontrada",
   "Priority must be a number.": "A prioridade deve ser um número.",
   "Enter an amount to distribute.": "Escreve um valor para distribuir.",
-  "Give it a name, so the list says what is coming": "Dê um nome a ele, para que a lista diga o que está por vir",
+  "Give it a name, so the list says what is coming": "Dá-lhe um nome, para a lista dizer o que vem a caminho",
   "An amount that isn't a positive number is not money coming in": "Um valor que não é um número positivo não é dinheiro a entrar",
   "Type RESTORE to confirm.": "Escreve RESTORE para confirmar.",
   "The file isn't valid JSON.": "O ficheiro não é JSON válido.",

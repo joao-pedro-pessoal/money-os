@@ -197,9 +197,12 @@ async function assertLinks(store: Store, accountId: string | null, categoryId: s
 
 export async function createExpected(formData: FormData) {
   await requireServerSession();
+  const requestId = await manualRequestId(formData);
   const { name, amount, arrival, currency, anchor, accountId, categoryId, notes } = expectedFields(formData);
   const expectedAt = anchorFrom(arrival, anchor, new Date());
+  const details = JSON.stringify({ name, amount: amount.toFixed(2), arrival, currency, anchor, accountId, categoryId, notes });
   await db.transaction(async store => {
+    if (!(await claimManualRequest(store, requestId, "expected:create", requestId, details))) return;
     await assertLinks(store, accountId, categoryId);
     await store.insert(expectedMoney).values({
     name,
@@ -220,6 +223,10 @@ export async function createExpected(formData: FormData) {
 
   revalidatePath("/expected");
   revalidatePath("/");
+}
+
+export async function submitExpectedCreation(formData: FormData) {
+  return manualEntryResult(() => createExpected(formData));
 }
 
 /** The anchor as the form would ask for it, so saving an untouched form keeps it. */

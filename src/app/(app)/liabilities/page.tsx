@@ -5,7 +5,7 @@ import { textForRequest } from "@/actions/pageLanguage";
 import ResponsiveTable from "@/components/ResponsiveTable";
 import {
   listLiabilities,
-  createLiability,
+  submitLiabilityCreation,
   updateLiability,
   deleteLiability,
 } from "@/actions/liabilities";
@@ -13,6 +13,7 @@ import { getNetWorth } from "@/actions/networth";
 import { Money } from "@/components/PrivacyContext";
 import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import { describeMonths, liabilityLabel } from "@/lib/accounting/liabilities";
+import RetryableForm from "@/components/RetryableForm";
 import Section from "@/components/Section";
 
 /**
@@ -204,7 +205,7 @@ export default async function LiabilitiesPage() {
       <Section title="Record a debt" defaultOpen className="max-w-lg">
         <p className="text-xs text-[var(--muted)] mb-4">{uiText("The rate and monthly payment are optional, but without them the app cannot tell you what the debt costs or when it ends.")}</p>
 
-        <form action={createLiability} className="space-y-3">
+        <RetryableForm action={submitLiabilityCreation}>
           <input name="name" placeholder={uiText("Name, e.g. Mortgage")} className="input" required />
 
           <div className="flex gap-2">
@@ -271,7 +272,7 @@ export default async function LiabilitiesPage() {
           <input name="notes" placeholder={uiText("Notes (optional)")} className="input" />
 
           <button type="submit" className="btn w-full">{uiText("Record it")}</button>
-        </form>
+        </RetryableForm>
       </Section>
 
       <Section

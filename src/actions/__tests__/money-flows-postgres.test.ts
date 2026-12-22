@@ -20,10 +20,10 @@ import { createBucket, submitBucketCreation, submitAllocationAddition, submitBuc
 import { submitAccountCreation } from "../accounts";
 import { createBudget, submitBudgetCreation, submitBudgetLimit, updateBudget, deleteBudget, listBudgets, getUnbudgetedSpending, getBudgetsLeft, getKeptForBudgets, toggleBudgetCategory } from "../budgets";
 import { createSubscription, submitSubscriptionCreation, submitSubscriptionEdit, updateSubscription, toggleSubscription, deleteSubscription } from "../subscriptions";
-import { createHolding, updateHolding, submitHoldingEdit, submitHoldingOperation, updateHoldingPrice, reinforceHolding, sellHolding, addRewards } from "../investments";
+import { createHolding, submitHoldingCreation, updateHolding, submitHoldingEdit, submitHoldingOperation, updateHoldingPrice, reinforceHolding, sellHolding, addRewards } from "../investments";
 import { setHoldingAllocation } from "../purpose";
-import { createLiability, updateLiability } from "../liabilities";
-import { createExpected, listExpected, listExpectedOptions, recordExpectedArrival, undoExpectedArrival } from "../expected";
+import { createLiability, submitLiabilityCreation, updateLiability } from "../liabilities";
+import { createExpected, submitExpectedCreation, listExpected, listExpectedOptions, recordExpectedArrival, undoExpectedArrival } from "../expected";
 import { MANUAL_EDIT_RETRY_MESSAGE } from "@/lib/money/manualRequest";
 import { planDistribution, applyDistribution } from "../distribute";
 import { answerSubscriptionCharge, getDueSubscriptionCharges, recordSubscriptionCharge } from "../subscriptionCharges";
@@ -94,6 +94,18 @@ afterEach(async () => {
 afterAll(async () => { await engine?.close(); vi.unstubAllEnvs(); });
 
 describe("editing a batch of movements", () => {
+  it("adds an expected amount and a debt once when the same request arrives twice", async () => {
+    const coming = form({ name: "Synthetic refund", amount: "100", arrival: "once" });
+    expect(await submitExpectedCreation(coming)).toEqual({ saved: true });
+    expect(await submitExpectedCreation(coming)).toEqual({ saved: true });
+    expect(await isolated.db.select().from(schema.expectedMoney)).toHaveLength(1);
+    const owed = form({ name: "Synthetic loan", balance: "100", kind: "other", currency: "EUR" });
+    expect(await submitLiabilityCreation(owed)).toEqual({ saved: true });
+    expect(await submitLiabilityCreation(owed)).toEqual({ saved: true });
+    expect(await isolated.db.select().from(schema.liabilities)).toHaveLength(1);
+    expect((await submitLiabilityCreation(form({ name: "Synthetic loan", balance: "-5" }))).error).toBe("Enter zero or a positive amount.");
+  });
+
   it("keeps offering accounts in the same order after one of them is used", async () => {
     // Without an order PostgreSQL returns the row updated last at the end, so
     // paying part of a bill moved the next payment to a different account.
@@ -897,7 +909,7 @@ describe("audit: investment relationship ownership", () => {
   });
   it("creates a valid holding with its snapshot and rolls all of it back if audit fails", async () => {
     await engine.exec(`RESET ROLE; CREATE FUNCTION synthetic_money_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic audit failure'; END $$;
-      CREATE TRIGGER fail_money_audit BEFORE INSERT ON audit_log FOR EACH ROW EXECUTE FUNCTION synthetic_money_failure(); SET ROLE money_flows_test;`);
+      CREATE TRIGGER fail_money_audit BEFORE INSERT ON audit_log FOR EACH ROW WHEN (NEW.action = 'holding_created') EXECUTE FUNCTION synthetic_money_failure(); SET ROLE money_flows_test;`);
     await expect(createHolding(form(holding))).rejects.toThrow();
     expect(await isolated.db.select().from(schema.holdings)).toEqual([]);
     expect(await isolated.db.select().from(schema.holdingSnapshots)).toEqual([]);
@@ -1017,6 +1029,14 @@ describe("manual holding detail validation", () => {
     {avgEntryPrice:"-1"}, {avgEntryPrice:"NaN"}, {avgEntryPrice:"1.00001"},
     {currency:"BTC"}, {direction:"sideways"}, {apr:"NaN"},
   ];
+  it("adds a holding once when the same request arrives twice, and says why it refuses one", async () => {
+    const attempt = form(draft);
+    expect(await submitHoldingCreation(attempt)).toEqual({ saved: true });
+    expect(await submitHoldingCreation(attempt)).toEqual({ saved: true });
+    expect(await isolated.db.select().from(schema.holdings)).toHaveLength(1);
+    expect(await isolated.db.select().from(schema.holdingSnapshots)).toHaveLength(1);
+    expect((await submitHoldingCreation(form({ ...draft, currency: "BTC" }))).error).toBe("Choose a valid currency.");
+  });
   it.each(invalid)("refuses invalid creation details %j without leaving rows", async values => {
     await expect(createHolding(form({...draft,...values}))).rejects.toThrow();
     expect(await isolated.db.select().from(schema.holdings)).toEqual([]);
