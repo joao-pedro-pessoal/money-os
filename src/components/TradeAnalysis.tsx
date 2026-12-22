@@ -62,7 +62,7 @@ function Panel({
 }) {
   return (
     <PanelFrame title={title} persistKey={persistKey} essential={essential} className="card p-4">
-      <div className="text-[10px] text-[var(--muted)] mb-3">{subtitle}</div>
+      <div className="text-xs text-[var(--muted)] mb-3">{subtitle}</div>
       {children}
     </PanelFrame>
   );
@@ -132,7 +132,7 @@ export default function TradeAnalysis({
   return (
     <div className="space-y-4">
       {(approximate || unconvertible > 0) && (
-        <div className="text-[10px] text-[var(--muted)]">
+        <div className="text-xs text-[var(--muted)]">
           {approximate &&
             "Trades in other currencies are converted at today's rate, so figures before today are approximate. "}
           {unconvertible > 0 &&
@@ -267,7 +267,7 @@ export default function TradeAnalysis({
               stated: they are a breakdown of the classified trades, not of all
               of them, and the difference is 35 trades on this account.
             */}
-            <p className="text-[10px] text-[var(--muted)] mt-2 leading-relaxed whitespace-normal max-w-prose">{uiText("These cover")}{" "}
+            <p className="text-xs text-[var(--muted)] mt-2 leading-relaxed whitespace-normal max-w-prose">{uiText("These cover")}{" "}
               <span className="text-[var(--foreground)]">
                 {coverage.tagged}{uiText(" of ")}{coverage.tagged + coverage.untagged}{uiText(" closed trades")}</span>{uiText(", worth ")}{money(coverage.realized)}
               {coverage.untagged > 0 && (
@@ -298,11 +298,11 @@ export default function TradeAnalysis({
                     margin={{ top: 0, right: 8, left: 0, bottom: 0 }}
                   >
                     <CartesianGrid stroke="var(--border)" horizontal={false} />
-                    <XAxis type="number" tick={{ fontSize: 10, fill: MUTED }} />
+                    <XAxis type="number" tick={{ fontSize: 12, fill: MUTED }} />
                     <YAxis
                       type="category"
                       dataKey="symbol"
-                      tick={{ fontSize: 10, fill: MUTED }}
+                      tick={{ fontSize: 12, fill: MUTED }}
                       width={70}
                     />
                     <ReferenceLine x={0} stroke="var(--border-strong)" />
@@ -310,7 +310,7 @@ export default function TradeAnalysis({
                       contentStyle={{
                         background: "var(--surface)",
                         border: "1px solid var(--border)",
-                        fontSize: 11,
+                        fontSize: 12,
                       }}
                       formatter={(v) => money(Number(v ?? 0))}
                     />
@@ -374,13 +374,13 @@ export default function TradeAnalysis({
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <div className="text-[10px] text-[var(--muted)]">{uiText("Winners, typically")}</div>
+                  <div className="text-xs text-[var(--muted)]">{uiText("Winners, typically")}</div>
                   <div className="text-xl font-semibold" style={{ color: GREEN }}>
                     {duration(holding.winnersMedianHours)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-[var(--muted)]">{uiText("Losers, typically")}</div>
+                  <div className="text-xs text-[var(--muted)]">{uiText("Losers, typically")}</div>
                   <div className="text-xl font-semibold" style={{ color: RED }}>
                     {duration(holding.losersMedianHours)}
                   </div>
@@ -389,15 +389,15 @@ export default function TradeAnalysis({
               {holding.winnersMedianHours !== null &&
                 holding.losersMedianHours !== null &&
                 holding.losersMedianHours > holding.winnersMedianHours * 1.5 && (
-                  <p className="text-[10px] mt-3" style={{ color: AMBER }}>{uiText("You hold losing trades noticeably longer than winning ones. That is the textbook shape of cutting winners early and hoping losers come back.")}</p>
+                  <p className="text-xs mt-3" style={{ color: AMBER }}>{uiText("You hold losing trades noticeably longer than winning ones. That is the textbook shape of cutting winners early and hoping losers come back.")}</p>
                 )}
-              <div className="text-[10px] text-[var(--muted)] mt-3">{uiText("Median across ")}{uiText(holding.count === 1 ? "{count} matched round trip" : "{count} matched round trips", { count: holding.count })}{uiText(", oldest lot first. A median rather than an average, so one long-held position cannot carry it.")}</div>
+              <div className="text-xs text-[var(--muted)] mt-3">{uiText("Median across ")}{uiText(holding.count === 1 ? "{count} matched round trip" : "{count} matched round trips", { count: holding.count })}{uiText(", oldest lot first. A median rather than an average, so one long-held position cannot carry it.")}</div>
             </>
           )}
 
           {directions.length > 0 && (
             <div className="mt-4 pt-3 border-t border-[var(--border)]">
-              <div className="text-[10px] text-[var(--muted)] mb-2">{uiText("By direction")}</div>
+              <div className="text-xs text-[var(--muted)] mb-2">{uiText("By direction")}</div>
               <div className="table-scroll" role="region" aria-label={uiText("Scrollable data table")} tabIndex={0}><ResponsiveTable className="data-table text-xs w-full">
                 <tbody>
                   {directions.map((d) => (
@@ -426,15 +426,15 @@ export default function TradeAnalysis({
       >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
           <div>
-            <div className="text-[10px] text-[var(--muted)]">{uiText("Trades")}</div>
+            <div className="text-xs text-[var(--muted)]">{uiText("Trades")}</div>
             <div className="text-lg font-semibold">{tradeCount}</div>
           </div>
           <div>
-            <div className="text-[10px] text-[var(--muted)]">{uiText("Of those, closing")}</div>
+            <div className="text-xs text-[var(--muted)]">{uiText("Of those, closing")}</div>
             <div className="text-lg font-semibold">{closedCount}</div>
           </div>
           <div>
-            <div className="text-[10px] text-[var(--muted)]">{uiText("Typical size")}</div>
+            <div className="text-xs text-[var(--muted)]">{uiText("Typical size")}</div>
             <div className="text-lg font-semibold">
               {averageSize === null ? "—" : money(averageSize)}
             </div>
@@ -446,13 +446,13 @@ export default function TradeAnalysis({
             <ResponsiveContainer>
               <BarChart data={months} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 10, fill: MUTED }} />
-                <YAxis tick={{ fontSize: 10, fill: MUTED }} width={30} />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: MUTED }} />
+                <YAxis tick={{ fontSize: 12, fill: MUTED }} width={30} />
                 <Tooltip
                   contentStyle={{
                     background: "var(--surface)",
                     border: "1px solid var(--border)",
-                    fontSize: 11,
+                    fontSize: 12,
                   }}
                 />
                 <Bar dataKey="trades" name={uiText("Trades")} fill="var(--accent)" />
@@ -463,13 +463,13 @@ export default function TradeAnalysis({
             <ResponsiveContainer>
               <BarChart data={hours} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="hour" tick={{ fontSize: 10, fill: MUTED }} interval={2} />
-                <YAxis tick={{ fontSize: 10, fill: MUTED }} width={30} />
+                <XAxis dataKey="hour" tick={{ fontSize: 12, fill: MUTED }} interval={2} />
+                <YAxis tick={{ fontSize: 12, fill: MUTED }} width={30} />
                 <Tooltip
                   contentStyle={{
                     background: "var(--surface)",
                     border: "1px solid var(--border)",
-                    fontSize: 11,
+                    fontSize: 12,
                   }}
                   labelFormatter={(h) => `${h}:00 UTC`}
                 />

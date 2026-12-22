@@ -90,7 +90,7 @@ export default function ResourceForm({
           required={requiresUrl(type)}
         />
         {requiresUrl(type) && (
-          <p className="text-[10px] text-[var(--muted)] mt-1">{uiText("The app stores metadata and progress, never the media — so a ")}{type.toLowerCase()}{uiText(" needs somewhere to point.")}</p>
+          <p className="text-xs text-[var(--muted)] mt-1">{uiText("The app stores metadata and progress, never the media — so a ")}{type.toLowerCase()}{uiText(" needs somewhere to point.")}</p>
         )}
       </div>
 
@@ -153,7 +153,7 @@ export default function ResourceForm({
               placeholder={uiText("Affiliate link (optional)")}
               className="input"
             />
-            <p className="text-[10px] text-[var(--muted)] mt-1">{uiText("Rendered with ")}<span className="font-mono">{uiText("sponsored nofollow")}</span>{uiText(", so it declares itself as a paid link.")}</p>
+            <p className="text-xs text-[var(--muted)] mt-1">{uiText("Rendered with ")}<span className="font-mono">{uiText("sponsored nofollow")}</span>{uiText(", so it declares itself as a paid link.")}</p>
           </div>
         </div>
       )}
@@ -226,7 +226,7 @@ export default function ResourceForm({
             .filter((c) => chosenCategories.includes(c.id))
             .map((c) => (
               <div key={c.id}>
-                <div className="text-[10px] text-[var(--muted)] mb-1"><span translate="no">{c.name}</span></div>
+                <div className="text-xs text-[var(--muted)] mb-1"><span translate="no">{c.name}</span></div>
                 <div className="flex gap-2 flex-wrap">
                   {c.subtags.map((s) => (
                     <label key={s.id} className="flex items-center gap-1 text-xs">

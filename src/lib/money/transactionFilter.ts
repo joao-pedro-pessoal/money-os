@@ -19,7 +19,7 @@ export interface TransactionRow {
   id: string;
   /** ISO timestamp. */
   date: string;
-  /** "income" | "expense" | "investment_contribution". */
+  /** "income" | "expense" | "transfer" | "investment_contribution". */
   type: string;
   /** Signed and already in the base currency: negative is money leaving. */
   amount: number;
@@ -202,7 +202,10 @@ export interface TransactionTotals {
   outflow: number;
   /** What is left: inflow − outflow. */
   net: number;
+  /** Every row in the slice, transfers included: it is how many the list holds. */
   count: number;
+  /** Rows that only moved money between own accounts, in neither side above. */
+  transfers: number;
 }
 
 /**
@@ -215,12 +218,22 @@ export interface TransactionTotals {
  *
  * Outflow is reported positive: the sign lives in the word above the number,
  * not in the number, so the two can be compared by eye without reading a minus.
+ *
+ * A transfer between own accounts is neither. Its two rows cancel in `net`, so
+ * counting them went unnoticed there while 500 moved to savings read as 500
+ * earned and 500 spent; Analytics and the phone's day totals never did. They
+ * are counted apart, so the screen can say what the sums leave out.
  */
 export function transactionTotals(rows: readonly TransactionRow[]): TransactionTotals {
   let inflow = 0;
   let outflow = 0;
+  let transfers = 0;
 
   for (const row of rows) {
+    if (row.type === "transfer") {
+      transfers++;
+      continue;
+    }
     if (row.amount < 0) outflow += Math.abs(row.amount);
     else inflow += row.amount;
   }
@@ -230,6 +243,7 @@ export function transactionTotals(rows: readonly TransactionRow[]): TransactionT
     outflow: round2(outflow),
     net: round2(inflow - outflow),
     count: rows.length,
+    transfers,
   };
 }
 

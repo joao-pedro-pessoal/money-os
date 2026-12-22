@@ -60,7 +60,7 @@ export default function PerformanceFilterBar({
       {chosen > 0 && (
         <button type="button" className="text-xs text-[var(--accent)] mt-2 hover:underline" onClick={() => go({})}>{uiText("Clear all filters")}</button>
       )}
-      <p className="text-[10px] text-[var(--muted)] mt-2 max-w-prose">{uiText("Several values in one field show either; filled fields all apply. Unset picks what has nothing set there.")}</p>
+      <p className="text-xs text-[var(--muted)] mt-2 max-w-prose">{uiText("Several values in one field show either; filled fields all apply. Unset picks what has nothing set there.")}</p>
     </details>
   );
 }

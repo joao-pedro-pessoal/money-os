@@ -37,7 +37,7 @@ export default function MonthAheadCard({ ahead, currency }: { ahead: MonthAhead;
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">{uiText("Going out")}</div>
+              <div className="text-xs uppercase tracking-wider text-[var(--muted)]">{uiText("Going out")}</div>
               <Line
                 href="/subscriptions"
                 label={uiText("Subscriptions")}
@@ -56,7 +56,7 @@ export default function MonthAheadCard({ ahead, currency }: { ahead: MonthAhead;
               />
             </div>
             <div className="space-y-1.5">
-              <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">{uiText("Coming in")}</div>
+              <div className="text-xs uppercase tracking-wider text-[var(--muted)]">{uiText("Coming in")}</div>
               <Line
                 href="/expected"
                 label={uiText("Expected")}

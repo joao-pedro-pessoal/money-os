@@ -227,7 +227,7 @@ export default async function PortfolioAnalysisPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
             {a.coverage.map((c) => (
               <div key={c.axis}>
-                <div className="text-[10px] text-[var(--muted)] uppercase tracking-wide">
+                <div className="text-xs text-[var(--muted)] uppercase tracking-wide">
                   {uiText(c.label ?? "")}
                 </div>
                 <div
@@ -247,7 +247,7 @@ export default async function PortfolioAnalysisPage({
                       question with no answer. */}
                   {c.coverage === null ? "—" : `${c.coverage.toFixed(0)}%`}
                 </div>
-                <div className="text-[10px] text-[var(--muted)]">
+                <div className="text-xs text-[var(--muted)]">
                   {c.untagged === 0
                     ? uiText("every position answered")
                     : uiText("{0} unanswered · {1} {2}", { "0": c.untagged, "1": c.untaggedValue.toFixed(2), "2": currency })}
@@ -318,7 +318,7 @@ export default async function PortfolioAnalysisPage({
         <div className="flex gap-2 items-center flex-wrap">
           <FilterLink
             href={qs({ synced: includeSynced ? "off" : "on" })}
-            className="btn whitespace-nowrap"
+            className="btn-secondary whitespace-nowrap"
             aria-describedby="cash-stablecoins-help"
           >
             {includeSynced ? uiText("Cash & stablecoins: ON") : uiText("Cash & stablecoins: OFF")}
@@ -522,7 +522,7 @@ export default async function PortfolioAnalysisPage({
 
                     <tr style={{ background: "var(--surface-2)" }}>
                       <td colSpan={7}>
-                        <p className="text-[10px] text-[var(--muted)] leading-relaxed whitespace-normal max-w-prose">{uiText("Open positions and individual realised trades are grouped by their own tags. Value and unrealized P&L come from open positions; realised P&L comes from closed trades, including assets no longer held. Missing tags appear under Unset.")}</p>
+                        <p className="text-xs text-[var(--muted)] leading-relaxed whitespace-normal max-w-prose">{uiText("Open positions and individual realised trades are grouped by their own tags. Value and unrealized P&L come from open positions; realised P&L comes from closed trades, including assets no longer held. Missing tags appear under Unset.")}</p>
                       </td>
                     </tr>
                   </>
@@ -635,12 +635,12 @@ export default async function PortfolioAnalysisPage({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="card p-4">
           <div className="text-sm font-medium">{uiText("Biggest gains")}</div>
-          <div className="text-[10px] text-[var(--muted)] mb-3">{uiText("On paper — nothing here has been sold.")}</div>
+          <div className="text-xs text-[var(--muted)] mb-3">{uiText("On paper — nothing here has been sold.")}</div>
           <MoversTable currency={currency} rows={a.movers.winners} positive />
         </div>
         <div className="card p-4">
           <div className="text-sm font-medium">{uiText("Biggest losses")}</div>
-          <div className="text-[10px] text-[var(--muted)] mb-3">{uiText("On paper — a price move can take these back.")}</div>
+          <div className="text-xs text-[var(--muted)] mb-3">{uiText("On paper — a price move can take these back.")}</div>
           <MoversTable currency={currency} rows={a.movers.losers} />
         </div>
       </div>
@@ -850,19 +850,19 @@ async function MemberRows({ members, currency, indent }: { members: GroupMember[
   return (
     <>
       <tr style={{ background: "var(--surface-2)" }}>
-        <th className={`text-[10px] uppercase tracking-wide ${indent}`}>{uiText("Position")}</th>
+        <th className={`text-xs uppercase tracking-wide ${indent}`}>{uiText("Position")}</th>
         {/*
           Wraps rather than widening the column. The heading is longer than any
           figure beneath it, and on one line it stretched the "Positions"
           column of every row in the table to fit a label only the open group
           shows.
         */}
-        <th className="text-[10px] uppercase tracking-wide text-right whitespace-normal">{uiText("Weight in group")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Value")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Cost")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Unrealized")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Unrealized %")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Realized")}</th>
+        <th className="text-xs uppercase tracking-wide text-right whitespace-normal">{uiText("Weight in group")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Value")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Cost")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Unrealized")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Unrealized %")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Realized")}</th>
       </tr>
 
       {members.map((m) => (

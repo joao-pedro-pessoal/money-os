@@ -32,7 +32,7 @@ export default function MultiSelect({
     selected.length === 0 ? uiText("All") : selected.length === 1 ? shown(selected[0]) : uiText("{0} chosen", { 0: selected.length });
   return (
     <div className="block min-w-0">
-      <span className="text-[10px] text-[var(--muted)] block mb-1">{uiText(label ?? "")}</span>
+      <span className="text-xs text-[var(--muted)] block mb-1">{uiText(label ?? "")}</span>
       <details className="relative">
         <summary
           className={`input input-narrow text-xs w-full cursor-pointer list-none truncate ${selected.length > 0 ? "text-[var(--accent)]" : ""}`}

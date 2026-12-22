@@ -59,6 +59,9 @@ update it when tasks change. Other documents preserve technical details and
 dated history; do not create competing pending-task lists there. An old
 "resolved" note does not override a current audit finding.
 
+What a screen should look like and say is in `docs/DESIGN.md`: twelve rules. Read
+them before adding or changing anything visible.
+
 Two things orient faster than reading the rest of this file.
 
 Run `npm run audit`. It checks the invariants below against the real database

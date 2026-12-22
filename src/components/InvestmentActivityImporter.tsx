@@ -143,7 +143,7 @@ export default function InvestmentActivityImporter({
             <div className="text-sm font-medium">{uiText("Convert any broker statement with AI")}</div>
             <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("Copy this prompt, attach the broker's CSV, PDF, screenshot, or copied table to the AI, then save its answer as a CSV. Remove account numbers first if they are not needed.")}</p>
           </div>
-          <button type="button" className="btn" onClick={() => setPromptOpen((open) => !open)}>
+          <button type="button" className="btn-secondary" onClick={() => setPromptOpen((open) => !open)}>
             {promptOpen ? uiText("Hide prompt") : uiText("Show prompt")}
           </button>
         </div>
@@ -152,12 +152,12 @@ export default function InvestmentActivityImporter({
             <button type="button" className="btn" onClick={copyPrompt}>
               {copied ? uiText("Copied") : uiText("Copy AI prompt")}
             </button>
-            <pre className="text-[10px] font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-auto max-h-72 whitespace-pre-wrap">
+            <pre className="text-xs font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-auto max-h-72 whitespace-pre-wrap">
               {prompt}
             </pre>
             <div>
               <div className="text-xs font-medium mb-1">{uiText("Expected CSV")}</div>
-              <pre className="text-[10px] font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-x-auto">
+              <pre className="text-xs font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-x-auto">
                 {INVESTMENT_ACTIVITY_EXAMPLE}
               </pre>
             </div>
@@ -258,7 +258,7 @@ export default function InvestmentActivityImporter({
                     >{uiText("Clear")}</button>
                   )}
                 </div>
-                <p className="text-[10px] text-[var(--muted)] leading-relaxed">{uiText("The first line must be the header. Everything the file path checks is checked here too — the same reader, so a row that would be rejected from a file is rejected here, with the same reason.")}</p>
+                <p className="text-xs text-[var(--muted)] leading-relaxed">{uiText("The first line must be the header. Everything the file path checks is checked here too — the same reader, so a row that would be rejected from a file is rejected here, with the same reason.")}</p>
               </div>
             )}
           </>

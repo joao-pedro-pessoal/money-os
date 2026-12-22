@@ -17,6 +17,7 @@ vi.mock("@/actions/settings", () => ({ getBaseCurrency: async () => isolated.bas
 import { createTransaction, filterTransactionHistory, listTransactions, submitMovementBatch, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
 import { NO_TRANSACTION_FILTERS } from "@/lib/money/transactionFilter";
 import { createBucket, submitBucketCreation, submitAllocationAddition, submitBucketEdit, submitExactAllocation, updateBucket, deleteBucket, addToAllocation, setAllocation, listBucketsWithTotals } from "../buckets";
+import { submitAccountCreation } from "../accounts";
 import { createBudget, submitBudgetCreation, submitBudgetLimit, updateBudget, deleteBudget, listBudgets, getUnbudgetedSpending, getBudgetsLeft, getKeptForBudgets, toggleBudgetCategory } from "../budgets";
 import { createSubscription, submitSubscriptionCreation, submitSubscriptionEdit, updateSubscription, toggleSubscription, deleteSubscription } from "../subscriptions";
 import { createHolding, updateHolding, submitHoldingEdit, submitHoldingOperation, updateHoldingPrice, reinforceHolding, sellHolding, addRewards } from "../investments";
@@ -174,7 +175,7 @@ describe("search movement history", () => {
     expect((await listTransactions(200)).rows.some(row => row.id === "archive")).toBe(false);
     const result = await filterTransactionHistory({ ...NO_TRANSACTION_FILTERS, search: "market 10%_OFF" });
     expect(result.rows.map(row => row.id)).toEqual(["archive"]);
-    expect(result.totals).toEqual({ inflow: 0, outflow: 10, net: -10, count: 1 });
+    expect(result.totals).toEqual({ inflow: 0, outflow: 10, net: -10, count: 1, transfers: 0 });
     expect(result.recorded).toBe(207);
   });
 
@@ -1187,6 +1188,24 @@ describe("investment operation outcomes", () => {
   });
 });
 
+
+describe("account creation", () => {
+  const data = { institution: "Bank", name: "Everyday two", accountType: "bank", currency: "EUR", balance: "250.50" };
+  const made = () => isolated.db.select().from(schema.accounts).where(eq(schema.accounts.name, data.name));
+  it("makes one account however often the same request arrives", async () => {
+    const attempt = form(data);
+    expect(await submitAccountCreation(attempt)).toEqual({ saved: true });
+    expect(await submitAccountCreation(attempt)).toEqual({ saved: true });
+    const rows = await made();
+    expect(rows).toHaveLength(1);
+    expect(Number(rows[0].balance)).toBe(250.5);
+  });
+  it("says what is wrong instead of failing the page", async () => {
+    expect((await submitAccountCreation(form({ ...data, institution: " " }))).error).toBe("Institution and name are required");
+    expect((await submitAccountCreation(form({ ...data, balance: "" }))).error).toBeTruthy();
+    expect(await made()).toEqual([]);
+  });
+});
 
 describe("goal, budget and subscription creation retries", () => {
   const cases: { name: string; action: (data: FormData) => Promise<void>; data: Record<string,string|string[]>; table: typeof schema.buckets | typeof schema.budgets | typeof schema.subscriptions }[] = [

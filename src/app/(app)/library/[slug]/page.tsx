@@ -51,7 +51,7 @@ export default async function ResourceDetailPage({
   const field = (label: string, value: string | number | null | undefined) =>
     value === null || value === undefined || value === "" ? null : (
       <div key={label}>
-        <div className="text-[10px] text-[var(--muted)]">{uiText(label ?? "")}</div>
+        <div className="text-xs text-[var(--muted)]">{uiText(label ?? "")}</div>
         <div className="text-sm">{value}</div>
       </div>
     );
@@ -78,14 +78,14 @@ export default async function ResourceDetailPage({
           )}
           <div className="min-w-0 flex-1">
             <div className="flex gap-2 flex-wrap items-center">
-              <span className="badge border border-[var(--border)] text-[var(--muted)] text-[10px]">
+              <span className="badge border border-[var(--border)] text-[var(--muted)] text-xs">
                 {uiText(tagLabelFor(r.type) ?? "")}
               </span>
               {/* The application's editorial claim, read from the row. It sits
                   apart from the stars below, which are the reader's. */}
               {r.specialBadge && r.editorialRank !== null && (
                 <span
-                  className="badge border text-[10px] uppercase tracking-wider"
+                  className="badge border text-xs uppercase tracking-wider"
                   style={{ color: EDITORIAL, borderColor: EDITORIAL_LINE }}
                 >
                   {r.specialBadge}
@@ -170,7 +170,7 @@ export default async function ResourceDetailPage({
               style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
             />
           </div>
-          <div className="text-[10px] text-[var(--muted)] p-2">{uiText("Embedded from youtube-nocookie.com, no autoplay.")}</div>
+          <div className="text-xs text-[var(--muted)] p-2">{uiText("Embedded from youtube-nocookie.com, no autoplay.")}</div>
         </div>
       )}
 
@@ -237,7 +237,7 @@ export default async function ResourceDetailPage({
                     {group.subtags.map((s) => (
                       <span
                         key={s.id}
-                        className="badge border border-[var(--border)] text-[var(--muted)] text-[10px]"
+                        className="badge border border-[var(--border)] text-[var(--muted)] text-xs"
                       >
                         <span translate="no">{s.name}</span>
                       </span>

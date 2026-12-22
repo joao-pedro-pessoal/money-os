@@ -43,7 +43,7 @@ export default async function LiabilitiesPage() {
           <div className="text-xl font-semibold truncate">
             <Money value={netWorth.assets} currency={base} />
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("everything you hold")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("everything you hold")}</div>
         </div>
 
         <div className="card p-4 ph-metric-main">
@@ -51,7 +51,7 @@ export default async function LiabilitiesPage() {
           <div className="text-xl font-semibold truncate" style={{ color: "var(--red)" }}>
             <Money value={netWorth.liabilities} currency={base} />
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">
+          <div className="text-xs text-[var(--muted)] mt-1">
             {data.items.some((i) => i.accountId !== null)
               ? uiText("excludes debts an account already shows")
               : uiText("subtracted from net worth")}
@@ -66,7 +66,7 @@ export default async function LiabilitiesPage() {
           >
             <Money value={netWorth.total} currency={base} />
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("assets − owed")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("assets − owed")}</div>
         </div>
 
         <div className="card p-4">
@@ -78,7 +78,7 @@ export default async function LiabilitiesPage() {
               <span className="text-[var(--muted)]">—</span>
             )}
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("what owing costs before repaying a cent")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("what owing costs before repaying a cent")}</div>
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export default async function LiabilitiesPage() {
                   <tr key={l.id}>
                     <td>
                       <div className="font-medium"><span translate="no">{l.name}</span></div>
-                      <div className="text-[10px] text-[var(--muted)]">
+                      <div className="text-xs text-[var(--muted)]">
                         {uiText(liabilityLabel(l.kind) ?? "")}
                         {/* A debt already inside an account balance is shown but
                             never subtracted again — the same rule holdings use. */}
@@ -148,9 +148,9 @@ export default async function LiabilitiesPage() {
                           className="input input-narrow text-xs py-1 w-24 text-right"
                           aria-label={uiText("Amount still owed on {0}", { "0": l.name })}
                         />
-                        <button type="submit" className="text-[10px]" style={{ color: "var(--accent)" }}>{uiText("Save")}</button>
+                        <button type="submit" className="text-xs" style={{ color: "var(--accent)" }}>{uiText("Save")}</button>
                       </form>
-                      <div className="text-[10px] text-[var(--muted)] mt-0.5">{l.currency}</div>
+                      <div className="text-xs text-[var(--muted)] mt-0.5">{l.currency}</div>
                     </td>
                     <td className="text-right text-[var(--muted)]">
                       {l.apr === null ? "—" : `${l.apr}%`}

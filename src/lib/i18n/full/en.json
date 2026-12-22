@@ -1,6 +1,5 @@
 {
   "Accounts": "Accounts",
-  "Each account’s balance and available cash. Tap its name for details and reserved money.": "Each account’s balance and available cash. Tap its name for details and reserved money.",
   "{0} active": "{0} active",
   "Institution": "Institution",
   "Name": "Name",
@@ -183,7 +182,6 @@
   "and so does overspend": "and so does overspend",
   ", because starting fresh after blowing through it is what makes this kind of budget pointless.": ", because starting fresh after blowing through it is what makes this kind of budget pointless.",
   "Create budget": "Create budget",
-  "The period runs from the date you pick, not from the 1st. A weekly budget started on a Wednesday runs Wednesday to Wednesday.": "The period runs from the date you pick, not from the 1st. A weekly budget started on a Wednesday runs Wednesday to Wednesday.",
   "Connections": "Connections",
   "connection": "connection",
   "connections": "connections",
@@ -3361,8 +3359,6 @@
   "Historical values are approximate.": "Historical values are approximate.",
   "This version accepts bank transactions only.": "This version accepts bank transactions only.",
   "Includes previously recorded assets. Their records remain in your full backup.": "Includes previously recorded assets. Their records remain in your full backup.",
-  "Tap an account to set its balance or add an entry.": "Tap an account to set its balance or add an entry.",
-  "Tap a balance to change it or add an entry.": "Tap a balance to change it or add an entry.",
   "Add expense": "Add expense",
   "Add income": "Add income",
   "Set balance": "Set balance",
@@ -3619,5 +3615,12 @@
   "This page doesn't exist": "This page doesn't exist",
   "The address may have changed or been mistyped. Your data is as you left it.": "The address may have changed or been mistyped. Your data is as you left it.",
   "Can't reach your data right now": "Can't reach your data right now",
-  "The app is fine and nothing has been lost: the database didn't answer. Try again in a minute.": "The app is fine and nothing has been lost: the database didn't answer. Try again in a minute."
+  "The app is fine and nothing has been lost: the database didn't answer. Try again in a minute.": "The app is fine and nothing has been lost: the database didn't answer. Try again in a minute.",
+  "Transfers between your own accounts count as neither in nor out ({0} here).": "Transfers between your own accounts count as neither in nor out ({0} here).",
+  "Everything that came into and went out of your accounts.": "Everything that came into and went out of your accounts.",
+  "Saved. You can add another.": "Saved. You can add another.",
+  "A monthly budget starts on the 1st and a weekly one on Monday. Change the date if yours starts on another day.": "A monthly budget starts on the 1st and a weekly one on Monday. Change the date if yours starts on another day.",
+  "Each account’s balance and available cash. Choose its name for details and reserved money.": "Each account’s balance and available cash. Choose its name for details and reserved money.",
+  "Choose an account to set its balance or add an entry.": "Choose an account to set its balance or add an entry.",
+  "Choose a balance to change it or add an entry.": "Choose a balance to change it or add an entry."
 }

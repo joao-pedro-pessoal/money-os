@@ -56,7 +56,7 @@ export default function QuoteSymbolField({
   return (
     <div className="space-y-2">
       <div className="flex gap-2 items-end flex-wrap">
-        <label className="block text-[10px]">
+        <label className="block text-xs">
           <span className="text-[var(--muted)]">{uiText("Price symbol (Stooq)")}</span>
           <input
             value={value}
@@ -93,13 +93,13 @@ export default function QuoteSymbolField({
           <form action={setQuoteSymbol}>
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="quoteSymbol" value="" />
-            <button type="submit" className="text-[10px]" style={{ color: "var(--muted)" }}>{uiText("Stop pricing this")}</button>
+            <button type="submit" className="text-xs" style={{ color: "var(--muted)" }}>{uiText("Stop pricing this")}</button>
           </form>
         )}
       </div>
 
       {suggestions.length > 0 && check === null && (
-        <div className="flex gap-1 flex-wrap text-[10px]">
+        <div className="flex gap-1 flex-wrap text-xs">
           <span className="text-[var(--muted)]">{uiText("try:")}</span>
           {suggestions.map((s) => (
             <button
@@ -116,14 +116,14 @@ export default function QuoteSymbolField({
       )}
 
       {check && !check.ok && (
-        <div className="text-[10px]" style={{ color: "var(--amber)" }}>
+        <div className="text-xs" style={{ color: "var(--amber)" }}>
           {uiText(check.reason ?? "")}
         </div>
       )}
 
       {check && check.ok && (
         <div
-          className="text-[10px]"
+          className="text-xs"
           style={{ color: check.mismatch ? "var(--red)" : "var(--green)" }}
         >
           <span translate="no">{check.quote.symbol}</span> — {check.quote.close} {check.symbolCurrency ?? ""} · {check.note}

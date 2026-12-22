@@ -147,7 +147,7 @@ export default function TransactionList({
             <h2 className="text-sm font-medium"><span className="cash-flow-phone-only">{uiText(filters.search.trim() ? "Search results" : "Recent activity")}</span><span className="cash-flow-desktop-only">{uiText("Transactions")}</span></h2>
           </div>
           {(rows.length > 0 || selection) && (
-            <button type="button" className="btn min-h-11" aria-pressed={selection !== null} onClick={() => {
+            <button type="button" className="btn-secondary" aria-pressed={selection !== null} onClick={() => {
               setBatchSaved(false);
               setSelection(selection ? null : new Set());
             }}>{uiText(selection ? "Cancel selection" : "Select movements")}</button>
@@ -170,19 +170,19 @@ export default function TransactionList({
         */}
         {!history.failed && <div aria-busy={!history.ready} className={`transaction-totals grid grid-cols-1 sm:grid-cols-3 gap-3 my-3 ${history.ready ? "" : "opacity-50"}`}>
           <div>
-            <div className="text-[10px] text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Money in")}</span><span className="cash-flow-desktop-only">{uiText("In")}</span></div>
+            <div className="text-xs text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Money in")}</span><span className="cash-flow-desktop-only">{uiText("In")}</span></div>
             <div className="text-sm font-semibold text-[var(--green)]">
               <Money value={totals.inflow} currency={currency} />
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Money out")}</span><span className="cash-flow-desktop-only">{uiText("Out")}</span></div>
+            <div className="text-xs text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Money out")}</span><span className="cash-flow-desktop-only">{uiText("Out")}</span></div>
             <div className="text-sm font-semibold text-[var(--red)]">
               <Money value={totals.outflow} currency={currency} />
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-[var(--muted)]">
+            <div className="text-xs text-[var(--muted)]">
               <span className="cash-flow-phone-only">{uiText("Net change")}</span><span className="cash-flow-desktop-only">{uiText("Net")}{active && uiText(" — over what is shown")}</span>
             </div>
             <div
@@ -197,6 +197,7 @@ export default function TransactionList({
         <p className="transaction-count text-xs text-[var(--muted)] mb-3" role="status">
           {history.failed ? "" : !history.ready ? uiText("Searching…")
             : uiText(totals.count === 1 ? "{0} movement in your whole history, added up." : "{0} movements in your whole history, all added up.", { 0: totals.count })}
+          {history.ready && totals.transfers > 0 && <> {uiText("Transfers between your own accounts count as neither in nor out ({0} here).", { 0: totals.transfers })}</>}
         </p>
 
         <div className="cash-flow-phone-only phone-movement-controls">
@@ -281,7 +282,7 @@ export default function TransactionList({
           <MultiSelect label={uiText("Account")} options={options.accounts} selected={filters.accounts} onChange={(v) => set("accounts", v)} />
           <MultiSelect label={uiText("Category")} options={options.categories} selected={filters.categories} onChange={(v) => set("categories", v)} noneLabel="No category" />
           <MultiSelect label={uiText("Type")} options={options.types} render={type=>transactionTypeLabel(type,uiText)} selected={filters.types} onChange={(v) => set("types", v)} />
-          <label className="text-xs text-[var(--muted)]"><span className="block text-[10px] mb-1">{uiText("Amount from")}</span>
+          <label className="text-xs text-[var(--muted)]"><span className="block text-xs mb-1">{uiText("Amount from")}</span>
           <input
             type="number"
             min="0"
@@ -293,7 +294,7 @@ export default function TransactionList({
             onChange={(e) => set("minAmount", amountOf(e.target.value))}
           />
           </label>
-          <label className="text-xs text-[var(--muted)]"><span className="block text-[10px] mb-1">{uiText("Amount to")}</span>
+          <label className="text-xs text-[var(--muted)]"><span className="block text-xs mb-1">{uiText("Amount to")}</span>
           <input
             type="number"
             min="0"
@@ -305,7 +306,7 @@ export default function TransactionList({
             onChange={(e) => set("maxAmount", amountOf(e.target.value))}
           />
           </label>
-          <label className="text-xs text-[var(--muted)]"><span className="block md:text-[10px] md:mb-1">{uiText("From date")}</span>
+          <label className="text-xs text-[var(--muted)]"><span className="block md:text-xs md:mb-1">{uiText("From date")}</span>
           <input
             type="date"
             aria-label={uiText("From date")}
@@ -314,7 +315,7 @@ export default function TransactionList({
             onChange={(e) => set("from", pick(e.target.value))}
           />
           </label>
-          <label className="text-xs text-[var(--muted)]"><span className="block md:text-[10px] md:mb-1">{uiText("To date")}</span>
+          <label className="text-xs text-[var(--muted)]"><span className="block md:text-xs md:mb-1">{uiText("To date")}</span>
           <input
             type="date"
             aria-label={uiText("To date")}
@@ -336,7 +337,7 @@ export default function TransactionList({
         </div>
 
         {(approximate || unconverted.length > 0) && (
-          <div className="text-[10px] text-[var(--muted)] mb-3 max-w-prose leading-relaxed">
+          <div className="text-xs text-[var(--muted)] mb-3 max-w-prose leading-relaxed">
             {approximate &&
               uiText("Amounts recorded in another currency are converted at today's rate, so figures before today are approximate.")+" "}
             {unconverted.length > 0 && (
@@ -418,14 +419,14 @@ export default function TransactionList({
                       {/* The type says more than the direction for this one:
                           money leaving to be invested is not spending. */}
                       {t.type === "investment_contribution" && (
-                        <div className="text-[10px] text-[var(--muted)]">{uiText("to investments")}</div>
+                        <div className="text-xs text-[var(--muted)]">{uiText("to investments")}</div>
                       )}
                       {t.type === "transfer" && (
-                        <div className="text-[10px] text-[var(--muted)]">{uiText("internal transfer")}</div>
+                        <div className="text-xs text-[var(--muted)]">{uiText("internal transfer")}</div>
                       )}
                     </td>
                     <td role="cell" data-label={uiText("Description")} className="record-description max-w-64 truncate"><span className="cash-flow-phone-only"><span translate="no">{transactionDescription(t.description,uiText) || t.merchant || t.categoryName || (t.type === "transfer" ? uiText("Internal transfer") : t.type === "investment_contribution" ? uiText("Investment contribution") : out ? uiText("Expense") : uiText("Income"))}</span></span><span className="cash-flow-desktop-only"><span translate="no">{transactionDescription(t.description,uiText) || t.merchant || t.categoryName || "—"}</span></span>
-                      {!!t.tagNames?.length && <div className="text-[10px] text-[var(--muted)] truncate" translate="no">{t.tagNames.join(" · ")}</div>}
+                      {!!t.tagNames?.length && <div className="text-xs text-[var(--muted)] truncate" translate="no">{t.tagNames.join(" · ")}</div>}
                     </td>
                     <td
                       role="cell" data-label={uiText("Amount")}
@@ -438,7 +439,7 @@ export default function TransactionList({
                           what the column is showing. A converted figure with
                           no note reads as the original. */}
                       {t.currency !== currency && (
-                        <div className="text-[10px] text-[var(--muted)] font-normal">{uiText("recorded in ")}{t.currency}
+                        <div className="text-xs text-[var(--muted)] font-normal">{uiText("recorded in ")}{t.currency}
                         </div>
                       )}
                     </td>
@@ -479,7 +480,7 @@ export default function TransactionList({
         )}
         {!history.failed && rows.length < totals.count && (
           <div className="flex flex-wrap gap-2 items-center mt-3">
-            <button type="button" className="btn min-h-11" disabled={!history.ready} onClick={history.more}>{uiText(history.ready ? "Show more" : "Loading…")}</button>
+            <button type="button" className="btn-secondary" disabled={!history.ready} onClick={history.more}>{uiText(history.ready ? "Show more" : "Loading…")}</button>
             <span className="text-xs text-[var(--muted)]">{uiText("The list shows the latest {0}. The totals cover all {1}.", { 0: rows.length, 1: totals.count })}</span>
           </div>
         )}
@@ -533,7 +534,7 @@ function useTransactionHistory(filters: TransactionFilters, opening: Transaction
   const answered = opened || (result?.key === key && result.initial === initial);
   const failed = !opened && answered && result?.page === null;
   const page = opened ? initial
-    : failed ? { ...initial, rows: [], unconverted: [], totals: { inflow: 0, outflow: 0, net: 0, count: 0 } }
+    : failed ? { ...initial, rows: [], unconverted: [], totals: { inflow: 0, outflow: 0, net: 0, count: 0, transfers: 0 } }
     : result?.page ?? initial;
   return {
     page, failed, ready: answered && !failed,

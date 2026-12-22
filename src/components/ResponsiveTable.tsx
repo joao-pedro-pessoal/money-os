@@ -43,7 +43,7 @@ export default function ResponsiveTable({ children, className, ...props }: Table
     visit(node.props.children, header => {
       if (header.type === "tr") headerRows++;
       if (header.type === "th") {
-        labels.push(textOf(header.props.children) || "Actions");
+        labels.push(textOf(header.props.children));
         if ((header.props.colSpan ?? 1) > 1 || (header.props.rowSpan ?? 1) > 1) spanningHeader = true;
       }
     });
@@ -59,8 +59,9 @@ export default function ResponsiveTable({ children, className, ...props }: Table
       column += span;
       if (cell.type === "th") return cell;
       return cloneElement(cell, {
-        "data-label": span > 1 ? undefined : label,
-        ...{ "data-wide-cell": span > 1 || /^(Name|Symbol|Coin|Company|Instrument|Asset|Description|Tags|Actions)$/i.test(label) || undefined },
+        // A column with no heading (the row's buttons) has nothing to say on a phone either.
+        "data-label": span > 1 ? undefined : label || undefined,
+        ...{ "data-wide-cell": span > 1 || label === "" || /^(Name|Symbol|Coin|Company|Instrument|Asset|Description|Tags|Actions)$/i.test(label) || undefined },
       });
     });
     return cloneElement(node, {}, cells);

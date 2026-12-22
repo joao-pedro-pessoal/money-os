@@ -81,7 +81,7 @@ export default function SavingsDashboard({ data, initialPurchase = '' }: { data:
         <p className="text-xs text-[var(--muted)]">{labels.get(row.purchase.accountId)}{uiText(" · Paid ")}<Money value={Math.abs(Number(row.purchase.amount))} currency={row.purchase.currency} /></p>
         <p className="text-sm">{uiText("Saved ")}<Money value={row.total} currency={row.purchase.currency} />{uiText(" · discount ")}<Money value={row.discount} currency={row.purchase.currency} />{uiText(" · cashback ")}<Money value={row.received} currency={row.purchase.currency} />{uiText(" · pending ")}<Money value={row.pending} currency={row.purchase.currency} /></p>
       </div>)}</div>
-      {report.rows.length > visible && <button type="button" className="btn" onClick={() => setVisible(v => v + 30)}>{uiText("Show more")}</button>}
+      {report.rows.length > visible && <button type="button" className="btn-secondary" onClick={() => setVisible(v => v + 30)}>{uiText("Show more")}</button>}
     </PanelFrame>
     <PanelFrame persistKey="savings-edit" essential={Boolean(initialPurchase)} title="Add or edit purchase savings" className="card p-4">
       <div className="space-y-3 mt-3">

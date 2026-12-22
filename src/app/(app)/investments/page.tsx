@@ -123,9 +123,9 @@ export default async function InvestmentsPage() {
           </div>
         </div>
         <nav aria-label={uiText("Holdings sections")} className="flex flex-wrap gap-2">
-          <a href="#what-you-hold" className="btn">{uiText("What you hold")}</a>
-          <a href="#portfolio-value-over-time" className="btn">{uiText("Portfolio value over time")}</a>
-          <Link href="/settings/names" className="btn">{uiText("Name your tickers")}</Link>
+          <a href="#what-you-hold" className="btn-secondary">{uiText("What you hold")}</a>
+          <a href="#portfolio-value-over-time" className="btn-secondary">{uiText("Portfolio value over time")}</a>
+          <Link href="/settings/names" className="btn-secondary">{uiText("Name your tickers")}</Link>
         </nav>
       </div>
 
@@ -323,7 +323,7 @@ async function Stat({
       <div className={`text-xl font-semibold truncate ${className}`}>
         <Money value={value} currency={currency} />
       </div>
-      {note && <div className="text-[10px] text-[var(--muted)] mt-1 truncate">{uiText(note)}</div>}
+      {note && <div className="text-xs text-[var(--muted)] mt-1 truncate">{uiText(note)}</div>}
     </div>
   );
 }

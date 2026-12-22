@@ -157,7 +157,7 @@ export default function BrokerStatementForm({
             rows={8}
             spellCheck={false}
             placeholder={uiText("Date;Type;ISIN;Quantity;Amount\n2026-01-15;Buy;IE00B4L5Y983;2,5;-251,00")}
-            className="input mt-1 font-mono text-[11px]"
+            className="input mt-1 font-mono text-xs"
           />
         </label>
       )}
@@ -198,7 +198,7 @@ export default function BrokerStatementForm({
       {preview && !preview.ok && <UnreadableReport inspection={preview.inspection} />}
       {preview && preview.ok && <ReadableReport preview={preview} />}
 
-      <p className="text-[10px] text-[var(--muted)]">{uiText("Checking writes nothing. Importing the same file twice is safe: every row carries a key, and one already stored is skipped rather than added again.")}</p>
+      <p className="text-xs text-[var(--muted)]">{uiText("Checking writes nothing. Importing the same file twice is safe: every row carries a key, and one already stored is skipped rather than added again.")}</p>
     </form>
   );
 }

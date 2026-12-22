@@ -119,7 +119,7 @@ function BillRow({ bill, accounts, today, locale, uiText, canCancel }: {
         {bill.remaining > 0 && (
           <>
             {eligible.length > 0 ? (
-              <RetryableForm key={bill.remaining} action={submitBillPayment} fieldsClassName="grid gap-3 sm:grid-cols-3">
+              <RetryableForm key={bill.remaining} once action={submitBillPayment} fieldsClassName="grid gap-3 sm:grid-cols-3">
                 <input type="hidden" name="billId" value={bill.billId} />
                 <input type="hidden" name="dueOn" value={bill.dueOn} />
                 <label className="block text-xs">
@@ -140,14 +140,14 @@ function BillRow({ bill, accounts, today, locale, uiText, canCancel }: {
               </RetryableForm>
             ) : <p className="text-sm text-[var(--muted)]">{uiText("Choose an account in the payment currency.")}</p>}
             {bill.paid === 0 && (
-              <RetryableForm action={submitBillSkip}>
+              <RetryableForm once action={submitBillSkip}>
                 <input type="hidden" name="billId" value={bill.billId} />
                 <input type="hidden" name="dueOn" value={bill.dueOn} />
                 <button type="submit" className="btn min-h-11">{uiText("Skip this charge")}</button>
               </RetryableForm>
             )}
             {canCancel && (
-              <RetryableForm action={submitBillCancellation}>
+              <RetryableForm once action={submitBillCancellation}>
                 <input type="hidden" name="billId" value={bill.billId} />
                 <ConfirmSubmitButton label="Cancel payment plan" confirmMessage={uiText("Cancel this plan and keep the payments already recorded?")} />
               </RetryableForm>

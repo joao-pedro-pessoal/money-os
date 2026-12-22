@@ -54,7 +54,7 @@ async function Note({
       style={{ borderLeft: `2px solid ${colour}` }}
     >
       <div
-        className="text-[10px] uppercase tracking-wider mb-1"
+        className="text-xs uppercase tracking-wider mb-1"
         style={{ color: tone === "plain" ? "var(--muted)" : colour }}
       >
         {uiText(label ?? "")}
@@ -104,7 +104,7 @@ async function Part({
     <div className="space-y-6">
       <div className="pt-2">
         <div
-          className="text-[10px] uppercase tracking-wider mb-2"
+          className="text-xs uppercase tracking-wider mb-2"
           style={{ color: accent }}
         >
           {uiText(eyebrow ?? "")}
@@ -193,7 +193,7 @@ export default async function ManualPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-5">
           {CONTENTS.map((group) => (
             <div key={group.label}>
-              <div className="text-[10px] uppercase tracking-wider text-[var(--muted)] mb-2">
+              <div className="text-xs uppercase tracking-wider text-[var(--muted)] mb-2">
                 {uiText(group.label ?? "")}
               </div>
               <ul className="space-y-1">

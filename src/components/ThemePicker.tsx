@@ -64,7 +64,7 @@ export default function ThemePicker() {
               }}
             >
               {w.signalNone}
-              <span className="block text-[10px] text-[var(--muted)] mt-0.5">
+              <span className="block text-xs text-[var(--muted)] mt-0.5">
                 {w.signalNoneText}
               </span>
             </button>
@@ -98,7 +98,7 @@ export default function ThemePicker() {
                   }}
                 />
               </span>
-              <span className="block text-[10px] text-[var(--muted)] mt-0.5">
+              <span className="block text-xs text-[var(--muted)] mt-0.5">
                 {w.signalColourText}
               </span>
             </button>

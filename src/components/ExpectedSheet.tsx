@@ -101,7 +101,7 @@ function ArrivedForm({ row, accounts, today }: { row: ExpectedSheetRow; accounts
   const typed = Number(amount.trim().replace(",", "."));
   const partial = Number.isFinite(typed) && typed > 0 && typed < row.remaining;
   return (
-    <RetryableForm action={submitExpectedArrival}>
+    <RetryableForm once action={submitExpectedArrival}>
       <input type="hidden" name="id" value={row.id} />
       <label className="block text-sm">{uiText("How much arrived")} <span translate="no">({row.currency})</span>
         <input name="amount" inputMode="decimal" className="input mt-1" required autoComplete="off" maxLength={15} value={amount} onChange={e => setAmount(e.target.value)} />
@@ -136,7 +136,7 @@ function ArrivedForm({ row, accounts, today }: { row: ExpectedSheetRow; accounts
 function MoreForm({ row }: { row: ExpectedSheetRow }) {
   const uiText = useText();
   return (
-    <RetryableForm action={submitExpectedAddition}>
+    <RetryableForm once action={submitExpectedAddition}>
       <input type="hidden" name="id" value={row.id} />
       <label className="block text-sm">{uiText("How much more")} <span translate="no">({row.currency})</span>
         <input name="amount" inputMode="decimal" className="input mt-1" required autoComplete="off" maxLength={15} />

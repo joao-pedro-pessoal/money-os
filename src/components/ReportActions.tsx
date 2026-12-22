@@ -63,7 +63,7 @@ export default function ReportActions({
 
   return (
     <div className="report-actions flex gap-2 flex-wrap items-center">
-      <button type="button" className="btn" onClick={downloadCsv}>{uiText("Download CSV")}</button>
+      <button type="button" className="btn-secondary" onClick={downloadCsv}>{uiText("Download CSV")}</button>
       <button type="button" className="btn" onClick={downloadPdf} disabled={making} aria-busy={making}>
         {making ? uiText("Making the PDF…") : uiText("Download PDF")}
       </button>

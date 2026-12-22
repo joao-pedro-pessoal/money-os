@@ -149,7 +149,7 @@ export default function SpendingAnalysis({
               <option value="custom">{uiText("Custom dates")}</option>
             </select>
           </label>
-          <button type="button" className="btn text-xs shrink-0" aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen((open) => !open)}>
+          <button type="button" className="btn-secondary text-xs shrink-0" aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen((open) => !open)}>
             {filtersOpen ? uiText("Close filters") : uiText("Filters")}{filterCount > 0 ? ` (${filterCount})` : ""}
           </button>
             {active && (
@@ -188,7 +188,7 @@ export default function SpendingAnalysis({
             options={options.accounts}
           />
           <label className="block">
-            <span className="text-[10px] text-[var(--muted)] block mb-1">{uiText("From")}</span>
+            <span className="text-xs text-[var(--muted)] block mb-1">{uiText("From")}</span>
             <input
               type="date"
               className="input text-xs w-full"
@@ -197,7 +197,7 @@ export default function SpendingAnalysis({
             />
           </label>
           <label className="block">
-            <span className="text-[10px] text-[var(--muted)] block mb-1">{uiText("To")}</span>
+            <span className="text-xs text-[var(--muted)] block mb-1">{uiText("To")}</span>
             <input
               type="date"
               className="input text-xs w-full"
@@ -209,7 +209,7 @@ export default function SpendingAnalysis({
 
         {(options.hasFixed || options.hasVariable) && (
           <div className="flex flex-wrap items-center gap-2 mt-3">
-            <span className="text-[10px] text-[var(--muted)]">{uiText("Show")}</span>
+            <span className="text-xs text-[var(--muted)]">{uiText("Show")}</span>
             {([null, "fixed", "variable"] as const).map((c) => (
               <button
                 key={String(c)}
@@ -258,13 +258,13 @@ export default function SpendingAnalysis({
           tone={view.totals.net >= 0 ? "var(--green)" : "var(--red)"}
         />
         <div className="card p-3">
-          <div className="text-[10px] text-[var(--muted)] uppercase tracking-wide">{uiText("Committed share")}</div>
+          <div className="text-xs text-[var(--muted)] uppercase tracking-wide">{uiText("Committed share")}</div>
           {/* Null when nothing was spent: no spending means the question has no
               answer, and 0% would claim nothing was committed. */}
           <div className="text-xl font-semibold mt-1">
             {view.split.fixedShare === null ? "—" : `${view.split.fixedShare.toFixed(0)}%`}
           </div>
-          <div className="text-[10px] text-[var(--muted)]">
+          <div className="text-xs text-[var(--muted)]">
             {view.split.fixedShare === null
               ? uiText("nothing spent")
               : uiText("{0} was yours to choose", { "0": fmt(view.split.variable, currency) })}
@@ -276,9 +276,9 @@ export default function SpendingAnalysis({
         <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
           <div className="text-sm font-medium">{uiText("Where it went")}</div>
           <div className="flex gap-1">
-            {(["category", "subcategory", "merchant", "account"] as const).map((d) => (
+            {([["category", "Category"], ["subcategory", "Subcategory"], ["merchant", "Merchant"], ["account", "Account"]] as const).map(([d, label]) => (
               <button
-                key={uiText(d)}
+                key={d}
                 onClick={() => setDepth(d)}
                 className="text-xs px-2 py-1 rounded border"
                 style={{
@@ -286,7 +286,7 @@ export default function SpendingAnalysis({
                   color: depth === d ? "var(--accent)" : undefined,
                 }}
               >
-                {uiText(d)}
+                {uiText(label)}
               </button>
             ))}
           </div>
@@ -306,7 +306,7 @@ export default function SpendingAnalysis({
               <div className="table-scroll" role="region" aria-label={uiText("Scrollable data table")} tabIndex={0}><ResponsiveTable className="data-table whitespace-nowrap text-xs w-full">
                 <thead>
                   <tr>
-                    <th>{uiText(depth)}</th>
+                    <th>{uiText(({ category: "Category", subcategory: "Subcategory", merchant: "Merchant", account: "Account" })[depth])}</th>
                     <th className="text-right">{uiText("Spent")}</th>
                     <th className="text-right">{uiText("Share")}</th>
                     <th className="text-right">{uiText("Count")}</th>
@@ -362,12 +362,12 @@ export default function SpendingAnalysis({
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis
                   dataKey="month"
-                  tick={{ fill: "var(--muted)", fontSize: 11 }}
+                  tick={{ fill: "var(--muted)", fontSize: 12 }}
                   axisLine={{ stroke: "var(--border)" }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: "var(--muted)", fontSize: 11 }}
+                  tick={{ fill: "var(--muted)", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                   width={52}
@@ -403,12 +403,12 @@ export default function SpendingAnalysis({
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fill: "var(--muted)", fontSize: 11 }}
+                tick={{ fill: "var(--muted)", fontSize: 12 }}
                 axisLine={{ stroke: "var(--border)" }}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fill: "var(--muted)", fontSize: 11 }}
+                tick={{ fill: "var(--muted)", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
                 width={52}
@@ -462,7 +462,7 @@ function Tile({
   const uiText = useText();
   return (
     <div className="card p-3">
-      <div className="text-[10px] text-[var(--muted)] uppercase tracking-wide">{uiText(label ?? "")}</div>
+      <div className="text-xs text-[var(--muted)] uppercase tracking-wide">{uiText(label ?? "")}</div>
       <div className="text-xl font-semibold mt-1" style={{ color: tone }}>
         <Money value={value} currency={currency} />
       </div>
@@ -484,7 +484,7 @@ function Select({
   const uiText = useText();
   return (
     <label className="block">
-      <span className="text-[10px] text-[var(--muted)] block mb-1">{uiText(label ?? "")}</span>
+      <span className="text-xs text-[var(--muted)] block mb-1">{uiText(label ?? "")}</span>
       <select
         className="input text-xs w-full"
         value={value}

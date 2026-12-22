@@ -53,10 +53,10 @@ export default function TradeEvolutionChart({ pnl, currency, accounts, accountNa
       : <div className="h-64 w-full" role="img" aria-label={mode === 'account' ? uiText("Recorded balance evolution for {0}", { "0": account?.name }) : uiText("Cumulative realised P&L, fees and net result")}>
         <ResponsiveContainer width="100%" height="100%"><LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
           <CartesianGrid stroke="var(--border)" vertical={false} />
-          <XAxis dataKey="date" tick={{ fontSize: 10 }} minTickGap={35} />
-          <YAxis tick={{ fontSize: 10 }} width={55} />
+          <XAxis dataKey="date" tick={{ fontSize: 12 }} minTickGap={35} />
+          <YAxis tick={{ fontSize: 12 }} width={55} />
           <Tooltip formatter={v => money(Number(v))} contentStyle={{ background: 'var(--surface)', borderColor: 'var(--border)' }} />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
           {mode === 'account' ? <Line type="linear" dataKey="value" name={uiText("Account value ({0})", {0: unit})} stroke="var(--accent)" dot={data.length === 1} isAnimationActive={false} />
             : <><Line type="linear" dataKey="realized" name={uiText("Realised P&L")} stroke="var(--accent)" dot={data.length === 1} isAnimationActive={false} />
               <Line type="linear" dataKey="fees" name={uiText("Fees")} stroke="var(--amber)" dot={data.length === 1} isAnimationActive={false} />

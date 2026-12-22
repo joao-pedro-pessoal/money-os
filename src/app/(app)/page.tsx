@@ -716,7 +716,7 @@ async function StatCard({
         )}
       </div>
       {showPnl && (
-        <div className="text-[10px] text-[var(--muted)] mt-1">{uiText(up ? "in parentheses: unrealised gain" : "in parentheses: unrealised loss")}
+        <div className="text-xs text-[var(--muted)] mt-1">{uiText(up ? "in parentheses: unrealised gain" : "in parentheses: unrealised loss")}
           {pnl.costUnknown > 0 && (
             <span style={{ color: "var(--amber)" }}>
               {" "}{uiText("· partial, ")}<Money value={pnl.costUnknown} currency={currency} />{uiText(" of it has no recorded cost")}</span>
@@ -725,19 +725,19 @@ async function StatCard({
       )}
       {/* The founding distinction, kept: how much of this a market can move. */}
       {showFloating && (
-        <div className="text-[10px] text-[var(--muted)] mt-1">
+        <div className="text-xs text-[var(--muted)] mt-1">
           <span className="text-[var(--amber)]">
             <Money value={floating} currency={currency} />
           </span>{" "}{uiText("not guaranteed")}</div>
       )}
-      {note && <div className="text-[10px] text-[var(--muted)] mt-1">{note}</div>}
+      {note && <div className="text-xs text-[var(--muted)] mt-1">{note}</div>}
       {explain && !href && (
-        <div className="text-[10px] mt-1" style={{ color: "var(--accent)" }}>{uiText("what is this?")}</div>
+        <div className="text-xs mt-1" style={{ color: "var(--accent)" }}>{uiText("what is this?")}</div>
       )}
       {explain && href && (
         <div className="above-card-link mt-1">
           <Explain title={label} body={explain}>
-            <div className="text-[10px]" style={{ color: "var(--accent)" }}>{uiText("what is this?")}</div>
+            <div className="text-xs" style={{ color: "var(--accent)" }}>{uiText("what is this?")}</div>
           </Explain>
         </div>
       )}

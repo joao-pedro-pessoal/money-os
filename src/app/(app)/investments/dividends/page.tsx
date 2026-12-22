@@ -58,13 +58,13 @@ export default async function DividendsPage() {
             </div>
             <div className="grid grid-cols-2 gap-3 mt-4">
               <div className="dividends-mini">
-                <div className="text-[11px] text-[var(--muted)]">{uiText("From instruments")}</div>
+                <div className="text-xs text-[var(--muted)]">{uiText("From instruments")}</div>
                 <div className="font-semibold mt-0.5">
                   <Money value={o.totalDistributions} currency={o.currency} />
                 </div>
               </div>
               <div className="dividends-mini">
-                <div className="text-[11px] text-[var(--muted)]">{uiText("Interest on cash")}</div>
+                <div className="text-xs text-[var(--muted)]">{uiText("Interest on cash")}</div>
                 <div className="font-semibold mt-0.5">
                   <Money value={o.totalInterest} currency={o.currency} />
                 </div>
@@ -87,14 +87,14 @@ export default async function DividendsPage() {
               <div className="text-lg font-semibold mt-1">
                 <Money value={o.totalDistributions} currency={o.currency} />
               </div>
-              <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("Dividends and distributions")}</div>
+              <div className="text-xs text-[var(--muted)] mt-1">{uiText("Dividends and distributions")}</div>
             </div>
             <div className="card p-3">
               <div className="text-xs text-[var(--muted)]">{uiText("Interest on cash")}</div>
               <div className="text-lg font-semibold mt-1">
                 <Money value={o.totalInterest} currency={o.currency} />
               </div>
-              <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("Kept separate — it says nothing about what a holding yields")}</div>
+              <div className="text-xs text-[var(--muted)] mt-1">{uiText("Kept separate — it says nothing about what a holding yields")}</div>
             </div>
             <div className="card p-3">
               <div className="text-xs text-[var(--muted)]">{uiText("Paying instruments")}</div>
@@ -135,7 +135,7 @@ export default async function DividendsPage() {
                   ))}
                 </tbody>
               </ResponsiveTable></div>
-              <p className="text-[10px] text-[var(--muted)] mt-2 leading-relaxed">{uiText("A payment held in two places is counted once, from the source above. The other copy is kept rather than deleted, so a disagreement between a broker's own figures and an imported file stays visible instead of being resolved silently.")}</p>
+              <p className="text-xs text-[var(--muted)] mt-2 leading-relaxed">{uiText("A payment held in two places is counted once, from the source above. The other copy is kept rather than deleted, so a disagreement between a broker's own figures and an imported file stays visible instead of being resolved silently.")}</p>
             </details>
           )}
 
@@ -162,13 +162,13 @@ export default async function DividendsPage() {
                           <div style={{ color: "var(--green)" }}>
                             {t.payDateAnnounced ? uiText("Paid {0}", { "0": dateLabel(t.date) }) : uiText("Ex-date {0}", { "0": dateLabel(t.date) })}
                           </div>
-                          <div className="text-[10px] text-[var(--muted)]">{uiText("announced")}{t.payDateAnnounced && t.exDividendDate ? uiText(" · ex-date {0}", { "0": dateLabel(new Date(`${t.exDividendDate}T00:00:00Z`)) }) : ""}
+                          <div className="text-xs text-[var(--muted)]">{uiText("announced")}{t.payDateAnnounced && t.exDividendDate ? uiText(" · ex-date {0}", { "0": dateLabel(new Date(`${t.exDividendDate}T00:00:00Z`)) }) : ""}
                           </div>
                         </>
                       ) : (
                         <>
                           <div style={{ color: "var(--amber)" }}>~ {uiText(monthLabel(t.date) ?? "")}</div>
-                          <div className="text-[10px] text-[var(--muted)]">{uiText("estimated, ")}{CONFIDENCE_NOTE[t.confidence ?? "none"]}
+                          <div className="text-xs text-[var(--muted)]">{uiText("estimated, ")}{CONFIDENCE_NOTE[t.confidence ?? "none"]}
                           </div>
                         </>
                       )}
@@ -218,13 +218,13 @@ export default async function DividendsPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="font-medium text-sm break-words">{t.instrumentName ?? t.ticker}</div>
-                          <div className="text-[11px] text-[var(--muted)]">{t.ticker}</div>
+                          <div className="text-xs text-[var(--muted)]">{t.ticker}</div>
                         </div>
                         <div className="text-right shrink-0">
                           <div className="font-semibold text-[var(--green)]">
                             <Money value={t.total} currency={t.currency} />
                           </div>
-                          <div className="text-[10px] text-[var(--muted)]">
+                          <div className="text-xs text-[var(--muted)]">
                             {t.payments} {t.payments === 1 ? uiText("payment") : uiText("payments")}
                           </div>
                         </div>
@@ -257,7 +257,7 @@ export default async function DividendsPage() {
                     <tr key={t.ticker}>
                       <td>
                         <div className="font-medium">{t.instrumentName ?? t.ticker}</div>
-                        <div className="text-[10px] text-[var(--muted)]">{t.ticker}</div>
+                        <div className="text-xs text-[var(--muted)]">{t.ticker}</div>
                       </td>
                       <td>{t.payments}</td>
                       <td>
@@ -265,7 +265,7 @@ export default async function DividendsPage() {
                       </td>
                       <td className="whitespace-nowrap">
                         {uiText(dateLabel(t.lastPaidOn) ?? "")}
-                        <div className="text-[10px] text-[var(--muted)]">
+                        <div className="text-xs text-[var(--muted)]">
                           <Money value={t.lastAmount} currency={t.currency} />
                         </div>
                       </td>
@@ -289,7 +289,7 @@ export default async function DividendsPage() {
                 </tbody>
               </ResponsiveTable></div>
             </div>
-            <p className="text-[10px] text-[var(--muted)] mt-2">{uiText("Yield is what was actually paid over the last twelve months against today's value — it is history, not a forecast. Blank when there is no open position to measure against.")}</p>
+            <p className="text-xs text-[var(--muted)] mt-2">{uiText("Yield is what was actually paid over the last twelve months against today's value — it is history, not a forecast. Blank when there is no open position to measure against.")}</p>
           </div>
 
           {o.byYear.length > 0 && (
@@ -342,7 +342,7 @@ export default async function DividendsPage() {
                       <TickerBadge ticker={p.ticker} />
                       <div className="min-w-0 flex-1">
                         <div className="text-sm break-words">{p.instrumentName ?? p.ticker}</div>
-                        <div className="text-[11px] text-[var(--muted)] break-words">
+                        <div className="text-xs text-[var(--muted)] break-words">
                           {uiText(dateLabel(p.paidOn) ?? "")} · <span translate="no">{p.accountName}</span>
                           {p.grossPerShare !== null && ` · ${p.grossPerShare} per share`}
                         </div>
@@ -373,9 +373,9 @@ export default async function DividendsPage() {
                       <td className="whitespace-nowrap">{uiText(dateLabel(p.paidOn) ?? "")}</td>
                       <td>
                         <div>{p.instrumentName ?? p.ticker}</div>
-                        <div className="text-[10px] text-[var(--muted)]">{p.ticker}</div>
+                        <div className="text-xs text-[var(--muted)]">{p.ticker}</div>
                       </td>
-                      <td className="text-[10px] text-[var(--muted)]">{p.type ?? "—"}</td>
+                      <td className="text-xs text-[var(--muted)]">{p.type ?? "—"}</td>
                       <td className="text-xs text-[var(--muted)]">
                         {p.grossPerShare === null ? "—" : p.grossPerShare}
                       </td>
@@ -388,12 +388,12 @@ export default async function DividendsPage() {
                 </tbody>
               </ResponsiveTable></div>
             </div>
-            <p className="text-[10px] text-[var(--muted)] mt-2">{uiText("\"Per share\" is gross, in the instrument's own currency. The amount is what actually landed in your account's currency, after withholding — so the two will not multiply out, and shouldn't.")}</p>
+            <p className="text-xs text-[var(--muted)] mt-2">{uiText("\"Per share\" is gross, in the instrument's own currency. The amount is what actually landed in your account's currency, after withholding — so the two will not multiply out, and shouldn't.")}</p>
           </Section>
         </>
       )}
 
-      <p className="dividends-footer text-[10px] text-[var(--muted)]">{uiText("Read from Trading 212's payment history.")}{" "}
+      <p className="dividends-footer text-xs text-[var(--muted)]">{uiText("Read from Trading 212's payment history.")}{" "}
         <Link href="/connections" className="text-[var(--accent)]">{uiText("Other platforms")}</Link>{" "}{uiText("report no distributions, so nothing from them appears here.")}</p>
     </div>
   );

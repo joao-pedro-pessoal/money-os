@@ -122,10 +122,10 @@ export default async function ImportPage() {
                 ))}
               </tbody>
             </ResponsiveTable></div>
-            <p className="text-[10px] text-[var(--muted)] mt-2 leading-snug">{uiText("An account missing from this list has no broker statement, whatever else was imported for it. A statement with no instruments has no positions to rebuild — usually a cash or card export rather than the transaction one.")}</p>
+            <p className="text-xs text-[var(--muted)] mt-2 leading-snug">{uiText("An account missing from this list has no broker statement, whatever else was imported for it. A statement with no instruments has no positions to rebuild — usually a cash or card export rather than the transaction one.")}</p>
           </div>
         ) : (
-          <p className="text-[10px] text-[var(--muted)] mt-3">{uiText("No broker statement has been imported yet.")}</p>
+          <p className="text-xs text-[var(--muted)] mt-3">{uiText("No broker statement has been imported yet.")}</p>
         )}
       </Section>)}
 
