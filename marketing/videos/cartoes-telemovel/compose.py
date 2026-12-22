@@ -1,11 +1,12 @@
 """The ad: a 3D phone that never stops moving, and cards that leave its screen.
 
   python3 compose.py                          the video, to ../finais/
+  VIDEO=cafe python3 compose.py               another of the scripts in anuncios.py
   PREVIEW=sheet python3 compose.py            16 stills on one contact sheet
   THEME=mono python3 compose.py               black and white, with green and red
   PREVIEW=1.2,5.4 OUT=/tmp/f python3 compose.py   stills at those seconds, one PNG each
 
-Reads ecras/ (made by capture.cjs). Needs Pillow, numpy, ffmpeg and the Inter
+Reads ecras/ or ecras-anuncios/ (made by capture.cjs). Needs Pillow, numpy, ffmpeg and the Inter
 fonts (FONT_DIR). Every frame depends only on its time, so they are drawn in
 parallel and piped to ffmpeg in order.
 """
@@ -19,12 +20,15 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+from anuncios import VIDEOS
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 FINAL = os.path.join(HERE, '..', 'finais')
 THEME = os.environ.get('THEME', 'gold')
 MONO = THEME == 'mono'
-SCREENS = os.path.join(HERE, 'ecras-mono' if MONO else 'ecras')
-NAME = '2026-12-21-cartoes-telemovel-' + ('preto-branco-' if MONO else '') + 'en-9x16'
+VIDEO = VIDEOS[os.environ.get('VIDEO', 'cartoes')]
+SCREENS = os.path.join(HERE, VIDEO['screens'] + ('-mono' if MONO else ''))
+NAME = VIDEO['name'] + '-' + ('preto-branco-' if MONO else '') + 'en-9x16'
 FONT_DIR = os.environ.get('FONT_DIR', '/usr/share/fonts/opentype/inter/')
 W, H, FPS = 1080, 1920, 60
 
@@ -44,27 +48,22 @@ INK = (0, 0, 0) if MONO else (20, 18, 16)
 KEY = {'plus': (52, 211, 153), 'minus': (248, 113, 113)} if MONO else {'plus': (222, 188, 122), 'minus': (222, 188, 122)}
 
 # ---------- the script ----------
-HOOK = dict(t0=0.25, t1=2.45, text='Where did your money go?', key={'money'}, sign='minus')
-F0, FD = 2.6, 4.3                    # first feature starts; how long each one lasts
-FEATURES = [
-    dict(screen='home', scroll=0, label='Net worth', text='All your money. One number.', key={'One', 'number.'},
-         cards=[('networth', 1040, 960)]),
-    dict(screen='home', scroll=505, label='This month', text='Know what you can still spend.', key={'still', 'spend.'},
-         cards=[('month', 1040, 960)]),
-    dict(screen='goals', scroll=90, label='Goals', text='Watch your goals fill up.', key={'goals'},
-         cards=[('goal1', 760, 880), ('goal2', 1085, 880), ('goal3', 1410, 880)]),
-    dict(screen='subs', scroll=330, label='Subscriptions', text='See what every subscription costs.', key={'subscription'}, sign='minus',
-         cards=[('committed', 800, 940), ('split', 1190, 980)]),
-    dict(screen='report', scroll=330, label='Reports', text='Your whole month. One report.', key={'One', 'report.'},
-         cards=[('totals', 1050, 960)]),
-]
+HOOK = dict(t0=0.25, t1=2.45, **VIDEO['hook'])
+FEATURES = VIDEO['features']
+LENGTH = [f.get('d', 4.3) for f in FEATURES]
+START = [2.6 + sum(LENGTH[:i]) for i in range(len(FEATURES))]
 SLOGAN = 'Your money. One place.'
 NOTE = 'Screens show sample data'
-END0 = F0 + FD * len(FEATURES)       # the phone leaves and the logo arrives
+END0 = START[-1] + LENGTH[-1]        # the phone leaves and the logo arrives
 TOTAL = END0 + 3.9
 # Inside a feature, in seconds from its start.
-OUT0, OUT_D, BACK0, BACK_D, STAGGER = 0.55, 0.85, 3.15, 0.65, 0.13
+OUT0, OUT_D, BACK_D, STAGGER = 0.55, 0.85, 0.65, 0.13
+BACK0 = [d - 1.15 for d in LENGTH]    # when the cards go home
 SWAP0, SWAP_D = -0.4, 0.75           # the light that crosses the glass and changes the screen
+
+
+def feature_at(t):
+    return max([i for i, s in enumerate(START) if t >= s], default=0)
 
 
 def clamp(x, a=0.0, b=1.0):
@@ -113,9 +112,12 @@ def soften(page, box):
 
 if MONO:
     _b = META['home']['boxes']['networth']
-    soften(PAGES['home'], (_b['x'], _b['y'], _b['w'], _b['h']))
-    soften(PAGES['goals'], (16, 190, 358, 88))       # "New goal", the other white card
-NAVS = {n: Image.open(os.path.join(SCREENS, m['nav'])).convert('RGBA') for n, m in META.items()}
+    for _n in ('home', 'home-after'):
+        if _n in PAGES:
+            soften(PAGES[_n], (_b['x'], _b['y'], _b['w'], _b['h']))
+    _b = META['goals']['boxes'].get('newgoal', dict(x=16, y=190, w=358, h=88))
+    soften(PAGES['goals'], (_b['x'], _b['y'], _b['w'], _b['h']))       # "New goal", the other white card
+NAVS = {n: Image.open(os.path.join(SCREENS, m['nav'])).convert('RGBA') for n, m in META.items() if m['nav']}
 
 
 def make_chrome():
@@ -169,7 +171,7 @@ def slide(strip, u):
 
 def scroll_at(i, t):
     """How far feature i's page has slid. The second one slides from where the first was."""
-    f, start = FEATURES[i], F0 + FD * i
+    f, start = FEATURES[i], START[i]
     if i > 0 and FEATURES[i - 1]['screen'] == f['screen']:
         before = FEATURES[i - 1]['scroll']
         return before + (f['scroll'] - before) * smooth((t - start + 0.5) / 1.0)
@@ -178,8 +180,8 @@ def scroll_at(i, t):
 
 def card_progress(i, n, t):
     """0 on the screen, 1 in front of the camera."""
-    u = t - F0 - FD * i - STAGGER * n
-    return smooth((u - OUT0) / OUT_D) * (1 - smooth((u - BACK0) / BACK_D))
+    u = t - START[i] - STAGGER * n
+    return smooth((u - OUT0) / OUT_D) * (1 - smooth((u - BACK0[i]) / BACK_D))
 
 
 def page(i, t):
@@ -197,14 +199,51 @@ def page(i, t):
             out.paste(hole, (round(b['x'] * K), round((b['y'] + BAR) * K) - top), scaled(round_mask(*size, round(b['r'] * K)), clamp(e * 30)))
     nav = NAVS[f['screen']]
     out.paste(nav, (0, BAR * K), nav)
+    if f.get('steps'):
+        play(out, f, t - START[i])
     return out
 
 
+def play(out, f, u):
+    """What a finger does to the screen: the form slides up over the page, then each step replaces the last."""
+    done = [(at, name) for at, name in f['steps'] if u >= at]
+    if done:
+        at, name = done[-1]
+        top = round(META[f['steps'][0][1]]['boxes']['sheet']['y'] * K)
+        if len(done) == 1:
+            e = ease_out((u - at) / 0.42)
+            sheet = PAGES[name].crop((0, top, _w, PAGES[name].height))
+            shade = scaled_rgb(out.crop((0, BAR * K, _w, SH * K)), 1 - 0.65 * e)
+            shade.paste(sheet, (0, top + round((1 - e) * sheet.height)), rounded_top(sheet.size))
+            out.paste(shade, (0, BAR * K))
+        else:
+            e = clamp((u - at) / (0.3 if name == f['steps'][-1][1] else 0.02))
+            out.paste(Image.blend(PAGES[done[-2][1]], PAGES[name], e), (0, BAR * K))
+    for at, name, key in f['taps']:
+        v = (u - at + 0.22) / 0.6        # arrives, presses, lets go
+        if 0 < v < 1:
+            b = META[name]['boxes'][key]
+            x, y = (b['x'] + b['w'] / 2) * K, (b['y'] + b['h'] / 2 + BAR) * K
+            press = math.sin(math.pi * v)
+            # A dark halo first, so the finger also shows on a white button.
+            for r, a, ink in ((31 - 4 * press, 120 * press, (0, 0, 0)), (20 + 34 * v, 110 * (1 - v) * clamp(v * 3 - 0.8), tone(255, 246, 228)),
+                              (23 - 5 * press, 215 * press, tone(214, 206, 190))):
+                r = round(r * K)
+                m = Image.new('L', (r * 2, r * 2), 0)
+                ImageDraw.Draw(m).ellipse((0, 0, r * 2 - 1, r * 2 - 1), fill=round(a))
+                out.paste(ink, (round(x - r), round(y - r)), m)
+
+
+def rounded_top(size):
+    m = Image.new('L', size, 255)
+    m.paste(round_mask(size[0], 60 * K, 22 * K).crop((0, 0, size[0], 30 * K)), (0, 0))
+    return m
+
+
 def glass(t):
-    i = int(clamp((t - F0) // FD, 0, len(FEATURES) - 1))
-    im = page(i, t)
+    im = page(feature_at(t), t)
     for j in range(1, len(FEATURES)):
-        u = (t - F0 - FD * j - SWAP0) / SWAP_D
+        u = (t - START[j] - SWAP0) / SWAP_D
         if 0 < u < 1 and FEATURES[j]['screen'] != FEATURES[j - 1]['screen']:
             e = u * u * (3 - 2 * u)
             im = Image.composite(page(j, t), page(j - 1, t), slide(WIPE, e))
@@ -335,17 +374,23 @@ class Phone:
 # ---------- the camera ----------
 def camera_keys():
     """(time, yaw, pitch, roll, zoom, point of the screen in focus, where it lands on the frame)"""
-    keys = [(0.0, -46, 16, -13, 1.18, 195, 422, 620, 1330), (1.3, -24, 9, -6, 1.42, 195, 422, 560, 1240)]
+    first = VIDEO.get('pose', (-46, 16, -13, 1.18, 195, 422, 620, 1330))
+    second = tuple(round(v * 0.5) for v in first[:3]) + (1.42, 195, 422, 540 + (first[6] - 540) // 4, VIDEO.get('settle', 1240))
+    keys = [(0.0, *first), (1.3, *(second if 'pose' in VIDEO else (-24, 9, -6, 1.42, 195, 422, 560, 1240)))]
     for i, f in enumerate(FEATURES):
-        s, side = F0 + FD * i, 1 if i % 2 else -1
+        s, side, end = START[i], 1 if i % 2 else -1, LENGTH[i]
+        if f.get('steps'):           # a finger is at work: the whole phone in sight, turning slowly
+            keys += [(s + 0.35, -13, 6, -2, 1.43, 195, 422, 540, 1125), (s + end / 2, 9, 4, 1.5, 1.5, 195, 422, 540, 1155),
+                     (s + end - 0.7, -8, 6, -1.5, 1.43, 195, 422, 540, 1125)]
+            continue
         boxes = [META[f['screen']]['boxes'][c[0]] for c in f['cards']]
         v = (min(b['y'] for b in boxes) + max(b['y'] + b['h'] for b in boxes)) / 2 - f['scroll'] + BAR
         v = 422 + (v - 422) * 0.75
         low = lambda zoom: max(1080, 520 + (v + EDGE) * zoom)     # the phone's top stays under the words
         keys += [
             (s + 0.35, side * 15, 6, side * 2.5, 2.05, 195, v, 540, low(2.05)),        # in, towards the card
-            (s + 1.9, side * 21, 9, side * 4, 1.76, 195, v, 540 + side * 26, low(1.76)),  # back, as it comes out
-            (s + 3.3, side * 11, 4, side * 1.5, 1.88, 195, v, 540 - side * 10, low(1.88)),
+            (s + end - 2.4, side * 21, 9, side * 4, 1.76, 195, v, 540 + side * 26, low(1.76)),  # back, as it comes out
+            (s + end - 1, side * 11, 4, side * 1.5, 1.88, 195, v, 540 - side * 10, low(1.88)),
         ]
     keys += [(END0 + 0.1, 8, 6, 1, 1.62, 195, 422, 540, 1230), (END0 + 1.1, 44, 14, 9, 0.95, 195, 422, 540, 1010)]
     return np.array(keys, float)
@@ -394,6 +439,10 @@ class Card:
         x, y, w, h = (round(b[k] * K) for k in 'xywh')
         self.size = (w, h)
         self.face = PAGES[f['screen']].crop((x, y, x + w, y + h))
+        if b.get('bare'):            # a row of a list, on the page's own black: give it a card's grey
+            self.face = ImageChops.lighter(self.face, Image.new('RGB', (w, h), tone(20, 18, 15)))
+            for top in (0, h - 8 * K):
+                self.face.paste(tone(20, 18, 15), (0, top, w, top + 8 * K))
         self.edge = padded(round_mask(w, h, self.r), 0)
         # A thin edge of glass: bright at the top, gone by the middle, faint again below.
         rim = Image.new('L', (w, h), 0)
@@ -409,7 +458,7 @@ class Card:
         e = card_progress(self.i, self.n, t)
         if e <= 0:
             return
-        since = t - F0 - FD * self.i - STAGGER * self.n
+        since = t - START[self.i] - STAGGER * self.n
         b = self.box
         start = phone.quad(b['x'], b['y'] - scroll_at(self.i, t) + BAR, b['w'], b['h'])
         # In front of the camera it turns to face it, and keeps breathing.
@@ -516,8 +565,8 @@ class Words:
 
 WORDS = [Words(HOOK['text'], HOOK['key'], HOOK['t0'], HOOK['t1'], sign=HOOK['sign'], size=124, top=250, width=880)]
 for _i, _f in enumerate(FEATURES):
-    _s = F0 + FD * _i
-    WORDS.append(Words(_f['text'], _f['key'], _s + 0.1, _s + FD - 0.42, label=_f['label'], sign=_f.get('sign', 'plus')))
+    _s = START[_i]
+    WORDS.append(Words(_f['text'], _f['key'], _s + 0.1, _s + LENGTH[_i] - 0.42, label=_f['label'], sign=_f.get('sign', 'plus')))
 
 
 # ---------- light, dark and the end ----------
@@ -570,8 +619,8 @@ def frame(t):
         bare = im.copy() if leaving > 0 else None
         phone = Phone(t)
         phone.draw(im, t)
-        i = int(clamp((t - F0) // FD, 0, len(FEATURES) - 1))
-        near = max(card_progress(i, n, t) for n in range(len(CARDS[i])))
+        i = feature_at(t)
+        near = max([card_progress(i, n, t) for n in range(len(CARDS[i]))], default=0)
         if near > 0.01:              # the phone steps back: softer and darker
             soft = im.reduce(4).filter(ImageFilter.GaussianBlur(1.7)).resize((W, H), Image.BILINEAR)
             im = Image.blend(im, soft, clamp(near * 1.1))
@@ -625,14 +674,22 @@ def small(t):
     return im
 
 
-SHEET = [0.6, 1.8] + [F0 + FD * i + d for i in range(5) for d in ((0.95, 2.2) if i != 2 else (0.95, 2.2, 3.6))] + [F0 + FD * 3 - 0.05, END0 + 0.6, END0 + 3.0]
+def sheet_times():
+    """Twelve to sixteen moments: the hook, each feature arriving and open, a change of screen, the end."""
+    times = [0.6, 1.8, START[-1] - 0.05, END0 + 0.6, END0 + 3.0]
+    for i, f in enumerate(FEATURES):
+        if f.get('steps'):
+            times += [START[i] + at for at in (0.4, 1.9, 2.65, 4.6, 5.3)]
+        else:
+            times += [START[i] + at for at in ((0.95, 2.2) if len(FEATURES) > 3 and i != (2 if len(FEATURES) > 4 else 0) else (0.95, 2.2, LENGTH[i] - 0.7))]
+    return sorted(times)
 
 
 def main():
     preview = os.environ.get('PREVIEW')
     with Pool(os.cpu_count()) as pool:
         if preview == 'sheet':
-            stills = pool.map(small, sorted(SHEET), chunksize=1)
+            stills = pool.map(small, sheet_times(), chunksize=1)
             rows = math.ceil(len(stills) / 4)
             sheet = Image.new('RGB', (4 * 413 + 8, rows * 728 + 8), (60, 56, 48))
             for i, still in enumerate(stills):
