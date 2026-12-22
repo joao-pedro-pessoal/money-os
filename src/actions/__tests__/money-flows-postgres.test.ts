@@ -14,7 +14,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/actions/session", () => ({ hasSession: async () => isolated.signedIn }));
 vi.mock("@/actions/fx", () => ({ getRates: async () => ({ EUR: 1, USD: 1.25 }) }));
 vi.mock("@/actions/settings", () => ({ getBaseCurrency: async () => isolated.base, getDefaultAccountId: async () => null }));
-import { createTransaction, filterTransactionHistory, listTransactions, submitMovementBatch, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
+import { createTransaction, getQuickEntryOptions, filterTransactionHistory, listTransactions, submitMovementBatch, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
 import { NO_TRANSACTION_FILTERS } from "@/lib/money/transactionFilter";
 import { createBucket, submitBucketCreation, submitAllocationAddition, submitBucketEdit, submitExactAllocation, updateBucket, deleteBucket, addToAllocation, setAllocation, listBucketsWithTotals } from "../buckets";
 import { submitAccountCreation } from "../accounts";
@@ -23,10 +23,10 @@ import { createSubscription, submitSubscriptionCreation, submitSubscriptionEdit,
 import { createHolding, updateHolding, submitHoldingEdit, submitHoldingOperation, updateHoldingPrice, reinforceHolding, sellHolding, addRewards } from "../investments";
 import { setHoldingAllocation } from "../purpose";
 import { createLiability, updateLiability } from "../liabilities";
-import { createExpected, listExpected, recordExpectedArrival, undoExpectedArrival } from "../expected";
+import { createExpected, listExpected, listExpectedOptions, recordExpectedArrival, undoExpectedArrival } from "../expected";
 import { MANUAL_EDIT_RETRY_MESSAGE } from "@/lib/money/manualRequest";
 import { planDistribution, applyDistribution } from "../distribute";
-import { answerSubscriptionCharge, recordSubscriptionCharge } from "../subscriptionCharges";
+import { answerSubscriptionCharge, getDueSubscriptionCharges, recordSubscriptionCharge } from "../subscriptionCharges";
 import { listBillOccurrences, listOverdueBills, submitBillCancellation, submitBillCreation, submitBillPayment, submitBillSkip } from "../bills";
 
 let engine: PGlite;
@@ -94,6 +94,17 @@ afterEach(async () => {
 afterAll(async () => { await engine?.close(); vi.unstubAllEnvs(); });
 
 describe("editing a batch of movements", () => {
+  it("keeps offering accounts in the same order after one of them is used", async () => {
+    // Without an order PostgreSQL returns the row updated last at the end, so
+    // paying part of a bill moved the next payment to a different account.
+    const lists = async () => [
+      (await getQuickEntryOptions()).accounts, (await getDueSubscriptionCharges()).accounts, (await listExpectedOptions()).accounts,
+    ].map((rows) => rows.map((row) => row.id));
+    const before = await lists();
+    expect(before[0].length).toBeGreaterThan(1);
+    await createTransaction(form({ accountId: before[0][0], type: "expense", amount: "1", date: today() }));
+    expect(await lists()).toEqual(before);
+  });
   async function expense(accountId = "eur-a", amount = "20") {
     const data = form({ type: "expense", accountId, amount, date: today(), categoryId: "food" });
     const result = await createQuickTransaction(data);

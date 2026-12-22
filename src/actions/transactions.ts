@@ -31,7 +31,9 @@ async function requireSession() {
 export async function getQuickEntryOptions() {
   await requireSession();
   const [accountRows, categoryRows, defaultAccountId] = await Promise.all([
-    db.select({ id: accounts.id, name: accounts.name, currency: accounts.currency }).from(accounts).where(eq(accounts.active, true)),
+    // Always the same order: without it the account just used moves to the end of
+    // the list, and the next entry would open on a different one.
+    db.select({ id: accounts.id, name: accounts.name, currency: accounts.currency }).from(accounts).where(eq(accounts.active, true)).orderBy(accounts.createdAt, accounts.id),
     db.select({ id: categories.id, name: categories.name, kind: categories.kind }).from(categories),
     getDefaultAccountId(),
   ]);

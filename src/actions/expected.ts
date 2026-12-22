@@ -14,6 +14,7 @@ import { isCurrencyCode } from "@/lib/fx";
 import { sumInBase } from "@/lib/fx";
 import { getRates } from "./fx";
 import { getBaseCurrency } from "./settings";
+import { inSavedOrder } from "./orderStore";
 import {
   pendingRows,
   arrivingWithin,
@@ -130,11 +131,11 @@ export async function listExpected() {
 export async function listExpectedOptions() {
   await requireServerSession();
   const [accountRows, categoryRows] = await Promise.all([
-    db.select().from(accounts).where(eq(accounts.active, true)),
+    db.select().from(accounts).where(eq(accounts.active, true)).orderBy(accounts.createdAt, accounts.id),
     db.select().from(categories),
   ]);
   return {
-    accounts: accountRows.map((a) => ({ id: a.id, name: a.name, currency: a.currency })),
+    accounts: (await inSavedOrder("accounts", accountRows, (a) => a.id)).map((a) => ({ id: a.id, name: a.name, currency: a.currency })),
     categories: categoryRows
       .filter((c) => c.kind === "income")
       .map((c) => ({ id: c.id, name: c.name })),

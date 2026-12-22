@@ -143,7 +143,7 @@ function BillRow({ bill, accounts, today, locale, uiText, canCancel }: {
               <RetryableForm once action={submitBillSkip}>
                 <input type="hidden" name="billId" value={bill.billId} />
                 <input type="hidden" name="dueOn" value={bill.dueOn} />
-                <button type="submit" className="btn min-h-11">{uiText("Skip this charge")}</button>
+                <button type="submit" className="btn-secondary min-h-11">{uiText("Skip this charge")}</button>
               </RetryableForm>
             )}
             {canCancel && (

@@ -275,7 +275,7 @@ export default function SpendingAnalysis({
       <section className="card p-4">
         <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
           <div className="text-sm font-medium">{uiText("Where it went")}</div>
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
             {([["category", "Category"], ["subcategory", "Subcategory"], ["merchant", "Merchant"], ["account", "Account"]] as const).map(([d, label]) => (
               <button
                 key={d}
