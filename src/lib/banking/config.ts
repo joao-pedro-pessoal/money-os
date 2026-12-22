@@ -16,7 +16,13 @@ export type BankingConfig =
    * The provider's test environment, and only that one. "restricted", which
    * reads real accounts, is deliberately not a value this version knows.
    */
-  | (Installation & { provider: "enable_banking"; environment: "sandbox"; applicationId: string; keyPath: string });
+  | (Installation & { provider: "enable_banking"; environment: "sandbox"; applicationId: string; keyPath: string;
+      /** Folder for the sealed authorisations; null when this copy keeps none. */
+      storePath: string | null });
+
+/** A copy that can remember an authorisation after it closes. */
+export type KeepingConfig = Extract<BankingConfig, { provider: "enable_banking" }> & { storePath: string };
+export const keepsConnections = (config: BankingConfig | null): config is KeepingConfig => config?.provider === "enable_banking" && config.storePath !== null;
 
 /** Where a bank sends the person back to. Registered with the provider exactly as this. */
 export const BANK_RETURN_PATH = "/api/banking/callback";
@@ -52,7 +58,7 @@ export function bankingConfig(env: Env): BankingConfig | null {
   if (env.BANKING_PROVIDER !== "enable_banking" || env.BANKING_ENV !== "sandbox") return null;
   const applicationId = env.ENABLE_BANKING_APP_ID ?? "", keyPath = env.ENABLE_BANKING_PRIVATE_KEY_PATH ?? "";
   if (!UUID.test(applicationId) || !keyPath) return null;
-  return { mode: "owner", provider: "enable_banking", environment: "sandbox", origin, applicationId, keyPath };
+  return { mode: "owner", provider: "enable_banking", environment: "sandbox", origin, applicationId, keyPath, storePath: env.BANKING_STORE_PATH || null };
 }
 
 /**

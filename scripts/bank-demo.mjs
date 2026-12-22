@@ -1,43 +1,61 @@
 /**
  * Tries the bank preview (F38) on this computer with invented data.
  *
- * Starts a PostgreSQL of its own in a temporary folder, fills in two fictional
- * accounts and opens the site at http://localhost:3100. Every address and
- * secret is set here, so a `.env` in this folder, and the database it names,
- * are never used. Everything is thrown away on Ctrl+C.
+ * Starts a PostgreSQL of its own, fills in two fictional accounts and opens the
+ * site at http://localhost:3100. Every address and secret is set here, so a
+ * `.env` in this folder, and the database it names, are never used. Everything
+ * is thrown away on Ctrl+C.
  *
- * With `--sandbox <file.pem>` the banks are the test ones of Enable Banking. The
+ * With `--sandbox [file.pem]` the banks are the test ones of Enable Banking. The
  * file is the key its site downloads for a Sandbox application, named after the
  * application's id. Only its location is passed on; this script never opens it.
+ * Here the database, its passwords, the key's location and the sealed bank
+ * connections stay in `.local-checkpoints/bank-demo/guardado`, because a
+ * connection that reads on opening means nothing if closing forgets it.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes, randomInt } from "node:crypto";
-import { closeSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, join, relative, isAbsolute } from "node:path";
+import { createInterface } from "node:readline/promises";
 import { pathToFileURL } from "node:url";
 import pg from "pg";
 
 // Installed by EXPERIMENTAR_BANCO.cmd in a folder of its own, ignored by Git:
 // a database server is not something the app depends on.
-const { default: EmbeddedPostgres } = await import(pathToFileURL(join(import.meta.dirname, "../.local-checkpoints/bank-demo/node_modules/embedded-postgres/dist/index.js")).href);
+const HOME = join(import.meta.dirname, "../.local-checkpoints/bank-demo");
+const { default: EmbeddedPostgres } = await import(pathToFileURL(join(HOME, "node_modules/embedded-postgres/dist/index.js")).href);
+// It ends PostgreSQL by force on these. `stop` below asks it to close first.
+const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP", "SIGBREAK"];
+for (const signal of SIGNALS) process.removeAllListeners(signal);
 
 const SITE_PORT = 3100;
-const SITE_LOG = join(import.meta.dirname, "../.local-checkpoints/bank-demo/site.log");
+const SITE_LOG = join(HOME, "site.log");
 
-function sandboxSettings() {
-  const at = process.argv.indexOf("--sandbox");
-  if (at < 0) return { BANKING_PROVIDER: "fixture", BANKING_ENV: "test", ENABLE_BANKING_APP_ID: "", ENABLE_BANKING_PRIVATE_KEY_PATH: "" };
+const sandboxAt = process.argv.indexOf("--sandbox");
+const KEPT = join(HOME, "guardado"), SETTINGS = join(KEPT, "definicoes.json");
+/** Written once everything is in place, so a first run cut short starts over. */
+const kept = (() => { try { return sandboxAt < 0 ? null : JSON.parse(readFileSync(SETTINGS, "utf8")); } catch { return null; } })();
+
+async function sandboxSettings() {
+  if (sandboxAt < 0) return { BANKING_PROVIDER: "fixture", BANKING_ENV: "test", ENABLE_BANKING_APP_ID: "", ENABLE_BANKING_PRIVATE_KEY_PATH: "", BANKING_STORE_PATH: "" };
+  let given = process.argv[sandboxAt + 1] || (kept && existsSync(kept.keyPath) ? kept.keyPath : "");
+  if (!given) {
+    const ask = createInterface({ input: process.stdin, output: process.stdout });
+    given = await ask.question("Arraste para aqui o ficheiro .pem e carregue em Enter: ");
+    ask.close();
+  }
   let file;
-  try { file = realpathSync((process.argv[at + 1] ?? "").trim().replace(/^"|"$/g, "")); } catch { return "Nao encontrei o ficheiro .pem indicado."; }
+  try { file = realpathSync(given.trim().replace(/^"|"$/g, "")); } catch { return "Nao encontrei o ficheiro .pem indicado."; }
   const id = /[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.exec(basename(file))?.[0];
   if (!file.toLowerCase().endsWith(".pem") || !id) return "O ficheiro tem de ser o .pem descarregado do Enable Banking, com o nome original.";
   const inside = relative(realpathSync(process.cwd()), file);
   if (!inside.startsWith("..") && !isAbsolute(inside)) return "Tire o ficheiro .pem de dentro da pasta do Money OS e tente de novo.";
-  return { BANKING_PROVIDER: "enable_banking", BANKING_ENV: "sandbox", ENABLE_BANKING_APP_ID: id, ENABLE_BANKING_PRIVATE_KEY_PATH: file };
+  return { BANKING_PROVIDER: "enable_banking", BANKING_ENV: "sandbox", ENABLE_BANKING_APP_ID: id, ENABLE_BANKING_PRIVATE_KEY_PATH: file, BANKING_STORE_PATH: join(KEPT, "ligacoes") };
 }
-const banking = sandboxSettings();
+const banking = await sandboxSettings();
 if (typeof banking === "string") { console.error(banking); process.exit(1); }
 const secret = () => randomBytes(24).toString("hex");
 const freePort = () => new Promise((resolve, reject) => {
@@ -45,12 +63,14 @@ const freePort = () => new Promise((resolve, reject) => {
   server.listen(0, "127.0.0.1", () => { const { port } = server.address(); server.close(() => resolve(port)); });
 });
 
-const adminPassword = secret(), appPassword = secret(), sitePassword = `teste-${randomInt(100_000, 1_000_000)}`; // Typed by hand, for invented data on this computer only.
+const { adminPassword, appPassword, appSecret, sitePassword } = kept
+  ?? { adminPassword: secret(), appPassword: secret(), appSecret: secret(), sitePassword: `teste-${randomInt(100_000, 1_000_000)}` }; // Typed by hand, for invented data on this computer only.
 const port = await freePort();
-const folder = mkdtempSync(join(tmpdir(), "moneyos-bank-demo-"));
+const folder = sandboxAt < 0 ? mkdtempSync(join(tmpdir(), "moneyos-bank-demo-")) : KEPT;
+const databaseDir = join(folder, "dados"), databaseLock = join(databaseDir, "postmaster.pid");
 const database = new EmbeddedPostgres({
-  databaseDir: join(folder, "data"),
-  user: "postgres", password: adminPassword, port, persistent: false, onLog: () => {},
+  databaseDir,
+  user: "postgres", password: adminPassword, port, persistent: true, onLog: () => {},
   initdbFlags: ["--encoding=UTF8", "--locale=C"],
   postgresFlags: ["-c", "listen_addresses=127.0.0.1"],
 });
@@ -61,7 +81,7 @@ const env = {
   DATABASE_ADMIN_URL: adminUrl,
   DATABASE_URL: `postgres://moneyos_app:${appPassword}@127.0.0.1:${port}/bank_demo`,
   APP_DB_PASSWORD: appPassword,
-  APP_SECRET: secret(), APP_EMAIL: "demo@example.test", APP_PASSWORD: sitePassword,
+  APP_SECRET: appSecret, APP_EMAIL: "demo@example.test", APP_PASSWORD: sitePassword,
   ENCRYPTION_KEY: "", SYNC_SECRET: "", CRON_SECRET: "", COOKIE_SECURE: "false",
   APP_EDITION: process.argv.includes("--money") ? "money" : "full", OWNER_FULL_EDITION: "",
   BANKING_MODE: "owner", ...banking,
@@ -69,18 +89,27 @@ const env = {
 };
 for (const key of Object.keys(env)) if (key.startsWith("VERCEL")) delete env[key];
 
+/** Lets PostgreSQL finish writing and close. Also ends one left running by a window that was closed. */
+async function closeDatabase() {
+  if (!existsSync(databaseLock)) return;
+  const system = { win32: "windows", darwin: "darwin", linux: "linux" }[process.platform];
+  const { pg_ctl } = await import(pathToFileURL(join(HOME, `node_modules/@embedded-postgres/${system}-${process.arch}/dist/index.js`)).href);
+  spawnSync(pg_ctl, ["stop", "-D", databaseDir, "-m", "fast", "-w", "-t", "20"], { stdio: "ignore" });
+}
+
 let site;
 let stopping = false;
 async function stop(code) {
   if (stopping) return;
   stopping = true;
   site?.kill();
-  try { await database.stop(); } catch { /* it never started */ }
-  try { rmSync(folder, { recursive: true, force: true }); } catch { /* still in use; it is only the temporary folder */ }
+  await closeDatabase().catch(() => {});
+  // By force only if it did not listen; waiting for one already closed would never end.
+  if (existsSync(databaseLock)) try { await database.stop(); } catch { /* it never started */ }
+  if (sandboxAt < 0) try { rmSync(folder, { recursive: true, force: true }); } catch { /* still in use; it is only the temporary folder */ }
   process.exit(code);
 }
-process.on("SIGINT", () => void stop(0));
-process.on("SIGTERM", () => void stop(0));
+for (const signal of SIGNALS) process.on(signal, () => void stop(0));
 
 function script(name) {
   const done = spawnSync(process.execPath, ["--import", "tsx", `scripts/${name}`], { env, encoding: "utf8" });
@@ -93,22 +122,31 @@ try {
     const probe = createServer().once("error", () => reject(new Error(`a porta ${SITE_PORT} ja esta a ser usada. Feche a outra janela do Money OS e tente de novo.`)));
     probe.listen(SITE_PORT, "localhost", () => probe.close(resolve));
   });
-  console.log("A preparar uma base de dados temporaria com dados ficticios...");
-  await database.initialise();
-  await database.start();
-  await database.createDatabase("bank_demo");
+  console.log(kept ? "A abrir a base de dados de teste da ultima vez..." : "A preparar uma base de dados separada, com dados ficticios...");
+  await closeDatabase();
+  if (!kept) {
+    rmSync(databaseDir, { recursive: true, force: true });
+    mkdirSync(folder, { recursive: true });
+    await database.initialise();
+  }
+  // It says nothing more than "no" when it cannot start.
+  await database.start().catch(() => { throw new Error(`a base de dados de teste nao arrancou. Pasta: ${databaseDir}`); });
+  if (!kept) await database.createDatabase("bank_demo");
   script("migrate.ts");
   script("app-role.ts");
-  const client = new pg.Client({ connectionString: adminUrl });
-  await client.connect();
-  const day = new Date(); day.setDate(day.getDate() - 5); day.setHours(12, 0, 0, 0);
-  await client.query("INSERT INTO users(id) VALUES('owner') ON CONFLICT DO NOTHING");
-  await client.query(`INSERT INTO accounts(id,user_id,institution,name,account_type,currency,balance) VALUES
-    ('demo-eur','owner','Banco Exemplo','Conta fictícia','bank','EUR','987.50'),
-    ('demo-usd','owner','Banco Exemplo','Conta fictícia em dólares','bank','USD','50.00')`);
-  await client.query(`INSERT INTO transactions(id,user_id,account_id,date,amount,currency,type,description)
-    VALUES('demo-shop','owner','demo-eur',$1,'-12.50','EUR','expense','Compras da semana')`, [day]);
-  await client.end();
+  if (!kept) {
+    const client = new pg.Client({ connectionString: adminUrl });
+    await client.connect();
+    const day = new Date(); day.setDate(day.getDate() - 5); day.setHours(12, 0, 0, 0);
+    await client.query("INSERT INTO users(id) VALUES('owner') ON CONFLICT DO NOTHING");
+    await client.query(`INSERT INTO accounts(id,user_id,institution,name,account_type,currency,balance) VALUES
+      ('demo-eur','owner','Banco Exemplo','Conta fictícia','bank','EUR','987.50'),
+      ('demo-usd','owner','Banco Exemplo','Conta fictícia em dólares','bank','USD','50.00')`);
+    await client.query(`INSERT INTO transactions(id,user_id,account_id,date,amount,currency,type,description)
+      VALUES('demo-shop','owner','demo-eur',$1,'-12.50','EUR','expense','Compras da semana')`, [day]);
+    await client.end();
+  }
+  if (sandboxAt >= 0) writeFileSync(SETTINGS, JSON.stringify({ adminPassword, appPassword, appSecret, sitePassword, keyPath: banking.ENABLE_BANKING_PRIVATE_KEY_PATH }), { mode: 0o600 });
 
   // The site writes to a file, not to this window: on Windows, selecting text in
   // a window holds up whatever is printing to it, and the site would stop answering.
@@ -137,7 +175,7 @@ try {
     }
   }
   if (!stopping) {
-    const address = `http://localhost:${SITE_PORT}/import/bank`;
+    const address = `http://localhost:${SITE_PORT}${kept ? "/" : "/import/bank"}`;
     console.log(`
 PRONTO. O navegador vai abrir. Se nao abrir, escreva la este endereco:
 
@@ -145,8 +183,7 @@ Endereco:        ${address}
 Email:           demo@example.test
 Palavra-passe:   ${sitePassword}
 
-Ao entrar aparece um codigo de recuperacao. Aqui nao e preciso guarda-lo.
-Mantenha esta janela aberta. Para parar e apagar tudo: Ctrl+C.
+${kept ? "" : "Ao entrar aparece um codigo de recuperacao. Aqui nao e preciso guarda-lo.\n"}Mantenha esta janela aberta. ${sandboxAt < 0 ? "Para parar e apagar tudo: Ctrl+C." : "Para parar: Ctrl+C.\nOs dados de teste e a ligacao ao banco de teste ficam guardados para a proxima vez."}
 `);
     if (process.platform === "win32") spawn("explorer.exe", [address], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
   }

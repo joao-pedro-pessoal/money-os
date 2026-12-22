@@ -6,10 +6,11 @@ import type { Statement } from "./bankingImport";
 /**
  * One authorisation, from "connect" to "disconnect".
  *
- * Kept in memory because nothing about a bank is written down in this delivery:
- * closing the program forgets it. That makes it the one exception to "no
- * module-level state about someone", so each entry names its person, is looked
- * up by an id nobody can guess *and* that person, and expires.
+ * Kept in memory: closing the program forgets it, and what is meant to last is
+ * sealed elsewhere (`bankingVault.ts`) only once the person turned it on. That
+ * makes it the one exception to "no module-level state about someone", so each
+ * entry names its person, is looked up by an id nobody can guess *and* that
+ * person, and expires.
  */
 export interface Attempt {
   userId: string;
@@ -27,6 +28,10 @@ export interface Attempt {
   accounts: Map<string, BankAccount>;
   /** The last reading compared with an account, which is the one that can be imported. */
   statement: Statement | null;
+  /** The person asked for an authorisation long enough to be read again later. */
+  lasting: boolean;
+  /** The sealed copy of this authorisation. From then on ending the attempt no longer ends the access. */
+  kept: string | null;
   expiresAt: number;
 }
 
@@ -40,11 +45,13 @@ const attempts = (shared.moneyosBankingAttempts ??= new Map());
 export const randomHandle = () => randomBytes(24).toString("base64url");
 export const browserDigest = (sessionCookie: string) => createHash("sha256").update(sessionCookie).digest("base64url");
 
-export function openAttempt(attempt: Omit<Attempt, "expiresAt" | "consent" | "failure" | "accounts" | "statement">, now = Date.now()): string {
+type Opened = Omit<Attempt, "expiresAt" | "consent" | "failure" | "accounts" | "statement" | "lasting" | "kept"> & Partial<Attempt>;
+
+export function openAttempt(attempt: Opened, now = Date.now()): string {
   for (const [id, old] of attempts) if (old.expiresAt <= now) void endAttempt(id);
   while (attempts.size >= MAX_ATTEMPTS) void endAttempt(attempts.keys().next().value!);
   const id = randomHandle();
-  attempts.set(id, { ...attempt, consent: null, failure: null, accounts: new Map(), statement: null, expiresAt: now + ATTEMPT_MS });
+  attempts.set(id, { consent: null, failure: null, accounts: new Map(), statement: null, lasting: false, kept: null, ...attempt, expiresAt: now + ATTEMPT_MS });
   // Forgetting is not enough once a bank has said yes: its side is ended too.
   setTimeout(() => void endAttempt(id), ATTEMPT_MS).unref();
   return id;
@@ -64,11 +71,11 @@ export function findReturning(state: string, userId: string, browser: string): s
   return null;
 }
 
-/** Forgets first, then tells the provider. False when the provider did not confirm. */
+/** Forgets first, then tells the provider, unless the access was kept. False when the provider did not confirm. */
 export async function endAttempt(id: string): Promise<boolean> {
   const attempt = attempts.get(id);
   attempts.delete(id);
-  return attempt?.consent ? giveBack(attempt, attempt.consent) : true;
+  return attempt?.consent && attempt.kept === null ? giveBack(attempt, attempt.consent) : true;
 }
 
 async function giveBack(attempt: Attempt, consent: Consent): Promise<boolean> {

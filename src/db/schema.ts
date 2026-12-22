@@ -984,11 +984,55 @@ export const bankMovementLinks = pgTable("bank_movement_links", {
   importId: text("import_id").references(() => imports.id, { onDelete: "set null" }),
   /** Digest of the entry as the import wrote it; null when it was already here. */
   writtenAs: text("written_as"),
+  /** The person said to leave this movement out. Without it, a missing entry means it was removed here. */
+  ignored: boolean("ignored").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, t => [
   unique("bank_movement_links_reference").on(t.userId, t.bankAccount, t.reference),
   unique("bank_movement_links_transaction").on(t.userId, t.transactionId),
   index("bank_movement_links_import").on(t.importId),
+  pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
+]).enableRLS();
+
+/**
+ * One account at a bank that is read whenever the app is opened (F38).
+ *
+ * Not in the personal backup: this is access, not history. Restoring one leaves
+ * nobody connected, and the bank has to be asked again.
+ *
+ * `consent` only names a sealed file on the computer that connected
+ * (`actions/bankingVault.ts`). It is not the bank's own name for the session,
+ * and whoever has this table alone can read nothing at the bank.
+ */
+export const bankConnections = pgTable("bank_connections", {
+  userId: ownedBy(),
+  id: text("id").primaryKey().$defaultFn(() => createId()),
+  /** One authorisation can cover several accounts, so several rows can share it. */
+  consent: text("consent").notNull(),
+  validUntil: timestamp("valid_until", { withTimezone: true }).notNull(),
+  institution: text("institution").notNull(),
+  /** The same digest as in `bank_movement_links`. */
+  bankAccount: text("bank_account").notNull(),
+  accountId: text("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  /** First day to record, chosen once. Days are text, YYYY-MM-DD, as the bank counts them. */
+  startsOn: text("starts_on").notNull(),
+  /** Last day of the last reading that arrived whole. A failure never moves it. */
+  readThrough: text("read_through").notNull(),
+  waiting: integer("waiting").notNull().default(0),
+  /** Day of the oldest movement still to decide, so later readings keep reaching it. */
+  waitingFrom: text("waiting_from"),
+  /** When it last worked, and when it was last tried. */
+  lastReadAt: timestamp("last_read_at", { withTimezone: true }),
+  lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+  /** Readings made alone on `attemptDay`; banks limit them. */
+  attemptDay: text("attempt_day"),
+  attempts: integer("attempts").notNull().default(0),
+  /** Why the last attempt gave nothing; null when it worked. */
+  problem: text("problem"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, t => [
+  unique("bank_connections_bank_account").on(t.userId, t.bankAccount),
+  unique("bank_connections_account").on(t.userId, t.accountId),
   pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
 ]).enableRLS();
 

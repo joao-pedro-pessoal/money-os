@@ -85,11 +85,14 @@ export interface BankingProvider {
   /**
    * Begins an authorisation. The person signs in at the bank, never here: `url`
    * is where, and the answer comes back carrying `state`. A simulated bank has
-   * no page of its own, so its `url` is null.
+   * no page of its own, so its `url` is null. `days` is how long reading is
+   * wanted for; the bank may give less.
    */
-  startConsent(institution: InstitutionRef, state: string): Promise<{ request: string; url: string | null }>;
+  startConsent(institution: InstitutionRef, state: string, days: number): Promise<{ request: string; url: string | null }>;
   /** Exchanges what the bank sent back, once. */
   completeConsent(request: string, code: string): Promise<Consent>;
+  /** Takes up an authorisation given earlier, or says why it no longer stands. */
+  resumeConsent(consent: ConsentRef, accounts: BankAccount[]): Promise<Consent>;
   listAccounts(consent: ConsentRef): Promise<BankAccount[]>;
   balances(consent: ConsentRef, account: BankAccountRef): Promise<RawBalance[]>;
   movements(consent: ConsentRef, account: BankAccountRef, period: Period, cursor: string | null): Promise<RawPage>;
@@ -106,7 +109,7 @@ export type BankingFailure =
   /** The answer to a one-time exchange was lost, so access may exist unseen. */
   | "uncertain"
   /** Something in this copy's own settings, each named so it can be put right. */
-  | "setup_key" | "setup_application" | "setup_environment" | "setup_redirect";
+  | "setup_key" | "setup_application" | "setup_environment" | "setup_redirect" | "setup_store";
 
 export class BankingProviderError extends Error {
   constructor(public readonly reason: BankingFailure) {

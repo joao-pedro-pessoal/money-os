@@ -87,9 +87,38 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   compilações `money` e `full`, segundo generate sem alterações, auditoria da base
   fictícia e 151 verificações no navegador (390 e 1280 px, PT e EN, duas edições), com
   duas janelas a importar ao mesmo tempo em PostgreSQL verdadeiro e a Enable Banking
-  **imitada**. Falta o ensaio do dono com o banco de teste verdadeiro. Antes de contas
-  reais, substituir a regra `isTestLedger` em `src/actions/bankingImport.ts` por uma
-  decisão própria, com nova autorização.
+  **imitada**. O dono ensaiou-a no Windows com o banco de teste verdadeiro (21/12/2026):
+  10 dos 12 movimentos entraram e as duas compras iguais ficaram à espera de decisão.
+  Antes de contas reais, substituir a regra `isTestLedger` em
+  `src/actions/bankingImport.ts` por uma decisão própria, com nova autorização.
+
+  **Entrega D, importar sozinho ao abrir, só com o banco de teste, implementada
+  localmente (21/12/2026), por rever; sem push nem publicação.** O dono escolheu
+  "Sempre que abro o Money OS"; não há leituras com o programa fechado. Na página
+  Banco, a caixa "Importar sozinho sempre que abro o Money OS" pede ao banco até 90
+  dias de consulta e "Importar e ativar" guarda a ligação. Ao abrir, entram sozinhos
+  só os movimentos sem dúvidas; os outros esperam e podem ficar de fora de vez. Um
+  aviso diz quantos entraram, quantos esperam, os dois saldos e se a ligação expirou.
+  O saldo da conta nunca muda sozinho. No máximo quatro leituras automáticas por dia
+  e por ligação, com uma hora entre elas; duas janelas fazem uma só leitura e a página
+  não espera pelo banco. Cada leitura recua 14 dias para apanhar movimentos tardios.
+
+  A autorização fica num ficheiro cifrado (AES-256-GCM, chave derivada do `.pem`) na
+  pasta `BANKING_STORE_PATH`, fora da base e da cópia pessoal; sem essa pasta não há
+  caixa nem ligação guardada. Trocar o `.pem` ou perder o ficheiro obriga a ligar outra
+  vez. "Desligar" retira a autorização no banco e apaga o ficheiro; os movimentos ficam.
+  A tabela nova é `bank_connections` (migração 0080, com RLS).
+  `EXPERIMENTAR_BANCO_SANDBOX.cmd` passou a manter a base fictícia, as palavras-passe
+  geradas e as ligações em `.local-checkpoints/bank-demo/guardado`, ignorada pelo Git;
+  apagar essa pasta recomeça do zero. A simulação continua temporária.
+
+  Validação de D: 4410 testes em 276 ficheiros, com os do banco e das línguas repetidos
+  após a última alteração do servidor; TypeScript, ESLint de `src` e `scripts`,
+  compilações `money` e `full`, segundo generate sem alterações, auditoria da base
+  fictícia e 240 verificações no navegador (390 e 1280 px, PT e EN, duas edições), além
+  das 151 de C repetidas. O arranque, o fecho e a recuperação de um fecho forçado foram
+  ensaiados em Linux com a Enable Banking **imitada**. Falta o ensaio do dono no Windows
+  com o banco de teste verdadeiro.
 
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 
@@ -544,7 +573,8 @@ existem em `main`. Verificar o ramo no PC antes de recuperar trabalho antigo.
 - **Bybit EU e sessão IBKR:** limitações documentadas dos fornecedores; confirmar
   as condições atuais antes de propor integrações ou alternativas.
 - **Bancos/Open Banking (F38).** Existem a simulação (A), o ambiente de testes (B) e a
-  importação de movimentos de teste para uma base de dados temporária (C).
+  importação de movimentos de teste para uma base de dados à parte (C), também
+  sozinha ao abrir (D).
   Antes de ligar contas reais, verificar elegibilidade, cobertura e termos do
   fornecedor. Uma oferta a terceiros, mesmo gratuita ou por convite, exige
   avaliação contratual, jurídica, económica e de segurança própria.

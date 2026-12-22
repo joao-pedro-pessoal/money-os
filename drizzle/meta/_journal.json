@@ -561,6 +561,13 @@
       "when": 1797889800223,
       "tag": "0079_wakeful_newton_destine",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1797891198717,
+      "tag": "0080_naive_ezekiel_stane",
+      "breakpoints": true
     }
   ]
 }

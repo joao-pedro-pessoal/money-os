@@ -98,12 +98,13 @@ function accountFrom(row: Json): BankAccount | null {
   return { ref: uid as BankAccountRef, name: (text(row.product) || text(row.details)).slice(0, 80), ending: number.slice(-4), currency: text(row.currency), identity: orNull(row.identification_hash) };
 }
 
-/**
- * Reading lasts as long as this copy remembers it, a quarter of an hour, so the
- * least a bank is asked for is a day: enough for its own rounding, and an
- * authorisation nobody managed to end does not outlive tomorrow.
- */
-const CONSENT_SECONDS = 24 * 60 * 60;
+const DAY_SECONDS = 24 * 60 * 60;
+
+/** A session that ran its time is told apart from one that was taken away. */
+function requireAuthorised(status: unknown): void {
+  if (status === "EXPIRED") throw new BankingProviderError("expired");
+  if (status !== "AUTHORIZED") throw new BankingProviderError("authentication_required");
+}
 
 export function enableBankingProvider(call: ApiCall, origin: string, country: string, now: () => number = Date.now): BankingProvider {
   const redirectUrl = origin + BANK_RETURN_PATH;
@@ -120,7 +121,7 @@ export function enableBankingProvider(call: ApiCall, origin: string, country: st
     checked = true;
   }
 
-  async function offered(): Promise<{ institution: Institution; name: string; seconds: number }[]> {
+  async function offered(): Promise<{ institution: Institution; name: string; longest: number }[]> {
     await checkApplication();
     const rows = object(await call({ method: "GET", path: "/aspsps", query: { country, psu_type: "personal", service: "AIS" } })).aspsps;
     if (!Array.isArray(rows)) throw unavailable();
@@ -129,7 +130,8 @@ export function enableBankingProvider(call: ApiCall, origin: string, country: st
       .map(row => ({
         institution: { ref: `${country}:${text(row.name)}` as InstitutionRef, name: text(row.name), country, scenario: null },
         name: text(row.name),
-        seconds: Math.min(CONSENT_SECONDS, typeof row.maximum_consent_validity === "number" && row.maximum_consent_validity > 0 ? row.maximum_consent_validity : CONSENT_SECONDS),
+        // A bank that names no limit is asked for no more than a day.
+        longest: typeof row.maximum_consent_validity === "number" && row.maximum_consent_validity > 0 ? row.maximum_consent_validity : DAY_SECONDS,
       }));
   }
 
@@ -145,13 +147,13 @@ export function enableBankingProvider(call: ApiCall, origin: string, country: st
   return {
     async listInstitutions() { return (await offered()).map(o => o.institution); },
 
-    async startConsent(ref, state) {
+    async startConsent(ref, state, days) {
       const chosen = (await offered()).find(o => o.institution.ref === ref);
       if (!chosen) throw unavailable();
       const answer = object(await call({
         method: "POST", path: "/auth",
         body: {
-          access: { valid_until: new Date(now() + chosen.seconds * 1000).toISOString(), balances: true, transactions: true, transactions_extended_history: false },
+          access: { valid_until: new Date(now() + Math.min(days * DAY_SECONDS, chosen.longest) * 1000).toISOString(), balances: true, transactions: true, transactions_extended_history: false },
           aspsp: { name: chosen.name, country },
           state, redirect_url: redirectUrl, psu_type: "personal",
         },
@@ -167,7 +169,7 @@ export function enableBankingProvider(call: ApiCall, origin: string, country: st
         // The bank may have granted less than was asked; the session says what.
         const session = object(await call({ method: "GET", path: `/sessions/${encodeURIComponent(consent)}` }));
         const validUntil = text(object(session.access).valid_until) || text(object(created.access).valid_until);
-        if (session.status !== "AUTHORIZED") throw new BankingProviderError("authentication_required");
+        requireAuthorised(session.status);
         if (Number.isNaN(Date.parse(validUntil))) throw unavailable();
         accounts = list(created.accounts).flatMap(row => accountFrom(row) ?? []);
         return { ref: consent, validUntil: new Date(validUntil).toISOString() };
@@ -176,6 +178,16 @@ export function enableBankingProvider(call: ApiCall, origin: string, country: st
         try { await revoke(consent); } catch { throw new BankingProviderError("uncertain"); }
         throw error;
       }
+    },
+
+    async resumeConsent(consent, known) {
+      await checkApplication();
+      const session = object(await call({ method: "GET", path: `/sessions/${encodeURIComponent(consent)}` }));
+      requireAuthorised(session.status);
+      const validUntil = text(object(session.access).valid_until);
+      if (Number.isNaN(Date.parse(validUntil))) throw unavailable();
+      accounts = known;
+      return { ref: consent, validUntil: new Date(validUntil).toISOString() };
     },
 
     async listAccounts() { return accounts; },

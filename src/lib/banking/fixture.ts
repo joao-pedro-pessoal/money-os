@@ -96,6 +96,8 @@ export function fixtureProvider(today: string): BankingProvider {
       consent = `fixture-consent-${scenario}` as ConsentRef;
       return { ref: consent, validUntil: `${dayBefore(today, -CONSENT_DAYS)}T00:00:00.000Z` };
     },
+    // Nothing about an invented bank is kept, so there is never one to take up.
+    async resumeConsent() { throw new BankingProviderError("authentication_required"); },
     async listAccounts(ref) {
       if (consent === null || ref !== consent) throw new BankingProviderError("authentication_required");
       return scenario === "empty" ? [] : ACCOUNTS;

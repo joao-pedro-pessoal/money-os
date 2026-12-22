@@ -46,11 +46,12 @@ export function findCandidates(movements: Movement[], entries: RecordedEntry[]):
  *  - "imported": recorded here from this same bank movement.
  *  - "changed": recorded, but the bank now gives it another amount or currency.
  *  - "removed": was recorded from this movement and then taken out here.
+ *  - "ignored": the person said to leave it out.
  *  - "transfer": the opposite amount is in another of the person's accounts.
  */
-export type Mark = "imported" | "changed" | "removed" | "transfer";
+export type Mark = "imported" | "changed" | "removed" | "ignored" | "transfer";
 
-export interface KnownLink { entryId: string | null; amount: string; currency: string }
+export interface KnownLink { entryId: string | null; ignored: boolean; amount: string; currency: string }
 
 /** What an earlier import says about each movement, looked up by its key. */
 export function markKnown(movements: Movement[], keys: Record<string, string>, links: Map<string, KnownLink>): Record<string, Mark> {
@@ -59,17 +60,22 @@ export function markKnown(movements: Movement[], keys: Record<string, string>, l
     const link = links.get(keys[id]);
     if (!link) continue;
     const same = link.currency === currency && decimalCents(link.amount) === decimalCents(amount);
-    marks[id] = !same ? "changed" : link.entryId === null ? "removed" : "imported";
+    marks[id] = !same ? "changed" : link.entryId !== null ? "imported" : link.ignored ? "ignored" : "removed";
   }
   return marks;
 }
 
-/** What the person answered: an entry's id, or "new" for "none of these". */
+/**
+ * What the person answered: an entry's id, "new" for "none of these", or "skip"
+ * to leave it out for good. For a "changed" movement "skip" means it was seen.
+ */
 export type Choices = Record<string, string>;
 export type MovementState =
   | { state: "new" }
   | { state: "linked"; entryId: string }
   | { state: "undecided"; why: "duplicate" | "removed" | "transfer"; options: string[] }
+  /** `known`: it was already left out before this reading. */
+  | { state: "skipped"; known: boolean }
   | { state: "imported" | "changed" };
 
 export function movementStates(movements: Movement[], candidates: Record<string, string[]>, choices: Choices, marks: Record<string, Mark> = {}): Record<string, MovementState> {
@@ -78,16 +84,19 @@ export function movementStates(movements: Movement[], candidates: Record<string,
   const owner = new Map<string, string>();
   for (const { id } of movements) {
     const choice = choices[id];
-    if (!settled(id) && choice && choice !== "new" && candidates[id]?.includes(choice) && !owner.has(choice)) owner.set(choice, id);
+    if (!settled(id) && choice && choice !== "new" && choice !== "skip" && candidates[id]?.includes(choice) && !owner.has(choice)) owner.set(choice, id);
   }
   const states: Record<string, MovementState> = {};
   for (const { id } of movements) {
     const mark = marks[id];
-    if (mark === "imported" || mark === "changed") { states[id] = { state: mark }; continue; }
+    if (mark === "imported") { states[id] = { state: mark }; continue; }
+    if (choices[id] === "skip" && mark !== "ignored") { states[id] = { state: "skipped", known: false }; continue; }
+    if (mark === "changed") { states[id] = { state: mark }; continue; }
     const linked = [...owner].find(([, movement]) => movement === id)?.[0];
     const options = (candidates[id] ?? []).filter(entry => !owner.has(entry));
     states[id] = linked ? { state: "linked", entryId: linked }
       : choices[id] === "new" || (options.length === 0 && !mark) ? { state: "new" }
+      : mark === "ignored" ? { state: "skipped", known: true }
       : { state: "undecided", why: mark ?? "duplicate", options };
   }
   return states;
@@ -96,9 +105,15 @@ export function movementStates(movements: Movement[], candidates: Record<string,
 export interface ImportPlan {
   create: Movement[];
   link: { movement: Movement; entryId: string }[];
+  /** Left out for good because the person said so just now. */
+  skip: Movement[];
   /** Left out because nobody decided, or because the bank changed them. */
-  waiting: number;
+  waiting: Movement[];
 }
+
+/** Of what was left out, what still needs the person. An entry they took out here was an answer. */
+export const toDecide = (waiting: Movement[], states: Record<string, MovementState>) =>
+  waiting.filter(({ id }) => { const s = states[id]; return s.state !== "undecided" || s.why !== "removed"; });
 
 /**
  * What an import would write. The page counts with it and the server writes
@@ -106,13 +121,14 @@ export interface ImportPlan {
  * day: before it is what a CSV already covers.
  */
 export function planImport(movements: Movement[], states: Record<string, MovementState>, from: string): ImportPlan {
-  const plan: ImportPlan = { create: [], link: [], waiting: 0 };
+  const plan: ImportPlan = { create: [], link: [], skip: [], waiting: [] };
   for (const movement of movements) {
     if (movement.day === null || movement.day < from) continue;
     const state = states[movement.id];
     if (state.state === "new") plan.create.push(movement);
     else if (state.state === "linked") plan.link.push({ movement, entryId: state.entryId });
-    else if (state.state !== "imported") plan.waiting++;
+    else if (state.state === "skipped") { if (!state.known) plan.skip.push(movement); }
+    else if (state.state !== "imported") plan.waiting.push(movement);
   }
   return plan;
 }

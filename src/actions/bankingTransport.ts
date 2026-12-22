@@ -25,7 +25,7 @@ const ALLOWED = [
  * The key is read when used and never kept. It has to live outside this folder:
  * what is in here gets committed, copied and backed up.
  */
-async function privateKey(keyPath: string): Promise<KeyObject> {
+export async function privateKey(keyPath: string): Promise<KeyObject> {
   try {
     if (!path.isAbsolute(keyPath)) throw new Error("relative");
     const [file, project] = await Promise.all([realpath(/* turbopackIgnore: true */ keyPath), realpath(/* turbopackIgnore: true */ process.cwd())]);

@@ -156,7 +156,7 @@ describe("reading the same bank again", () => {
     expect(await links()).toHaveLength(1);
     // Still the first import's own entry, so undoing that one still removes it.
     if (!first.ok) throw new Error();
-    expect(await banking.undoBankMovements(first.importId)).toEqual({ removed: 1, kept: 0 });
+    expect(await banking.undoBankMovements(first.importId!)).toEqual({ removed: 1, kept: 0 });
   });
   it("never writes over a movement whose amount changed at the bank", async () => {
     await (await (await connect([row("a", "-12.50")])).read()).save();
@@ -281,8 +281,8 @@ describe("undoing", () => {
     await updateTransaction(form({ id: edited.id, amount: "3.20", date: day(5), description: "Mine now" }));
     expect(await balance()).toBe("1000.00");
     await isolated.db.insert(schema.tags).values({ id: "tag", name: "Trip" }); await isolated.db.insert(schema.transactionTags).values({ transactionId: tagged.id, tagId: "tag" });
-    expect(await banking.undoBankMovements(done.importId)).toEqual({ removed: 1, kept: 2 });
-    expect(await banking.undoBankMovements(done.importId)).toBeNull();
+    expect(await banking.undoBankMovements(done.importId!)).toEqual({ removed: 1, kept: 2 });
+    expect(await banking.undoBankMovements(done.importId!)).toBeNull();
     expect((await entries()).map(e => [e.amount, e.notes])).toEqual([["-12.50", "keep me"], ["-3.20", null], ["-4.00", null]].sort((a, b) => Number(a[0]) - Number(b[0])));
     expect(await balance()).toBe("1000.00");
     const marks = (await (await connect([row("a", "-12.50"), row("b", "-3.00"), row("d", "-5.00")])).read()).comparison;
@@ -293,7 +293,7 @@ describe("undoing", () => {
     const reading = await (await connect([row("a", "-12.50")])).read(), id = request();
     const done = await reading.save({}, day(30), id);
     if (!done.ok) throw new Error();
-    await undoImport(form({ importId: done.importId })); // From the list of past imports.
+    await undoImport(form({ importId: done.importId! })); // From the list of past imports.
     expect(await reading.save({}, day(30), id)).toEqual({ ok: false, reason: "undone" });
     expect(await entries()).toEqual([]);
   });

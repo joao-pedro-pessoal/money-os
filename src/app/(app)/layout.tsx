@@ -11,6 +11,8 @@ import QuickEntry from "@/components/QuickEntry";
 import MobileNav from "@/components/MobileNav";
 import { SymbolNamesProvider } from "@/components/SymbolName";
 import { getSymbolNames } from "@/actions/symbolNames";
+import { hasOpeningWork } from "@/actions/bankingOpening";
+import BankOnOpen from "@/components/BankOnOpen";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const investmentsEnabled = await currentInvestments();
-  const [alertState, quickEntry, symbolNames] = await Promise.all([pageAlerts(), getQuickEntryOptions(), investmentsEnabled ? getSymbolNames() : {}]);
+  const [alertState, quickEntry, symbolNames, bankOpening] = await Promise.all([pageAlerts(), getQuickEntryOptions(), investmentsEnabled ? getSymbolNames() : {}, hasOpeningWork()]);
 
   return (
     <EditionProvider investmentsEnabled={investmentsEnabled}>
@@ -40,7 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             */}
             <div id="app-content" className="flex-1 min-w-0 flex flex-col">
               <TopBar alerts={alertState.alerts} alertsRetryAfter={alertState.retryAfter ?? (alertState.unavailable ? 15 : undefined)} quickEntry={<QuickEntry {...quickEntry} />} />
-              <main className="app-main flex-1 p-4 md:p-8 max-w-5xl">{children}</main>
+              <main className="app-main flex-1 p-4 md:p-8 max-w-5xl">{bankOpening && <BankOnOpen />}{children}</main>
               <MobileNav />
             </div>
           </div>
