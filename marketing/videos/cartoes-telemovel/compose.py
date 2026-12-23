@@ -48,18 +48,23 @@ INK = (0, 0, 0) if MONO else (20, 18, 16)
 KEY = {'plus': (52, 211, 153), 'minus': (248, 113, 113)} if MONO else {'plus': (222, 188, 122), 'minus': (222, 188, 122)}
 
 # ---------- the script ----------
-HOOK = dict(t0=0.25, t1=2.45, **VIDEO['hook'])
+# A fast video cuts on a beat: everything takes under half the time, and cards leave sideways instead of going home.
+FAST = VIDEO.get('fast', False)
+PACE = 0.45 if FAST else 1.0
+FIRST = VIDEO.get('first', 2.6)      # when the hook ends and the first feature starts
+HOOK = dict(t0=-0.4 if FAST else 0.25, t1=FIRST - 0.15 * PACE if FAST else 2.45, **VIDEO['hook'])
 FEATURES = VIDEO['features']
 LENGTH = [f.get('d', 4.3) for f in FEATURES]
-START = [2.6 + sum(LENGTH[:i]) for i in range(len(FEATURES))]
+START = [FIRST + sum(LENGTH[:i]) for i in range(len(FEATURES))]
 SLOGAN = 'Your money. One place.'
 NOTE = 'Screens show sample data'
 END0 = START[-1] + LENGTH[-1]        # the phone leaves and the logo arrives
-TOTAL = END0 + 3.9
+TOTAL = END0 + (2.9 if FAST else 3.9)
 # Inside a feature, in seconds from its start.
-OUT0, OUT_D, BACK_D, STAGGER = 0.55, 0.85, 0.65, 0.13
+OUT0 = [f.get('out', 0.1 if FAST else 0.55) for f in FEATURES]
+OUT_D, BACK_D, STAGGER = (0.42, 0.2, 0.07) if FAST else (0.85, 0.65, 0.13)
 BACK0 = [d - 1.15 for d in LENGTH]    # when the cards go home
-SWAP0, SWAP_D = -0.4, 0.75           # the light that crosses the glass and changes the screen
+SWAP0, SWAP_D = (-0.17, 0.34) if FAST else (-0.4, 0.75)           # the light that crosses the glass and changes the screen
 
 
 def feature_at(t):
@@ -112,7 +117,7 @@ def soften(page, box):
 
 if MONO:
     _b = META['home']['boxes']['networth']
-    for _n in ('home', 'home-after'):
+    for _n in ('home', 'home-after', 'home-private'):
         if _n in PAGES:
             soften(PAGES[_n], (_b['x'], _b['y'], _b['w'], _b['h']))
     _b = META['goals']['boxes'].get('newgoal', dict(x=16, y=190, w=358, h=88))
@@ -124,7 +129,6 @@ def make_chrome():
     """What the phone draws over any app: time, signal, battery, island, home indicator."""
     im = Image.new('RGBA', (SW * K, SH * K), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, SW * K, BAR * K), fill=INK + (255,))
     ink, cy = (245, 243, 238, 255), 27 * K
     d.text((54 * K, cy), '9:41', font=font('Inter-SemiBold.otf', 16.5 * K), fill=ink, anchor='mm')
     x = (SW - 30) * K
@@ -174,14 +178,21 @@ def scroll_at(i, t):
     f, start = FEATURES[i], START[i]
     if i > 0 and FEATURES[i - 1]['screen'] == f['screen']:
         before = FEATURES[i - 1]['scroll']
-        return before + (f['scroll'] - before) * smooth((t - start + 0.5) / 1.0)
-    return f['scroll'] * smooth((t - start + 0.3) / 1.0) if f['scroll'] else 0.0
+        return before + (f['scroll'] - before) * smooth((t - start + 0.5 * PACE) / PACE)
+    return f['scroll'] * smooth((t - start + 0.3 * PACE) / PACE) if f['scroll'] else 0.0
 
 
 def card_progress(i, n, t):
     """0 on the screen, 1 in front of the camera."""
     u = t - START[i] - STAGGER * n
-    return smooth((u - OUT0) / OUT_D) * (1 - smooth((u - BACK0[i]) / BACK_D))
+    if FAST:
+        return ease_out((u - OUT0[i]) / OUT_D)
+    return smooth((u - OUT0[i]) / OUT_D) * (1 - smooth((u - BACK0[i]) / BACK_D))
+
+
+def card_exit(i, t):
+    """In a fast video, 0 to 1 as the cards are swept off before the cut."""
+    return clamp((t - START[i] - LENGTH[i] + BACK_D) / BACK_D) ** 2 if FAST else 0.0
 
 
 def page(i, t):
@@ -196,31 +207,49 @@ def page(i, t):
             size = (round(b['w'] * K), round(b['h'] * K))
             hole = Image.new('RGB', size, tone(13, 12, 10))
             ImageDraw.Draw(hole).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), b['r'] * K, outline=tone(46, 39, 27), width=4)
-            out.paste(hole, (round(b['x'] * K), round((b['y'] + BAR) * K) - top), scaled(round_mask(*size, round(b['r'] * K)), clamp(e * 30)))
+            out.paste(hole, (round(b['x'] * K), round((b['y'] + BAR) * K) - top), scaled(round_mask(*size, round(b['r'] * K)), clamp(e * 30) * (1 - card_exit(i, t))))
     nav = NAVS[f['screen']]
     out.paste(nav, (0, BAR * K), nav)
-    if f.get('steps'):
-        play(out, f, t - START[i])
+    if 'entry-0' in [name for _, name in f.get('steps', [])]:
+        fill_form(out, f, t - START[i])
+    elif f.get('steps'):
+        out = change(out, f, t - START[i])
+    touch(out, f, t - START[i])
     return out
 
 
-def play(out, f, u):
-    """What a finger does to the screen: the form slides up over the page, then each step replaces the last."""
+def change(out, f, u):
+    """The same page seen another way, one after the other: another theme, or the amounts hidden."""
+    for at, name in f['steps']:
+        if u >= at:
+            new = Image.new('RGB', out.size, PAGES[name].getpixel((4, 4)))
+            top = round(f['scroll'] * K)
+            new.paste(PAGES[name].crop((0, top, _w, top + (SH - BAR) * K)), (0, BAR * K))
+            new.paste(NAVS[name], (0, BAR * K), NAVS[name])
+            out = Image.blend(out, new, clamp((u - at) / 0.1))
+    return out
+
+
+def fill_form(out, f, u):
+    """Quick entry: the form slides up over the page, then each step replaces the last."""
     done = [(at, name) for at, name in f['steps'] if u >= at]
     if done:
         at, name = done[-1]
         top = round(META[f['steps'][0][1]]['boxes']['sheet']['y'] * K)
         if len(done) == 1:
-            e = ease_out((u - at) / 0.42)
+            e = ease_out((u - at) / (0.24 if FAST else 0.42))
             sheet = PAGES[name].crop((0, top, _w, PAGES[name].height))
             shade = scaled_rgb(out.crop((0, BAR * K, _w, SH * K)), 1 - 0.65 * e)
             shade.paste(sheet, (0, top + round((1 - e) * sheet.height)), rounded_top(sheet.size))
             out.paste(shade, (0, BAR * K))
         else:
-            e = clamp((u - at) / (0.3 if name == f['steps'][-1][1] else 0.02))
+            e = clamp((u - at) / ((0.12 if FAST else 0.3) if name == f['steps'][-1][1] else 0.02))
             out.paste(Image.blend(PAGES[done[-2][1]], PAGES[name], e), (0, BAR * K))
-    for at, name, key in f['taps']:
-        v = (u - at + 0.22) / 0.6        # arrives, presses, lets go
+
+
+def touch(out, f, u):
+    for at, name, key in f.get('taps', []):
+        v = (u - at + (0.15 if FAST else 0.22)) / (0.4 if FAST else 0.6)        # arrives, presses, lets go
         if 0 < v < 1:
             b = META[name]['boxes'][key]
             x, y = (b['x'] + b['w'] / 2) * K, (b['y'] + b['h'] / 2 + BAR) * K
@@ -372,11 +401,31 @@ class Phone:
 
 
 # ---------- the camera ----------
+def fast_keys(first):
+    """At each cut the phone is swung to the other side; between cuts it settles and drifts in."""
+    keys = [(0.0, *first), (FIRST * 0.45, *(v * 0.4 for v in first[:3]), 1.42, 195, 422, 540, 1260), (FIRST - 0.22, *(v * 0.25 for v in first[:3]), 1.46, 195, 422, 540, 1260)]
+    for i, f in enumerate(FEATURES):
+        s, d, side = START[i], LENGTH[i], 1 if i % 2 else -1
+        if f['cards']:
+            boxes = [META[f['screen']]['boxes'][c[0]] for c in f['cards']]
+            v = (min(b['y'] for b in boxes) + max(b['y'] + b['h'] for b in boxes)) / 2 - f['scroll'] + BAR
+            v, near, far = 422 + (v - 422) * 0.75, 1.9, 1.76
+        else:
+            v, near, far = 422, 1.5, 1.44
+        y = lambda zoom: max(1120, 520 + (v + EDGE) * zoom)     # the phone's top stays under the words
+        keys += [(s + 0.03, side * 25, 9, side * 5, far, 195, v, 540 - side * 40, y(far)), (s + 0.38, side * 9, 5, side * 2, near, 195, v, 540, y(near)),
+                 (s + d - 0.22, side * 4, 3, side * 0.8, near + 0.07, 195, v, 540, y(near + 0.07))]
+    keys += [(END0 + 0.1, 12, 6, 2, 1.55, 195, 422, 540, 1230), (END0 + 0.55, 44, 14, 9, 0.95, 195, 422, 540, 1010)]
+    return np.array(keys, float)
+
+
 def camera_keys():
     """(time, yaw, pitch, roll, zoom, point of the screen in focus, where it lands on the frame)"""
     first = VIDEO.get('pose', (-46, 16, -13, 1.18, 195, 422, 620, 1330))
     second = tuple(round(v * 0.5) for v in first[:3]) + (1.42, 195, 422, 540 + (first[6] - 540) // 4, VIDEO.get('settle', 1240))
     keys = [(0.0, *first), (1.3, *(second if 'pose' in VIDEO else (-24, 9, -6, 1.42, 195, 422, 560, 1240)))]
+    if FAST:
+        return fast_keys(first)
     for i, f in enumerate(FEATURES):
         s, side, end = START[i], 1 if i % 2 else -1, LENGTH[i]
         if f.get('steps'):           # a finger is at work: the whole phone in sight, turning slowly
@@ -433,6 +482,7 @@ class Card:
     def __init__(self, i, n):
         f = FEATURES[i]
         key, self.y, self.width = f['cards'][n]
+        self.out0 = OUT0[i]
         self.i, self.n, self.side = i, n, 1 if i % 2 else -1
         self.box = b = META[f['screen']]['boxes'][key]
         self.r = round(b['r'] * K)
@@ -470,6 +520,8 @@ class Card:
         quad = start + (end - start) * e
         quad[:, 1] -= 46 * math.sin(math.pi * e)  # rises a little on the way, instead of a straight line
 
+        quad[:, 0] += self.side * 1250 * card_exit(self.i, t)
+
         # Shadow, at an eighth of the size: it is only ever a blur.
         drop = quad + [0, 20 + 50 * e]
         sh = Image.new('L', (W // 8, H // 8), 0)
@@ -478,13 +530,15 @@ class Card:
         im.paste((0, 0, 0), (0, 0), sh)
 
         face = Image.blend(self.face, self.rim, min(1, e * 1.5) * 0.8)
-        u = (since - OUT0 - 0.45) / 1.25
+        u = (since - self.out0 - 0.45 * PACE) / (1.25 * PACE)
         if 0 < u < 1:
             w, h = self.size
             x = round(w * (2.3 - 2.6 * u))
             x = max(0, min(2 * w, x))
             face = ImageChops.add(face, scaled_rgb(self.shine.crop((x, 0, x + w, h)), math.sin(math.pi * u) ** 0.5))
         box = bounds(quad)
+        if box[2] <= box[0] or box[3] <= box[1]:   # swept right off the frame
+            return
         whole = face.resize((face.width + 2 * PAD, face.height + 2 * PAD))      # its own colours in the margin, not black
         whole.paste(face, (PAD, PAD))
         whole.putalpha(self.edge)
@@ -530,7 +584,7 @@ class Words:
                 m = Image.new('L', sprite.size, 0)
                 ImageDraw.Draw(m).text((12, size * 1.1), word, font=f, fill=255, anchor='ls')
                 sprite.putalpha(m)
-                self.add(sprite, x + w / 2, top + row * size * 1.1 + size * 0.4, t0 + 0.1 + 0.075 * n)
+                self.add(sprite, x + w / 2, top + row * size * 1.1 + size * 0.4, t0 + (0.1 + 0.075 * n) * PACE)
                 x += w + space
                 n += 1
 
@@ -551,12 +605,12 @@ class Words:
         self.items.append((sprite, cx, cy, t))
 
     def presence(self, t):
-        return clamp((t - self.t0) / 0.3) * (1 - clamp((t - self.t1) / 0.3))
+        return clamp((t - self.t0) / 0.3 / PACE) * (1 - clamp((t - self.t1) / 0.3 / PACE))
 
     def draw(self, im, t):
-        gone = smooth((t - self.t1) / 0.3)
+        gone = smooth((t - self.t1) / 0.3 / PACE)
         for sprite, cx, cy, start in self.items:
-            u = ease_out((t - start) / 0.45)
+            u = ease_out((t - start) / 0.45 / PACE)
             a = u * (1 - gone)
             if a > 0.004:
                 y = cy + 26 * (1 - u) - 14 * gone
@@ -566,7 +620,7 @@ class Words:
 WORDS = [Words(HOOK['text'], HOOK['key'], HOOK['t0'], HOOK['t1'], sign=HOOK['sign'], size=124, top=250, width=880)]
 for _i, _f in enumerate(FEATURES):
     _s = START[_i]
-    WORDS.append(Words(_f['text'], _f['key'], _s + 0.1, _s + LENGTH[_i] - 0.42, label=_f['label'], sign=_f.get('sign', 'plus')))
+    WORDS.append(Words(_f['text'], _f['key'], _s + 0.1 * PACE, _s + LENGTH[_i] - 0.42 * PACE, label=_f['label'], sign=_f.get('sign', 'plus'), size=108 if FAST else 92))
 
 
 # ---------- light, dark and the end ----------
@@ -596,8 +650,8 @@ if MONO:                             # the same mark, its gold turned to white
 LOGO_MASK = round_mask(LOGO_PX, LOGO_PX, round(LOGO_PX * 96 / 512))
 _lx = np.arange(LOGO_PX * 3)[None, :] - LOGO_PX * 1.5 + (np.arange(LOGO_PX)[:, None] - LOGO_PX / 2) * 0.5
 LOGO_SHINE = Image.fromarray((np.exp(-(_lx / 34) ** 2)[..., None] * np.array(tone(150, 138, 112))).astype(np.uint8), 'RGB')
-END_NAME = Words('Money OS', set(), END0 + 1.0, 999, size=128, top=1090)
-END_SLOGAN = Words(SLOGAN, set(), END0 + 1.35, 999, size=56, top=1262)
+END_NAME = Words('Money OS', set(), END0 + 1.0 * PACE, 999, size=128, top=1090)
+END_SLOGAN = Words(SLOGAN, set(), END0 + 1.35 * PACE, 999, size=56, top=1262)
 NOTE_FONT = font('Inter-Regular.otf', 27)
 
 
@@ -612,7 +666,7 @@ def add_glow(im, glow, cx, cy, size, a):
 
 def frame(t):
     im = BASE.copy()
-    leaving = smooth((t - END0 - 0.1) / 0.85)
+    leaving = smooth((t - END0 - 0.1 * PACE) / 0.85 / PACE)
     add_glow(im, GLOW, 540 + 170 * math.sin(t * 0.45), 1000 + 130 * math.cos(t * 0.37), 1900, 0.85 + 0.12 * math.sin(t * 0.9))
 
     if leaving < 1:
@@ -620,7 +674,7 @@ def frame(t):
         phone = Phone(t)
         phone.draw(im, t)
         i = feature_at(t)
-        near = max([card_progress(i, n, t) for n in range(len(CARDS[i]))], default=0)
+        near = max([card_progress(i, n, t) for n in range(len(CARDS[i]))], default=0) * (1 - card_exit(i, t))
         if near > 0.01:              # the phone steps back: softer and darker
             soft = im.reduce(4).filter(ImageFilter.GaussianBlur(1.7)).resize((W, H), Image.BILINEAR)
             im = Image.blend(im, soft, clamp(near * 1.1))
@@ -638,7 +692,7 @@ def frame(t):
             if w.presence(t) > 0:
                 w.draw(im, t)
 
-    u = t - END0 - 0.7
+    u = (t - END0) / PACE - 0.7
     if u > 0:
         e = ease_out(u / 0.8)
         cy = 840
@@ -648,7 +702,7 @@ def frame(t):
         if 0 < s < 1:
             x = round(LOGO_PX * (2 - 2 * s))
             logo = ImageChops.add(LOGO, LOGO_SHINE.crop((x, 0, x + LOGO_PX, LOGO_PX)))
-        px = round(LOGO_PX * (0.84 + 0.16 * e + 0.008 * u))
+        px = round(LOGO_PX * (0.84 + 0.16 * e + 0.008 * u * PACE))
         im.paste(logo.resize((px, px), Image.BICUBIC), (540 - px // 2, cy - px // 2), scaled(LOGO_MASK.resize((px, px), Image.BILINEAR), e))
         END_NAME.draw(im, t)
         END_SLOGAN.draw(im, t)
@@ -660,7 +714,7 @@ def frame(t):
 
     # Fine grain, which also keeps the dark gradients from showing steps.
     im = ImageChops.add(im, GRAIN[round(t * FPS) // 2 % len(GRAIN)], 1, -4)
-    black = clamp(t / 0.25) * clamp((TOTAL - t) / 0.3)
+    black = (1.0 if FAST else clamp(t / 0.25)) * clamp((TOTAL - t) / 0.3)
     return im if black >= 1 else scaled_rgb(im, black)
 
 
@@ -676,6 +730,11 @@ def small(t):
 
 def sheet_times():
     """Twelve to sixteen moments: the hook, each feature arriving and open, a change of screen, the end."""
+    if FAST:                         # each feature once, when its cards are out
+        times = [0.0, FIRST * 0.6, END0 + 0.15, END0 + 2.0]
+        for s, d, f in zip(START, LENGTH, FEATURES):
+            times += [s + d * p for p in ((0.25, 0.55, 0.85) if f.get('steps') else (0.6,))]
+        return sorted(times)
     times = [0.6, 1.8, START[-1] - 0.05, END0 + 0.6, END0 + 3.0]
     for i, f in enumerate(FEATURES):
         if f.get('steps'):

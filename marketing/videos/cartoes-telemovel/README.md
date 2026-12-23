@@ -17,8 +17,16 @@ Com os mesmos scripts há mais três, curtos e com um tema cada, no preto e bran
 | `subscricoes` | [Subscrições, 18 s](../finais/2026-12-22-subscricoes-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-22-subscricoes.md) |
 | `fim-do-mes` | [Fim do mês, 21 s](../finais/2026-12-22-fim-do-mes-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-22-fim-do-mes.md) |
 
+E três rápidos, com um corte a cada 1,2 a 1,5 segundos e muitas funcionalidades em cada um:
+
+| `VIDEO=` | Vídeo | Guião |
+| -------- | ----- | ----- |
+| `dez-coisas` | [Dez coisas, 17 s](../finais/2026-12-23-dez-coisas-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-23-dez-coisas.md) |
+| `seis-perguntas` | [Seis perguntas, 14 s](../finais/2026-12-23-seis-perguntas-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-23-seis-perguntas.md) |
+| `folha-de-calculo` | [Folha de cálculo, 14 s](../finais/2026-12-23-folha-de-calculo-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-23-folha-de-calculo.md) |
+
 Por exemplo: `VIDEO=cafe THEME=mono python3 compose.py`. As fotografias deles estão em
-`ecras-anuncios-mono/`. Para os ter em dourado é preciso fotografar primeiro, com `SET=anuncios`
+`ecras-anuncios-mono/` (os três primeiros) e `ecras-anuncios-rapidos-mono/` (os rápidos). Para os ter em dourado é preciso fotografar primeiro, com `SET=anuncios`
 (ver o fim desta página).
 
 | Ficheiro | O que faz |
@@ -53,7 +61,8 @@ npm run build && npx next start -p 3200
 BASE=http://localhost:3200 APP_SECRET=... node marketing/videos/cartoes-telemovel/capture.cjs
 ```
 
-Com `SET=anuncios` antes do último comando, fotografa os ecrãs dos três vídeos curtos. Regista um
+Com `SET=anuncios` antes do último comando, fotografa os ecrãs dos vídeos curtos e dos rápidos.
+Para os rápidos, juntar `FOLDER=ecras-anuncios-rapidos-mono` (ou `ecras-anuncios-rapidos` em dourado). Regista um
 café nas contas da Rita, passo a passo, e no fim anula-o com o botão da própria app.
 
 O `seed-demo.mjs` precisa de `DATABASE_ADMIN_URL` no ambiente e recusa qualquer
