@@ -85,6 +85,7 @@ export async function filterTransactionHistory(filters: TransactionFilters, limi
       type: transactions.type,
       description: transactions.description,
       merchant: transactions.merchant,
+      accountId: transactions.accountId,
       accountName: accounts.name,
       categoryName: categories.name,
     }).from(transactions)
@@ -129,6 +130,7 @@ function transactionRows() {
     type: transactions.type,
     description: transactions.description,
     merchant: transactions.merchant,
+    accountId: transactions.accountId,
     accountName: accounts.name,
     categoryName: categories.name,
     tagNames: sql<string[]>`coalesce((
@@ -158,6 +160,8 @@ function convertTransactionRows(
       type: row.type,
       amount: amount ?? recorded,
       currency: row.currency,
+      accountId: row.accountId,
+      recorded,
       accountName: row.accountName,
       categoryName: row.categoryName,
       description: row.description,

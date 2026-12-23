@@ -45,7 +45,7 @@ export default async function BudgetsPage({
         <div>
           <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="pie" /></span>{uiText("Budgets")}</h1>
           <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("A limit you set on what you intend to spend. Budgets move no money and hold no money — going over costs you nothing except knowing that you did.")}{" "}
-            <Link href="/buckets" className="text-[var(--accent)] hover:underline">{uiText("Buckets")}</Link>{" "}{uiText("are the opposite: real money set aside inside an account.")}</p>
+            <Link href="/buckets" className="text-[var(--accent-text)] hover:underline">{uiText("Buckets")}</Link>{" "}{uiText("are the opposite: real money set aside inside an account.")}</p>
         </div>
         {/* Each budget has its own cycle now, so stepping moves every one of
             them by one of its own periods rather than by a shared month. */}
@@ -164,7 +164,7 @@ export default async function BudgetsPage({
                       className="badge border text-xs"
                       style={{
                         borderColor: b.rollover ? "var(--accent)" : "var(--border)",
-                        color: b.rollover ? "var(--accent)" : "var(--muted)",
+                        color: b.rollover ? "var(--accent-text)" : "var(--muted)",
                       }}
                       title={
                         b.rollover
@@ -176,7 +176,7 @@ export default async function BudgetsPage({
                     </button>
                   </form>
 
-                  <EditForm action={submitBudgetLimit} submitLabel="Save" fieldsClassName="flex gap-1 items-center" submitClassName="text-xs text-[var(--accent)] hover:underline">
+                  <EditForm action={submitBudgetLimit} submitLabel="Save" fieldsClassName="flex gap-1 items-center" submitClassName="text-xs text-[var(--accent-text)] hover:underline">
                     <input type="hidden" name="id" value={b.id} />
                     <input
                       name="limitAmount"
@@ -208,7 +208,7 @@ export default async function BudgetsPage({
           {unbudgeted.uncategorised > 0 && (
             <div>
               <Money value={unbudgeted.uncategorised} currency={unbudgeted.baseCurrency} />{uiText(" spent this month with no category, so no budget can see it.")}{" "}
-              <Link href="/transactions" className="text-[var(--accent)] hover:underline">{uiText("Categorise it")}</Link>
+              <Link href="/transactions" className="text-[var(--accent-text)] hover:underline">{uiText("Categorise it")}</Link>
             </div>
           )}
           {unbudgeted.categories.length > 0 && (
@@ -242,7 +242,7 @@ export default async function BudgetsPage({
             <div className="text-xs text-[var(--muted)] mb-2">{uiText("Categories this budget watches — pick as many as you like")}</div>
             {data.availableCategories.length === 0 ? (
               <div className="text-xs text-[var(--amber)]">{uiText("No expense categories yet.")}{" "}
-                <Link href="/settings/categories" className="text-[var(--accent)]">{uiText("Create some first")}</Link>
+                <Link href="/settings/categories" className="text-[var(--accent-text)]">{uiText("Create some first")}</Link>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">

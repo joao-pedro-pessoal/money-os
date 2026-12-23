@@ -150,7 +150,7 @@ export default async function ImportPage() {
                 ].map(source => (
                   <li key={source.name}>
                     <a href={source.href} target="_blank" rel="noreferrer" translate="no"
-                      className="font-medium text-[var(--accent)] underline">{source.name}</a>
+                      className="font-medium text-[var(--accent-text)] underline">{source.name}</a>
                     {" · "}{uiText(source.instruction)}
                   </li>
                 ))}
@@ -191,7 +191,7 @@ export default async function ImportPage() {
               offer an empty list and fail only after the file was read. */}
           {accounts.length === 0
             ? <p className="text-sm text-[var(--muted)]">{uiText("Imported transactions go into one of your accounts. Add the account this statement belongs to first.")}{" "}
-                <Link href="/accounts#add-account" className="text-[var(--accent)]">{uiText("Add account")}</Link></p>
+                <Link href="/accounts#add-account" className="text-[var(--accent-text)]">{uiText("Add account")}</Link></p>
             : <CsvImportForm maxBytes={transferLimits().csvBytes} maxRows={transferLimits().csvRows} accounts={accounts.map((a) => ({ id: a.id, name: a.name }))} />}
         </div>
       </Step>

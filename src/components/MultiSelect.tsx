@@ -35,7 +35,7 @@ export default function MultiSelect({
       <span className="text-xs text-[var(--muted)] block mb-1">{uiText(label ?? "")}</span>
       <details className="relative">
         <summary
-          className={`input input-narrow text-xs w-full cursor-pointer list-none truncate ${selected.length > 0 ? "text-[var(--accent)]" : ""}`}
+          className={`input input-narrow text-xs w-full cursor-pointer list-none truncate ${selected.length > 0 ? "text-[var(--accent-text)]" : ""}`}
           aria-label={`${uiText(label)}: ${summary}`}
         >
           <span translate="no">{summary}</span>
@@ -51,7 +51,7 @@ export default function MultiSelect({
             </label>
           ))}
           {selected.length > 0 && (
-            <button type="button" className="text-xs text-[var(--accent)] pt-1" onClick={() => onChange([])}>{uiText("Clear {0}", { 0: uiText(label) })}
+            <button type="button" className="text-xs text-[var(--accent-text)] pt-1" onClick={() => onChange([])}>{uiText("Clear {0}", { 0: uiText(label) })}
             </button>
           )}
         </div>

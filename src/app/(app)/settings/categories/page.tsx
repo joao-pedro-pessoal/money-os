@@ -42,7 +42,7 @@ async function CategoryColumn({
                     className="badge border text-xs"
                     style={{
                       borderColor: c.fixed ? "var(--accent)" : "var(--border)",
-                      color: c.fixed ? "var(--accent)" : "var(--muted)",
+                      color: c.fixed ? "var(--accent-text)" : "var(--muted)",
                     }}
                     title={
                       c.fixed

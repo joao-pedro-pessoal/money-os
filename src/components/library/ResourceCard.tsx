@@ -112,7 +112,7 @@ export default async function ResourceCard({ resource }: { resource: LibraryReso
         <div className="flex gap-1.5 flex-wrap items-center mt-1.5">
           <LevelBadge level={r.level as Level} />
           {r.categories.slice(0, 2).map((c) => (
-            <span key={c.id} className="text-xs text-[var(--accent)]">
+            <span key={c.id} className="text-xs text-[var(--accent-text)]">
               <span translate="no">{c.name}</span>
             </span>
           ))}

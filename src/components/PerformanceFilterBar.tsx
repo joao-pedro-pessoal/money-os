@@ -42,7 +42,7 @@ export default function PerformanceFilterBar({
 
   return (
     <details className="mb-3" open={chosen > 0}>
-      <summary className="text-xs cursor-pointer text-[var(--accent)]">{uiText("Filters")}{chosen > 0 ? uiText(" · {0} chosen", { "0": chosen }) : ""}
+      <summary className="text-xs cursor-pointer text-[var(--accent-text)]">{uiText("Filters")}{chosen > 0 ? uiText(" · {0} chosen", { "0": chosen }) : ""}
       </summary>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-2">
         {GROUP_BY_OPTIONS.filter((o) => options[o.value].values.length > 0 || options[o.value].unset).map((o) => (
@@ -58,7 +58,7 @@ export default function PerformanceFilterBar({
         ))}
       </div>
       {chosen > 0 && (
-        <button type="button" className="text-xs text-[var(--accent)] mt-2 hover:underline" onClick={() => go({})}>{uiText("Clear all filters")}</button>
+        <button type="button" className="text-xs text-[var(--accent-text)] mt-2 hover:underline" onClick={() => go({})}>{uiText("Clear all filters")}</button>
       )}
       <p className="text-xs text-[var(--muted)] mt-2 max-w-prose">{uiText("Several values in one field show either; filled fields all apply. Unset picks what has nothing set there.")}</p>
     </details>

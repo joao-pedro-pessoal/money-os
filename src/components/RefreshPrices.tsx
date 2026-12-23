@@ -39,7 +39,7 @@ export default function RefreshPrices() {
 
   return (
     <span className="text-xs">
-      <button type="button" onClick={run} disabled={busy} style={{ color: "var(--accent)" }}>
+      <button type="button" onClick={run} disabled={busy} style={{ color: "var(--accent-text)" }}>
         {busy ? uiText("Fetching…") : uiText("Refresh prices")}
       </button>
       {summary && <span className="text-[var(--muted)] ml-2">{summary}</span>}

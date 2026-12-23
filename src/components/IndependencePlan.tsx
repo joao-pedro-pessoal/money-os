@@ -135,7 +135,7 @@ export default function IndependencePlan({
                 </>
               ) : (
                 <>
-                  <div className="text-2xl font-semibold text-[var(--accent)] my-1">{duration(plan.months)}</div>
+                  <div className="text-2xl font-semibold text-[var(--accent-text)] my-1">{duration(plan.months)}</div>
                   <p className="text-xs text-[var(--muted)]">{uiText("Around ")}{when}
                     {ageNow !== null && ageNow > 0 ? uiText(", at about {0}", { "0": Math.floor(ageNow + plan.months / 12) }) : ""}.
                   </p>

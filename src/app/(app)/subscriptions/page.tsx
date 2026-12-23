@@ -179,7 +179,7 @@ export default async function SubscriptionsPage() {
                         <form action={toggleSubscription}>
                           <input type="hidden" name="id" value={s.id} />
                           <input type="hidden" name="active" value="false" />
-                          <button type="submit" className="text-xs text-[var(--accent)] hover:underline">{uiText("Cancelled it")}</button>
+                          <button type="submit" className="text-xs text-[var(--accent-text)] hover:underline">{uiText("Cancelled it")}</button>
                         </form>
                       </div>
                     </td>
@@ -207,7 +207,7 @@ export default async function SubscriptionsPage() {
                       <form action={toggleSubscription}>
                         <input type="hidden" name="id" value={s.id} />
                           <input type="hidden" name="active" value="true" />
-                        <button type="submit" className="text-xs text-[var(--accent)] hover:underline">{uiText("Resume")}</button>
+                        <button type="submit" className="text-xs text-[var(--accent-text)] hover:underline">{uiText("Resume")}</button>
                       </form>
                     </div>
                   </td>

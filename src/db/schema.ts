@@ -1723,3 +1723,48 @@ export const tradeClassifications = pgTable("trade_classifications", {
   notes: text("notes"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+// ---------- Help and feedback ----------
+/**
+ * What someone wrote to whoever runs the site, kept as one of their own rows.
+ *
+ * `reader` is the one place a row crosses accounts, and only one way: the
+ * owner may read them, never change them, and only in a transaction that says
+ * so (`readFeedback` in actions/serviceStatus.ts). Without that second
+ * condition the owner's own backup would carry everyone's messages.
+ */
+export const feedbackMessages = pgTable("feedback_messages", {
+  userId: ownedBy(),
+  id: text("id").primaryKey().$defaultFn(() => createId()),
+  topic: text("topic").notNull(), // "problem" | "idea" | "question"
+  message: text("message").notNull(),
+  /** Site version and phone model, only when the person left the box ticked. */
+  device: text("device"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  index("feedback_messages_user_id").on(t.userId),
+  index("feedback_messages_created_idx").on(t.createdAt),
+  pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
+  pgPolicy("reader", { for: "select", to: "public", using: sql`current_setting('app.user_id', true) = 'owner' and current_setting('app.reads_feedback', true) = 'on'` }),
+]).enableRLS();
+
+// ---------- State of the service ----------
+/**
+ * What the owner's status page says happened: a page that failed, a backup made.
+ *
+ * Every row is the owner's, written as the owner (actions/serviceEvents.ts), so
+ * nobody else can read one. A failure carries the page's pattern
+ * ("/accounts/[id]"), never an address, a person or a message. One row per page
+ * per hour with a count, so a page failing in a loop cannot fill the table.
+ */
+export const serviceEvents = pgTable("service_events", {
+  userId: ownedBy(),
+  kind: text("kind").notNull(), // "error" | "backup"
+  area: text("area").notNull(),
+  hour: timestamp("hour", { withTimezone: true }).notNull(),
+  count: integer("count").notNull().default(1),
+  lastAt: timestamp("last_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.userId, t.kind, t.area, t.hour] }),
+  pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
+]).enableRLS();

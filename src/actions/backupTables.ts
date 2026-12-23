@@ -53,5 +53,6 @@ export const TABLES: Record<BackupTable, typeof schema.accounts> = {
   brokerEvents: schema.brokerEvents,
   platformBalances: schema.platformBalances,
   syncLogs: schema.syncLogs,
+  feedbackMessages: schema.feedbackMessages,
   auditLog: schema.auditLog,
 } as unknown as Record<BackupTable, typeof schema.accounts>;

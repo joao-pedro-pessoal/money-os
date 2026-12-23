@@ -326,7 +326,7 @@ function PaymentList({
             type="button"
             onClick={onToggle}
             className="text-xs mt-2"
-            style={{ color: "var(--accent)" }}
+            style={{ color: "var(--accent-text)" }}
           >
             {open ? uiText("Hide") : uiText("Show all {0}", { "0": count })}
           </button>

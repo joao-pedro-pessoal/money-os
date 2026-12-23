@@ -31,7 +31,7 @@ export default async function AuthFrame({ children }: { children: React.ReactNod
             className="text-4xl xl:text-5xl leading-[1.1] tracking-tight text-[var(--foreground)]"
           >
             {w.heroBefore}
-            <span className="text-[var(--accent)]">{w.heroAccent}</span>
+            <span className="text-[var(--accent-text)]">{w.heroAccent}</span>
           </p>
           <ul className="space-y-5">
             <Point title={w.oneViewTitle} icon={<IconChart />}>

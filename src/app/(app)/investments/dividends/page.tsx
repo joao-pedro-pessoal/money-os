@@ -394,7 +394,7 @@ export default async function DividendsPage() {
       )}
 
       <p className="dividends-footer text-xs text-[var(--muted)]">{uiText("Read from Trading 212's payment history.")}{" "}
-        <Link href="/connections" className="text-[var(--accent)]">{uiText("Other platforms")}</Link>{" "}{uiText("report no distributions, so nothing from them appears here.")}</p>
+        <Link href="/connections" className="text-[var(--accent-text)]">{uiText("Other platforms")}</Link>{" "}{uiText("report no distributions, so nothing from them appears here.")}</p>
     </div>
   );
 }

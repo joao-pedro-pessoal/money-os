@@ -76,7 +76,7 @@ export default function CompositionCard({
               className="px-1.5 py-0.5 rounded"
               style={{
                 background: shape === s.value ? "var(--surface-2)" : "transparent",
-                color: shape === s.value ? "var(--accent)" : "var(--muted)",
+                color: shape === s.value ? "var(--accent-text)" : "var(--muted)",
               }}
             >
               {uiText(s.label ?? "")}

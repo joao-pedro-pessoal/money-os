@@ -53,7 +53,7 @@ export function freshnessColor(f: Freshness): string {
     case "LIVE":
       return "var(--green)";
     case "FRESH":
-      return "var(--accent)";
+      return "var(--accent-text)";
     case "STALE":
       return "var(--amber)";
     case "ERROR":

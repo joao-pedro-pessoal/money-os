@@ -307,7 +307,7 @@ export default function InsideFunds({
             {(query || sector || industry || country || fund || minimum !== "") && (
               <button
                 type="button"
-                className="text-xs text-[var(--accent)] hover:underline mb-1"
+                className="text-xs text-[var(--accent-text)] hover:underline mb-1"
                 onClick={() => {
                   setQuery("");
                   setSector("");
@@ -346,7 +346,7 @@ export default function InsideFunds({
                   <>
                     {" "}
                     —{" "}
-                    <FilterLink href={showAllHref} className="text-[var(--accent)] hover:underline">{uiText("send every company")}</FilterLink>
+                    <FilterLink href={showAllHref} className="text-[var(--accent-text)] hover:underline">{uiText("send every company")}</FilterLink>
                   </>
                 ) : null}
                 .
@@ -355,7 +355,7 @@ export default function InsideFunds({
             {showFewerHref && (
               <>
                 {" "}{uiText("Every company a fund publishes was sent to this page —")}{" "}
-                <FilterLink href={showFewerHref} className="text-[var(--accent)] hover:underline">{uiText("send the largest 250 instead")}</FilterLink>
+                <FilterLink href={showFewerHref} className="text-[var(--accent-text)] hover:underline">{uiText("send the largest 250 instead")}</FilterLink>
                 .
               </>
             )}

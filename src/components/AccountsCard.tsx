@@ -79,7 +79,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
-          className="text-xs text-[var(--accent)] hover:underline"
+          className="text-xs text-[var(--accent-text)] hover:underline"
         >
           {showFilters ? uiText("Hide filters") : uiText("Filters")}
         </button>
@@ -151,7 +151,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
                   }
                   className="px-1.5 rounded"
                   style={{
-                    color: f.sort === o.key ? "var(--accent)" : "var(--muted)",
+                    color: f.sort === o.key ? "var(--accent-text)" : "var(--muted)",
                   }}
                 >
                   {uiText(o.label ?? "")}
@@ -161,7 +161,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
               <button
                 type="button"
                 onClick={() => setF(DEFAULT_FILTERS)}
-                className="text-[var(--accent)] hover:underline"
+                className="text-[var(--accent-text)] hover:underline"
               >{uiText("Reset")}</button>
             </div>
           </div>

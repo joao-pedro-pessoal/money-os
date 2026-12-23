@@ -1,0 +1,398 @@
+{
+ "home": {
+  "file": "home.png",
+  "nav": "nav-home.png",
+  "height": 1898,
+  "dpr": 3,
+  "boxes": {
+   "networth": {
+    "x": 16,
+    "y": 86.296875,
+    "w": 358,
+    "h": 219.6875,
+    "r": 24
+   },
+   "latest": {
+    "x": 6,
+    "y": 471.984375,
+    "w": 378,
+    "h": 68,
+    "r": 18,
+    "bare": true
+   },
+   "month": {
+    "x": 16,
+    "y": 797.984375,
+    "w": 358,
+    "h": 213.84375,
+    "r": 20
+   },
+   "budgets": {
+    "x": 16,
+    "y": 1033.828125,
+    "w": 358,
+    "h": 394,
+    "r": 20
+   },
+   "plus": {
+    "x": 165.984375,
+    "y": 710,
+    "w": 58,
+    "h": 58,
+    "r": 29
+   }
+  }
+ },
+ "goals": {
+  "file": "goals.png",
+  "nav": "nav-goals.png",
+  "height": 1694,
+  "dpr": 3,
+  "boxes": {
+   "newgoal": {
+    "x": 16,
+    "y": 193.5,
+    "w": 358,
+    "h": 79,
+    "r": 20
+   },
+   "goal1": {
+    "x": 16,
+    "y": 286.5,
+    "w": 358,
+    "h": 124,
+    "r": 20
+   },
+   "goal": {
+    "x": 16,
+    "y": 422.5,
+    "w": 358,
+    "h": 124,
+    "r": 20
+   },
+   "goal3": {
+    "x": 16,
+    "y": 558.5,
+    "w": 358,
+    "h": 124,
+    "r": 20
+   }
+  }
+ },
+ "subs": {
+  "file": "subs.png",
+  "nav": "nav-subs.png",
+  "height": 1846,
+  "dpr": 3,
+  "boxes": {
+   "committed": {
+    "x": 16,
+    "y": 446,
+    "w": 358,
+    "h": 106.75,
+    "r": 18
+   },
+   "year": {
+    "x": 16,
+    "y": 562.75,
+    "w": 174,
+    "h": 98,
+    "r": 18
+   },
+   "top": {
+    "x": 200,
+    "y": 562.75,
+    "w": 174,
+    "h": 98,
+    "r": 18
+   },
+   "gym": {
+    "x": 23,
+    "y": 1084.25,
+    "w": 344,
+    "h": 139.5,
+    "r": 18,
+    "bare": true
+   }
+  }
+ },
+ "spending": {
+  "file": "spending.png",
+  "nav": "nav-spending.png",
+  "height": 1414,
+  "dpr": 3,
+  "boxes": {
+   "rent": {
+    "x": 6,
+    "y": 466.421875,
+    "w": 378,
+    "h": 86.5,
+    "r": 18,
+    "bare": true
+   },
+   "groceries": {
+    "x": 6,
+    "y": 540.921875,
+    "w": 378,
+    "h": 87.5,
+    "r": 18,
+    "bare": true
+   },
+   "dining": {
+    "x": 6,
+    "y": 691.921875,
+    "w": 378,
+    "h": 87.5,
+    "r": 18,
+    "bare": true
+   }
+  }
+ },
+ "accounts": {
+  "file": "accounts.png",
+  "nav": "nav-accounts.png",
+  "height": 994,
+  "dpr": 3,
+  "boxes": {
+   "total": {
+    "x": 16,
+    "y": 194.328125,
+    "w": 358,
+    "h": 156.5,
+    "r": 20
+   },
+   "list": {
+    "x": 16,
+    "y": 426.828125,
+    "w": 358,
+    "h": 183.5,
+    "r": 20
+   }
+  }
+ },
+ "debts": {
+  "file": "debts.png",
+  "nav": "nav-debts.png",
+  "height": 1377,
+  "dpr": 3,
+  "boxes": {
+   "owed": {
+    "x": 16,
+    "y": 208,
+    "w": 358,
+    "h": 106.75,
+    "r": 18
+   },
+   "worth": {
+    "x": 8,
+    "y": 316.75,
+    "r": 26,
+    "w": 374,
+    "h": 110
+   }
+  }
+ },
+ "report": {
+  "file": "report.png",
+  "nav": "nav-report.png",
+  "height": 2000,
+  "dpr": 3,
+  "boxes": {
+   "totals": {
+    "x": 6,
+    "y": 566,
+    "r": 28,
+    "w": 378,
+    "h": 278.75
+   }
+  }
+ },
+ "home-private": {
+  "file": "home-private.png",
+  "nav": "nav-home-private.png",
+  "height": 1898,
+  "dpr": 3,
+  "boxes": {
+   "networth": {
+    "x": 16,
+    "y": 86.296875,
+    "w": 358,
+    "h": 219.6875,
+    "r": 24
+   },
+   "latest": {
+    "x": 6,
+    "y": 471.984375,
+    "w": 378,
+    "h": 68,
+    "r": 18,
+    "bare": true
+   },
+   "month": {
+    "x": 16,
+    "y": 797.984375,
+    "w": 358,
+    "h": 213.84375,
+    "r": 20
+   },
+   "budgets": {
+    "x": 16,
+    "y": 1033.828125,
+    "w": 358,
+    "h": 394,
+    "r": 20
+   },
+   "eye": {
+    "x": 330,
+    "y": 19.140625,
+    "w": 44,
+    "h": 44,
+    "r": 22
+   }
+  }
+ },
+ "home-gold": {
+  "file": "home-gold.png",
+  "nav": "nav-home-gold.png",
+  "height": 1898,
+  "dpr": 3,
+  "boxes": {}
+ },
+ "home-emerald": {
+  "file": "home-emerald.png",
+  "nav": "nav-home-emerald.png",
+  "height": 1898,
+  "dpr": 3,
+  "boxes": {}
+ },
+ "home-indigo": {
+  "file": "home-indigo.png",
+  "nav": "nav-home-indigo.png",
+  "height": 1898,
+  "dpr": 3,
+  "boxes": {}
+ },
+ "entry-0": {
+  "file": "entry-0.png",
+  "nav": null,
+  "height": 798,
+  "dpr": 3,
+  "boxes": {
+   "sheet": {
+    "x": 0,
+    "y": 12,
+    "w": 390,
+    "h": 786,
+    "r": 24
+   },
+   "dining": {
+    "x": 21,
+    "y": 392,
+    "w": 81,
+    "h": 76,
+    "r": 0
+   },
+   "note": {
+    "x": 230,
+    "y": 666.5,
+    "w": 126,
+    "h": 42,
+    "r": 0
+   },
+   "save": {
+    "x": 21,
+    "y": 717,
+    "w": 348,
+    "h": 56,
+    "r": 18
+   }
+  }
+ },
+ "entry-1": {
+  "file": "entry-1.png",
+  "nav": null,
+  "height": 798,
+  "dpr": 3,
+  "boxes": {}
+ },
+ "entry-2": {
+  "file": "entry-2.png",
+  "nav": null,
+  "height": 798,
+  "dpr": 3,
+  "boxes": {}
+ },
+ "entry-3": {
+  "file": "entry-3.png",
+  "nav": null,
+  "height": 798,
+  "dpr": 3,
+  "boxes": {}
+ },
+ "entry-4": {
+  "file": "entry-4.png",
+  "nav": null,
+  "height": 798,
+  "dpr": 3,
+  "boxes": {}
+ },
+ "entry-5": {
+  "file": "entry-5.png",
+  "nav": null,
+  "height": 798,
+  "dpr": 3,
+  "boxes": {}
+ },
+ "entry-6": {
+  "file": "entry-6.png",
+  "nav": null,
+  "height": 798,
+  "dpr": 3,
+  "boxes": {
+   "sheet": {
+    "x": 0,
+    "y": 608,
+    "w": 390,
+    "h": 190,
+    "r": 24
+   }
+  }
+ },
+ "home-after": {
+  "file": "home-after.png",
+  "nav": "nav-home-after.png",
+  "height": 1898,
+  "dpr": 3,
+  "boxes": {
+   "networth": {
+    "x": 16,
+    "y": 86.296875,
+    "w": 358,
+    "h": 219.6875,
+    "r": 24
+   },
+   "latest": {
+    "x": 6,
+    "y": 471.984375,
+    "w": 378,
+    "h": 68,
+    "r": 18,
+    "bare": true
+   },
+   "month": {
+    "x": 16,
+    "y": 797.984375,
+    "w": 358,
+    "h": 213.84375,
+    "r": 20
+   },
+   "budgets": {
+    "x": 16,
+    "y": 1033.828125,
+    "w": 358,
+    "h": 394,
+    "r": 20
+   }
+  }
+ }
+}

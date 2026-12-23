@@ -110,7 +110,7 @@ export default async function ExpectedPage({
                 className="badge border text-xs"
                 style={{
                   borderColor: filling?.id === c.id ? "var(--accent)" : "var(--border)",
-                  color: filling?.id === c.id ? "var(--accent)" : "var(--muted)",
+                  color: filling?.id === c.id ? "var(--accent-text)" : "var(--muted)",
                 }}
               >{uiText("Schedule ")}<span translate="no">{c.name}</span>
               </Link>
@@ -232,7 +232,7 @@ export default async function ExpectedPage({
                   {a.undoable && (
                     <form action={undoExpectedArrival}>
                       <input type="hidden" name="id" value={a.id} />
-                      <button type="submit" className="text-xs text-[var(--accent)] min-h-11">{uiText("Undo")}</button>
+                      <button type="submit" className="text-xs text-[var(--accent-text)] min-h-11">{uiText("Undo")}</button>
                     </form>
                   )}
                 </div>
@@ -250,25 +250,23 @@ export default async function ExpectedPage({
         className="max-w-md"
       >
         <RetryableForm action={submitExpectedCreation} key={filling?.id ?? "blank"}>
-          <input
-            name="name"
-            placeholder={uiText("What is it? (e.g. Salary, refund)")}
-            className="input"
-            defaultValue={filling?.name ?? ""}
-            required
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label className="block text-sm">{uiText("What it is")}
             <input
-              name="amount"
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder={uiText("Amount")}
-              className="input"
+              name="name"
+              placeholder={uiText("Salary, refund…")}
+              className="input mt-1"
+              defaultValue={filling?.name ?? ""}
               required
             />
-            <input name="currency" defaultValue="EUR" className="input" maxLength={3} />
+          </label>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label className="block text-sm">{uiText("Amount")}
+              <input name="amount" type="number" step="0.01" min="0" className="input mt-1" required />
+            </label>
+            <label className="block text-sm">{uiText("Currency")}
+              <input name="currency" defaultValue="EUR" className="input mt-1" maxLength={3} />
+            </label>
           </div>
 
           {/* Fixed income recurs by definition — that is what the label means
@@ -280,28 +278,34 @@ export default async function ExpectedPage({
           <ArrivalFields defaultArrival={filling ? "monthly" : "once"} />
 
           {options.accounts.length > 0 && (
-            <select name="accountId" className="input" defaultValue="">
-              <option value="">{uiText("Landing account — not decided")}</option>
-              {options.accounts.map((a) => (
-                <option translate="no" key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
+            <label className="block text-sm">{uiText("Account it lands in")}
+              <select name="accountId" className="input mt-1" defaultValue="">
+                <option value="">{uiText("Landing account — not decided")}</option>
+                {options.accounts.map((a) => (
+                  <option translate="no" key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
 
           {options.categories.length > 0 && (
-            <select name="categoryId" className="input" defaultValue={filling?.id ?? ""}>
-              <option value="">{uiText("Category — none")}</option>
-              {options.categories.map((c) => (
-                <option translate="no" key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <label className="block text-sm">{uiText("Category")}
+              <select name="categoryId" className="input mt-1" defaultValue={filling?.id ?? ""}>
+                <option value="">{uiText("Category — none")}</option>
+                {options.categories.map((c) => (
+                  <option translate="no" key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
 
-          <input name="notes" placeholder={uiText("Notes")} className="input" />
+          <label className="block text-sm">{uiText("Notes")}
+            <input name="notes" className="input mt-1" />
+          </label>
 
           <button type="submit" className="btn">{uiText("Add")}</button>
         </RetryableForm>

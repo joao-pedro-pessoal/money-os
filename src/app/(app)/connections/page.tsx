@@ -148,7 +148,7 @@ ENCRYPTION_KEY=&quot;paste-a-long-random-string-here-at-least-16-chars&quot;
                   {c.freshness === "ERROR" && (
                     <form action={convertToManual} className="mt-2">
                       <input type="hidden" name="id" value={c.id} />
-                      <button type="submit" className="text-xs text-[var(--accent)] hover:underline">{uiText("Give up on syncing — track this account manually instead")}</button>
+                      <button type="submit" className="text-xs text-[var(--accent-text)] hover:underline">{uiText("Give up on syncing — track this account manually instead")}</button>
                       <div className="connection-extra text-xs text-[var(--muted)] mt-1 max-w-xl">{uiText("Removes the connection and keeps the account, its balance and its history. You update the balance yourself, and everything still counts toward Net Worth, buckets and statistics — only the automatic refresh goes away.")}</div>
                     </form>
                   )}
@@ -219,7 +219,7 @@ ENCRYPTION_KEY=&quot;paste-a-long-random-string-here-at-least-16-chars&quot;
                   is one tap away, including Remove, which should not sit beside
                   the button you press most. */}
               <details className="connections-phone-only connection-details mt-3 text-xs">
-                <summary className="cursor-pointer text-[var(--accent)] py-2">{uiText("Details")}</summary>
+                <summary className="cursor-pointer text-[var(--accent-text)] py-2">{uiText("Details")}</summary>
                 <div className="space-y-2 pt-1 text-[var(--muted)] break-words">
                   <div>{uiText("Feeds ")}<span className="text-[var(--foreground)]"><span translate="no">{c.accountName}</span></span> ·{" "}
                     <span className="font-mono">{c.externalIdMasked}</span>

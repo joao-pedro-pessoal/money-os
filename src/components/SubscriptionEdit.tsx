@@ -57,7 +57,7 @@ export default function SubscriptionEdit({ subscription, accounts, categories }:
     <>
       <button
         type="button"
-        className="min-h-11 px-2 text-xs text-[var(--accent)] hover:underline"
+        className="min-h-11 px-2 text-xs text-[var(--accent-text)] hover:underline"
         aria-haspopup="dialog"
         aria-label={uiText("Edit subscription: {0}", { "0": subscription.name })}
         onClick={open}

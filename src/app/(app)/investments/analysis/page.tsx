@@ -204,7 +204,7 @@ export default async function PortfolioAnalysisPage({
         <div className="card p-8 text-center text-sm text-[var(--muted)]">
           {includeSynced ? (
             <>{uiText("Nothing to analyse yet —")}{" "}
-              <Link href="/investments" className="text-[var(--accent)]">{uiText("add a position")}</Link>{" "}{uiText("first.")}</>
+              <Link href="/investments" className="text-[var(--accent-text)]">{uiText("add a position")}</Link>{" "}{uiText("first.")}</>
           ) : (
             <>{uiText("No positions match this view. Turn cash and stablecoins back on above to include them.")}</>
           )}
@@ -279,7 +279,7 @@ export default async function PortfolioAnalysisPage({
                       {g.missing.map((m) => m.label).join(", ")}
                     </td>
                     <td className="text-right">
-                      <Link href="/positions" className="text-[var(--accent)]">{uiText("tag →")}</Link>
+                      <Link href="/positions" className="text-[var(--accent-text)]">{uiText("tag →")}</Link>
                     </td>
                   </tr>
                 ))}
@@ -586,7 +586,7 @@ export default async function PortfolioAnalysisPage({
             </div>
             <div>
               <div className="text-xs text-[var(--muted)] mb-1">{uiText("Projected / year")}</div>
-              <div className="text-lg font-semibold text-[var(--accent)]">
+              <div className="text-lg font-semibold text-[var(--accent-text)]">
                 <Money value={a.staking.projectedAnnual} currency={currency} />
               </div>
             </div>

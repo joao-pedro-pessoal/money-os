@@ -202,7 +202,7 @@ export default function CsvImportForm({ accounts, maxBytes, maxRows }: { account
 
           <button
             type="button"
-            className="text-xs text-[var(--accent)] hover:underline"
+            className="text-xs text-[var(--accent-text)] hover:underline"
             onClick={() =>
               setMapping(
                 mapping.debit || mapping.credit

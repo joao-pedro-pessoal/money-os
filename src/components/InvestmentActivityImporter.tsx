@@ -208,7 +208,7 @@ export default function InvestmentActivityImporter({
                   className="text-xs px-2 py-1 rounded border"
                   style={{
                     borderColor: mode === m ? "var(--accent)" : "var(--border)",
-                    color: mode === m ? "var(--accent)" : undefined,
+                    color: mode === m ? "var(--accent-text)" : undefined,
                   }}
                 >
                   {m === "file" ? uiText("Upload a file") : uiText("Paste or type")}
@@ -243,7 +243,7 @@ export default function InvestmentActivityImporter({
                   >{uiText("Read these rows")}</button>
                   <button
                     type="button"
-                    className="text-xs text-[var(--accent)]"
+                    className="text-xs text-[var(--accent-text)]"
                     onClick={() => setPasted(INVESTMENT_ACTIVITY_EXAMPLE)}
                   >{uiText("Start from an example")}</button>
                   {pasted !== "" && (
@@ -289,7 +289,7 @@ export default function InvestmentActivityImporter({
                       <tr key={index} style={item.problem || duplicate ? { opacity: 0.55 } : undefined}>
                         <td>{item.row?.date ?? "—"}</td><td>{item.row?.type ?? "—"}</td><td><span translate="no">{item.row?.symbol || "—"}</span></td>
                         <td className="max-w-64 truncate"><span translate="no">{item.row?.description || "—"}</span></td>
-                        <td className={`text-right ${(item.row?.amount ?? 0) > 0 ? "text-[var(--green)]" : (item.row?.amount ?? 0) < 0 ? "text-[var(--red)]" : "text-[var(--accent)]"}`}>
+                        <td className={`text-right ${(item.row?.amount ?? 0) > 0 ? "text-[var(--green)]" : (item.row?.amount ?? 0) < 0 ? "text-[var(--red)]" : "text-[var(--accent-text)]"}`}>
                           {item.row ? `${item.row.amount.toFixed(2)} ${item.row.currency}` : "—"}
                         </td>
                         <td>{item.problem ? <span className="text-[var(--red)]">{item.problem}</span> : duplicate ? <span className="text-[var(--amber)]">{uiText("Duplicate")}</span> : <span className="text-[var(--green)]">{uiText("Ready")}</span>}</td>
