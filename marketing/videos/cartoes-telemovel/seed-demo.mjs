@@ -154,7 +154,7 @@ for (const [name, amount, day, category] of [
     category_id: cat[category], next_charge_at: at(0, day) > today ? at(0, day) : at(-1, day),
   });
 }
-await insert("liabilities", { id: id("li"), name: "Student loan", kind: "student_loan", balance: 1850, currency: "EUR", apr: 2.5, monthly_payment: 75 });
+await insert("liabilities", { id: id("li"), name: "Student loan", kind: "student", balance: 1850, currency: "EUR", apr: 2.5, monthly_payment: 75 });
 
 await db.query("commit");
 await db.end();

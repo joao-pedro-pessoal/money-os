@@ -74,7 +74,7 @@ export default function QuoteSymbolField({
           onClick={run}
           disabled={busy || value.trim() === ""}
           className="btn text-xs py-1"
-          style={{ background: "transparent", color: "var(--accent)" }}
+          style={{ background: "transparent", color: "var(--accent-text)" }}
         >
           {busy ? uiText("Checking…") : uiText("Check")}
         </button>
@@ -107,7 +107,7 @@ export default function QuoteSymbolField({
               type="button"
               onClick={() => setValue(s)}
               className="font-mono"
-              style={{ color: "var(--accent)" }}
+              style={{ color: "var(--accent-text)" }}
             >
               {s}
             </button>

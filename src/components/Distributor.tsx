@@ -88,7 +88,7 @@ export default function Distributor({
             className="badge border text-xs"
             style={{
               borderColor: strategy === s.value ? "var(--accent)" : "var(--border)",
-              color: strategy === s.value ? "var(--accent)" : "var(--muted)",
+              color: strategy === s.value ? "var(--accent-text)" : "var(--muted)",
             }}
           >
             {uiText(s.label ?? "")}
@@ -167,7 +167,7 @@ export default function Distributor({
                 setStrategy("priority");
                 setPlan(null);
               }}
-              className="text-xs text-[var(--accent)] hover:underline pt-1"
+              className="text-xs text-[var(--accent-text)] hover:underline pt-1"
             >{uiText("Back to the priority split")}</button>
           )}
         </div>

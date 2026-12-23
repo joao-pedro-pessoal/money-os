@@ -155,7 +155,7 @@ export default function TransactionList({
           {active && (
             <button
               onClick={() => setFilters(NO_TRANSACTION_FILTERS)}
-              className="text-xs text-[var(--accent)]"
+              className="text-xs text-[var(--accent-text)]"
             >
               {uiText("Clear filters")}
             </button>

@@ -18,7 +18,7 @@ export default function TradeRowTags({ id, classification: c, playlists }: {
   const [assetType, setAssetType] = useState(c?.assetType ?? "");
   const rateLabel = annualYieldLabel(assetType);
   return <details className="min-w-48 whitespace-normal">
-    <summary className="cursor-pointer text-[var(--accent)]">{c ? uiText("Edit tags") : uiText("Add tags")}</summary>
+    <summary className="cursor-pointer text-[var(--accent-text)]">{c ? uiText("Edit tags") : uiText("Add tags")}</summary>
     {c && <p className="text-xs"><span translate="no">{uiText([tagLabel(c.riskLevel, 'risk'), tagLabel(c.timeHorizon, 'timeHorizon'), ...c.playlistNames].filter(Boolean).join(' / ') ?? "")}</span></p>}
     {c?.sharedFrom && <p className="text-xs text-[var(--muted)]">{uiText("From another fill of the same trade.")}</p>}
     <form action={(data) => startTransition(async () => {

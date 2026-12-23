@@ -151,8 +151,8 @@ export default async function ReportPage({
 
       {report === null ? null : !hasAnything ? (
         <div className="card p-8 text-center text-sm text-[var(--muted)]">{uiText("Nothing recorded in ")}{translatedDate(report.label, uiText)}.{" "}
-          <Link href="/transactions" className="text-[var(--accent)]">{uiText("Record a movement")}</Link>{uiText(" or")}{" "}
-          <Link href="/import" className="text-[var(--accent)]">{uiText("import a statement")}</Link>.
+          <Link href="/transactions" className="text-[var(--accent-text)]">{uiText("Record a movement")}</Link>{uiText(" or")}{" "}
+          <Link href="/import" className="text-[var(--accent-text)]">{uiText("import a statement")}</Link>.
         </div>
       ) : (
         <>
@@ -342,7 +342,7 @@ export default async function ReportPage({
               {report.totals.uncategorised > 0 && (
                 <p className="text-xs text-[var(--muted)] mt-2">
                   <Money value={report.totals.uncategorised} currency={base} />{uiText(" has no category —")}{" "}
-                  <Link href="/transactions" className="text-[var(--accent)]">{uiText("file it")}</Link>{uiText(" and this breakdown gets sharper.")}</p>
+                  <Link href="/transactions" className="text-[var(--accent-text)]">{uiText("file it")}</Link>{uiText(" and this breakdown gets sharper.")}</p>
               )}
             </div>
           )}

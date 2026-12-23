@@ -47,7 +47,7 @@ export default function SavedViews({
             className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs"
             style={{
               borderColor: isCurrent ? "var(--accent)" : "var(--border)",
-              color: isCurrent ? "var(--accent)" : "var(--muted)",
+              color: isCurrent ? "var(--accent-text)" : "var(--muted)",
             }}
           >
             <FilterLink href={`?${v.query}`}><span translate="no">{v.name}</span></FilterLink>
@@ -81,7 +81,7 @@ export default function SavedViews({
             autoFocus
             required
           />
-          <button type="submit" className="text-xs text-[var(--accent)] hover:underline">{uiText("Save")}</button>
+          <button type="submit" className="text-xs text-[var(--accent-text)] hover:underline">{uiText("Save")}</button>
           <button
             type="button"
             onClick={() => setSaving(false)}
@@ -92,7 +92,7 @@ export default function SavedViews({
         <button
           type="button"
           onClick={() => setSaving(true)}
-          className="text-xs text-[var(--accent)] hover:underline"
+          className="text-xs text-[var(--accent-text)] hover:underline"
         >{uiText("+ Save this view")}</button>
       )}
     </div>

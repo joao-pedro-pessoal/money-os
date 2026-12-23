@@ -320,7 +320,7 @@ export default function PortfolioTable({
     <div className="holdings-browser space-y-4">
       <div className="holdings-phone-search">
         <input type="search" aria-label={uiText("Search holdings")} placeholder={uiText("Search your holdings…")} className="input" value={filters.search} onChange={(e) => set({ search: e.target.value })} />
-        {Object.values(filters).some(Boolean) && <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-xs text-[var(--accent)]">{uiText("Clear filters")}</button>}
+        {Object.values(filters).some(Boolean) && <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-xs text-[var(--accent-text)]">{uiText("Clear filters")}</button>}
       </div>
       <div className="holdings-toolbar flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
@@ -343,7 +343,7 @@ export default function PortfolioTable({
             type="button"
             onClick={() => setShowColumns(!showColumns)}
             aria-expanded={showColumns}
-            className="text-xs text-[var(--accent)] hover:underline"
+            className="text-xs text-[var(--accent-text)] hover:underline"
           >
             {showColumns ? uiText("Hide columns") : uiText("Columns")}
           </button>
@@ -351,7 +351,7 @@ export default function PortfolioTable({
             type="button"
             onClick={() => setShowFilters(!showFilters)}
             aria-expanded={showFilters}
-            className="text-xs text-[var(--accent)] hover:underline"
+            className="text-xs text-[var(--accent-text)] hover:underline"
           >
             {showFilters ? uiText("Hide filters") : uiText("Filters")}
           </button>
@@ -393,7 +393,7 @@ export default function PortfolioTable({
             <button
               type="button"
               onClick={() => setFilters(NO_FILTERS)}
-              className="text-xs text-[var(--accent)] hover:underline ml-auto"
+              className="text-xs text-[var(--accent-text)] hover:underline ml-auto"
             >{uiText("Clear (")}{hidden}{uiText(" hidden)")}</button>
           )}
         </div>
@@ -538,7 +538,7 @@ export default function PortfolioTable({
                                 ) : (
                                   <Link
                                     href="/positions"
-                                    className="text-[var(--accent)] hover:underline"
+                                    className="text-[var(--accent-text)] hover:underline"
                                   >{uiText("set type")}</Link>
                                 )}
                                 {badges}
@@ -591,7 +591,7 @@ export default function PortfolioTable({
                                   {yearlyYield(i) === null ? (
                                     <Link
                                       href="/positions"
-                                      className="text-[var(--accent)] hover:underline"
+                                      className="text-[var(--accent-text)] hover:underline"
                                       title={uiText("Cash and stablecoins earn nothing unless they're paying interest. Set the rate and it shows here.")}
                                     >{uiText("set rate")}</Link>
                                   ) : (

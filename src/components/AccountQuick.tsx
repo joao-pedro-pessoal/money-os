@@ -71,7 +71,7 @@ export default function AccountQuick({
           <AccountBalanceFields account={account} value={typed} onChange={setTyped} />
         </EditForm>
 
-        <Link href={`/accounts/${account.id}`} className="inline-block mt-5 text-sm text-[var(--accent)]" onClick={close}>{uiText("Account details")} →</Link>
+        <Link href={`/accounts/${account.id}`} className="inline-block mt-5 text-sm text-[var(--accent-text)]" onClick={close}>{uiText("Account details")} →</Link>
       </dialog>
     </>
   );

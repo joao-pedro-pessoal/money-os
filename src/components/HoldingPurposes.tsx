@@ -42,7 +42,7 @@ export default async function HoldingPurposes({ holdingId }: { holdingId: string
                   className="input input-narrow text-xs py-1 w-20"
                 />
                 <span className="text-xs text-[var(--muted)]">%</span>
-                <button type="submit" className="text-xs text-[var(--accent)] hover:underline">{uiText("Save")}</button>
+                <button type="submit" className="text-xs text-[var(--accent-text)] hover:underline">{uiText("Save")}</button>
               </form>
               <form action={removeHoldingAllocation}>
                 <input type="hidden" name="id" value={a.id} />

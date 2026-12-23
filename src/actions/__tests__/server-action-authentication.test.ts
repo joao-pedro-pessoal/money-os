@@ -192,6 +192,9 @@ const entries = [
   ["settings","setDashboardWindowPreferences"],
   ["settings","getDefaultAccountId"],
   ["settings","setDefaultAccountId"],
+  ["serviceStatus","getServiceStatus"],
+  ["serviceStatus","getServiceNotices"],
+  ["serviceStatus","setServiceNotices"],
   ["spending","getSpendingAnalysis"],
   ["stats","getStatistics"],
   ["subscriptionCharges","getDueSubscriptionCharges"],
@@ -216,7 +219,7 @@ beforeEach(() => { boundary.touched=0; vi.mocked(fetch).mockClear(); });
 afterAll(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 describe("every previously unguarded private action rejects an anonymous caller", () => {
  it("keeps a local authorization check on every private Server Action export", () => {
-  const guarded = new Set(["requireServerSession", "requireInvestments", "requireSession", "hasSession", "authorize", "manualRequestId", "manualEntryResult", "holdingOperationRequest"]);
+  const guarded = new Set(["requireServerSession", "requireOwner", "requireInvestments", "requireSession", "hasSession", "authorize", "manualRequestId", "manualEntryResult", "holdingOperationRequest"]);
   const delegates = new Set(["createSubscription", "submitHoldingOperation", "submitTransfer", "submitInterestPayment"]);
   const missing: string[] = [];
   for (const file of readdirSync("src/actions").filter(name => name.endsWith(".ts"))) {

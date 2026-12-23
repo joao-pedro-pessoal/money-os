@@ -53,7 +53,7 @@ export default function ProjectionScenario({ current, monthlySaving, basis, curr
     {last ? <>
       <div className="rounded-lg border border-[var(--border)] p-4 mt-4" aria-live="polite">
         <div className="text-xs text-[var(--muted)]">{uiText("Illustrative value in ")}{years} {years === 1 ? uiText("year") : uiText("years")}</div>
-        <div className="text-2xl font-semibold text-[var(--accent)] my-1"><Money value={last.scenario} currency={currency} /></div>
+        <div className="text-2xl font-semibold text-[var(--accent-text)] my-1"><Money value={last.scenario} currency={currency} /></div>
         <p className="text-xs text-[var(--muted)]">{uiText("With the same monthly amount and no growth: ")}<Money value={last.baseline} currency={currency} />.</p>
       </div>
       {!hidden && <div className="h-56 w-full mt-4" role="img" aria-label={uiText("Scenario compared with the same monthly saving and no growth")}>

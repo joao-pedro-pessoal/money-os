@@ -12,6 +12,8 @@ type Props = {
   children: ReactNode;
   className?: string;
   fieldsClassName?: string;
+  /** What the confirmation says, when "you can add another" is not the point. */
+  savedMessage?: string;
 };
 
 export default function RetryableForm(props: Props) {
@@ -21,7 +23,7 @@ export default function RetryableForm(props: Props) {
   return <EntryAttempt key={attempt} {...props} justSaved={saved} restart={restart} />;
 }
 
-function EntryAttempt({action: save, children, className, fieldsClassName = "space-y-3", once = false, justSaved, restart}: Props & {justSaved: boolean; restart: (justSaved: boolean) => void}) {
+function EntryAttempt({action: save, children, className, fieldsClassName = "space-y-3", once = false, savedMessage = "Saved. You can add another.", justSaved, restart}: Props & {justSaved: boolean; restart: (justSaved: boolean) => void}) {
   const uiText = useText();
   const request = useRef("");
   const [dirty, setDirty] = useState(false);
@@ -43,7 +45,7 @@ function EntryAttempt({action: save, children, className, fieldsClassName = "spa
   const confirmation = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (justSaved) confirmation.current?.focus(); }, [justSaved]);
   return <form action={action} className={className} onReset={event => event.preventDefault()} onChange={() => setDirty(true)} aria-busy={pending}>
-    {justSaved && !pending && !result.error && <p ref={confirmation} role="status" tabIndex={-1} className="form-saved">✓ {uiText("Saved. You can add another.")}</p>}
+    {justSaved && !pending && !result.error && <p ref={confirmation} role="status" tabIndex={-1} className="form-saved">✓ {uiText(savedMessage)}</p>}
     <fieldset disabled={pending || result.saved} className={fieldsClassName}>{children}</fieldset>
     {pending && <p role="status" className="text-xs mt-2">{uiText("Saving…")}</p>}
     {!pending && !dirty && result.error && <p role="alert" className="text-xs text-[var(--red)] mt-2">{uiText(result.error)}</p>}

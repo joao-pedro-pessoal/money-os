@@ -191,7 +191,7 @@ export default function TradeHistory({
           {active && (
             <button
               onClick={() => { setFilters(NO_TRADE_FILTERS); setVisibleCount(15); }}
-              className="text-xs text-[var(--accent)]"
+              className="text-xs text-[var(--accent-text)]"
             >{uiText("Clear (")}{uiText(hidden === 1 ? "{count} row" : "{count} rows", { count: hidden })}{uiText(" hidden)")}</button>
           )}
         </div>
@@ -241,7 +241,7 @@ export default function TradeHistory({
         </div>
 
         {describing !== null && (
-          <p className="text-xs mt-3" style={{ color: "var(--accent)" }}>{uiText("Every figure below is ")}{describing} — {filtered.length}{uiText(" of ")}{rows.length}{uiText(" events.")}</p>
+          <p className="text-xs mt-3" style={{ color: "var(--accent-text)" }}>{uiText("Every figure below is ")}{describing} — {filtered.length}{uiText(" of ")}{rows.length}{uiText(" events.")}</p>
         )}
 
         {active && filtered.length === 0 && (
@@ -331,7 +331,7 @@ export default function TradeHistory({
               </div>
               <div className="text-xs text-[var(--muted)] mt-2">{r.date.slice(0, 10)} · {r.type}</div>
               <details className="mt-2 text-xs">
-                <summary className="cursor-pointer text-[var(--accent)] py-2">{uiText("Trade details")}</summary>
+                <summary className="cursor-pointer text-[var(--accent-text)] py-2">{uiText("Trade details")}</summary>
                 <div className="space-y-3 pt-2 break-words">
                   <p>{uiText("Closed: ")}{r.date.replace("T", " ").replace("Z", " UTC")}</p>
                   <p><span translate="no">{r.description ?? uiText("No description")}</span></p>
@@ -417,6 +417,6 @@ function toneOf(amount: number): string {
     ? "text-[var(--green)]"
     : amount < 0
       ? "text-[var(--red)]"
-      : "text-[var(--accent)]";
+      : "text-[var(--accent-text)]";
 }
 

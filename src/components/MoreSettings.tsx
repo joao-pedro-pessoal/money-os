@@ -13,7 +13,7 @@ import { useText } from "./useText";
  * of every screen — light or dark, Simple or Complex — and the full menu,
  * which stays one tap away for any page the tiles above do not name.
  */
-export default function MoreSettings() {
+export default function MoreSettings({ owner = false }: { owner?: boolean }) {
   const uiText = useText();
   const { t } = useLanguage();
   const { mode, toggleMode } = useTheme();
@@ -42,6 +42,20 @@ export default function MoreSettings() {
           <PhoneIcon name="menu" size={18} />
         </button>
       </li>
+      <li>
+        <Link href="/feedback" className="ph-list-row">
+          <span>{uiText("Help and feedback")}</span>
+          <span className="ph-list-hint">{uiText("Problems, ideas, questions")}<PhoneIcon name="chevron" size={16} strokeWidth={2} /></span>
+        </Link>
+      </li>
+      {owner && (
+        <li>
+          <Link href="/service" className="ph-list-row">
+            <span>{uiText("Money OS status")}</span>
+            <span className="ph-list-hint">{uiText("Only you see this page.")}<PhoneIcon name="chevron" size={16} strokeWidth={2} /></span>
+          </Link>
+        </li>
+      )}
     </ul>
   );
 }

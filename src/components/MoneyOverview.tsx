@@ -45,7 +45,7 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
   ]);
   const { locale } = formatFor(language);
   /** Every panel opens the page it summarises. */
-  const openLink = (href: string) => <Link href={href} className="text-xs text-[var(--accent)]">{t("Open →")}</Link>;
+  const openLink = (href: string) => <Link href={href} className="text-xs text-[var(--accent-text)]">{t("Open →")}</Link>;
   const accountCount = accounts.length || (await listArchivedAccounts()).length;
   const activeSubscriptions = subscriptions.filter(sub => sub.active && sub.monthlyInBase !== null);
   const currency = worth.baseCurrency;
@@ -100,7 +100,7 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
     </> },
     { id: "coming", label: "Coming in", node: <>
     <Section title="Coming in" defaultOpen essential summary={openLink("/expected")}>
-      {coming.rows.length === 0 ? <Link href="/expected" className="text-[var(--accent)]">{t("Add something coming in")}</Link> : <>
+      {coming.rows.length === 0 ? <Link href="/expected" className="text-[var(--accent-text)]">{t("Add something coming in")}</Link> : <>
         <p className="text-xs text-[var(--muted)]">{t("Still coming, in total")}: <Money value={coming.total} currency={currency} /></p>
         <ul className="divide-y divide-[var(--border)]">
           {coming.rows.slice(0, 4).map(row => <li key={row.id}>
@@ -116,21 +116,21 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
     { id: "budgets", label: "Budgets", node: <>
     <Section title="Budgets" defaultOpen essential summary={<>{!analytics && <ArrangeOrder list="budgets" title="Budgets" items={budgetItems.map(budget => ({ id: budget.id, label: budget.name }))} />} {openLink("/budgets")}</>}>
       <ProgressBars currency={currency} items={budgetItems.map(budget => ({ id: budget.id, name: budget.name, href: "/budgets", value: budget.spent, max: budget.available, tone: budgetTone(budget) }))} />
-      <Link href="/budgets" className="inline-block mt-3 text-[var(--accent)]">{t("New budget")}</Link>
+      <Link href="/budgets" className="inline-block mt-3 text-[var(--accent-text)]">{t("New budget")}</Link>
     </Section>
     </> },
     { id: "buckets", label: "Buckets", node: <>
     <Section title="Buckets" defaultOpen essential summary={<>{!analytics && <ArrangeOrder list="buckets" title="Buckets" items={goalItems.map(goal => ({ id: goal.id, label: goal.name }))} />} {openLink("/buckets")}</>}>
       <ProgressBars currency={currency} items={goalItems.map(goal => ({ id: goal.id, name: goal.name, href: `/buckets/${goal.id}`, value: goal.total, max: goal.targetAmount === null ? null : Number(goal.targetAmount) }))} />
-      <Link href="/buckets" className="inline-block mt-3 text-[var(--accent)]">{t("Create bucket")}</Link>
+      <Link href="/buckets" className="inline-block mt-3 text-[var(--accent-text)]">{t("Create bucket")}</Link>
     </Section>
     </> },
     { id: "subscriptions", label: "Subscriptions", node: <>
     <Section title="Subscriptions" defaultOpen essential summary={<>{!analytics && <ArrangeOrder list="subscriptions" title="Subscriptions" items={activeInOrder.map(sub => ({ id: sub.id, label: sub.name }))} />} {openLink("/subscriptions")}</>}>
-      {activeSubscriptions.length === 0 ? <Link href="/subscriptions" className="text-[var(--accent)]">{t("Add a subscription")}</Link> : <>
+      {activeSubscriptions.length === 0 ? <Link href="/subscriptions" className="text-[var(--accent-text)]">{t("Add a subscription")}</Link> : <>
         <p className="text-xs text-[var(--muted)] mb-3">{t("Committed each month")}: <Money value={activeSubscriptions.reduce((sum, sub) => sum + (sub.monthlyInBase ?? 0), 0)} currency={currency} /></p>
         <DonutChart compact currency={currency} data={activeSubscriptions.map(sub => ({ name: sub.name, value: Math.round((sub.monthlyInBase ?? 0) * 100) / 100 }))} />
-        <Link href="/subscriptions" className="inline-block mt-3 text-[var(--accent)]">{t("Subscriptions")} →</Link>
+        <Link href="/subscriptions" className="inline-block mt-3 text-[var(--accent-text)]">{t("Subscriptions")} →</Link>
       </>}
     </Section>
     </> },
@@ -173,8 +173,8 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
     </div>
     <DueSubscriptionCharges charges={due.charges} accounts={due.accounts} compact />
     <div className="flex flex-wrap gap-2">
-      {accounts.length > 1 && <TryQuickEntry kind="transfer" label="Send money" className="inline-flex items-center min-h-11 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--accent)]" />}
-      {[{href:"/accounts",label:"Accounts"},{href:"/transactions",label:"Cash Flow"},{href:"/expected",label:"Coming in"},{href:"/import",label:"Import statement"},{href:"/analytics/report",label:"Reports"}].map(link => <Link key={link.href} href={link.href} className="inline-flex items-center min-h-11 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--accent)]">{t(link.label)}</Link>)}
+      {accounts.length > 1 && <TryQuickEntry kind="transfer" label="Send money" className="inline-flex items-center min-h-11 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--accent-text)]" />}
+      {[{href:"/accounts",label:"Accounts"},{href:"/transactions",label:"Cash Flow"},{href:"/expected",label:"Coming in"},{href:"/import",label:"Import statement"},{href:"/analytics/report",label:"Reports"}].map(link => <Link key={link.href} href={link.href} className="inline-flex items-center min-h-11 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--accent-text)]">{t(link.label)}</Link>)}
     </div>
     {/* Blocks in the order the person arranged (Arrange), else this one. */}
     {!analytics && <div className="flex justify-end"><ArrangeOrder list="dashboard" title="Dashboard" items={blocks.map(block => ({ id: block.id, label: t(block.label) }))} /></div>}

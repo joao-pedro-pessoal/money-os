@@ -49,7 +49,7 @@ export default async function SettingsRatesPage() {
                     <td className="text-right">{Number(r.rate)}</td>
                     <td>
                       {r.manual ? (
-                        <span className="badge border border-[var(--accent)] text-[var(--accent)]">{uiText("manual")}</span>
+                        <span className="badge border border-[var(--accent)] text-[var(--accent-text)]">{uiText("manual")}</span>
                       ) : (
                         <span className="text-[var(--muted)] text-xs">{r.source ?? uiText("auto")}</span>
                       )}

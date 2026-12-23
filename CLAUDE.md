@@ -59,7 +59,7 @@ update it when tasks change. Other documents preserve technical details and
 dated history; do not create competing pending-task lists there. An old
 "resolved" note does not override a current audit finding.
 
-What a screen should look like and say is in `docs/DESIGN.md`: twelve rules. Read
+What a screen should look like and say is in `docs/DESIGN.md`: fourteen rules. Read
 them before adding or changing anything visible.
 
 Two things orient faster than reading the rest of this file.
@@ -557,6 +557,21 @@ charge, not per subscription). Never add a rule in Java, and never notify from a
 stale copy: unreachable means silence. No push service or email — that would
 need credentials the user sets up.
 
+## The owner's status page, and what people write
+
+`/service` (`actions/serviceStatus.ts`) is for whoever runs the site: `isOwner`
+in `actions/owner.ts` is the only test for that, and anyone else gets a 404.
+
+- It must open when something is broken. Each reading degrades to "could not be
+  read" (`orUnread`); unread and never recorded are `unknown`, never a tick.
+- `service_events` holds an address pattern (`areaOf`), an hour and a count.
+  Never a message, a parameter or who it happened to: `/privacy` says so.
+- `feedback_messages` has a second policy, `reader`, beside `own_rows`: the
+  owner reads other people's messages only inside a transaction that sets
+  `app.reads_feedback`. Without it the owner's own backup would carry everyone's
+  words. Do not add a wider policy.
+- A site or a database that is down records nothing and notifies nobody.
+
 ## A widget shows what a page shows, never a figure of its own
 
 The Android app's home-screen widgets and quick settings tiles
@@ -735,7 +750,8 @@ records. Single-row headers with more than three columns become records; small
 tables wrap in place. Keep group totals in the same table with correct `colSpan`
 so their labels still match after columns are hidden. Verify internal horizontal
 scroll containers with panels expanded, not just the document width. The web UI,
-including the Simple and Complex modes, must be in English.
+must be written in English in the source; every visible string, the Simple and
+Complex mode names included, comes translated from the 15 catalogs.
 
 A `<table>` sizes its columns from its own content. The analysis page's group
 detail was a nested table inside a `colSpan` cell, so its Value could never line
@@ -749,6 +765,10 @@ on the table is inherited by prose inside it — an explanatory paragraph ran of
 the right edge and ended mid-word, readable only by scrolling sideways.
 
 ## A token used anywhere must exist in every theme
+
+`--accent` paints buttons, borders and fills; words in the accent colour use
+`--accent-text`, which is lighter where the button colour is too dark to read.
+`themeContrast.test.ts` measures both.
 
 `--border-strong` was defined in three of the eight themes; in the other five
 the borders using it fell back to `currentColor`, so a chart baseline drew in

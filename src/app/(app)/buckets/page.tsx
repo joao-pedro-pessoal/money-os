@@ -91,7 +91,7 @@ export default async function BucketsPage() {
                 <li key={g.id} className="bucket-priority-row flex items-center gap-2 text-sm py-1">
                   <span
                     className="bucket-priority-rank text-xs w-5"
-                    style={{ color: tied ? "var(--accent)" : "var(--muted)" }}
+                    style={{ color: tied ? "var(--accent-text)" : "var(--muted)" }}
                     title={tied ? uiText("Shares this rank with another goal") : undefined}
                   >
                     {rank}
@@ -99,7 +99,7 @@ export default async function BucketsPage() {
                   <Link href={`/buckets/${g.id}`} className="bucket-priority-name flex-1 truncate hover:underline">
                     <span translate="no">{g.name}</span>
                   </Link>
-                  <span className="bucket-priority-share text-xs text-[var(--accent)] whitespace-nowrap w-12 text-right">
+                  <span className="bucket-priority-share text-xs text-[var(--accent-text)] whitespace-nowrap w-12 text-right">
                     {shareOf.get(g.id)?.toFixed(1) ?? "0"}%
                   </span>
                   <span className="bucket-priority-remaining text-xs text-[var(--muted)] whitespace-nowrap">
@@ -125,7 +125,7 @@ export default async function BucketsPage() {
                       className="bucket-priority-input input input-narrow text-xs py-0.5"
                       title={uiText("Rank — lower is more important. Equal numbers share equally.")}
                     />
-                    <button type="submit" className="text-xs text-[var(--accent)] hover:underline">{uiText("Set")}</button>
+                    <button type="submit" className="text-xs text-[var(--accent-text)] hover:underline">{uiText("Set")}</button>
                   </form>
                   <div className="bucket-priority-moves flex gap-1">
                     <form action={moveGoal}>
@@ -284,7 +284,7 @@ export default async function BucketsPage() {
                       one — so editing a bucket was effectively hidden. */}
                   <Link
                     href={`/buckets/${b.id}`}
-                    className="text-xs text-[var(--accent)] hover:underline"
+                    className="text-xs text-[var(--accent-text)] hover:underline"
                   >{uiText("Edit")}</Link>
                 </div>
               </div>

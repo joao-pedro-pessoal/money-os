@@ -65,7 +65,7 @@ export default async function SettingsGeneralPage() {
         >
           <div className="space-y-2">
             <InstallApp />
-            <Link href="/settings/phone" className="text-xs text-[var(--accent)]">
+            <Link href="/settings/phone" className="text-xs text-[var(--accent-text)]">
               {w.phoneLink}
             </Link>
           </div>
@@ -233,15 +233,21 @@ export default async function SettingsGeneralPage() {
             </button>
           </form>
         </SettingRow>
+        <SettingRow title={uiText("Help and feedback")} description={uiText("Problems, ideas, questions")}>
+          <div className="flex flex-col gap-1 text-sm">
+            <Link href="/feedback" className="text-[var(--accent-text)]">{uiText("Write a message")}</Link>
+            {userId === OWNER_USER_ID && <Link href="/service" className="text-[var(--accent-text)]">{uiText("Money OS status")}</Link>}
+          </div>
+        </SettingRow>
         <SettingRow title={legal.settingsTitle} description={legal.settingsText}>
           <div className="flex flex-col gap-1 text-sm">
-            <Link href={LEGAL_PATHS.privacy} className="text-[var(--accent)]">
+            <Link href={LEGAL_PATHS.privacy} className="text-[var(--accent-text)]">
               {legal.privacyNotice}
             </Link>
-            <Link href={LEGAL_PATHS.terms} className="text-[var(--accent)]">
+            <Link href={LEGAL_PATHS.terms} className="text-[var(--accent-text)]">
               {legal.termsOfUse}
             </Link>
-            <Link href={LEGAL_PATHS.deletion} className="text-[var(--accent)]">
+            <Link href={LEGAL_PATHS.deletion} className="text-[var(--accent-text)]">
               {legal.deletion}
             </Link>
           </div>
@@ -256,7 +262,7 @@ export default async function SettingsGeneralPage() {
             <div className="text-sm font-medium">{w.importTitle}</div>
             <p className="text-xs text-[var(--muted)] mt-1 max-w-xl">{w.importText}</p>
           </div>
-          <span className="text-[var(--accent)] text-sm whitespace-nowrap">{w.open}</span>
+          <span className="text-[var(--accent-text)] text-sm whitespace-nowrap">{w.open}</span>
         </div>
       </Link>
     </div>

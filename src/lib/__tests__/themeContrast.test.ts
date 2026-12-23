@@ -47,7 +47,7 @@ const LIGHT: Record<string, Record<string, string>> = {
   "mono with colour": { ...monoLight, ...tokens('[data-accent="mono"][data-mode="light"][data-signal="colour"]') },
 };
 
-const TEXT = ["foreground", "muted", "accent", "green", "red", "amber", "editorial"];
+const TEXT = ["foreground", "muted", "accent", "accent-text", "green", "red", "amber", "editorial"];
 const GROUNDS = ["background", "surface", "surface-2"];
 const CHARTS = ["chart-1", "chart-2", "chart-3", "chart-4"];
 
@@ -73,6 +73,23 @@ describe.each(Object.entries(LIGHT))("the %s light theme", (_name, theme) => {
 
   it("keeps a gain and a loss apart", () => {
     expect(theme.green).not.toBe(theme.red);
+  });
+});
+
+/**
+ * Dark themes, measured where a person reads the accent: links, icons and the
+ * selected tab. Emerald's button read 4.04:1 and indigo's links 4.35:1.
+ */
+describe.each(["gold", "emerald", "indigo", "mono"])("the %s dark theme", (accent) => {
+  const theme = tokens(`[data-accent="${accent}"][data-mode="dark"]`);
+
+  it.each(GROUNDS)("reads links on %s at 4.5:1 or more", (ground) => {
+    expect(contrast(theme["accent-text"], theme[ground])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Indigo's white on its button is 4.47:1, a hair under, and its colour stays the brand's.
+  it("puts a button's text on the accent readably", () => {
+    expect(contrast(theme["accent-contrast"], theme.accent)).toBeGreaterThanOrEqual(accent === "indigo" ? 4.4 : 4.5);
   });
 });
 

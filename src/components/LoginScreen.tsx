@@ -231,7 +231,7 @@ export default function LoginScreen({ signUps, inviteRequired = false, destinati
   const switchTo = (question: string, label: string, next: Step) => (
     <p className="text-sm text-center text-[var(--muted)]">
       {question}{" "}
-      <button type="button" className="text-[var(--accent)] font-medium hover:underline" onClick={() => go(next)}>
+      <button type="button" className="text-[var(--accent-text)] font-medium hover:underline" onClick={() => go(next)}>
         {label}
       </button>
     </p>
@@ -279,11 +279,11 @@ export default function LoginScreen({ signUps, inviteRequired = false, destinati
             {/* In a new tab, so reading them does not lose what was typed here. */}
             <p className="text-xs text-center text-[var(--muted)]">
               {m.legal.agreeStart}
-              <a href={LEGAL_PATHS.terms} target="_blank" rel="noopener" className="text-[var(--accent)] hover:underline">
+              <a href={LEGAL_PATHS.terms} target="_blank" rel="noopener" className="text-[var(--accent-text)] hover:underline">
                 {m.legal.termsOfUse}
               </a>
               {m.legal.agreeAnd}
-              <a href={LEGAL_PATHS.privacy} target="_blank" rel="noopener" className="text-[var(--accent)] hover:underline">
+              <a href={LEGAL_PATHS.privacy} target="_blank" rel="noopener" className="text-[var(--accent-text)] hover:underline">
                 {m.legal.privacyNotice}
               </a>
               {m.legal.agreeEnd}
@@ -334,7 +334,7 @@ export default function LoginScreen({ signUps, inviteRequired = false, destinati
           {emailField}
           {passwordField(w.password, "current-password")}
           <div className="flex justify-end -mt-2">
-            <button type="button" className="text-xs text-[var(--accent)] hover:underline" onClick={() => go("recover")}>
+            <button type="button" className="text-xs text-[var(--accent-text)] hover:underline" onClick={() => go("recover")}>
               {w.forgot}
             </button>
           </div>

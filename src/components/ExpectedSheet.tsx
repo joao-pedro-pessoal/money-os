@@ -66,7 +66,7 @@ export default function ExpectedSheet({ row, accounts, categories, today }: {
   const tabs: [Tab, string][] = [["arrived", "It arrived"], ["more", "Add more"], ["edit", "Edit"]];
   return (
     <>
-      <button type="button" className="text-xs text-[var(--accent)]" onClick={() => open("arrived")}>{uiText("Arrived")}</button>
+      <button type="button" className="text-xs text-[var(--accent-text)]" onClick={() => open("arrived")}>{uiText("Arrived")}</button>
       <button type="button" className="text-xs text-[var(--muted)]" onClick={() => open("edit")}>{uiText("Change it")}</button>
       <dialog ref={dialog} className="quick-entry text-left whitespace-normal" aria-labelledby={`expected-${row.id}`}
         onCancel={(event) => { event.preventDefault(); close(); }}
@@ -154,10 +154,16 @@ function EditFields({ row, accounts, categories }: { row: ExpectedSheetRow; acco
     <div className="space-y-4">
       <EditForm action={submitExpectedEdit} submitLabel="Save changes">
         <input type="hidden" name="id" value={row.id} />
-        <input name="name" className="input" aria-label={uiText("What is it? (e.g. Salary, refund)")} defaultValue={row.name} required />
+        <label className="block text-sm">{uiText("What it is")}
+          <input name="name" className="input mt-1" defaultValue={row.name} required />
+        </label>
         <div className="grid grid-cols-2 gap-2">
-          <input name="amount" inputMode="decimal" className="input" aria-label={uiText("Amount")} defaultValue={input(row.amount)} required autoComplete="off" maxLength={15} />
-          <input name="currency" className="input" aria-label={uiText("Currency")} defaultValue={row.currency} maxLength={3} readOnly={row.received > 0} />
+          <label className="block text-sm">{uiText("Amount")}
+            <input name="amount" inputMode="decimal" className="input mt-1" defaultValue={input(row.amount)} required autoComplete="off" maxLength={15} />
+          </label>
+          <label className="block text-sm">{uiText("Currency")}
+            <input name="currency" className="input mt-1" defaultValue={row.currency} maxLength={3} readOnly={row.received > 0} />
+          </label>
         </div>
         {row.occurrencesRemaining != null ? (
           <input type="hidden" name="arrival" value={row.arrival} />
@@ -165,18 +171,24 @@ function EditFields({ row, accounts, categories }: { row: ExpectedSheetRow; acco
           <ArrivalFields defaultArrival={row.arrival} defaultDate={row.anchorDate} defaultDay={row.anchorDay} defaultWeekday={row.anchorWeekday} />
         )}
         {accounts.length > 0 && (
-          <select name="accountId" className="input" aria-label={uiText("Landing in")} defaultValue={accounts.some(a => a.id === row.accountId) ? row.accountId! : ""}>
-            <option value="">{uiText("Landing account — not decided")}</option>
-            {accounts.map(a => <option translate="no" key={a.id} value={a.id}>{a.name}</option>)}
-          </select>
+          <label className="block text-sm">{uiText("Account it lands in")}
+            <select name="accountId" className="input mt-1" defaultValue={accounts.some(a => a.id === row.accountId) ? row.accountId! : ""}>
+              <option value="">{uiText("Landing account — not decided")}</option>
+              {accounts.map(a => <option translate="no" key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </label>
         )}
         {categories.length > 0 && (
-          <select name="categoryId" className="input" aria-label={uiText("Category")} defaultValue={categories.some(c => c.id === row.categoryId) ? row.categoryId! : ""}>
-            <option value="">{uiText("Category — none")}</option>
-            {categories.map(c => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <label className="block text-sm">{uiText("Category")}
+            <select name="categoryId" className="input mt-1" defaultValue={categories.some(c => c.id === row.categoryId) ? row.categoryId! : ""}>
+              <option value="">{uiText("Category — none")}</option>
+              {categories.map(c => <option translate="no" key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
         )}
-        <input name="notes" className="input" placeholder={uiText("Notes")} defaultValue={row.notes ?? ""} />
+        <label className="block text-sm">{uiText("Notes")}
+          <input name="notes" className="input mt-1" defaultValue={row.notes ?? ""} />
+        </label>
       </EditForm>
       <div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
         <form action={stopExpected}>

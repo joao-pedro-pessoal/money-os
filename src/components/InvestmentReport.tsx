@@ -46,7 +46,7 @@ export default function InvestmentReportSection({ report, currency }: { report: 
   if (!report.hasAnything) {
     return (
       <div className="card p-6 text-center text-sm text-[var(--muted)]">{uiText("No investment was valued, bought, sold or paid anything in this period.")}{" "}
-        <Link href="/investments" className="text-[var(--accent)]">{uiText("Investments")}</Link>
+        <Link href="/investments" className="text-[var(--accent-text)]">{uiText("Investments")}</Link>
       </div>
     );
   }

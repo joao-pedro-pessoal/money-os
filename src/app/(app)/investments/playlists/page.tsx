@@ -116,7 +116,7 @@ export default async function PlaylistsPage() {
             >
               {p.positions.length === 0 ? (
                 <p className="text-xs text-[var(--muted)] py-4">{uiText("Nothing in this playlist yet. Pick it on the")}{" "}
-                  <Link href="/positions" className="text-[var(--accent)] hover:underline">{uiText("Positions page")}</Link>{" "}{uiText("or when adding a position.")}</p>
+                  <Link href="/positions" className="text-[var(--accent-text)] hover:underline">{uiText("Positions page")}</Link>{" "}{uiText("or when adding a position.")}</p>
               ) : (
                 <div className="overflow-x-auto mt-3">
                   <div className="table-scroll" role="region" aria-label={uiText("Positions in {0}", { "0": p.name })} tabIndex={0}><ResponsiveTable className="data-table whitespace-nowrap text-sm">

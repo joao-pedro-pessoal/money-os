@@ -15,6 +15,8 @@ import { getPortfolioItems } from "./dashboard";
 import { getBaseCurrency } from "./settings";
 import { getDueSubscriptionCharges } from "./subscriptionCharges";
 import { listOverdueBills } from "./bills";
+import { isOwner } from "./owner";
+import { getServiceNotices } from "./serviceStatus";
 import { reconciliationState } from "@/lib/accounting";
 import { nextCharge, daysUntil, isCadence } from "@/lib/accounting/subscriptions";
 import {
@@ -27,6 +29,7 @@ import {
   connectionAlerts,
   watchlistAlerts,
   portfolioAlerts,
+  serviceAlerts,
   sortAlerts,
   type Alert,
 } from "@/lib/alerts/rules";
@@ -45,7 +48,7 @@ import {
 async function calculateAlerts(investmentsEnabled: boolean): Promise<{ alerts: Alert[]; currency: string }> {
   const today = new Date();
 
-  const [budgets, connections, portfolio, base, subs, watch, accountRows, allocations, due, holdingRows, overdueBills] =
+  const [budgets, connections, portfolio, base, subs, watch, accountRows, allocations, due, holdingRows, overdueBills, service] =
     await Promise.all([
       listBudgets(),
       investmentsEnabled ? listConnections() : [],
@@ -59,6 +62,8 @@ async function calculateAlerts(investmentsEnabled: boolean): Promise<{ alerts: A
       getDueSubscriptionCharges(),
       investmentsEnabled ? db.select().from(holdings) : [],
       listOverdueBills(),
+      // Whoever runs the site also hears about the site. Its log failing must not silence the rest.
+      isOwner().then(owner => (owner ? getServiceNotices() : null)).catch(() => { console.error("service_notices_unavailable"); return null; }),
     ]);
 
   const alerts: Alert[] = [];
@@ -99,6 +104,7 @@ async function calculateAlerts(investmentsEnabled: boolean): Promise<{ alerts: A
     )
   );
 
+  if (service) alerts.push(...serviceAlerts(service));
   alerts.push(...chargeToConfirmAlerts(due.charges), ...overdueBillAlerts(overdueBills));
 
   alerts.push(

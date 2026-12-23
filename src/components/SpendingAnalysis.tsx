@@ -156,7 +156,7 @@ export default function SpendingAnalysis({
               <button
                 type="button"
                 onClick={() => { setFilters(NO_SPENDING_FILTERS); setCustomDates(false); }}
-                className="text-xs text-[var(--accent)]"
+                className="text-xs text-[var(--accent-text)]"
               >{uiText("Clear")}</button>
             )}
         </div>
@@ -217,7 +217,7 @@ export default function SpendingAnalysis({
                 className="text-xs px-2 py-1 rounded border"
                 style={{
                   borderColor: filters.committed === c ? "var(--accent)" : "var(--border)",
-                  color: filters.committed === c ? "var(--accent)" : undefined,
+                  color: filters.committed === c ? "var(--accent-text)" : undefined,
                 }}
               >
                 {c === null ? uiText("everything") : c === "fixed" ? uiText("committed costs") : uiText("what you chose")}
@@ -228,7 +228,7 @@ export default function SpendingAnalysis({
         </div>
 
         {describing !== null && (
-          <p className="text-xs mt-3" style={{ color: "var(--accent)" }}>{uiText("Every figure below is ")}{describing} — {filtered.length}{uiText(" of ")}{rows.length}{uiText(" transactions.")}</p>
+          <p className="text-xs mt-3" style={{ color: "var(--accent-text)" }}>{uiText("Every figure below is ")}{describing} — {filtered.length}{uiText(" of ")}{rows.length}{uiText(" transactions.")}</p>
         )}
 
         {active && filtered.length === 0 && (
@@ -283,7 +283,7 @@ export default function SpendingAnalysis({
                 className="text-xs px-2 py-1 rounded border"
                 style={{
                   borderColor: depth === d ? "var(--accent)" : "var(--border)",
-                  color: depth === d ? "var(--accent)" : undefined,
+                  color: depth === d ? "var(--accent-text)" : undefined,
                 }}
               >
                 {uiText(label)}

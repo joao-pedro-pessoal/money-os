@@ -25,7 +25,7 @@ export { LEGAL_KINDS, LEGAL_PATHS, type LegalKind } from "./paths";
 const BUILD_EDITION: ProductEdition = INVESTMENTS_ENABLED ? "full" : "money";
 
 /** The day the text last changed in substance. */
-export const LEGAL_UPDATED = "2026-12-04";
+export const LEGAL_UPDATED = "2026-12-23";
 
 /** Who runs this copy of Money OS, and how to reach them. Either may be unset. */
 export interface Operator {
@@ -229,7 +229,8 @@ function en(op: Operator): Record<LegalKind, LegalDocument> {
             "**Technical records:** like every website, the hosting provider records requests — IP address, time, page asked for — and keeps them for a short time to run and protect the service.",
             "**Attempts to sign in:** to stop one connection from guessing passwords or making accounts in bulk, the service counts sign-in, sign-up and recovery attempts per connection. It keeps a one-way fingerprint of the connection's address — not the address itself — with the time, and deletes it after a day.",
             "**Automated registration protection:** on the site hosted by Vercel, BotID uses technical browser and request signals and may use necessary security cookies to check new-account requests. Money OS does not add registration fields or financial records to its BotID verification call.",
-            "**Server failure events:** Money OS also writes the time, a generic error category, the HTTP method and the kind of operation to the hosting logs. These additional events exclude request contents, addresses, account identifiers, financial values, passwords and error messages. No additional reporting provider receives them.",
+            "**Server failure events:** Money OS also writes the time, a generic error category, the HTTP method and the kind of operation to the hosting logs. These additional events exclude request contents, addresses, account identifiers, financial values, passwords and error messages. No additional reporting provider receives them. The kind of page that failed and the time are also kept in the database for 30 days, so that the person who runs the site can see that something failed.",
+            "**Help and feedback:** what you write to us from the app, its subject and the time are kept with your account, together with the app version and the phone model unless you untick that option. The person who runs the site reads it to solve the problem and can reply to your account's email. The app never adds balances or movements. It is erased when you delete your account.",
           ],
         },
         {
@@ -410,7 +411,8 @@ function pt(op: Operator): Record<LegalKind, LegalDocument> {
             "**Registos técnicos:** como em qualquer site, o fornecedor de alojamento regista os pedidos — endereço IP, hora, página pedida — e guarda-os pouco tempo, para manter e proteger o serviço.",
             "**Tentativas de entrada:** para impedir que uma ligação adivinhe palavras-passe ou crie contas em massa, o serviço conta as tentativas de entrar, de criar conta e de recuperar o acesso, por ligação. Guarda uma impressão digital irreversível do endereço da ligação — não o próprio endereço — com a hora, e apaga-a ao fim de um dia.",
             "**Proteção contra registos automáticos:** no site alojado na Vercel, o BotID usa sinais técnicos do navegador e dos pedidos e pode usar cookies de segurança necessários para verificar pedidos de criação de conta. A Money OS não acrescenta campos do registo nem dados financeiros à sua chamada de verificação do BotID.",
-            "**Falhas do servidor:** a Money OS também escreve nos registos do alojamento a hora, uma categoria genérica de erro, o método HTTP e o tipo de operação. Estes eventos adicionais excluem conteúdo dos pedidos, endereços, identificadores de contas, valores financeiros, palavras-passe e mensagens de erro. Não são enviados a outro fornecedor de relatórios.",
+            "**Falhas do servidor:** a Money OS também escreve nos registos do alojamento a hora, uma categoria genérica de erro, o método HTTP e o tipo de operação. Estes eventos adicionais excluem conteúdo dos pedidos, endereços, identificadores de contas, valores financeiros, palavras-passe e mensagens de erro. Não são enviados a outro fornecedor de relatórios. O tipo de página que falhou e a hora ficam também na base de dados durante 30 dias, para quem gere o site ver que algo falhou.",
+            "**Ajuda e opinião:** o que nos escreves na app, o assunto e a hora ficam guardados com a tua conta, com a versão da app e o modelo do telemóvel, a não ser que desmarques essa opção. Quem gere o site lê a mensagem para resolver o problema e pode responder para o email da tua conta. A app nunca junta saldos nem movimentos. É apagado quando eliminas a conta.",
           ],
         },
         {

@@ -83,7 +83,7 @@ export default function ConnectablePlatforms({
               ) : (
                 <Link
                   href="/connections"
-                  className="text-xs text-[var(--accent)] whitespace-nowrap"
+                  className="text-xs text-[var(--accent-text)] whitespace-nowrap"
                 >{uiText("Connect →")}</Link>
               )}
             </li>

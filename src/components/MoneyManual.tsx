@@ -18,7 +18,7 @@ export default async function MoneyManual() {
     <h1 className="text-lg font-semibold">{t("Manual")}</h1>
     {steps.map(step => <Section key={step.href} title={step.title} defaultOpen essential>
       <p className="text-sm text-[var(--muted)]">{t(step.text)}</p>
-      <Link href={step.href} className="inline-block mt-3 text-[var(--accent)]">{t(step.title)} →</Link>
+      <Link href={step.href} className="inline-block mt-3 text-[var(--accent-text)]">{t(step.title)} →</Link>
     </Section>)}
   </div>;
 }
