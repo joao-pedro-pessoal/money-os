@@ -311,6 +311,13 @@ export default function QuickEntry({ accounts, categories, defaultAccountId }: Q
               {error && <p role="alert" className="text-sm text-[var(--red)]">{uiText(error ?? "")}</p>}
               {type === 'expense' && <PurchaseSavingsFields />}
               <button type="submit" className="btn w-full">{pending ? w.saving : type === "expense" ? w.saveExpense : w.saveIncome}</button>
+              {/* What this form leaves out lives in the full one, on the movements page. */}
+              <Link href="/transactions?form=movement" className="inline-block text-xs text-[var(--accent-text)]" onClick={event => {
+                close();
+                if (window.location.pathname !== "/transactions") return;
+                event.preventDefault();
+                window.dispatchEvent(new CustomEvent("money-os:open-form", { detail: "movement" }));
+              }}>{uiText("Repeats every month, or goes to investments? Use the full form")}</Link>
             </fieldset>
           </form>
         )}

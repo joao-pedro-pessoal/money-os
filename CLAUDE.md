@@ -144,6 +144,10 @@ is no session (the scheduled sync, scripts, sign-up).
 - The app connects as `moneyos_app` (`npm run db:app-role`), which cannot
   bypass the policies; `src/db/client.ts` refuses a login that can.
   Migrations run as `DATABASE_ADMIN_URL`, the database's owner.
+- drizzle decides whether a transaction gets a connection of its own by reading
+  the pool's class name, and a production build drops class names. `client.ts`
+  sets that name as a value; `src/db/__tests__/transaction-connection.test.ts`
+  fails without it. Check transactions against `next build`, not `next dev`.
 - Never cache someone's data in module-level state: the server serves
   everyone from one process.
 

@@ -7,6 +7,7 @@ import {
   transactionTotals,
   sliceTransactions,
   directionOf,
+  wholeMonth,
   NO_TRANSACTION_FILTERS,
   type TransactionRow,
 } from "../transactionFilter";
@@ -259,5 +260,16 @@ describe("a slice of the whole history", () => {
     const slice = sliceTransactions(ROWS, yen, { ...NO_TRANSACTION_FILTERS, categories: ["Food"], maxAmount: 1000 }, 200);
     expect(slice.totals.outflow).toBe(300);
     expect(slice.unconverted).toEqual([{ amount: -5000, currency: "JPY" }]);
+  });
+});
+
+describe("wholeMonth: naming the period on screen", () => {
+  it("names a month only when the period covers exactly that month", () => {
+    expect(wholeMonth("2026-12-01", "2026-12-31")?.toISOString().slice(0, 7)).toBe("2026-12");
+    expect(wholeMonth("2028-02-01", "2028-02-29")?.toISOString().slice(0, 7)).toBe("2028-02");
+    // Titled "February", these would hide or promise days that are not in the totals.
+    for (const [from, to] of [["2028-02-01", "2028-02-28"], ["2026-12-02", "2026-12-31"], ["2026-11-01", "2026-12-31"], [null, "2026-12-31"], ["2026-12-01", null]] as const) {
+      expect(wholeMonth(from, to)).toBeNull();
+    }
   });
 });

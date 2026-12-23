@@ -6,6 +6,7 @@ import { localeOf } from "@/lib/i18n/languages";
 import { useText } from "@/components/useText";
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { describeMonths } from "@/lib/accounting/liabilities";
 import { independencePlan, monthsGained, type PlanInput } from "@/lib/stats/independence";
 import { Money, usePrivacy } from "./PrivacyContext";
 import Section from "./Section";
@@ -14,20 +15,6 @@ const number = (text: string): number | null => {
   const n = Number(text.replace(",", "."));
   return text.trim() === "" || !Number.isFinite(n) ? null : n;
 };
-
-function duration(months: number): string {
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  const y = years > 0 ? `${years} ${years === 1 ? "year" : "years"}` : "";
-  const m = rest > 0 ? `${rest} ${rest === 1 ? "month" : "months"}` : "";
-  return [y, m].filter(Boolean).join(" and ") || "less than a month";
-}
-
-function change(months: number | null): string {
-  if (months === null) return "—";
-  if (months === 0) return "no change";
-  return `${duration(Math.abs(months))} ${months < 0 ? "sooner" : "later"}`;
-}
 
 /**
  * A financial-independence plan: how much is enough to live on, and when you
@@ -52,6 +39,8 @@ export default function IndependencePlan({
   const { fmt, number: formatNumeric } = useFormat();
   const uiText = useText();
   const { language } = useLanguage();
+  const change = (months: number | null) =>
+    months === null ? "—" : months === 0 ? uiText("no change") : uiText(months < 0 ? "{0} sooner" : "{0} later", { 0: describeMonths(Math.abs(months), uiText) });
   const { hidden } = usePrivacy();
   const [start, setStart] = useState(String(Math.round(current)));
   const [saving, setSaving] = useState(monthlySaving === null ? "" : String(Math.round(monthlySaving)));
@@ -135,7 +124,7 @@ export default function IndependencePlan({
                 </>
               ) : (
                 <>
-                  <div className="text-2xl font-semibold text-[var(--accent-text)] my-1">{duration(plan.months)}</div>
+                  <div className="text-2xl font-semibold text-[var(--accent-text)] my-1">{describeMonths(plan.months, uiText)}</div>
                   <p className="text-xs text-[var(--muted)]">{uiText("Around ")}{when}
                     {ageNow !== null && ageNow > 0 ? uiText(", at about {0}", { "0": Math.floor(ageNow + plan.months / 12) }) : ""}.
                   </p>
@@ -159,11 +148,11 @@ export default function IndependencePlan({
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={plan.path} margin={{ top: 8, right: 10, left: 0, bottom: 4 }}>
                   <CartesianGrid stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="year" tick={{ fontSize: 12 }} tickFormatter={(v) => (v === 0 ? "Now" : `${v}y`)} />
+                  <XAxis dataKey="year" tick={{ fontSize: 12 }} tickFormatter={(v) => (v === 0 ? uiText("Now") : String(v))} />
                   <YAxis width={55} tick={{ fontSize: 12 }} tickFormatter={(v) => formatNumeric(v, { notation: "compact" })} />
                   <Tooltip
                     formatter={(v) => fmt(Number(v), currency)}
-                    labelFormatter={(v) => (Number(v) === 0 ? "Now" : `After ${v} ${Number(v) === 1 ? "year" : "years"}`)}
+                    labelFormatter={(v) => (Number(v) === 0 ? uiText("Now") : uiText("After {0}", { 0: describeMonths(Number(v) * 12, uiText) }))}
                     contentStyle={{ background: "var(--surface)", borderColor: "var(--border)", color: "var(--foreground)", fontSize: 12 }}
                   />
                   <ReferenceLine y={plan.target} stroke="var(--green)" strokeDasharray="5 5" />

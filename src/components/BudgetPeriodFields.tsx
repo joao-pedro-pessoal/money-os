@@ -12,15 +12,19 @@ export default function BudgetPeriodFields({ today }: { today: string }) {
 
   return (
     <>
-      <select name="period" aria-label={uiText("Period")} className="input" defaultValue="monthly" onChange={event => {
+      <label className="block text-xs text-[var(--muted)]">{uiText("Period")}
+      <select name="period" className="input mt-1" defaultValue="monthly" onChange={event => {
         if (!chosen && isPeriod(event.target.value)) setStart(naturalPeriodStart(event.target.value, today));
       }}>
         {PERIODS.map(period => <option key={period.value} value={period.value}>{uiText(period.label)}</option>)}
       </select>
-      <input name="anchorDate" type="date" aria-label={uiText("Date")} className="input" value={start} onChange={event => {
+      </label>
+      <label className="block text-xs text-[var(--muted)]">{uiText("Date")}
+      <input name="anchorDate" type="date" className="input mt-1" value={start} onChange={event => {
         setStart(event.target.value);
         setChosen(true);
       }} />
+      </label>
     </>
   );
 }

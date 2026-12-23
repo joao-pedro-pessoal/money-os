@@ -8,7 +8,7 @@ import { getDefaultAccountId } from "@/actions/settings";
 import PurchaseSavingsFields from '@/components/PurchaseSavingsFields';
 import MobileFold from "@/components/MobileFold";
 import { localDay } from "@/lib/calendar/localDay";
-import { NO_TRANSACTION_FILTERS } from "@/lib/money/transactionFilter";
+import { NO_TRANSACTION_FILTERS, type TransactionFilters } from "@/lib/money/transactionFilter";
 import { getMonthlySpending } from "@/actions/dashboard";
 import { currentLanguage } from "@/actions/language";
 import { formatFor } from "@/lib/format";
@@ -18,13 +18,20 @@ import PhoneIcon from "@/components/PhoneIcon";
 import TryQuickEntry from "@/components/TryQuickEntry";
 import RetryableForm from "@/components/RetryableForm";
 import TransactionRepeatFields from "@/components/TransactionRepeatFields";
+import OpenDialog from "@/components/OpenDialog";
 
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<{ direction?: string }> }) {
   const uiText = await textForRequest();
   const { direction: asked } = await searchParams;
   const direction = asked === "in" || asked === "out" ? asked : null;
-  const [history, accounts, categories, defaultAccountId, spending, language] = await Promise.all([
-    filterTransactionHistory({ ...NO_TRANSACTION_FILTERS, direction }),
+  const today = localDay();
+  const [year, monthNumber] = today.split("-").map(Number);
+  /** A phone lists everything; a computer opens on this month, like the figures that lead here. */
+  const everything: TransactionFilters = { ...NO_TRANSACTION_FILTERS, direction };
+  const thisMonth: TransactionFilters = { ...everything, from: `${today.slice(0, 7)}-01`, to: new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10) };
+  const [history, monthHistory, accounts, categories, defaultAccountId, spending, language] = await Promise.all([
+    filterTransactionHistory(everything),
+    filterTransactionHistory(thisMonth),
     listAccountsWithState(),
     listCategories(),
     getDefaultAccountId(),
@@ -32,46 +39,82 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
     currentLanguage(),
   ]);
 
-  const today = localDay();
   const empty = history.recorded === 0;
-  const list = (
+  const list = (layout: "phone" | "computer") => (
     <TransactionList
-      key={direction ?? "all"}
-      initialDirection={direction}
-      history={history}
+      key={`${layout}-${direction ?? "all"}`}
+      layout={layout}
+      opening={layout === "phone" ? everything : thisMonth}
+      history={layout === "phone" ? history : monthHistory}
       deleteAction={deleteTransaction}
       batchAccounts={accounts.filter(account => account.active).map(({ id, name, currency, balance, connected }) => ({ id, name, currency, balance: connected ? null : balance }))}
       batchCategories={categories.map(({ id, name, kind }) => ({ id, name, kind }))}
     />
   );
+  /** Everything a movement can carry: the quick entry leaves out what repeats and what is invested. */
+  const fullForm = (
+      <RetryableForm action={submitTransactionCreation}>
+        {/* Starts on the account you said you use most — physical cash,
+            usually, since that is the one no connector fills in. Picking it
+            from a list every time is friction on the one screen where
+            friction decides whether the app gets used. */}
+        <label className="block text-xs text-[var(--muted)]">{uiText("Account")}
+        <select name="accountId" className="input" required defaultValue={defaultAccountId ?? ""}>
+          {accounts.map((a) => (
+            <option translate="no" key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+        </label>
+        <TransactionRepeatFields />
+        <label className="block text-xs text-[var(--muted)]">{uiText("Category")}
+        <select name="categoryId" className="input">
+          <option value="">{uiText("No category")}</option>
+          {categories.map((c) => (
+            <option translate="no" key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        </label>
+        <label className="block text-xs text-[var(--muted)]">{uiText("Amount")}
+          <input name="amount" type="number" step="0.01" className="input" required />
+        </label>
+        <label className="block text-xs text-[var(--muted)]">{uiText("Date")}
+          <input name="date" type="date" defaultValue={today} className="input" required />
+        </label>
+        <label className="block text-xs text-[var(--muted)]">{uiText("Description (optional)")}
+          <input name="description" className="input" />
+        </label>
+        <PurchaseSavingsFields />
+        <button type="submit" className="btn w-full">
+          {uiText("Save transaction")}
+        </button>
+      </RetryableForm>
+  );
 
   return (
-    <div className="cash-flow-page space-y-8">
-      {/* Importing is an action on this page's data, not a place of its own —
-          it used to sit in the sidebar between two destinations. */}
-      <div className="transaction-page-header flex items-center justify-between gap-4 flex-wrap">
-        <div>
+    <div className="cash-flow-page page-medium">
+      <div className="cash-flow-desktop-only">
+        {list("computer")}
+        <OpenDialog name="movement" title="Add income / expense">{fullForm}</OpenDialog>
+      </div>
+      <div className="cash-flow-phone-only transaction-page-header">
+        <div className="flex items-center justify-between gap-3">
           <h1 className="text-lg font-semibold">{uiText("Cash Flow")}</h1>
-          <p className="cash-flow-desktop-only text-sm text-[var(--muted)] mt-1">{uiText("Everything that came into and went out of your accounts.")}</p>
-        </div>
-        <Link href="/transactions/calendar" className="cash-flow-phone-only"><span className="btn-secondary"><PhoneIcon name="calendar" size={18} />{uiText("Calendar")}</span></Link>
-        <div className="cash-flow-header-actions cash-flow-desktop-only flex gap-2 flex-wrap">
-        <Link href="/transactions/calendar" className="btn-secondary">{uiText("Calendar")}</Link>
-        <Link href="/savings" className="btn-secondary">{uiText("Savings / cashback")}</Link>
-        <Link href="/import" className="btn-secondary whitespace-nowrap">{uiText("Import statement")}</Link>
+          <Link href="/transactions/calendar" className="btn-secondary"><PhoneIcon name="calendar" size={18} />{uiText("Calendar")}</Link>
         </div>
       </div>
 
-      <div className="cash-flow-tools">
-      <div className="cash-flow-phone-only">
+      <div className="cash-flow-tools cash-flow-phone-only">
         <MobileFold title="Actions" persistKey="cash-flow-actions">
           <div className="flex flex-wrap gap-2">
             <Link href="/savings" className="btn-secondary">{uiText("Savings / cashback")}</Link>
             <Link href="/import" className="btn-secondary">{uiText("Import statement")}</Link>
           </div>
         </MobileFold>
-      </div>
-      {!empty && <div className="cash-flow-phone-only">
+      {!empty && <div>
         <PhoneSpendingChart months={spending.months} currency={spending.baseCurrency} missing={spending.missing} uiText={uiText} locale={formatFor(language).locale} />
       </div>}
 
@@ -79,47 +122,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="card p-4">
           <div className="text-sm font-medium mb-3">{uiText("Add income / expense")}</div>
-          <RetryableForm action={submitTransactionCreation}>
-            {/* Starts on the account you said you use most — physical cash,
-                usually, since that is the one no connector fills in. Picking it
-                from a list every time is friction on the one screen where
-                friction decides whether the app gets used. */}
-            <select
-              name="accountId"
-              aria-label={uiText("Account")}
-              className="input"
-              required
-              defaultValue={defaultAccountId ?? ""}
-            >
-              {accounts.map((a) => (
-                <option translate="no" key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-            <TransactionRepeatFields />
-            <select name="categoryId" aria-label={uiText("Category")} className="input">
-              <option value="">{uiText("No category")}</option>
-              {categories.map((c) => (
-                <option translate="no" key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <label className="block text-xs text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Amount")}</span>
-              <input name="amount" aria-label={uiText("Amount")} type="number" step="0.01" placeholder={uiText("Amount")} className="input" required />
-            </label>
-            <label className="block text-xs text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Date")}</span>
-              <input name="date" aria-label={uiText("Date")} type="date" defaultValue={today} className="input" required />
-            </label>
-            <label className="block text-xs text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Description (optional)")}</span>
-              <input name="description" aria-label={uiText("Description")} placeholder={uiText("Description")} className="input" />
-            </label>
-            <PurchaseSavingsFields />
-            <button type="submit" className="btn w-full">
-              <span className="cash-flow-phone-only">{uiText("Save transaction")}</span><span className="cash-flow-desktop-only">{uiText("Add")}</span>
-            </button>
-          </RetryableForm>
+          {fullForm}
         </div>
 
         <TransferForm accounts={accounts.filter(a => a.active)} today={today} />
@@ -127,7 +130,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       </MobileFold>
       </div>
 
-      <div className="cash-flow-history">
+      <div className="cash-flow-history cash-flow-phone-only">
       {/* A first visit on a phone: no filters or empty chart to read, just the
           way to the first entry. Movements need an account to go into. */}
       {empty ? <>
@@ -143,8 +146,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                 <Link href="/import" className="ph-secondary"><PhoneIcon name="import" size={18} />{uiText("Import statement")}</Link>
               </PhoneStart>}
         </div>
-        <div className="cash-flow-desktop-only">{list}</div>
-      </> : list}
+      </> : list("phone")}
       </div>
     </div>
   );

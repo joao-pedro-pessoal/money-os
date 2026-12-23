@@ -144,6 +144,13 @@ export function periodRange(bounds: Bounds, locale: string): string {
   return fmtRange(bounds.start, addDays(bounds.end, -1), locale);
 }
 
+/** The same dates written out, for a title: "1 – 31 December". */
+export function periodDates(bounds: Bounds, locale: string): string {
+  const last = addDays(bounds.end, -1);
+  const year = bounds.start.getFullYear() === last.getFullYear() && last.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year }).formatRange(bounds.start, last);
+}
+
 /** Steps to the previous or next period. */
 export function shiftPeriod(period: Period, bounds: Bounds, delta: number): Bounds {
   if (period === "weekly") {
@@ -282,7 +289,7 @@ export function keptForBudgets(states: { remaining: number }[]): number {
 }
 
 /** How far through the period we are, 0-1. */
-export function periodProgress(bounds: Bounds, today: Date): number {
+export function periodProgress(bounds: Pick<Bounds, "start" | "end">, today: Date): number {
   const span = bounds.end.getTime() - bounds.start.getTime();
   if (span <= 0) return 1;
   const done = today.getTime() - bounds.start.getTime();

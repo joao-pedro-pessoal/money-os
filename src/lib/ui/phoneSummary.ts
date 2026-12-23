@@ -1,3 +1,5 @@
+import { periodProgress, type Bounds } from "../accounting/envelopes";
+
 /**
  * Small sums the phone screens (F30) show, kept pure so they can be tested
  * without a database. They only arrange figures the app already computes.
@@ -15,7 +17,7 @@ export interface BudgetLike {
   available: number;
   spent: number;
   remaining: number;
-  bounds: { start: Date; end: Date };
+  bounds: Pick<Bounds, "start" | "end">;
 }
 
 /**
@@ -26,6 +28,11 @@ export interface BudgetLike {
  * under: an overspent one does not give its overspend back as free money, the
  * same rule as `keptForBudgets`. The days left run to the earliest reset among
  * them, today included, so "5 days" on the 26th of a 30-day month.
+ *
+ * `perDay` is what is left spread over those days, rounded down so that
+ * spending it every day never goes over. `pace` is where the bar would be, in
+ * percent, had the same been spent every day so far: each budget's own progress
+ * weighed by its size, since they need not all start on the 1st.
  */
 export function monthBudgetLine(items: readonly BudgetLike[], today: Date) {
   const monthly = items.filter(item => item.period === "monthly");
@@ -38,7 +45,18 @@ export function monthBudgetLine(items: readonly BudgetLike[], today: Date) {
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const daysLeft = Math.max(1, Math.round((end - startOfToday) / 86_400_000));
   const percent = available > 0 ? Math.min(100, Math.round((spent / available) * 100)) : 100;
-  return { spent, available, left, daysLeft, percent, over: spent > available };
+  const perDay = Math.floor((left * 100) / daysLeft + 1e-6) / 100;
+  const due = monthly.reduce((sum, item) => sum + Math.max(0, item.available) * periodProgress(item.bounds, today), 0);
+  const size = monthly.reduce((sum, item) => sum + Math.max(0, item.available), 0);
+  const pace = size > 0 ? Math.round((due / size) * 100) : 100;
+  return { spent, available, left, daysLeft, percent, perDay, pace, over: spent > available };
+}
+
+/** The path of a small line through `points`, or null when they are too few to be one. */
+export function sparkPath(points: readonly number[], width: number, height: number): string | null {
+  if (points.length < 3) return null;
+  const low = Math.min(...points), high = Math.max(...points), span = high - low || 1;
+  return points.map((value, i) => `${i === 0 ? "M" : "L"}${(2 + (i / (points.length - 1)) * (width - 4)).toFixed(1)} ${(height - 6 - ((value - low) / span) * (height - 12)).toFixed(1)}`).join(" ");
 }
 
 export interface SpendRow { date: Date; amount: number; type: string }

@@ -180,8 +180,8 @@ export default async function StatisticsPage() {
               className={s.drawdown.currentDrawdown > 0 ? "text-[var(--amber)]" : "text-[var(--green)]"}
               note={
                 s.drawdown.currentDrawdown > 0
-                  ? `${s.drawdown.currentDrawdownPercent.toFixed(1)}% below`
-                  : "at the high"
+                  ? uiText("{0}% below", { 0: s.drawdown.currentDrawdownPercent.toFixed(1) })
+                  : uiText("at the high")
               }
             />
           </div>
@@ -297,7 +297,7 @@ async function ConcentrationCard({
 }: {
   title: string;
   data: { index: number; largestShare: number; largestName: string | null; effectiveCount: number };
-  what: string;
+  what: "account" | "position";
 }) {
   const uiText = await textForRequest();
   // Each instance is titled differently, so Section's default persistKey keeps
@@ -317,7 +317,7 @@ async function ConcentrationCard({
     <Section title={title} defaultOpen summary={uiText("{0}% largest", { "0": data.largestShare.toFixed(1) })}>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <div className="text-xs text-[var(--muted)] mb-1">{uiText("Biggest ")}{what}</div>
+          <div className="text-xs text-[var(--muted)] mb-1">{uiText(what === "account" ? "Biggest account" : "Biggest position")}</div>
           <div className={`text-lg font-semibold ${risky ? "text-[var(--amber)]" : ""}`}>
             {data.largestShare.toFixed(1)}%
           </div>
@@ -326,7 +326,7 @@ async function ConcentrationCard({
         <div>
           <div className="text-xs text-[var(--muted)] mb-1">{uiText("Equivalent equal-sized spread")}</div>
           <div className="text-lg font-semibold">{data.effectiveCount.toFixed(1)}</div>
-          <div className="text-xs text-[var(--muted)]">{uiText("behaves like this many equal ")}{what}{uiText("s")}</div>
+          <div className="text-xs text-[var(--muted)]">{uiText(what === "account" ? "as spread out as this many equal accounts" : "as spread out as this many equal positions")}</div>
         </div>
       </div>
       {risky && (
