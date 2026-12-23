@@ -31,6 +31,7 @@ import ArrangeOrder from "./ArrangeOrder";
 import { inSavedOrder } from "@/actions/orderStore";
 import { RECORDED_VALUE_COPY } from "@/lib/accounting/recordedHistory";
 import PhoneHome from "./PhoneHome";
+import ComputerHome from "./ComputerHome";
 import { getRates } from "@/actions/fx";
 import { getKeptForBudgets } from "@/actions/budgets";
 import { getHomeCardFigures } from "@/actions/settings";
@@ -43,7 +44,7 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
   const [investmentsEnabled, t, worth, month, accounts, budgets, goals, series, due, composition, subscriptions, recent, userId, coming, language] = await Promise.all([
     currentInvestments(), textForRequest(), getNetWorth(), getMonthShape(), listAccountsWithState(), listBudgets(),
     listBucketsWithTotals(), getTotalNetWorthOverTime(), getDueSubscriptionCharges(),
-    getAccountComposition(), listSubscriptions(), listTransactions(5), currentUserId(), listExpected(), currentLanguage(),
+    getAccountComposition(), listSubscriptions(), listTransactions(6), currentUserId(), listExpected(), currentLanguage(),
   ]);
   const { locale } = formatFor(language);
   /** Every panel opens the page it summarises. */
@@ -161,14 +162,35 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
     due={{ charges: due.charges, accounts: due.accounts }}
     canSend={accounts.length > 1} hasAccounts={accounts.length > 0} getStarted={getStarted} monthClose={<MonthCloseNotice />}
   /></div>;
+  const missingRates = worth.unconverted.length > 0 && <p role="status" className="card p-3 text-sm text-[var(--amber)]">{t("Some amounts could not be converted to ")}{currency}. {t("Add a rate in Settings.")}</p>;
+  if (!analytics) {
+    // Budgets and goals are already in the columns above these.
+    const below = blocks.filter(block => block.id !== "budgets" && block.id !== "buckets");
+    return <div className="page-wide">
+      {phone}
+      <div className="desktop-only"><ComputerHome
+        t={t} locale={locale} currency={currency} worth={worth.total} figures={homeFigures} series={series}
+        monthNet={month.flows.income.total > 0 || month.flows.expenses.total > 0 ? Math.round((month.flows.income.total - month.flows.expenses.total) * 100) / 100 : null}
+        worthNote={worth.portfolio > 0 ? t("Includes previously recorded assets. Their records remain in your full backup.") : undefined}
+        recent={recent.rows.slice(0, 6)} recentCurrency={recent.baseCurrency}
+        recentNote={recent.unconverted.length > 0 && <p className="text-xs text-[var(--amber)]">{recent.unconverted.length}{t(" transaction(s) omitted because an exchange rate is missing. See all transactions for details.")}</p>}
+        budgets={budgetItems} incomplete={budgetItems.some(budget => budget.unconverted > 0)}
+        goals={goalItems.map(goal => ({ id: goal.id, name: goal.name, total: goal.total, target: goal.targetAmount === null ? null : Number(goal.targetAmount) }))}
+        nextCharge={nextSubscription ? { name: nextSubscription.name, on: new Date(nextSubscription.nextChargeOn!), amount: nextSubscription.amount, currency: nextSubscription.currency } : null}
+        late={coming.rows.filter(row => row.overdue).slice(0, 2)}
+        canSend={accounts.length > 1} hasAccounts={accounts.length > 0}
+        notices={<>{getStarted}<MonthCloseNotice />{missingRates}<DueSubscriptionCharges charges={due.charges} accounts={due.accounts} compact /></>}
+      >
+        {/* Blocks in the order the person arranged (Arrange), else this one. */}
+        <div className="flex justify-end"><ArrangeOrder list="dashboard" title="Dashboard" items={below.map(block => ({ id: block.id, label: t(block.label) }))} /></div>
+        <div className="home-blocks">{below.map(block => <div key={block.id} data-block={block.id}>{block.node}</div>)}</div>
+      </ComputerHome></div>
+    </div>;
+  }
   return <div className="space-y-6">
-    {phone}
-    <div className={analytics ? "space-y-6" : "desktop-only space-y-6"}>
-    <h1 className="text-lg font-semibold">{t(analytics ? "Analytics" : "Dashboard")}</h1>
-    {getStarted}
-    {!analytics && <MonthCloseNotice />}
-    {analytics && <PageTabs tabs={analyticsTabs(investmentsEnabled)} />}
-    {worth.unconverted.length > 0 && <p role="status" className="card p-3 text-sm text-[var(--amber)]">{t("Some amounts could not be converted to ")}{currency}. {t("Add a rate in Settings.")}</p>}
+    <h1 className="text-lg font-semibold">{t("Analytics")}</h1>
+    <PageTabs tabs={analyticsTabs(investmentsEnabled)} />
+    {missingRates}
     <p className="text-sm text-[var(--muted)]">{t("Income and expenses for the current month.")}</p>
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       {cards.map(card => <div key={card.label} className="card card-link p-4 min-w-0">
@@ -183,9 +205,6 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
       {accounts.length > 1 && <TryQuickEntry kind="transfer" label="Send money" className="inline-flex items-center min-h-11 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--accent-text)]" />}
       {[{href:"/accounts",label:"Accounts"},{href:"/transactions",label:"Cash Flow"},{href:"/expected",label:"Coming in"},{href:"/import",label:"Import statement"},{href:"/analytics/report",label:"Reports"}].map(link => <Link key={link.href} href={link.href} className="inline-flex items-center min-h-11 rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-[var(--accent-text)]">{t(link.label)}</Link>)}
     </div>
-    {/* Blocks in the order the person arranged (Arrange), else this one. */}
-    {!analytics && <div className="flex justify-end"><ArrangeOrder list="dashboard" title="Dashboard" items={blocks.map(block => ({ id: block.id, label: t(block.label) }))} /></div>}
     {blocks.map(block => <div key={block.id}>{block.node}</div>)}
-    </div>
   </div>;
 }

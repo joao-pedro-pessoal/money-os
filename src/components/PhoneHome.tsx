@@ -3,7 +3,7 @@ import { Money } from "./PrivacyContext";
 import PhoneIcon from "./PhoneIcon";
 import TryQuickEntry from "./TryQuickEntry";
 import DueSubscriptionCharges from "./DueSubscriptionCharges";
-import { dayKey, monthBudgetLine, type BudgetLike } from "@/lib/ui/phoneSummary";
+import { dayKey, monthBudgetLine, sparkPath, type BudgetLike } from "@/lib/ui/phoneSummary";
 import type { TextTranslator } from "@/lib/i18n/text";
 import type { ComponentProps } from "react";
 import PhoneTransactionRow, { type PhoneTransaction } from "./PhoneTransactionRow";
@@ -48,11 +48,7 @@ export default function PhoneHome({
   const when = (date: Date) => dayKey(date) === dayKey(today) ? uiText("Today") : dayKey(date) === dayKey(yesterday) ? uiText("Yesterday") : date.toLocaleDateString(locale, { day: "numeric", month: "short" });
 
   // A line through the recorded values, only when there are enough to be a line.
-  const points = series.slice(-12).map(point => point.netWorth);
-  const spark = points.length >= 3 ? (() => {
-    const low = Math.min(...points), high = Math.max(...points), span = high - low || 1;
-    return points.map((value, i) => `${i === 0 ? "M" : "L"}${(2 + (i / (points.length - 1)) * 116).toFixed(1)} ${(38 - ((value - low) / span) * 32).toFixed(1)}`).join(" ");
-  })() : null;
+  const spark = sparkPath(series.slice(-12).map(point => point.netWorth), 120, 44);
 
   return (
     <div className="ph-home">

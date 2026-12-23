@@ -16,6 +16,7 @@ import {
   directionOf,
   NO_TRANSACTION_FILTERS,
   parseTransactionFilters,
+  wholeMonth,
   type TransactionFilters,
   totalsWithout,
   type TransactionRow,
@@ -31,6 +32,8 @@ import TransactionBatchEdit, { type BatchAccount, type BatchCategory } from "@/c
 import { NONE } from "@/lib/filters/multi";
 import { localDay } from "@/lib/calendar/localDay";
 import { dayKey } from "@/lib/ui/phoneSummary";
+import RowMenu from "@/components/RowMenu";
+import TryQuickEntry from "@/components/TryQuickEntry";
 
 /**
  * The transaction list, over whatever slice is chosen.
@@ -40,31 +43,36 @@ import { dayKey } from "@/lib/ui/phoneSummary";
  * one month. The table draws the newest 200 of the slice and offers the rest;
  * the totals always cover all of it, and the line under them says how many.
  *
- * Colour carries the direction, and only the direction. It is `--green` and
- * `--red` from the theme, so the monochrome mode turns it off along with
- * everything else — which is why the sign stays on the number rather than
- * being replaced by the colour.
+ * A phone and a computer read it differently, so each has its `layout` and the
+ * page draws both: a list by day over everything, and a table that opens on
+ * this month (`opening`). The filters, the totals and the actions are the same.
+ *
+ * The sign carries the direction; colour only underlines money coming in.
  */
 export default function TransactionList({
   history: initialHistory,
   deleteAction,
-  initialDirection,
+  layout,
+  opening: openingFilters,
   batchAccounts = [],
   batchCategories = [],
 }: {
   /** The slice for the filters the screen opens with. */
   history: TransactionHistory;
   deleteAction: (formData: FormData) => Promise<void>;
-  /** Arriving from a figure that is only one direction, such as the dashboard's income. */
-  initialDirection?: "in" | "out" | null;
+  layout: "phone" | "computer";
+  /** The filters `history` was read with: what the screen opens on. */
+  opening: TransactionFilters;
   /** `balance` is null where a platform reports it instead of the records here. */
   batchAccounts?: (BatchAccount & { balance: number | null })[];
   batchCategories?: BatchCategory[];
 }) {
   const uiText = useText();
   const { language } = useLanguage();
-  const [filters, setFilters] = useState<TransactionFilters>({ ...NO_TRANSACTION_FILTERS, direction: initialDirection ?? null });
+  const [filters, setFilters] = useState<TransactionFilters>(openingFilters);
   const [opening] = useState(filters);
+  /** A period the screen chose, not the person: it steps aside for a search. */
+  const [ownPeriod, setOwnPeriod] = useState(false);
   const history = useTransactionHistory(filters, opening, initialHistory);
   const { unconverted, approximate, baseCurrency: currency, options } = history.page;
   const removal = useUndoableDelete<TransactionRow>(async row => {
@@ -78,9 +86,10 @@ export default function TransactionList({
   const rows = useMemo(() => history.page.rows.filter(row => !removal.hidden.has(row.id)), [history.page.rows, removal.hidden]);
   const totals = taken.reduce(totalsWithout, history.page.totals);
 
-  const [openFilter, setOpenFilter] = useState<"period" | "accounts" | "categories" | "more" | null>(null);
+  const [openFilter, setOpenFilter] = useState<"period" | "accounts" | "categories" | "types" | "amount" | "more" | null>(null);
   const [draft, setDraft] = useState(filters);
   const filterId = useId();
+  const filterBar = useRef<HTMLDivElement>(null);
   const detailsId = useId();
   const detailsDialog = useRef<HTMLDialogElement>(null);
   const [selectedRow, setSelectedRow] = useState<TransactionRow | null>(null);
@@ -103,6 +112,16 @@ export default function TransactionList({
     setOpenFilter(null);
     if (restoreFocus) filterTrigger.current?.focus();
   }
+
+  // A computer has blank page to click on, and that click moves no focus.
+  useEffect(() => {
+    if (layout !== "computer" || openFilter === null) return;
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !filterBar.current?.contains(event.target)) setOpenFilter(null);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [layout, openFilter]);
 
   const now = new Date();
   const periods = [
@@ -147,6 +166,19 @@ export default function TransactionList({
   const set = <K extends keyof TransactionFilters>(key: K, value: TransactionFilters[K]) =>
     setFilters((f) => ({ ...f, [key]: value }));
 
+  /** Opened on this month, a search still looks everywhere, as its field says. */
+  const search = (value: string) =>
+    setFilters((f) => ({ ...f, search: value, ...(ownPeriod || opening.from === null ? {}
+      : value.trim() ? { from: null, to: null } : { from: opening.from, to: opening.to }) }));
+  const choosePeriod = (from: string | null, to: string | null) => {
+    setOwnPeriod(true);
+    setFilters((f) => ({ ...f, from, to }));
+  };
+  const clearFilters = () => {
+    setOwnPeriod(true);
+    setFilters(NO_TRANSACTION_FILTERS);
+  };
+
   /** "" is the empty option and means no filter, not a value of "". */
   const pick = (value: string) => (value === "" ? null : value);
   /** A size typed in: blank or not a number is no bound. */
@@ -155,215 +187,349 @@ export default function TransactionList({
     return value.trim() === "" || !Number.isFinite(n) || n < 0 ? null : n;
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="cash-flow-list card p-4">
-        <div className="cash-flow-list-heading flex items-baseline justify-between gap-3 flex-wrap mb-3">
-          <div>
-            <h2 className="text-sm font-medium"><span className="cash-flow-phone-only">{uiText(filters.search.trim() ? "Search results" : "Recent activity")}</span><span className="cash-flow-desktop-only">{uiText("Transactions")}</span></h2>
-          </div>
-          {(rows.length > 0 || selection) && (
-            <button type="button" className="btn-secondary" aria-pressed={selection !== null} onClick={() => {
-              setBatchSaved(false);
-              setSelection(selection ? null : new Set());
-            }}>{uiText(selection ? "Cancel selection" : "Select movements")}</button>
-          )}
-          {active && (
-            <button
-              onClick={() => setFilters(NO_TRANSACTION_FILTERS)}
-              className="text-xs text-[var(--accent-text)]"
-            >
-              {uiText("Clear filters")}
-            </button>
+  const selectButton = (rows.length > 0 || selection) && (
+    <button type="button" className="btn-secondary" aria-pressed={selection !== null} onClick={() => {
+      setBatchSaved(false);
+      setSelection(selection ? null : new Set());
+    }}>{uiText(selection ? "Cancel selection" : "Select movements")}</button>
+  );
+  const batchFeedback = batchSaved && <p role="status" className="movement-batch-feedback text-sm text-[var(--green)] mb-3">{uiText("Record saved.")}</p>;
+  const countLine = history.failed ? "" : !history.ready ? uiText("Searching…")
+    : uiText(totals.count === 1 ? "{0} movement in your whole history, added up." : "{0} movements in your whole history, all added up.", { 0: totals.count });
+  const transferLine = history.ready && totals.transfers > 0 && uiText("Transfers between your own accounts count as neither in nor out ({0} here).", { 0: totals.transfers });
+
+  const amountFields = (value: TransactionFilters, change: (next: TransactionFilters) => void) => ([
+    ["minAmount", "Amount from", "Smallest amount"], ["maxAmount", "Amount to", "Largest amount"],
+  ] as const).map(([key, label, name]) => (
+    <label key={key} className="text-xs text-[var(--muted)]"><span className="block text-xs mb-1">{uiText(label)}</span>
+      <input type="number" min="0" step="0.01" inputMode="decimal" aria-label={uiText(name)} className="input input-narrow text-xs py-1 w-full"
+        value={value[key] ?? ""} onChange={(e) => change({ ...value, [key]: amountOf(e.target.value) })} />
+    </label>
+  ));
+  const directions = (value: "in" | "out" | null, change: (next: "in" | "out" | null) => void) => (
+    <div className="cash-flow-directions" role="group" aria-label={uiText("Money direction")}>
+      {([[null, "All activity"], ["in", "Money in"], ["out", "Money out"]] as const).map(([direction, label]) => (
+        <button type="button" key={label} aria-pressed={value === direction} onClick={() => change(direction)}>{uiText(label)}</button>
+      ))}
+    </div>
+  );
+
+  const phone = layout === "phone";
+  const named = (values: string[], name: (value: string) => string = value => value) =>
+    values.length > 2 ? uiText("{0} chosen", { 0: values.length }) : values.map(name).join(", ");
+  const typeName = (type: string) => transactionTypeLabel(type, uiText);
+  const categoryName = (value: string) => value === NONE ? uiText("No category") : value;
+  const shortDay = (day: string | null) => day === null ? "…" : new Date(`${day}T00:00:00Z`).toLocaleDateString(localeOf(language), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const chosenAmount = [filters.minAmount, filters.maxAmount].map(value => value === null ? "…" : value.toLocaleString(localeOf(language))).join(" – ");
+  /** One button per question. A phone keeps the less asked ones behind the last. */
+  const chips = [
+    { key: "period", label: "Period", selected: !!(filters.from || filters.to), clear: () => choosePeriod(null, null),
+      value: periodLabel || phone ? uiText(periodLabel ?? "Period") : `${shortDay(filters.from)} – ${shortDay(filters.to)}` },
+    { key: "accounts", label: "Account", selected: filters.accounts.length > 0, clear: () => set("accounts", []),
+      value: phone ? filters.accounts.join(", ") : named(filters.accounts) },
+    { key: "categories", label: "Category", selected: filters.categories.length > 0, clear: () => set("categories", []),
+      value: phone ? filters.categories.map(categoryName).join(", ") : named(filters.categories, categoryName) },
+    ...(phone ? [
+      { key: "more", label: "Filters", selected: filters.types.length > 0 || filters.minAmount !== null || filters.maxAmount !== null || filters.direction !== null, clear: undefined, value: "" },
+    ] as const : [
+      { key: "types", label: "Type", selected: filters.types.length > 0 || filters.direction !== null, clear: () => setFilters(current => ({ ...current, types: [], direction: null })),
+        value: [filters.direction && uiText(filters.direction === "in" ? "Money in" : "Money out"), named(filters.types, typeName)].filter(Boolean).join(", ") },
+      { key: "amount", label: "Amount", selected: filters.minAmount !== null || filters.maxAmount !== null, clear: () => setFilters(current => ({ ...current, minAmount: null, maxAmount: null })),
+        value: chosenAmount },
+    ] as const),
+  ] as const;
+  const choices = (key: "accounts" | "categories" | "types", name: (value: string) => string) => (
+    <div className="phone-filter-choices">
+      {[...options[key], ...(key === "categories" ? [NONE] : [])].map(value => (
+        <label key={value} className="phone-filter-choice">
+          <span>{name(value)}</span>
+          <input type="checkbox" checked={draft[key].includes(value)} onChange={event => setDraft({
+            ...draft, [key]: event.target.checked ? [...draft[key], value] : draft[key].filter(item => item !== value),
+          })} />
+        </label>
+      ))}
+    </div>
+  );
+  const applyDraft = () => {
+    if (draft.from !== filters.from || draft.to !== filters.to) setOwnPeriod(true);
+    setFilters(draft);
+    closeFilter(true);
+  };
+  const filterChips = (
+    <div ref={filterBar} className="phone-movement-filters" onKeyDown={(event) => {
+      if (event.key === "Escape" && openFilter) {
+        event.stopPropagation();
+        closeFilter(true);
+      }
+    }} onBlur={(event) => {
+      if (openFilter !== "more" && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeFilter();
+    }}>
+      {chips.map(({ key, label, selected, value, clear }) => (
+        <div key={key} className="phone-filter-chip" data-selected={selected}>
+          <button type="button" aria-label={key === "more" ? uiText(label) : undefined}
+            aria-expanded={openFilter === key} aria-controls={openFilter === key ? filterId : undefined}
+            onClick={(event) => {
+              if (openFilter === key) {
+                closeFilter();
+                return;
+              }
+              filterTrigger.current = event.currentTarget;
+              setDraft(filters);
+              setOpenFilter(key);
+            }}>
+            {key === "more" ? <PhoneIcon name="sliders" /> : <span>{selected ? value : uiText(label)}</span>}
+            {!phone && !selected && <span aria-hidden="true" className="filter-caret">▾</span>}
+          </button>
+          {selected && clear && <button type="button" onClick={() => { clear(); closeFilter(); }} aria-label={`${uiText("Clear")}: ${uiText(label)}`}>×</button>}
+          {openFilter === key && key !== "more" && (
+            <section id={filterId} className="phone-filter-panel" aria-label={uiText(label)}>
+              <h2>{uiText(label)}</h2>
+              {key === "period" ? <>
+                {periods.map(period => (
+                  <button type="button" className="phone-filter-choice" key={period.label}
+                    aria-pressed={draft.from === period.from && draft.to === period.to}
+                    onClick={() => setDraft({ ...draft, from: period.from, to: period.to })}>{uiText(period.label)}</button>
+                ))}
+                <div className="phone-filter-dates">
+                  {(["from", "to"] as const).map(bound => (
+                    <label key={bound}>{uiText(bound === "from" ? "From date" : "To date")}
+                      <input className="input" type="date" value={draft[bound] ?? ""} onChange={event => setDraft({ ...draft, [bound]: event.target.value || null })} />
+                    </label>
+                  ))}
+                </div>
+              </> : key === "types" ? <>
+                {directions(draft.direction, direction => setDraft({ ...draft, direction }))}
+                {choices("types", typeName)}
+              </> : key === "amount" ? <div className="phone-filter-dates">{amountFields(draft, setDraft)}</div>
+                : choices(key, categoryName)}
+              <button type="button" className="btn phone-filter-apply" onClick={applyDraft}>
+                {draftCount === null ? uiText("Searching…") : uiText(draftCount === 1 ? "Show {0} movement" : "Show {0} movements", { 0: draftCount })}
+              </button>
+            </section>
           )}
         </div>
-        {batchSaved && <p role="status" className="movement-batch-feedback text-sm text-[var(--green)] mb-3">{uiText("Record saved.")}</p>}
+      ))}
+    </div>
+  );
+  const savedFilters = (
+    <SavedFilters
+      scope="transactions"
+      current={JSON.stringify(filters)}
+      active={active && JSON.stringify(filters) !== JSON.stringify(opening)}
+      onApply={(config) => { setOwnPeriod(true); setFilters(parseTransactionFilters(config, options)); }}
+    />
+  );
+  const conversionNote = (approximate || unconverted.length > 0) && (
+    <div className="text-xs text-[var(--muted)] mb-3 max-w-prose leading-relaxed">
+      {approximate &&
+        uiText("Amounts recorded in another currency are converted at today's rate, so figures before today are approximate.")+" "}
+      {unconverted.length > 0 && (
+        <span className="text-[var(--amber)]">
+          {unconverted.length}{uiText(" row")}{unconverted.length === 1 ? uiText(" is") : uiText("s are")}{uiText(" missing entirely — ")}{[...new Set(unconverted.map((u) => u.currency))].join(", ")}{uiText(" has no rate, so it is left out and said rather than counted as nothing.")}</span>
+      )}
+    </div>
+  );
+
+  /** What follows the rows, the same on both. */
+  const ending = <>
+    {removal.pending && <UndoToast title={uiText("Transaction deleted")} onUndo={removal.undo} onHold={removal.hold} onRelease={removal.release}>
+      <span translate="no">{rowName(removal.pending)}</span>, <Money value={Math.abs(removal.pending.recorded ?? removal.pending.amount)} currency={removal.pending.recorded === undefined ? currency : removal.pending.currency} />.{" "}
+      {balanceAfter !== null && <>{uiText("Balance")}: <Money value={balanceAfter} currency={removal.pending.currency} /></>}
+    </UndoToast>}
+    {removal.failed && <p role="alert" className="text-sm text-[var(--red)] my-3">{uiText("Could not delete the transaction. It is still in the list.")}</p>}
+
+    {selected.length > 0 && (
+      <div className="movement-selection-bar card p-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm" aria-live="polite">{uiText("Selected movements: {0}", { "0": selected.length })}</p>
+        <button type="button" className="btn min-h-11" onClick={() => setBatchOpen(true)}>{uiText("Edit selection")}</button>
+      </div>
+    )}
+    {batchOpen && <TransactionBatchEdit rows={selected} accounts={batchAccounts} categories={batchCategories}
+      tagNames={[...new Set(rows.flatMap(row => row.tagNames ?? []))].sort()}
+      onClose={() => setBatchOpen(false)} onSaved={() => {
+        setBatchOpen(false);
+        setSelection(null);
+        setBatchSaved(true);
+        history.refresh();
+      }} />}
+
+    {history.failed && (
+      <button type="button" className="btn min-h-11 mt-3" onClick={history.refresh}>{uiText("Try again")}</button>
+    )}
+    {!history.failed && rows.length < totals.count && (
+      <div className="flex flex-wrap gap-2 items-center mt-3">
+        <button type="button" className="btn-secondary" disabled={!history.ready} onClick={history.more}>{uiText(history.ready ? "Show more" : "Loading…")}</button>
+        <span className="text-xs text-[var(--muted)]">{uiText("The list shows the latest {0}. The totals cover all {1}.", { 0: rows.length, 1: totals.count })}</span>
+      </div>
+    )}
+    {history.ready && rows.length === 0 && (
+      <div className="text-xs text-[var(--muted)] py-8 text-center" role="status">
+        {history.page.recorded === 0
+          ? uiText("No transactions yet. Add your first transaction above or import a statement.")
+          : uiText("No matching transactions. Try another search or clear the filters.")}
+        {active && history.page.recorded > 0 && <div className="mt-3"><button type="button" className={phone ? "ph-quiet-button" : "btn-secondary"} onClick={clearFilters}>{uiText("Clear filters")}</button></div>}
+      </div>
+    )}
+  </>;
+
+  if (!phone) {
+    const month = wholeMonth(filters.from, filters.to);
+    const today = dayKey(new Date());
+    const before = new Date();
+    before.setDate(before.getDate() - 1);
+    const dayName = (iso: string) => {
+      const date = new Date(iso);
+      const key = dayKey(date);
+      return key === today ? uiText("Today") : key === dayKey(before) ? uiText("Yesterday")
+        : date.toLocaleDateString(localeOf(language), { day: "numeric", month: "long", ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+    };
+    return (
+      <div className="space-y-4 movements">
+        <div className="page-head">
+          <div>
+            <h1 className="text-lg font-semibold">{uiText("Cash Flow")}</h1>
+            <p className="page-head-sub">{month
+              ? month.toLocaleDateString(localeOf(language), { month: "long", year: "numeric", timeZone: "UTC" })
+              : filters.from || filters.to ? `${shortDay(filters.from)} – ${shortDay(filters.to)}` : uiText("All time")}</p>
+          </div>
+          <div className="page-head-actions">
+            <Link href="/transactions/calendar" className="btn-secondary">{uiText("Calendar")}</Link>
+            <Link href="/import" className="btn-secondary">{uiText("Import statement")}</Link>
+            {batchAccounts.length > 1 && <TryQuickEntry kind="transfer" label="Send money" className="btn-secondary" />}
+            <TryQuickEntry kind="expense" label="Add entry" className="btn btn-plus" />
+          </div>
+        </div>
+
+        <div className="movement-controls">
+          <input type="search" aria-label={uiText("Search transactions")} className="input" placeholder={uiText("Search your whole history")} maxLength={200} value={filters.search} onChange={(event) => search(event.target.value)} />
+          {filterChips}
+          {active && JSON.stringify(filters) !== JSON.stringify(opening) && (
+            <button type="button" onClick={() => { setOwnPeriod(false); setFilters(opening); }} className="text-xs text-[var(--accent-text)] min-h-9 px-1">{uiText("Clear filters")}</button>
+          )}
+        </div>
+        {savedFilters}
 
         {/*
           In and out kept apart, never netted into one figure. A month with
           3 000 in and 2 900 out is not the same as one with 100 in and nothing
           out, and a single number renders them identically.
         */}
-        {!history.failed && <div aria-busy={!history.ready} className={`transaction-totals grid grid-cols-1 sm:grid-cols-3 gap-3 my-3 ${history.ready ? "" : "opacity-50"}`}>
-          <div>
-            <div className="text-xs text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Money in")}</span><span className="cash-flow-desktop-only">{uiText("In")}</span></div>
-            <div className="text-sm font-semibold text-[var(--green)]">
-              <Money value={totals.inflow} currency={currency} />
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-[var(--muted)]"><span className="cash-flow-phone-only">{uiText("Money out")}</span><span className="cash-flow-desktop-only">{uiText("Out")}</span></div>
-            <div className="text-sm font-semibold text-[var(--red)]">
-              <Money value={totals.outflow} currency={currency} />
-            </div>
-          </div>
-          <div>
-            <div className="text-xs text-[var(--muted)]">
-              <span className="cash-flow-phone-only">{uiText("Net change")}</span><span className="cash-flow-desktop-only">{uiText("Net")}{active && uiText(" — over what is shown")}</span>
-            </div>
-            <div
-              className={`text-sm font-semibold ${
-                totals.net >= 0 ? "text-[var(--green)]" : "text-[var(--red)]"
-              }`}
-            >
-              <Money value={totals.net} currency={currency} />
-            </div>
-          </div>
+        {!history.failed && <div className="card movement-totals">
+          <dl aria-busy={!history.ready} className={history.ready ? "" : "opacity-50"}>
+            <div><dt>{uiText("Came in")}</dt><dd className="text-[var(--green)]"><Money value={totals.inflow} currency={currency} /></dd></div>
+            <div><dt>{uiText("Went out")}</dt><dd><Money value={totals.outflow} currency={currency} /></dd></div>
+            <div><dt>{uiText("Left over")}</dt><dd><bdi dir="ltr">{totals.net < 0 && "−"}<Money value={Math.abs(totals.net)} currency={currency} /></bdi></dd></div>
+          </dl>
+          <p role="status">{history.ready ? uiText(totals.count === 1 ? "{0} movement, added up" : "{0} movements, all added up", { 0: totals.count }) : countLine}
+            {transferLine && <span className="block">{transferLine}</span>}</p>
         </div>}
-        <p className="transaction-count text-xs text-[var(--muted)] mb-3" role="status">
-          {history.failed ? "" : !history.ready ? uiText("Searching…")
-            : uiText(totals.count === 1 ? "{0} movement in your whole history, added up." : "{0} movements in your whole history, all added up.", { 0: totals.count })}
-          {history.ready && totals.transfers > 0 && <> {uiText("Transfers between your own accounts count as neither in nor out ({0} here).", { 0: totals.transfers })}</>}
-        </p>
+        {conversionNote}
 
-        <div className="cash-flow-phone-only phone-movement-controls">
-          <input type="search" aria-label={uiText("Search transactions")} className="input" placeholder={uiText("Search description or merchant…")} maxLength={200} value={filters.search} onChange={(event) => set("search", event.target.value)} />
-          <div className="phone-movement-filters" onKeyDown={(event) => {
-            if (event.key === "Escape" && openFilter) {
-              event.stopPropagation();
-              closeFilter(true);
-            }
-          }} onBlur={(event) => {
-            if (openFilter !== "more" && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeFilter();
-          }}>
-            {([
-              { key: "period", label: "Period", selected: !!(filters.from || filters.to), value: uiText(periodLabel ?? "Period"), clear: () => setFilters(current => ({ ...current, from: null, to: null })) },
-              { key: "accounts", label: "Account", selected: filters.accounts.length > 0, value: filters.accounts.join(", "), clear: () => set("accounts", []) },
-              { key: "categories", label: "Category", selected: filters.categories.length > 0, value: filters.categories.map(value => value === NONE ? uiText("No category") : value).join(", "), clear: () => set("categories", []) },
-              { key: "more", label: "Filters", selected: filters.types.length > 0 || filters.minAmount !== null || filters.maxAmount !== null || filters.direction !== null, value: "", clear: undefined },
-            ] as const).map(({ key, label, selected, value, clear }) => (
-              <div key={key} className="phone-filter-chip" data-selected={selected}>
-                <button type="button" aria-label={key === "more" ? uiText(label) : undefined}
-                  aria-expanded={openFilter === key} aria-controls={openFilter === key ? filterId : undefined}
-                  onClick={(event) => {
-                    if (openFilter === key) {
-                      closeFilter();
-                      return;
-                    }
-                    filterTrigger.current = event.currentTarget;
-                    setDraft(filters);
-                    setOpenFilter(key);
-                  }}>
-                  {key === "more" ? <PhoneIcon name="sliders" /> : <span>{selected ? value : uiText(label)}</span>}
-                </button>
-                {selected && clear && <button type="button" onClick={() => { clear(); closeFilter(); }} aria-label={`${uiText("Clear")}: ${uiText(label)}`}>×</button>}
-                {openFilter === key && key !== "more" && (
-                  <section id={filterId} className="phone-filter-panel" aria-label={uiText(label)}>
-                    <h2>{uiText(label)}</h2>
-                    {key === "period" ? <>
-                      {periods.map(period => (
-                        <button type="button" className="phone-filter-choice" key={period.label}
-                          aria-pressed={draft.from === period.from && draft.to === period.to}
-                          onClick={() => setDraft({ ...draft, from: period.from, to: period.to })}>{uiText(period.label)}</button>
-                      ))}
-                      <div className="phone-filter-dates">
-                        {(["from", "to"] as const).map(bound => (
-                          <label key={bound}>{uiText(bound === "from" ? "From date" : "To date")}
-                            <input className="input" type="date" value={draft[bound] ?? ""} onChange={event => setDraft({ ...draft, [bound]: event.target.value || null })} />
-                          </label>
-                        ))}
-                      </div>
-                    </> : (
-                      <div className="phone-filter-choices">
-                        {[...options[key], ...(key === "categories" ? [NONE] : [])].map(value => (
-                          <label key={value} className="phone-filter-choice">
-                            <span>{value === NONE ? uiText("No category") : value}</span>
-                            <input type="checkbox" checked={draft[key].includes(value)} onChange={event => setDraft({
-                              ...draft, [key]: event.target.checked ? [...draft[key], value] : draft[key].filter(item => item !== value),
-                            })} />
-                          </label>
-                        ))}
-                      </div>
-                    )}
-                    <button type="button" className="btn phone-filter-apply" onClick={() => { setFilters(draft); closeFilter(true); }}>
-                      {draftCount === null ? uiText("Searching…") : uiText(draftCount === 1 ? "Show {0} movement" : "Show {0} movements", { 0: draftCount })}
-                    </button>
-                  </section>
-                )}
-              </div>
-            ))}
+        <div className="card p-4">
+          {batchFeedback}
+          <div className={history.ready ? "" : "opacity-50"}>
+            {rows.length > 0 && <div className="table-scroll" role="region" aria-label={uiText("Transactions")} tabIndex={0}><ResponsiveTable className="data-table movement-table">
+              <thead>
+                <tr>
+                  {selection && <th><span className="sr-only">{uiText("Select movements")}</span></th>}
+                  <th>{uiText("Date")}</th>
+                  <th>{uiText("Description")}</th>
+                  <th>{uiText("Category")}</th>
+                  <th className="movement-account">{uiText("Account")}</th>
+                  <th className="text-right">{uiText("Amount")}</th>
+                  <th><span className="sr-only">{uiText("Actions")}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((t) => {
+                  const out = directionOf(t) === "out";
+                  const name = rowName(t);
+                  return (
+                    <tr key={t.id}>
+                      {selection && <td><input type="checkbox" className="size-4" checked={selection.has(t.id)} onChange={() => toggleSelection(t.id)} aria-label={uiText("Select movement: {0}", { "0": name })} /></td>}
+                      <td className="whitespace-nowrap text-[var(--muted)]">{dayName(t.date)}</td>
+                      <td className="movement-name"><span translate="no">{name}</span>
+                        {t.accountName && <div className="movement-account-below" translate="no">{t.accountName}</div>}
+                        {!!t.tagNames?.length && <div className="text-xs font-normal text-[var(--muted)] truncate" translate="no">{t.tagNames.join(" · ")}</div>}
+                      </td>
+                      <td className="text-[var(--muted)]">
+                        {/* The type says more than the direction for these: money
+                            leaving to be invested, or for another account, is not spending. */}
+                        {t.categoryName ? <span translate="no">{t.categoryName}</span> : t.type === "transfer" || t.type === "investment_contribution" ? null : "—"}
+                        {t.type === "investment_contribution" && <div className="text-xs">{uiText("to investments")}</div>}
+                        {t.type === "transfer" && <div className="text-xs">{uiText("internal transfer")}</div>}
+                      </td>
+                      <td className="movement-account text-[var(--muted)]"><span translate="no">{t.accountName ?? "—"}</span></td>
+                      <td className={`text-right font-semibold whitespace-nowrap ${out || t.type === "transfer" ? "" : "text-[var(--green)]"}`}>
+                        <bdi dir="ltr">{out ? "−" : "+"}<Money value={Math.abs(t.amount)} currency={currency} /></bdi>
+                        {/* What it was actually recorded in, when that is not
+                            what the column is showing. A converted figure with
+                            no note reads as the original. */}
+                        {t.currency !== currency && <div className="text-xs text-[var(--muted)] font-normal">{uiText("recorded in ")}{t.currency}</div>}
+                      </td>
+                      <td className="movement-menu">
+                        <RowMenu label={uiText("Actions for {0}", { 0: name })}>
+                          {t.type !== "transfer" && <Link href={`/transactions/${t.id}/edit`} className="row-menu-item">{uiText("Edit")}</Link>}
+                          <button type="button" data-changes className="row-menu-item text-[var(--red)]" onClick={() => removal.remove(t)}>{uiText("Delete")}</button>
+                        </RowMenu>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </ResponsiveTable></div>}
           </div>
+          {ending}
+          {(rows.length > 0 || selection) && <div className="mt-4">{selectButton}</div>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="cash-flow-list card p-4">
+        <div className="cash-flow-list-heading flex items-baseline justify-between gap-3 flex-wrap mb-3">
+          <div>
+            <h2 className="text-sm font-medium">{uiText(filters.search.trim() ? "Search results" : "Recent activity")}</h2>
+          </div>
+          {selectButton}
+          {active && (
+            <button
+              onClick={clearFilters}
+              className="text-xs text-[var(--accent-text)]"
+            >
+              {uiText("Clear filters")}
+            </button>
+          )}
+        </div>
+        {batchFeedback}
+        <p className="sr-only" role="status">{countLine}{transferLine && ` ${transferLine}`}</p>
+
+        <div className="phone-movement-controls">
+          <input type="search" aria-label={uiText("Search transactions")} className="input" placeholder={uiText("Search description or merchant…")} maxLength={200} value={filters.search} onChange={(event) => search(event.target.value)} />
+          {filterChips}
         </div>
         <div id={openFilter === "more" ? filterId : undefined} className="cash-flow-advanced" data-open={openFilter === "more"}>
-          <div className="cash-flow-phone-only cash-flow-directions" role="group" aria-label={uiText("Money direction")}>
-            {([[null, "All activity"], ["in", "Money in"], ["out", "Money out"]] as const).map(([direction, label]) => (
-              <button type="button" key={label} aria-pressed={filters.direction === direction} onClick={() => set("direction", direction)}>{uiText(label)}</button>
+          {directions(filters.direction, direction => set("direction", direction))}
+          <div className="cash-flow-filter-fields grid grid-cols-1 gap-2 mb-3">
+            {/* Several accounts, categories or types at once; every field applies. */}
+            <MultiSelect label={uiText("Account")} options={options.accounts} selected={filters.accounts} onChange={(v) => set("accounts", v)} />
+            <MultiSelect label={uiText("Category")} options={options.categories} selected={filters.categories} onChange={(v) => set("categories", v)} noneLabel="No category" />
+            <MultiSelect label={uiText("Type")} options={options.types} render={typeName} selected={filters.types} onChange={(v) => set("types", v)} />
+            {amountFields(filters, setFilters)}
+            {(["from", "to"] as const).map(bound => (
+              <label key={bound} className="text-xs text-[var(--muted)]"><span className="block">{uiText(bound === "from" ? "From date" : "To date")}</span>
+                <input type="date" aria-label={uiText(bound === "from" ? "From date" : "To date")} className="input input-narrow text-xs py-1" value={filters[bound] ?? ""} onChange={(e) => set(bound, pick(e.target.value))} />
+              </label>
             ))}
           </div>
-        <div className="cash-flow-filter-fields grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
-          <select aria-label={uiText("Money direction")} className="cash-flow-desktop-only input input-narrow text-xs py-1" value={filters.direction ?? ""} onChange={(e) => set("direction", pick(e.target.value) as "in" | "out" | null)}>
-            <option value="">{uiText("In and out")}</option><option value="in">{uiText("Money in")}</option><option value="out">{uiText("Money out")}</option>
-          </select>
-          {/* Several accounts, categories or types at once; every field applies. */}
-          <MultiSelect label={uiText("Account")} options={options.accounts} selected={filters.accounts} onChange={(v) => set("accounts", v)} />
-          <MultiSelect label={uiText("Category")} options={options.categories} selected={filters.categories} onChange={(v) => set("categories", v)} noneLabel="No category" />
-          <MultiSelect label={uiText("Type")} options={options.types} render={type=>transactionTypeLabel(type,uiText)} selected={filters.types} onChange={(v) => set("types", v)} />
-          <label className="text-xs text-[var(--muted)]"><span className="block text-xs mb-1">{uiText("Amount from")}</span>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            inputMode="decimal"
-            aria-label={uiText("Smallest amount")}
-            className="input input-narrow text-xs py-1 w-full"
-            value={filters.minAmount ?? ""}
-            onChange={(e) => set("minAmount", amountOf(e.target.value))}
-          />
-          </label>
-          <label className="text-xs text-[var(--muted)]"><span className="block text-xs mb-1">{uiText("Amount to")}</span>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            inputMode="decimal"
-            aria-label={uiText("Largest amount")}
-            className="input input-narrow text-xs py-1 w-full"
-            value={filters.maxAmount ?? ""}
-            onChange={(e) => set("maxAmount", amountOf(e.target.value))}
-          />
-          </label>
-          <label className="text-xs text-[var(--muted)]"><span className="block md:text-xs md:mb-1">{uiText("From date")}</span>
-          <input
-            type="date"
-            aria-label={uiText("From date")}
-            className="input input-narrow text-xs py-1"
-            value={filters.from ?? ""}
-            onChange={(e) => set("from", pick(e.target.value))}
-          />
-          </label>
-          <label className="text-xs text-[var(--muted)]"><span className="block md:text-xs md:mb-1">{uiText("To date")}</span>
-          <input
-            type="date"
-            aria-label={uiText("To date")}
-            className="input input-narrow text-xs py-1"
-            value={filters.to ?? ""}
-            onChange={(e) => set("to", pick(e.target.value))}
-          />
-          </label>
-          <input aria-label={uiText("Search transactions")} className="cash-flow-desktop-only input input-narrow text-xs py-1" placeholder={uiText("Search")} maxLength={200} value={filters.search} onChange={(e) => set("search", e.target.value)} />
-        </div>
-        <div className="mb-3">
-          <SavedFilters
-            scope="transactions"
-            current={JSON.stringify(filters)}
-            active={active}
-            onApply={(config) => setFilters(parseTransactionFilters(config, options))}
-          />
-        </div>
+          <div className="mb-3">{savedFilters}</div>
         </div>
 
-        {(approximate || unconverted.length > 0) && (
-          <div className="text-xs text-[var(--muted)] mb-3 max-w-prose leading-relaxed">
-            {approximate &&
-              uiText("Amounts recorded in another currency are converted at today's rate, so figures before today are approximate.")+" "}
-            {unconverted.length > 0 && (
-              <span className="text-[var(--amber)]">
-                {unconverted.length}{uiText(" row")}{unconverted.length === 1 ? uiText(" is") : uiText("s are")}{uiText(" missing entirely — ")}{[...new Set(unconverted.map((u) => u.currency))].join(", ")}{uiText(" has no rate, so it is left out and said rather than counted as nothing.")}</span>
-            )}
-          </div>
-        )}
+        {conversionNote}
 
-        <ul className={`cash-flow-phone-only ph-days ${history.ready ? "" : "opacity-50"}`} aria-label={uiText("Transactions")}>
+        <ul className={`ph-days ${history.ready ? "" : "opacity-50"}`} aria-label={uiText("Transactions")}>
           {days.map(day => (
             <li key={day.key}>
               <div className="ph-day-head"><span>{day.label}</span>{day.net !== 0 && <span>{day.net < 0 ? "−" : "+"}<Money value={Math.abs(day.net)} currency={currency} /></span>}</div>
@@ -405,106 +571,7 @@ export default function TransactionList({
           </div>}
         </dialog>
 
-        <div className={`overflow-x-auto cash-flow-desktop-only ${history.ready ? "" : "opacity-50"}`}>
-          <div className="table-scroll mobile-records cash-flow-records" role="region" aria-label={uiText("Transactions")} tabIndex={0}><ResponsiveTable className="data-table" role="table">
-            <thead>
-              <tr>
-                {selection && <th className="sr-only">{uiText("Select movements")}</th>}
-                <th>{uiText("Date")}</th>
-                <th>{uiText("Account")}</th>
-                <th>{uiText("Category")}</th>
-                <th>{uiText("Description")}</th>
-                <th className="text-right">{uiText("Amount")}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((t) => {
-                const out = directionOf(t) === "out";
-                return (
-                  <tr key={t.id} role="row">
-                    {selection && <td><input type="checkbox" className="size-4" checked={selection.has(t.id)} onChange={() => toggleSelection(t.id)}
-                      aria-label={uiText("Select movement: {0}", { "0": transactionDescription(t.description, uiText) || t.merchant || transactionTypeLabel(t.type, uiText) })} /></td>}
-                    <td role="cell" data-label={uiText("Date")}><span className="cash-flow-phone-only">{new Date(t.date).toLocaleDateString(localeOf(language), { day: "numeric", month: "short", year: "numeric" })}</span><span className="cash-flow-desktop-only">{new Date(t.date).toLocaleDateString(localeOf(language))}</span></td>
-                    <td role="cell" data-label={uiText("Account")}><span translate="no">{t.accountName ?? "—"}</span></td>
-                    <td role="cell" data-label={uiText("Category")}>
-                      <span translate="no">{t.categoryName ?? "—"}</span>
-                      {/* The type says more than the direction for this one:
-                          money leaving to be invested is not spending. */}
-                      {t.type === "investment_contribution" && (
-                        <div className="text-xs text-[var(--muted)]">{uiText("to investments")}</div>
-                      )}
-                      {t.type === "transfer" && (
-                        <div className="text-xs text-[var(--muted)]">{uiText("internal transfer")}</div>
-                      )}
-                    </td>
-                    <td role="cell" data-label={uiText("Description")} className="record-description max-w-64 truncate"><span className="cash-flow-phone-only"><span translate="no">{transactionDescription(t.description,uiText) || t.merchant || t.categoryName || (t.type === "transfer" ? uiText("Internal transfer") : t.type === "investment_contribution" ? uiText("Investment contribution") : out ? uiText("Expense") : uiText("Income"))}</span></span><span className="cash-flow-desktop-only"><span translate="no">{transactionDescription(t.description,uiText) || t.merchant || t.categoryName || "—"}</span></span>
-                      {!!t.tagNames?.length && <div className="text-xs text-[var(--muted)] truncate" translate="no">{t.tagNames.join(" · ")}</div>}
-                    </td>
-                    <td
-                      role="cell" data-label={uiText("Amount")}
-                      className={`text-right font-medium ${
-                        out ? "text-[var(--red)]" : "text-[var(--green)]"
-                      }`}
-                    >
-                      <Money value={t.amount} currency={currency} />
-                      {/* What it was actually recorded in, when that is not
-                          what the column is showing. A converted figure with
-                          no note reads as the original. */}
-                      {t.currency !== currency && (
-                        <div className="text-xs text-[var(--muted)] font-normal">{uiText("recorded in ")}{t.currency}
-                        </div>
-                      )}
-                    </td>
-                    <td role="cell" data-label={uiText("Actions")} className="record-actions text-right whitespace-nowrap">
-                      <Link href={`/transactions/${t.id}/edit`} className="text-xs mr-3">{uiText("Edit")}</Link>
-                      <button type="button" data-changes className="px-2 text-xs text-[var(--red)] hover:underline" onClick={() => removal.remove(t)}>{uiText("Delete")}</button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </ResponsiveTable></div>
-        </div>
-
-        {removal.pending && <UndoToast title={uiText("Transaction deleted")} onUndo={removal.undo} onHold={removal.hold} onRelease={removal.release}>
-          <span translate="no">{rowName(removal.pending)}</span>, <Money value={Math.abs(removal.pending.recorded ?? removal.pending.amount)} currency={removal.pending.recorded === undefined ? currency : removal.pending.currency} />.{" "}
-          {balanceAfter !== null && <>{uiText("Balance")}: <Money value={balanceAfter} currency={removal.pending.currency} /></>}
-        </UndoToast>}
-        {removal.failed && <p role="alert" className="text-sm text-[var(--red)] my-3">{uiText("Could not delete the transaction. It is still in the list.")}</p>}
-
-        {selected.length > 0 && (
-          <div className="movement-selection-bar card p-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm" aria-live="polite">{uiText("Selected movements: {0}", { "0": selected.length })}</p>
-            <button type="button" className="btn min-h-11" onClick={() => setBatchOpen(true)}>{uiText("Edit selection")}</button>
-          </div>
-        )}
-        {batchOpen && <TransactionBatchEdit rows={selected} accounts={batchAccounts} categories={batchCategories}
-          tagNames={[...new Set(rows.flatMap(row => row.tagNames ?? []))].sort()}
-          onClose={() => setBatchOpen(false)} onSaved={() => {
-            setBatchOpen(false);
-            setSelection(null);
-            setBatchSaved(true);
-            history.refresh();
-          }} />}
-
-        {history.failed && (
-          <button type="button" className="btn min-h-11 mt-3" onClick={history.refresh}>{uiText("Try again")}</button>
-        )}
-        {!history.failed && rows.length < totals.count && (
-          <div className="flex flex-wrap gap-2 items-center mt-3">
-            <button type="button" className="btn-secondary" disabled={!history.ready} onClick={history.more}>{uiText(history.ready ? "Show more" : "Loading…")}</button>
-            <span className="text-xs text-[var(--muted)]">{uiText("The list shows the latest {0}. The totals cover all {1}.", { 0: rows.length, 1: totals.count })}</span>
-          </div>
-        )}
-        {history.ready && rows.length === 0 && (
-          <div className="text-xs text-[var(--muted)] py-8 text-center" role="status">
-            {history.page.recorded === 0
-              ? uiText("No transactions yet. Add your first transaction above or import a statement.")
-              : uiText("No matching transactions. Try another search or clear the filters.")}
-            {active && <div className="cash-flow-phone-only mt-3"><button type="button" className="ph-quiet-button" onClick={() => setFilters(NO_TRANSACTION_FILTERS)}>{uiText("Clear filters")}</button></div>}
-          </div>
-        )}
+        {ending}
       </div>
     </div>
   );

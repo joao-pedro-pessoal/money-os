@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeFromLastMonth, dayKey, greetingFor, monthBudgetLine, monthlySpending } from "../phoneSummary";
+import { changeFromLastMonth, dayKey, greetingFor, monthBudgetLine, monthlySpending, sparkPath } from "../phoneSummary";
 import { accountIcon, categoryIcon, PHONE_ICONS } from "../phoneIcons";
 
 const budget = (over: Partial<Parameters<typeof monthBudgetLine>[0][number]> = {}) => ({
@@ -18,7 +18,7 @@ describe("phone summaries (F30)", () => {
 
   it("adds the month's budgets, counting only what is still under as free", () => {
     const line = monthBudgetLine([budget(), budget({ available: 50, spent: 80, remaining: -30 })], new Date(2026, 10, 26, 15));
-    expect(line).toEqual({ spent: 120, available: 150, left: 60, daysLeft: 5, percent: 80, over: false });
+    expect(line).toEqual({ spent: 120, available: 150, left: 60, daysLeft: 5, percent: 80, perDay: 12, pace: 85, over: false });
   });
 
   it("leaves weekly budgets out of the month and says nothing without a monthly one", () => {
@@ -26,6 +26,23 @@ describe("phone summaries (F30)", () => {
     const line = monthBudgetLine([budget(), budget({ period: "weekly", spent: 999 })], new Date(2026, 10, 30));
     expect(line?.spent).toBe(40);
     expect(line?.daysLeft).toBe(1);
+  });
+
+  it("spreads what is left without ever going over, and weighs the pace by size", () => {
+    const line = monthBudgetLine([
+      budget({ available: 300, spent: 200, remaining: 100 }),
+      // Starts on the 20th: barely begun on the 21st.
+      budget({ available: 100, spent: 0, remaining: 100, bounds: { start: new Date(2026, 10, 20), end: new Date(2026, 11, 20) } }),
+    ], new Date(2026, 10, 24));
+    expect(line).toMatchObject({ left: 200, daysLeft: 7, perDay: 28.57 });
+    expect(line!.perDay * line!.daysLeft).toBeLessThanOrEqual(line!.left);
+    expect(line!.pace).toBe(Math.round((300 * (23 / 30) + 100 * (4 / 30)) / 4));
+  });
+
+  it("draws a small line only through three points or more, inside its box", () => {
+    expect(sparkPath([1, 2], 120, 44)).toBeNull();
+    expect(sparkPath([1, 3, 2], 120, 44)).toBe("M2.0 38.0 L60.0 6.0 L118.0 22.0");
+    expect(sparkPath([5, 5, 5], 120, 44)).not.toContain("NaN");
   });
 
   it("marks a month spent past its budgets", () => {

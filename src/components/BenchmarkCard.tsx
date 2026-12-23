@@ -59,7 +59,7 @@ export default async function BenchmarkCard() {
             className="rounded-lg border p-3 text-xs leading-relaxed"
             style={{ borderColor: "var(--amber)", color: "var(--amber)" }}
           >
-            {data.unavailable}
+            {uiText(data.unavailable ?? "")}
           </div>
           <form action={refresh} className="mt-3">
             <button type="submit" className="btn text-xs">{uiText("Fetch the ")}<span translate="no">{data.benchmark.name}</span>{uiText(" series")}</button>

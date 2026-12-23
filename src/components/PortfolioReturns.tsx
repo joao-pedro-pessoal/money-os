@@ -56,7 +56,7 @@ function Figure({
             {value === null ? "—" : `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`}
             {suffix && <span className="text-xs font-normal text-[var(--muted)] ml-1">{uiText(suffix)}</span>}
           </div>
-          {note && <p className="text-xs text-[var(--muted)] mt-2">{uiText(note)}</p>}
+          {note && <p className="text-xs text-[var(--muted)] mt-2">{note}</p>}
         </>
       )}
     </div>
@@ -94,11 +94,9 @@ export default function PortfolioReturns({
           withheld={withheld.timeWeighted}
           note={
             timeWeighted
-              ? `Measured ${timeWeighted.from} to ${timeWeighted.to}${
-                  timeWeighted.annualised !== null
-                    ? `, ${asPercent(timeWeighted.annualised)}% a year`
-                    : ". Too short a window to annualise — three good weeks would read as several hundred percent a year."
-                }`
+              ? timeWeighted.annualised !== null
+                ? uiText("Measured {0} to {1}, {2}% a year", { 0: timeWeighted.from, 1: timeWeighted.to, 2: asPercent(timeWeighted.annualised) ?? "—" })
+                : uiText("Measured {0} to {1}. Too short a window to annualise: three good weeks would read as several hundred percent a year.", { 0: timeWeighted.from, 1: timeWeighted.to })
               : undefined
           }
         />
@@ -111,10 +109,7 @@ export default function PortfolioReturns({
           withheld={withheld.moneyWeighted}
           note={
             moneyWeighted !== null
-              ? `Against ${fmt(netContributed, currency)} put in and ${fmt(
-                  currentValue,
-                  currency
-                )} held. This is the figure a spreadsheet's XIRR gives.`
+              ? uiText("Against {0} put in and {1} held. This is the figure a spreadsheet's XIRR gives.", { 0: fmt(netContributed, currency), 1: fmt(currentValue, currency) })
               : undefined
           }
         />
@@ -127,8 +122,8 @@ export default function PortfolioReturns({
       */}
       {coverage.flowsBeforeHistory > 0 && coverage.historyStarts && (
         <p className="text-xs text-[var(--muted)]">
-          {uiText(coverage.flowsBeforeHistory === 1 ? "{count} deposit" : "{count} deposits", { count: coverage.flowsBeforeHistory })}{uiText(" or withdrawal")}{coverage.flowsBeforeHistory === 1 ? "" : uiText("s")}{uiText(" happened before")}{" "}
-          {coverage.historyStarts}{uiText(", which is as far back as the portfolio's value is recorded. Anything earlier than that is genuinely unmeasured rather than zero.")}</p>
+          {uiText("Deposits or withdrawals made before {0}: {1}. The portfolio's value is recorded only from that day, so anything earlier is unmeasured rather than zero.", { 0: coverage.historyStarts, 1: coverage.flowsBeforeHistory })}
+        </p>
       )}
     </div>
   );

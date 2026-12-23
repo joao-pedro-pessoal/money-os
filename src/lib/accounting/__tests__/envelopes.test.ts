@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   periodBounds,
+  periodDates,
   shiftPeriod,
   statusFor,
   envelopeState,
@@ -294,5 +295,17 @@ describe("keptForBudgets", () => {
 
   it("is nothing without budgets", () => {
     expect(keptForBudgets([])).toBe(0);
+  });
+});
+
+describe("periodDates: a period written out on the page", () => {
+  it("ends on the last day inside the period, not on the first of the next", () => {
+    const year = new Date().getFullYear();
+    const text = periodDates({ start: new Date(year, 10, 1), end: new Date(year, 11, 1), label: "" }, "en-GB");
+    expect(text).toMatch(/^1\D+30 November$/);
+  });
+
+  it("names the year when the period is not in this one", () => {
+    expect(periodDates({ start: new Date(2024, 1, 1), end: new Date(2024, 2, 1), label: "" }, "en-GB")).toMatch(/29 February 2024$/);
   });
 });

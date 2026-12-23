@@ -120,6 +120,14 @@ export function applyTransactionFilters<T extends TransactionRow>(
   });
 }
 
+/** The calendar month a period covers exactly, as its first day in UTC; null for any other period. */
+export function wholeMonth(from: string | null, to: string | null): Date | null {
+  if (!from || !to || !from.endsWith("-01")) return null;
+  const start = new Date(`${from}T00:00:00Z`);
+  const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0));
+  return end.toISOString().slice(0, 10) === to ? start : null;
+}
+
 export interface TransactionFilterOptions {
   accounts: string[];
   categories: string[];

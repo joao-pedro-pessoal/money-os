@@ -34,7 +34,7 @@ export default async function GainAttribution() {
           const unknown = line.key === "realisedTrades" && a.realisedTradesUnknown;
           return (
             <div key={line.key} className="flex items-center gap-3 text-xs">
-              <span className="w-36 shrink-0" title={line.help}>
+              <span className="w-36 shrink-0" title={uiText(line.help)}>
                 {uiText(line.label ?? "")}
                 {!line.realised && (
                   <span className="text-xs text-[var(--muted)] block">{uiText("on paper")}</span>

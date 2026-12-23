@@ -12,16 +12,23 @@ import {
   setBudgetRollover,
   getUnbudgetedSpending,
 } from "@/actions/budgets";
-import { PERIODS, periodRange } from "@/lib/accounting/envelopes";
+import { PERIODS, periodDates } from "@/lib/accounting/envelopes";
 import { Money } from "@/components/PrivacyContext";
 import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import Section from "@/components/Section";
 import ArrangeOrder from "@/components/ArrangeOrder";
 import { inSavedOrder } from "@/actions/orderStore";
-import ProgressBars, { budgetTone, TONE_COLOR } from "@/components/ProgressBars";
+import { budgetTone, TONE_COLOR } from "@/components/ProgressBars";
 import Link from "next/link";
 import BudgetPeriodFields from "@/components/BudgetPeriodFields";
 import FilterLink from "@/components/FilterLink";
+import BudgetPace from "@/components/BudgetPace";
+import Fill from "@/components/Fill";
+import Meter from "@/components/Meter";
+import OpenDialog from "@/components/OpenDialog";
+import RowMenu from "@/components/RowMenu";
+import StillToSpend from "@/components/StillToSpend";
+import { monthBudgetLine } from "@/lib/ui/phoneSummary";
 import { localDay } from "@/lib/calendar/localDay";
 
 export default async function BudgetsPage({
@@ -39,8 +46,149 @@ export default async function BudgetsPage({
   const data = { ...listed, items: await inSavedOrder("budgets", listed.items, (b) => b.id) };
   const today = localDay();
 
+  const line = offset === 0 ? monthBudgetLine(data.items, new Date()) : null;
+  const incomplete = data.items.some((b) => b.period === "monthly" && b.unconverted > 0);
+  const periodName = offset === 0 ? uiText("Current period") : uiText(offset < 0 ? "Periods back: {0}" : "Periods ahead: {0}", { 0: Math.abs(offset) });
+  const ranges = new Set(data.items.map((b) => periodDates(b.bounds, locale)));
+  const budgetForm = (
+    <RetryableForm action={submitBudgetCreation} className="max-w-2xl">
+      <label className="block text-xs text-[var(--muted)]">{uiText("Name (e.g. Going out, Insurance)")}
+        <input name="name" className="input mt-1" required />
+      </label>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <label className="block text-xs text-[var(--muted)]">{uiText("Limit")}
+          <input name="limitAmount" type="number" step="0.01" min="0.01" className="input mt-1" required />
+        </label>
+        <BudgetPeriodFields today={today} />
+      </div>
+
+      <div>
+        <div className="text-xs text-[var(--muted)] mb-2">{uiText("Categories this budget watches — pick as many as you like")}</div>
+        {data.availableCategories.length === 0 ? (
+          <div className="text-xs text-[var(--amber)]">{uiText("No expense categories yet.")}{" "}
+            <Link href="/settings/categories" className="text-[var(--accent-text)]">{uiText("Create some first")}</Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
+            {data.availableCategories.map((c) => (
+              <label key={c.id} className="flex items-center gap-1.5 text-xs">
+                <input type="checkbox" name="categoryIds" value={c.id} />
+                <span className="truncate"><span translate="no">{c.name}</span></span>
+              </label>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <label className="flex items-start gap-2 text-xs">
+        <input type="checkbox" name="rollover" className="mt-0.5" />
+        <span className="text-[var(--muted)]">{uiText("Carry the balance between periods. Unspent budget adds to the next one —")}{" "}
+          <span className="text-[var(--foreground)]">{uiText("and so does overspend")}</span>{uiText(", because starting fresh after blowing through it is what makes this kind of budget pointless.")}</span>
+      </label>
+
+      <button type="submit" className="btn w-full">{uiText("Create budget")}</button>
+      <p className="text-xs text-[var(--muted)]">{uiText("A monthly budget starts on the 1st and a weekly one on Monday. Change the date if yours starts on another day.")}</p>
+    </RetryableForm>
+  );
+
+  /** The computer's page: one figure, then one line per budget with its actions behind "···". */
+  const computer = (
+    <div className="desktop-only space-y-4">
+      <div className="page-head">
+        <div>
+          <h1 className="text-lg font-semibold">{uiText("Budgets")}</h1>
+          {/* Budgets on different cycles share no dates; each row then says its own. */}
+          <p className="page-head-sub">{ranges.size === 1 ? [...ranges][0] : periodName}</p>
+        </div>
+        <div className="page-head-actions">
+          {offset !== 0 && <FilterLink href="/budgets" className="btn-secondary">{uiText("Current period")}</FilterLink>}
+          <FilterLink href={`/budgets?offset=${offset - 1}`} className="btn-secondary" aria-label={uiText("Previous budget period")}><span className="inline-block rtl:-scale-x-100">←</span></FilterLink>
+          <FilterLink href={`/budgets?offset=${offset + 1}`} className="btn-secondary" aria-label={uiText("Next budget period")}><span className="inline-block rtl:-scale-x-100">→</span></FilterLink>
+          <OpenDialog name="budget" label="New budget" className="btn btn-plus" title="New budget">{budgetForm}</OpenDialog>
+        </div>
+      </div>
+
+      {line && <div className="card p-5"><StillToSpend wide line={line} currency={data.baseCurrency} t={uiText} incomplete={incomplete} others={data.items.some((b) => b.period !== "monthly")} /></div>}
+
+      {data.items.length === 0 ? (
+        <div className="card p-8 text-center text-sm text-[var(--muted)] space-y-2">
+          <p>{uiText("No budgets yet. Name one, pick how long it lasts and choose the categories it watches.")}</p>
+          <p>{uiText("A budget moves no money; it only tells you how much is left.")}</p>
+        </div>
+      ) : (
+        <div className="card p-5">
+          <div className="flex justify-end -mt-2 -mb-2"><ArrangeOrder list="budgets" title="Budgets" items={data.items.map((b) => ({ id: b.id, label: b.name }))} /></div>
+          <ul className="budget-rows">
+            {data.items.map((b) => {
+              const watching = b.categories.join(", ");
+              const about = [
+                watching === b.name ? "" : watching || uiText("no categories — watching nothing"),
+                b.period === "monthly" && ranges.size === 1 ? "" : `${uiText(PERIODS.find((p) => p.value === b.period)?.label ?? "")}, ${periodDates(b.bounds, locale)}`,
+              ].filter(Boolean).join(" · ");
+              return (
+                <li key={b.id}>
+                  <div className="budget-row-head">
+                    <div className="min-w-0">
+                      <h2 translate="no">{b.name}</h2>
+                      {about && <p>{about}</p>}
+                    </div>
+                    <div className="budget-row-left">
+                      {b.remaining >= 0 && <span><Fill text={uiText("{0} left")} values={[<strong key="left"><Money value={b.remaining} currency={data.baseCurrency} /></strong>]} /></span>}
+                      <RowMenu wide label={uiText("Actions for {0}", { 0: b.name })}>
+                        <EditForm action={submitBudgetLimit} submitLabel="Save" fieldsClassName="flex gap-2 items-end" submitClassName="btn-secondary">
+                          <input type="hidden" name="id" value={b.id} />
+                          <label className="block text-xs text-[var(--muted)] flex-1">{uiText("Limit")}
+                            <input name="limitAmount" type="number" step="0.01" min="0" defaultValue={b.limit} className="input mt-1" />
+                          </label>
+                        </EditForm>
+                        <form action={setBudgetRollover} className="row-menu-group">
+                          <input type="hidden" name="id" value={b.id} />
+                          <input type="hidden" name="rollover" value={String(!b.rollover)} />
+                          <p className="text-xs text-[var(--muted)]">{uiText(b.rollover ? "What is left, or overspent, carries into the next period." : "Each period starts from the full limit.")}</p>
+                          <button type="submit" className="row-menu-item">{uiText(b.rollover ? "Start fresh each period" : "Carry the balance over")}</button>
+                        </form>
+                        <form action={deleteBudget} className="row-menu-group">
+                          <input type="hidden" name="id" value={b.id} />
+                          <ConfirmSubmitButton label={uiText("Delete")} confirmMessage={`Delete the budget "${b.name}"? Your transactions are untouched.`} />
+                        </form>
+                      </RowMenu>
+                    </div>
+                  </div>
+                  <Meter percent={b.available > 0 ? b.percent : 100} tone={budgetTone(b)} mark={offset === 0 ? b.progress * 100 : undefined} />
+                  <div className="budget-row-foot">
+                    <p>
+                      <BudgetPace budget={b} offset={offset} currency={data.baseCurrency} t={uiText} />
+                      {b.carried !== 0 && <> · <span className={b.carried < 0 ? "text-[var(--red)]" : "text-[var(--green)]"}><bdi dir="ltr">{b.carried > 0 ? "+" : "−"}<Money value={Math.abs(b.carried)} currency={data.baseCurrency} /></bdi>{uiText(" carried in")}</span></>}
+                      {b.unconverted > 0 && <span className="block text-[var(--amber)]">{uiText("Incomplete total — missing exchange rates.")}</span>}
+                    </p>
+                    <p><Fill text={uiText("{0} of {1}")} values={[<Money key="spent" value={b.spent} currency={data.baseCurrency} />, <Money key="limit" value={b.available} currency={data.baseCurrency} />]} /></p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {offset === 0 && (unbudgeted.categories.length > 0 || unbudgeted.uncategorised > 0 || unbudgeted.unconverted.length > 0) && (
+        <div className="card p-5">
+          <h2 className="text-sm font-medium">{uiText("Not in any budget yet")}</h2>
+          <p className="text-xs text-[var(--muted)] mt-1">{uiText("Spent this month")}</p>
+          <ul className="budget-loose">
+            {unbudgeted.categories.map((c) => <li key={c.id}><span translate="no">{c.name}</span><Money value={c.amount} currency={unbudgeted.baseCurrency} /></li>)}
+            {unbudgeted.uncategorised > 0 && <li><Link href="/transactions" className="text-[var(--accent-text)]">{uiText("No category")}</Link><Money value={unbudgeted.uncategorised} currency={unbudgeted.baseCurrency} /></li>}
+          </ul>
+          {unbudgeted.unconverted.length > 0 && <p role="status" className="text-xs text-[var(--amber)] mt-2">{uiText("Incomplete total — missing exchange rates.")}</p>}
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <div className="space-y-6 ph-route">
+    <div className="space-y-6 ph-route page-medium">
+      {computer}
+      <div className="phone-only space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="pie" /></span>{uiText("Budgets")}</h1>
@@ -54,7 +202,7 @@ export default async function BudgetsPage({
             ←
           </FilterLink>
           <span className="text-xs text-[var(--muted)] min-w-[7rem] text-center">
-            {offset === 0 ? uiText("Current period") : uiText("{0} period{1} {2}", { "0": Math.abs(offset), "1": Math.abs(offset) === 1 ? "" : "s", "2": offset < 0 ? "back" : "ahead" })}
+            {periodName}
           </span>
           <FilterLink href={`/budgets?offset=${offset + 1}`} className="btn-secondary" aria-label={uiText("Next budget period")}>
             →
@@ -65,8 +213,6 @@ export default async function BudgetsPage({
       {data.items.length > 0 && (
         <div className="card p-4 budget-summary">
           <div className="flex justify-end -mt-1 mb-2"><ArrangeOrder list="budgets" title="Budgets" items={data.items.map((b) => ({ id: b.id, label: b.name }))} /></div>
-          {/* A phone goes straight to the cards below, which say the same and more. */}
-          <div className="desktop-only"><ProgressBars currency={data.baseCurrency} items={data.items.map((b) => ({ id: b.id, name: b.name, value: b.spent, max: b.available, tone: budgetTone(b) }))} /></div>
         </div>
       )}
 
@@ -105,7 +251,7 @@ export default async function BudgetsPage({
                 <div>
                   <span className="text-sm font-medium"><span translate="no">{b.name}</span></span>
                   <span className="text-xs text-[var(--muted)] ml-2">
-                    {uiText(PERIODS.find((p) => p.value === b.period)?.label ?? "").toLowerCase()} · {periodRange(b.bounds, locale)}
+                    {uiText(PERIODS.find((p) => p.value === b.period)?.label ?? "").toLowerCase()} · {periodDates(b.bounds, locale)}
                   </span>
                 </div>
                 <div className="text-xs">
@@ -203,6 +349,7 @@ export default async function BudgetsPage({
         </div>
       )}
 
+
       {(unbudgeted.categories.length > 0 || unbudgeted.uncategorised > 0) && (
         <div className="card p-3 text-xs space-y-1" style={{ borderColor: "var(--amber)" }}>
           {unbudgeted.uncategorised > 0 && (
@@ -222,50 +369,9 @@ export default async function BudgetsPage({
 
       {/* Keep a stable default so creating the first budget does not hide its confirmation. */}
       <Section title="New budget" defaultOpen essential>
-        <RetryableForm action={submitBudgetCreation} className="max-w-2xl">
-          <input name="name" placeholder={uiText("Name (e.g. Going out, Insurance)")} className="input" required />
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input
-              name="limitAmount"
-              type="number"
-              step="0.01"
-              min="0.01"
-              placeholder={uiText("Limit")}
-              className="input"
-              required
-            />
-            <BudgetPeriodFields today={today} />
-          </div>
-
-          <div>
-            <div className="text-xs text-[var(--muted)] mb-2">{uiText("Categories this budget watches — pick as many as you like")}</div>
-            {data.availableCategories.length === 0 ? (
-              <div className="text-xs text-[var(--amber)]">{uiText("No expense categories yet.")}{" "}
-                <Link href="/settings/categories" className="text-[var(--accent-text)]">{uiText("Create some first")}</Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
-                {data.availableCategories.map((c) => (
-                  <label key={c.id} className="flex items-center gap-1.5 text-xs">
-                    <input type="checkbox" name="categoryIds" value={c.id} />
-                    <span className="truncate"><span translate="no">{c.name}</span></span>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <label className="flex items-start gap-2 text-xs">
-            <input type="checkbox" name="rollover" className="mt-0.5" />
-            <span className="text-[var(--muted)]">{uiText("Carry the balance between periods. Unspent budget adds to the next one —")}{" "}
-              <span className="text-[var(--foreground)]">{uiText("and so does overspend")}</span>{uiText(", because starting fresh after blowing through it is what makes this kind of budget pointless.")}</span>
-          </label>
-
-          <button type="submit" className="btn w-full">{uiText("Create budget")}</button>
-          <p className="text-xs text-[var(--muted)]">{uiText("A monthly budget starts on the 1st and a weekly one on Monday. Change the date if yours starts on another day.")}</p>
-        </RetryableForm>
+        {budgetForm}
       </Section>
+      </div>
     </div>
   );
 }

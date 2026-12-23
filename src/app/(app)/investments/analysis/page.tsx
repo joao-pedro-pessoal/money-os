@@ -130,7 +130,7 @@ export default async function PortfolioAnalysisPage({
   const filtered = Object.values(filters).some((v) => v && v.length > 0);
   const groupLabel = GROUP_BY_OPTIONS.find((o) => o.value === groupBy)!.label;
   const best = [...grouped].filter((g) => g.cost > 0).sort((x, y) => y.pnlPercent - x.pnlPercent)[0];
-  const displayGroup = (axis: GroupByKey, key: string) => ['account', 'playlist', 'symbol'].includes(axis) ? groupValueLabel(axis, key) : uiText(groupValueLabel(axis, key));
+  const displayGroup = (axis: GroupByKey, key: string) => key !== "Unset" && ['account', 'playlist', 'symbol'].includes(axis) ? groupValueLabel(axis, key) : uiText(groupValueLabel(axis, key));
   const label = (k: string) => displayGroup(groupBy, k);
   const subLabel = (k: string) => (thenBy ? displayGroup(thenBy, k) : k);
   /**
@@ -397,7 +397,7 @@ export default async function PortfolioAnalysisPage({
         <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
           <div>
             <div className="text-sm font-medium">{uiText("Performance by ")}{uiText(groupLabel.toLowerCase() ?? "")}
-              {thenBy && `, then by ${GROUP_BY_OPTIONS.find((o) => o.value === thenBy)!.label.toLowerCase()}`}
+              {thenBy && uiText(", then by {0}", { 0: uiText(GROUP_BY_OPTIONS.find((o) => o.value === thenBy)!.label).toLowerCase() })}
             </div>
             {best && (
               <div className="text-xs text-[var(--muted)] mt-1">{uiText("Best: ")}<span className="text-[var(--green)]">{label(best.key)}</span>{uiText(" at")}{" "}
@@ -411,13 +411,13 @@ export default async function PortfolioAnalysisPage({
               `synced` — whose absence reads as on — and closed the open group. */}
           <div className="flex flex-wrap gap-2 text-xs">
             <FilterSelect label={uiText("Position status")} value={status}
-              options={PERFORMANCE_STATUS_OPTIONS.map(o => ({ value: o.value, label: o.label, href: qs({ status: o.value }) }))} />
+              options={PERFORMANCE_STATUS_OPTIONS.map(o => ({ value: o.value, label: uiText(o.label), href: qs({ status: o.value }) }))} />
             <FilterSelect
               label={uiText("Group by")}
               value={groupBy}
               options={GROUP_BY_OPTIONS.map((o) => ({
                 value: o.value,
-                label: `Group by: ${o.label}`,
+                label: uiText("Group by: {0}", { 0: uiText(o.label) }),
                 // Grouping by what was the second level leaves no second level.
                 href: qs({ groupBy: o.value, ...(o.value === thenBy ? { then: "" } : {}) }),
               }))}
@@ -428,10 +428,10 @@ export default async function PortfolioAnalysisPage({
               label={uiText("Then by")}
               value={thenBy ?? ""}
               options={[
-                { value: "", label: "Then by: nothing", href: qs({ then: "", sub: "" }) },
+                { value: "", label: uiText("Then by: nothing"), href: qs({ then: "", sub: "" }) },
                 ...GROUP_BY_OPTIONS.filter((o) => o.value !== groupBy).map((o) => ({
                   value: o.value,
-                  label: `Then by: ${o.label}`,
+                  label: uiText("Then by: {0}", { 0: uiText(o.label) }),
                   href: qs({ then: o.value, sub: "" }),
                 })),
               ]}
@@ -716,7 +716,7 @@ async function Stat({ label, value, percent, note, className = "", currency }: {
   );
 }
 
-function BreakdownCard({
+async function BreakdownCard({
   title,
   rows,
   translate = false,
@@ -734,7 +734,8 @@ function BreakdownCard({
   donut?: boolean;
   colorByRisk?: boolean;
 }) {
-  const label = (key: string) => (translate ? tagLabel(key, axis) ?? key : key);
+  const uiText = await textForRequest();
+  const label = (key: string) => key === "unset" ? uiText(key) : (translate ? tagLabel(key, axis) ?? key : key);
 
   return (
     <div className="card p-4">

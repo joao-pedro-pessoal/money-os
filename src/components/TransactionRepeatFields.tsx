@@ -10,7 +10,8 @@ export default function TransactionRepeatFields() {
 
   return (
     <>
-      <select name="type" aria-label={uiText("Transaction type")} className="input" value={type} onChange={event => {
+      <label className="block text-xs text-[var(--muted)]">{uiText("Transaction type")}
+      <select name="type" className="input" value={type} onChange={event => {
         setType(event.target.value);
         if (event.target.value === "investment_contribution") setRepeat(false);
       }}>
@@ -18,6 +19,7 @@ export default function TransactionRepeatFields() {
         <option value="income">{uiText("Income")}</option>
         <option value="investment_contribution">{uiText("Long-Term Investment Contribution")}</option>
       </select>
+      </label>
       {type !== "investment_contribution" && (
         <div className="space-y-2">
           <label className="flex items-center gap-2 min-h-11 text-sm">
