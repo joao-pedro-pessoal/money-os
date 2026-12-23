@@ -83,7 +83,7 @@ Ao mudar de alojamento:
 | 17 | Publicações com perguntas | Fase 3 | À espera: quem publica é o Jhonny |
 | 15 | Confirmar o email | Pode esperar | À espera: precisa de um serviço de envio, com conta criada pelo Jhonny |
 | 18 e 20 | Fecho do mês; calendário | Depois | Aprovadas a 23/12/2026 (F42) |
-| 19 | Cartão de crédito | Depois | Por decidir: muda a forma de guardar dados |
+| 19 | Cartão de crédito | Depois | Fica para depois do teste (Jhonny, 23/12/2026); muda a forma de guardar dados |
 
 ### O que ligar nas páginas públicas
 
