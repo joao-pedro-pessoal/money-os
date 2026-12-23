@@ -29,6 +29,9 @@ const OWNERS = [
   join("src", "actions", "export.ts"),
   join("src", "actions", "backupTables.ts"),
   join("src", "lib", "backup", "index.ts"),
+  // The examples only write it, for a person who does not exist.
+  join("src", "actions", "demoData.ts"),
+  join("src", "lib", "demo", "data.ts"),
 ];
 
 function sourceFiles(dir: string): string[] {

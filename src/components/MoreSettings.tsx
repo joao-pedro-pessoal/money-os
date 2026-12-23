@@ -43,6 +43,12 @@ export default function MoreSettings({ owner = false }: { owner?: boolean }) {
         </button>
       </li>
       <li>
+        <Link href="/share" className="ph-list-row">
+          <span>{uiText("Share Money OS")}</span>
+          <span className="ph-list-hint">{uiText("Link and QR code")}<PhoneIcon name="chevron" size={16} strokeWidth={2} /></span>
+        </Link>
+      </li>
+      <li>
         <Link href="/feedback" className="ph-list-row">
           <span>{uiText("Help and feedback")}</span>
           <span className="ph-list-hint">{uiText("Problems, ideas, questions")}<PhoneIcon name="chevron" size={16} strokeWidth={2} /></span>

@@ -77,11 +77,25 @@ Ao mudar de alojamento:
 | N.º | Melhoria | Quando | Estado |
 | --- | -------- | ------ | ------ |
 | 1 a 5 | Ajuda e opinião; estado do site e avisos; palavras em inglês; cores mais legíveis; nomes nos campos de A receber | Fase 0 | Aprovadas a 23/12/2026 (F41) |
-| 6 a 10 | Convite para testadores; experimentar com exemplos; primeira visita; apagar com Anular; uma ação principal | Fase 1 | Por aprovar |
-| 11 a 13 e 16 | Página pública; link na pesquisa e nas mensagens; partilhar com QR code | Fase 2 | Por aprovar |
-| 14 e 17 | Texto sobre a instalação; publicações com perguntas | Fase 3 | Por aprovar |
-| 15 | Confirmar o email (precisa de um serviço de envio) | Pode esperar | Por aprovar |
-| 18 a 20 | Fecho do mês; cartão de crédito; calendário | Depois | Por aprovar |
+| 6 a 10 | Convite para testadores; experimentar com exemplos; primeira visita; apagar com Anular; uma ação principal | Fase 1 | Aprovadas a 23/12/2026 (F42) |
+| 11 a 13 e 16 | Página pública; link na pesquisa e nas mensagens; partilhar com QR code | Fase 2 | Aprovadas a 23/12/2026 (F42) |
+| 14 | Texto sobre a instalação | Fase 3 | À espera: só é verdade no dia em que a app abrir na Google Play |
+| 17 | Publicações com perguntas | Fase 3 | À espera: quem publica é o Jhonny |
+| 15 | Confirmar o email | Pode esperar | À espera: precisa de um serviço de envio, com conta criada pelo Jhonny |
+| 18 e 20 | Fecho do mês; calendário | Depois | Aprovadas a 23/12/2026 (F42) |
+| 19 | Cartão de crédito | Depois | Por decidir: muda a forma de guardar dados |
+
+### O que ligar nas páginas públicas
+
+Três definições do site, todas opcionais (`.env.example`):
+
+- `SITE_URL`: o endereço próprio, quando houver domínio. Sem ela usa-se o da Vercel.
+- `PLAY_TEST_URL`: o link do teste fechado. Aparece no passo 1 de `/invite`.
+- `PLAY_STORE_URL`: a página da app na loja, só depois de aberta. O botão principal
+  passa a "Instalar da Google Play".
+
+As páginas não dizem que a app é gratuita enquanto a decisão C estiver aberta. O
+código de convite nunca aparece em `/invite`: envia-se à parte.
 
 ## O que a página de estado não vê
 

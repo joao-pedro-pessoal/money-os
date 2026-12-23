@@ -223,7 +223,7 @@ describe("every previously unguarded private action rejects an anonymous caller"
   const delegates = new Set(["createSubscription", "submitHoldingOperation", "submitTransfer", "submitInterestPayment"]);
   const missing: string[] = [];
   for (const file of readdirSync("src/actions").filter(name => name.endsWith(".ts"))) {
-   if (["auth.ts", "qrSignIn.ts", "session.ts"].includes(file)) continue; // Dedicated credential/capability suites cover these public protocols.
+   if (["auth.ts", "qrSignIn.ts", "session.ts", "demo.ts"].includes(file)) continue; // demo.ts opens invented figures to anyone, by design (demo-postgres.test.ts). Dedicated credential/capability suites cover these public protocols.
    const ast = ts.createSourceFile(file, readFileSync(path.join("src/actions", file), "utf8"), ts.ScriptTarget.Latest, true);
    if (!ast.statements.some(s => ts.isExpressionStatement(s) && ts.isStringLiteral(s.expression) && s.expression.text === "use server")) continue;
    for (const statement of ast.statements) {

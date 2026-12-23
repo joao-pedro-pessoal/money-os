@@ -1,6 +1,7 @@
 "use server";
 
-import { desc, eq, gt, or, sql } from "drizzle-orm";
+import { desc, eq, gt, notInArray, or, sql } from "drizzle-orm";
+import { DEMO_USERS } from "@/lib/demo/identity";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import { appSettings, feedbackMessages, serviceEvents, users } from "@/db/schema";
@@ -78,7 +79,7 @@ export async function getServiceStatus() {
   const answeredIn = Math.max(1, Math.round(performance.now() - startedAt));
   const [events, applied, notices, messages, [accounts]] = await Promise.all([
     orUnread(readEvents()), appliedMigration(), readNotices(), orUnread(readFeedback()),
-    db.select({ total: sql<number>`count(*)::int` }).from(users),
+    db.select({ total: sql<number>`count(*)::int` }).from(users).where(notInArray(users.id, Object.values(DEMO_USERS))),
   ]);
   const now = new Date();
   const mode = registrationMode(process.env);

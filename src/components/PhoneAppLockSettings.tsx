@@ -21,7 +21,7 @@ export default function PhoneAppLockSettings() {
     <div className="card p-4 space-y-3">
       <h2 className="text-sm font-medium">{uiText("App lock")}</h2>
       <p className="text-xs text-[var(--muted)]">{uiText("Require Android authentication when opening Money OS.")}</p>
-      <button type="button" className="btn min-h-11" onClick={() => bridge()?.postMessage("settings")}>
+      <button type="button" className="btn-secondary min-h-11" onClick={() => bridge()?.postMessage("settings")}>
         {uiText("App lock")}
       </button>
     </div>

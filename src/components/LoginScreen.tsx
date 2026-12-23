@@ -3,6 +3,7 @@
 import { useText } from "@/components/useText";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import DemoButton from "./DemoButton";
 import GoogleButton from "./GoogleButton";
 import { recoverAccount, signIn } from "@/actions/auth";
 import { signInKeyFor } from "@/lib/accounts/credentials";
@@ -30,14 +31,14 @@ type Step = "sign-in" | "sign-up" | "recover" | "code";
  * A new account, a recovered one and the owner's first sign-in each end on the
  * recovery code, shown once: the only way back in without the password.
  */
-export default function LoginScreen({ signUps, inviteRequired = false, destination = "/", googleEnabled = false, googleFailed = false }: { signUps: boolean; inviteRequired?: boolean; destination?: string; googleEnabled?: boolean; googleFailed?: boolean }) {
+export default function LoginScreen({ signUps, inviteRequired = false, destination = "/", googleEnabled = false, googleFailed = false, startWithAccount = false }: { signUps: boolean; inviteRequired?: boolean; destination?: string; googleEnabled?: boolean; googleFailed?: boolean; startWithAccount?: boolean }) {
   const uiText = useText();
   const router = useRouter();
   const { m, language } = useLanguage();
   const w = m.auth;
   /** What the server or the password check said, in the chosen language when it is a known message. */
   const said = (message: string) => serverMessageIn(m, message);
-  const [step, setStep] = useState<Step>("sign-in");
+  const [step, setStep] = useState<Step>(startWithAccount && signUps ? "sign-up" : "sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -346,6 +347,7 @@ export default function LoginScreen({ signUps, inviteRequired = false, destinati
       <a className="btn-secondary w-full text-center" href={`/login/qr?next=${encodeURIComponent(safeReturnPath(destination))}`}>
         {m.qr.title}
       </a>
+      <div className="mb-6"><DemoButton className="btn-secondary w-full text-[var(--accent-text)]! border-[var(--accent)]!">{uiText("Try it with examples")}</DemoButton></div>
     </>
   );
 }

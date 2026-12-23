@@ -4,6 +4,7 @@ import { availablePath } from "@/lib/release/edition";
 import { SESSION_COOKIE_NAME, endedBy, newSessionValue, readSession, sessionCookieOptions } from "@/lib/auth";
 import { sessionsNotBefore } from "@/actions/sessionRevocation";
 import { safeReturnPath } from "@/lib/accounts/returnPath";
+import { DEMO_COOKIE_NAME, demoUserFor, needsAccount } from "@/lib/demo/identity";
 import { isPublicPath } from "@/lib/accounts/publicPaths";
 
 /** Someone opening an address in the browser, as opposed to the app asking for data. */
@@ -12,7 +13,21 @@ const opensPage = (req: NextRequest) => req.method === "GET" && !!req.headers.ge
 export async function proxy(req: NextRequest) {
   const requestedAt = new Date();
   const { pathname } = req.nextUrl;
+  const demo = demoUserFor(req.cookies.get(DEMO_COOKIE_NAME)?.value);
   if (isPublicPath(pathname) && availablePath(pathname)) {
+    const response = NextResponse.next();
+    // Coming to sign in ends the examples, so what follows is about a real account.
+    if (demo && pathname.startsWith("/login") && opensPage(req)) response.cookies.delete(DEMO_COOKIE_NAME);
+    return response;
+  }
+
+  if (demo) {
+    // The phone's widgets and alerts never show invented figures as someone's own.
+    if (pathname.startsWith("/api/") && pathname !== "/api/report/pdf") return new NextResponse(null, { status: 403, headers: { "Cache-Control": "no-store" } });
+    if (needsAccount(pathname)) return NextResponse.rewrite(new URL("/needs-account", req.url));
+    if (!availablePath(pathname, investmentsFor(demo) ? "full" : "money")) {
+      return NextResponse.rewrite(new URL("/not-found", req.url), { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
     return NextResponse.next();
   }
 
@@ -31,6 +46,11 @@ export async function proxy(req: NextRequest) {
   }
 
   if (!session.valid || ended) {
+    // The site's own address, opened by someone with no account here: what this is.
+    // The Android app is past that question and goes straight to signing in.
+    if (pathname === "/" && req.method === "GET" && !cookie && !req.headers.get("user-agent")?.includes("MoneyOSAndroid/")) {
+      return NextResponse.rewrite(new URL("/welcome", req.url));
+    }
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("next", safeReturnPath(req.nextUrl.pathname + req.nextUrl.search));
     return NextResponse.redirect(loginUrl);

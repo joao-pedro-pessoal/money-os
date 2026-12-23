@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
  * is LoginScreen; this page only says whether new accounts are being taken, so
  * "Create an account" is not offered where it would only be refused.
  */
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; google?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; google?: string; start?: string }> }) {
   const params = await searchParams;
   const destination = safeReturnPath(params.next);
   const mode = registrationMode(process.env);
@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     && (mode !== "invite" || hasInviteSecret(process.env));
   return (
     <AuthFrame>
-      <LoginScreen signUps={signUps} inviteRequired={mode === "invite"} destination={destination} googleEnabled={!!googleConfiguration(process.env)} googleFailed={params.google === "failed"} />
+      <LoginScreen signUps={signUps} inviteRequired={mode === "invite"} destination={destination} googleEnabled={!!googleConfiguration(process.env)} googleFailed={params.google === "failed"} startWithAccount={params.start === "account"} />
     </AuthFrame>
   );
 }

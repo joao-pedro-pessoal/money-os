@@ -16,6 +16,7 @@ import { listAccountsWithState } from "@/actions/accounts";
 import { SUPPORTED_CURRENCIES } from "@/lib/fx";
 import ThemePicker from "@/components/ThemePicker";
 import MobileModeSwitch from "@/components/MobileMode";
+import SaveButton from "@/components/SaveButton";
 import SettingRow from "@/components/SettingRow";
 import HomeCardSettings from "@/components/HomeCardSettings";
 import Link from "next/link";
@@ -90,9 +91,7 @@ export default async function SettingsGeneralPage() {
                 </option>
               ))}
             </select>
-            <button type="submit" className="btn whitespace-nowrap">
-              {w.save}
-            </button>
+            <SaveButton>{w.save}</SaveButton>
           </form>
         </SettingRow>
 
@@ -127,9 +126,7 @@ export default async function SettingsGeneralPage() {
                 );
               })}
             </div>
-            <button type="submit" className="btn">
-              {w.saveFavourites}
-            </button>
+            <SaveButton>{w.saveFavourites}</SaveButton>
           </form>
         </SettingRow>
 
@@ -152,9 +149,7 @@ export default async function SettingsGeneralPage() {
                   </option>
                 ))}
             </select>
-            <button type="submit" className="btn whitespace-nowrap">
-              {w.save}
-            </button>
+            <SaveButton>{w.save}</SaveButton>
           </form>
         </SettingRow>)}
 
@@ -175,9 +170,7 @@ export default async function SettingsGeneralPage() {
                 </option>
               ))}
             </select>
-            <button type="submit" className="btn whitespace-nowrap">
-              {w.save}
-            </button>
+            <SaveButton>{w.save}</SaveButton>
           </form>
         </SettingRow>
 
@@ -228,7 +221,7 @@ export default async function SettingsGeneralPage() {
           }
         >
           <form action={logOutOtherDevices}>
-            <button type="submit" className="btn whitespace-nowrap">
+            <button type="submit" className="btn-secondary whitespace-nowrap">
               {w.logOutOthers}
             </button>
           </form>
@@ -236,6 +229,7 @@ export default async function SettingsGeneralPage() {
         <SettingRow title={uiText("Help and feedback")} description={uiText("Problems, ideas, questions")}>
           <div className="flex flex-col gap-1 text-sm">
             <Link href="/feedback" className="text-[var(--accent-text)]">{uiText("Write a message")}</Link>
+            <Link href="/share" className="text-[var(--accent-text)]">{uiText("Share Money OS")}</Link>
             {userId === OWNER_USER_ID && <Link href="/service" className="text-[var(--accent-text)]">{uiText("Money OS status")}</Link>}
           </div>
         </SettingRow>

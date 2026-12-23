@@ -1579,3 +1579,160 @@ main .grid > * { min-width: 0; }
 @media (max-width: 767px) {
   .panel-frame.desktop-only[data-panel-collapsed] { display: none !important; }
 }
+
+/* What was just deleted, with the way back. Inverted, so it reads as a message
+   over the page rather than another card in it. */
+.undo-toast {
+  position: fixed;
+  z-index: 40;
+  inset-inline: 0;
+  bottom: 24px;
+  margin-inline: auto;
+  width: min(100% - 32px, 28rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 8px 12px 16px;
+  border-radius: 14px;
+  background: var(--foreground);
+  color: var(--background);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 30%);
+}
+.undo-toast-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.undo-toast-text strong { font-size: 14px; }
+.undo-toast button { flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 700; color: inherit; }
+.undo-toast button:focus-visible { outline-color: currentColor; outline-offset: -2px; }
+@media (max-width: 767px) {
+  .undo-toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+
+/* Over every page while the examples are open. It stays in view: these figures
+   must never be read as someone's own. */
+.demo-notice {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 16px 0;
+  padding: 8px 8px 8px 14px;
+  max-width: 62rem;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.demo-notice button { min-height: 44px; padding: 0 10px; color: var(--accent-text); font-weight: 600; white-space: nowrap; }
+.demo-dialog {
+  margin: auto;
+  width: min(100% - 32px, 24rem);
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--foreground);
+}
+.demo-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
+.demo-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+@media (min-width: 768px) { .demo-notice { margin-inline: 32px; } }
+
+/* The first visit: one question. */
+.first-account { display: flex; flex-direction: column; gap: 14px; max-width: 28rem; }
+.first-account h1 { margin: 4px 0 0; font-family: inherit; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.first-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.first-steps span { height: 4px; border-radius: 2px; background: var(--border-strong); }
+.first-steps span[data-done] { background: var(--accent); }
+.choice-chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 22px; font-size: 14px; color: var(--foreground); }
+.choice-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+
+/* The pages anyone can read: /welcome, /invite. */
+.public-frame { display: flex; flex-direction: column; padding: 0 20px; }
+.public-frame > * { width: 100%; max-width: 68rem; margin-inline: auto; }
+.public-frame > header { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.public-frame > main { flex: 1; }
+.public-brand { font-family: var(--font-heading); font-size: 20px; color: var(--foreground); display: inline-flex; align-items: center; min-height: 44px; }
+.public-enter { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-weight: 600; color: var(--accent-text); }
+.public-frame .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; font-weight: 600; }
+.public-frame .btn-secondary { min-height: 48px; }
+.public-frame > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 40px; padding: 16px 0 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.public-frame > footer nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.public-frame > footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); }
+.site-qr { display: block; border-radius: 10px; }
+
+.welcome-top { display: grid; gap: 28px; padding-top: 16px; }
+.welcome-words { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.welcome-words h1 { margin: 0; font-family: inherit; font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.welcome-words h1 span { color: var(--accent-text); }
+.welcome-words > p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.welcome-qr { display: none; }
+.welcome-phone { justify-self: center; width: min(100%, 290px); height: 360px; overflow: hidden; border: 8px solid var(--border-strong); border-bottom: 0; border-radius: 36px 36px 0 0; }
+.welcome-phone img { display: block; width: 100%; height: auto; }
+.welcome-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.welcome-points li { padding: 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.welcome-points h2, .welcome-questions h2 { margin: 12px 0 4px; font-family: inherit; font-size: 17px; font-weight: 600; }
+.welcome-points p { margin: 0; font-size: 14px; color: var(--muted); }
+.welcome-questions { margin-top: 28px; }
+.welcome-questions details { border-bottom: 1px solid var(--border); }
+.welcome-questions summary { display: flex; align-items: center; min-height: 52px; font-weight: 500; cursor: pointer; }
+.welcome-questions summary::after { content: "+"; margin-inline-start: auto; padding-inline: 12px; color: var(--accent-text); font-size: 20px; }
+.welcome-questions details[open] summary::after { content: "−"; }
+.welcome-questions p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 44rem; }
+@media (min-width: 768px) {
+  .welcome-top { grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: center; padding-top: 32px; }
+  .welcome-words h1 { font-size: 48px; }
+  .welcome-qr { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .welcome-qr strong { color: var(--foreground); }
+  .welcome-qr .site-qr { width: 104px; }
+  .welcome-phone { width: 320px; height: 460px; }
+  .welcome-points { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.invite { display: flex; flex-direction: column; gap: 14px; max-width: 30rem; margin: 8px auto 0; }
+.invite .ph-hero h1 { margin: 0; font-family: inherit; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.invite .ph-hero p { margin: 0; font-size: 14px; font-weight: 500; }
+.invite ol { margin: 0; list-style: none; padding-block: 6px; }
+.invite ol li { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.invite ol li + li { border-top: 1px solid var(--border); }
+.invite ol li > span:last-child { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+.invite ol strong { font-weight: 600; }
+.invite small { font-size: 13px; color: var(--muted); }
+
+.share-page { display: flex; flex-direction: column; gap: 16px; max-width: 26rem; }
+.share-code { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px; text-align: center; font-size: 14px; }
+.share-code .site-qr { width: min(100%, 230px); margin-bottom: 10px; }
+.share-code p { margin: 0; color: var(--muted); }
+
+/* A finished month (/analytics/month). */
+.month-close { display: flex; flex-direction: column; gap: 14px; max-width: 32rem; }
+.month-close .ph-hero h2 { margin: 0; font-family: inherit; font-size: 14px; font-weight: 600; }
+.month-close .ph-hero p { margin: 0; font-size: 14px; font-weight: 500; }
+.month-close .ph-hero .ph-hero-total { font-size: 34px; font-weight: 700; }
+.month-close-total { margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* Cash Flow by day (/transactions/calendar). */
+.calendar-page { display: flex; flex-direction: column; gap: 14px; }
+.calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.calendar-head nav { display: flex; gap: 6px; }
+.calendar-head .ph-quiet-button { width: 44px; padding: 0; }
+.calendar-back svg, [dir="rtl"] .calendar-next svg { transform: scaleX(-1); }
+[dir="rtl"] .calendar-back svg { transform: none; }
+.calendar-columns { display: grid; gap: 14px; }
+.calendar-card { padding: 10px 6px; }
+.calendar-grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 2px; }
+.calendar-grid th { padding: 6px 0; font-size: 12px; font-weight: 500; color: var(--muted); text-align: center; }
+.calendar-grid abbr { text-decoration: none; }
+.calendar-grid td { padding: 0; }
+.calendar-day { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; padding-top: 6px; border: 1px solid transparent; border-radius: 12px; font-size: 14px; color: var(--foreground); text-decoration: none; }
+.calendar-day small { display: flex; align-items: center; gap: 3px; min-height: 16px; font-size: 12px; color: var(--muted); }
+.calendar-day[data-today] > span:first-child { font-weight: 700; color: var(--accent-text); }
+.calendar-day[aria-current] { border-color: var(--accent); background: var(--surface-2); }
+.calendar-day i, .calendar-legend i { display: inline-block; width: 7px; height: 7px; border-radius: 4px; background: var(--amber); }
+.calendar-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+@media (min-width: 768px) { .calendar-columns { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
+@media (min-width: 768px) { .public-frame footer select { max-width: 220px; } }

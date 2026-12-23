@@ -34,6 +34,7 @@ import { getFavouriteCurrencies, getDashboardCurrency } from "@/actions/settings
 import { resolveDisplayCurrency } from "@/lib/fx/favourites";
 import CurrencySwitch from "@/components/CurrencySwitch";
 import Explain from "@/components/Explain";
+import MonthCloseNotice from "@/components/MonthCloseNotice";
 import SimpleOverview from "@/components/SimpleOverview";
 import MobileFold from "@/components/MobileFold";
 import DueSubscriptionCharges from "@/components/DueSubscriptionCharges";
@@ -487,6 +488,7 @@ export default async function DashboardPage({
       {/* Only when a subscription has fallen due and nobody has answered it. */}
       <DueSubscriptionCharges charges={due.charges} accounts={due.accounts} compact />
 
+      <MonthCloseNotice />
       <SimpleOverview>
         <StatCard
           label={uiText("Net Worth")}

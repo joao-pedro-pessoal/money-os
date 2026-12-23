@@ -31,9 +31,11 @@ import { buildInvestmentReport, type InvestmentReport } from "@/lib/reports/inve
 import { buildReport, reportPeriodsOf, reportWindow, type PeriodReport } from "@/lib/reports/monthly";
 import {
   periodsBetween,
+  previousPeriod,
   type ReportKind,
   type ReportPeriod,
 } from "@/lib/reports/periods";
+import { monthClose, type MonthClose } from "@/lib/reports/monthClose";
 import { isReportScope, type ReportContents, type ReportScope } from "@/lib/reports/document";
 
 /** What a budget of each report's length is called in `envelopes.ts`. */
@@ -202,4 +204,11 @@ async function loadInvestments(
       ...income.payments.map((p) => p.date),
     ],
   };
+}
+
+/** A finished month beside the one before it, each read as its own report. */
+export async function loadMonthClose(key: string): Promise<MonthClose & { currency: string; unconverted: string[] }> {
+  const { rows, baseCurrency, unconverted } = await getSpendingAnalysis();
+  const read = (month: string) => buildReport({ kind: "month", key: month, rows, netWorthSeries: [] });
+  return { ...monthClose(read(key), read(previousPeriod("month", key))), currency: baseCurrency, unconverted };
 }

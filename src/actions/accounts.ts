@@ -94,6 +94,8 @@ export async function listAccountsWithState() {
       balance,
       free: freeView.free,
       freeView,
+      /** Whether a platform reports this account's value, rather than the records here. */
+      connected: platform !== undefined,
       allocated,
       state: reconciliationState(shape, allocations, acc.lastManualUpdate ?? acc.createdAt, new Date()),
       overallocatedBy: overallocatedAmount(shape, allocations),

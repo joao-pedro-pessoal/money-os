@@ -30,6 +30,9 @@ export interface TransactionRow {
   description: string | null;
   merchant: string | null;
   tagNames?: string[];
+  /** The account it sits in and the amount as recorded there, in `currency`. */
+  accountId?: string;
+  recorded?: number;
 }
 
 /** Which way the money went, from the sign rather than from the label. */
@@ -245,6 +248,29 @@ export function transactionTotals(rows: readonly TransactionRow[]): TransactionT
     count: rows.length,
     transfers,
   };
+}
+
+/**
+ * The same totals with one movement taken out, for the seconds in which it is
+ * off the list but can still be put back. `transactionTotals` over the rest
+ * would give the same figures; the browser does not have the rest.
+ */
+export function totalsWithout(totals: TransactionTotals, row: TransactionRow): TransactionTotals {
+  const count = totals.count - 1;
+  if (row.type === "transfer") return { ...totals, count, transfers: totals.transfers - 1 };
+  const inflow = round2(totals.inflow - (row.amount < 0 ? 0 : row.amount));
+  const outflow = round2(totals.outflow - (row.amount < 0 ? -row.amount : 0));
+  return { ...totals, count, inflow, outflow, net: round2(inflow - outflow) };
+}
+
+/**
+ * What an account will hold once a movement is gone, or null where that cannot
+ * be said: a transfer moves two accounts, and a connected account's balance is
+ * what the platform reports, not what is recorded here.
+ */
+export function balanceWithout(row: TransactionRow, account: { balance: number | null; currency: string } | undefined): number | null {
+  if (!account || account.balance === null || row.recorded === undefined || row.type === "transfer") return null;
+  return account.currency === row.currency ? round2(account.balance - row.recorded) : null;
 }
 
 /** A movement whose currency has no rate: `amount` is still in that currency. */

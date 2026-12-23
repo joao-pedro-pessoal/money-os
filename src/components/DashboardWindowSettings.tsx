@@ -1,3 +1,4 @@
+import SaveButton from "@/components/SaveButton";
 import { DASHBOARD_WINDOWS, type DashboardWindowPreferences } from "@/lib/dashboard/windows";
 import { setDashboardWindowPreferences } from "@/actions/settings";
 import { words } from "@/actions/language";
@@ -17,7 +18,7 @@ export default async function DashboardWindowSettings({ preferences }: { prefere
             </select>
           </label>
         ))}
-        <button type="submit" className="btn">{w.saveDashboard}</button>
+        <SaveButton>{w.saveDashboard}</SaveButton>
       </form>
     </SettingBlock>
   );

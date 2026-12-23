@@ -59,7 +59,7 @@ update it when tasks change. Other documents preserve technical details and
 dated history; do not create competing pending-task lists there. An old
 "resolved" note does not override a current audit finding.
 
-What a screen should look like and say is in `docs/DESIGN.md`: fourteen rules. Read
+What a screen should look like and say is in `docs/DESIGN.md`: sixteen rules. Read
 them before adding or changing anything visible.
 
 Two things orient faster than reading the rest of this file.
@@ -599,6 +599,35 @@ A widget's picture in the launcher's list is a PNG in
 layout used as a preview drew the same dark box for every widget. Change a
 widget, redraw its picture. When adding a figure to the JSON, read it with
 `opt…` in `WidgetData.java`: a phone keeps the older JSON until it next refreshes.
+
+## The examples are a person nobody is
+
+"Try it with examples" shows the whole app without an account. The cookie
+`moneyos_demo` can only name one of two invented users (`lib/demo/identity.ts`),
+and it wins over a session, so a signed-in person sees the examples and not a mix.
+
+- **Read-only below the actions.** `src/db/client.ts` refuses any statement that
+  writes (`changesDemo`) for these users. A new table that a *read* writes to
+  (a quota, a cache) goes in `KEPT_BY_READS`, or its page fails in the examples.
+- The rows are rebuilt by the first visitor of the day (`actions/demoData.ts`),
+  through `asUser`. A schema change that adds a required column changes
+  `lib/demo/data.ts` too; `demo-postgres.test.ts` builds them over the migrations.
+- Anything that counts or loops over people leaves `DEMO_USERS` out: sign-up
+  limits, the service page and `/api/sync` do.
+- `/api/*` answers 403 in the examples (the PDF aside): a widget must never show an
+  invented figure as someone's own.
+- A button that changes data outside a form is marked `data-changes`, so it
+  answers with a sentence at once.
+
+`/welcome` is what `/` shows without a session cookie (`src/proxy.ts`), except in
+the Android app. It and `/invite` are public: only what the app does today, and no
+figure of anyone's. Its pictures (`public/welcome/`) are captures of the examples.
+
+## Deleting one movement waits; undoing touches nothing
+
+`useUndoableDelete` hides the row and calls the real delete 7 seconds later, on the
+next deletion, or on leaving the page. Undo cancels the call, so no "restore" has to
+rebuild tags, links or a balance. Do not replace it with delete-then-recreate.
 
 ## Never add two amounts without converting first
 

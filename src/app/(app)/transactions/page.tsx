@@ -40,7 +40,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       initialDirection={direction}
       history={history}
       deleteAction={deleteTransaction}
-      batchAccounts={accounts.filter(account => account.active).map(({ id, name, currency }) => ({ id, name, currency }))}
+      batchAccounts={accounts.filter(account => account.active).map(({ id, name, currency, balance, connected }) => ({ id, name, currency, balance: connected ? null : balance }))}
       batchCategories={categories.map(({ id, name, kind }) => ({ id, name, kind }))}
     />
   );
@@ -54,7 +54,9 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           <h1 className="text-lg font-semibold">{uiText("Cash Flow")}</h1>
           <p className="cash-flow-desktop-only text-sm text-[var(--muted)] mt-1">{uiText("Everything that came into and went out of your accounts.")}</p>
         </div>
+        <Link href="/transactions/calendar" className="cash-flow-phone-only"><span className="btn-secondary"><PhoneIcon name="calendar" size={18} />{uiText("Calendar")}</span></Link>
         <div className="cash-flow-header-actions cash-flow-desktop-only flex gap-2 flex-wrap">
+        <Link href="/transactions/calendar" className="btn-secondary">{uiText("Calendar")}</Link>
         <Link href="/savings" className="btn-secondary">{uiText("Savings / cashback")}</Link>
         <Link href="/import" className="btn-secondary whitespace-nowrap">{uiText("Import statement")}</Link>
         </div>

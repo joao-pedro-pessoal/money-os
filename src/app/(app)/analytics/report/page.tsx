@@ -84,6 +84,7 @@ export default async function ReportPage({
 
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
+          {kind === "month" && current !== null && key < current && scope !== "investments" && <Link href={`/analytics/month?at=${key}`} className="ph-link">{uiText("What changed in this month")}</Link>}
           <h2 className="text-xl font-semibold">{uiText(REPORT_TITLE[kind])} · {translatedDate(loaded.label, uiText)}</h2>
           <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">
             {kind === "custom"

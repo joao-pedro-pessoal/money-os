@@ -1,4 +1,5 @@
 import GetStarted from "./GetStarted";
+import FirstAccount from "./FirstAccount";
 import { currentUserId } from "@/actions/session";
 import { listTransactions } from "@/actions/transactions";
 import { currentInvestments } from "@/actions/releaseEdition";
@@ -19,6 +20,7 @@ import TryQuickEntry from "./TryQuickEntry";
 import { Money } from "./PrivacyContext";
 import NetWorthChart from "./NetWorthChart";
 import DueSubscriptionCharges from "./DueSubscriptionCharges";
+import MonthCloseNotice from "./MonthCloseNotice";
 import PageTabs from "./PageTabs";
 import { analyticsTabs } from "@/lib/navigation";
 import Section from "./Section";
@@ -47,6 +49,10 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
   /** Every panel opens the page it summarises. */
   const openLink = (href: string) => <Link href={href} className="text-xs text-[var(--accent-text)]">{t("Open →")}</Link>;
   const accountCount = accounts.length || (await listArchivedAccounts()).length;
+  // Nothing recorded anywhere yet: one question, instead of a page of zeros.
+  if (!analytics && accountCount === 0 && recent.rows.length + recent.unconverted.length + budgets.items.length + goals.length + subscriptions.length + coming.rows.length === 0 && worth.owed === 0) {
+    return <FirstAccount currency={worth.baseCurrency} />;
+  }
   const activeSubscriptions = subscriptions.filter(sub => sub.active && sub.monthlyInBase !== null);
   const currency = worth.baseCurrency;
   /**
@@ -153,13 +159,14 @@ export default async function MoneyOverview({ analytics = false }: { analytics?:
     coming={{ total: coming.total, rows: coming.rows }}
     subscriptions={{ count: activeSubscriptions.length, monthly: Math.round(activeSubscriptions.reduce((sum, sub) => sum + (sub.monthlyInBase ?? 0), 0) * 100) / 100, next: nextSubscription ? { name: nextSubscription.name, on: new Date(nextSubscription.nextChargeOn!), amount: nextSubscription.monthlyInBase } : null }}
     due={{ charges: due.charges, accounts: due.accounts }}
-    canSend={accounts.length > 1} hasAccounts={accounts.length > 0} getStarted={getStarted}
+    canSend={accounts.length > 1} hasAccounts={accounts.length > 0} getStarted={getStarted} monthClose={<MonthCloseNotice />}
   /></div>;
   return <div className="space-y-6">
     {phone}
     <div className={analytics ? "space-y-6" : "desktop-only space-y-6"}>
     <h1 className="text-lg font-semibold">{t(analytics ? "Analytics" : "Dashboard")}</h1>
     {getStarted}
+    {!analytics && <MonthCloseNotice />}
     {analytics && <PageTabs tabs={analyticsTabs(investmentsEnabled)} />}
     {worth.unconverted.length > 0 && <p role="status" className="card p-3 text-sm text-[var(--amber)]">{t("Some amounts could not be converted to ")}{currency}. {t("Add a rate in Settings.")}</p>}
     <p className="text-sm text-[var(--muted)]">{t("Income and expenses for the current month.")}</p>

@@ -39,6 +39,11 @@ As regras técnicas (temas, tabelas, painéis do telemóvel, moeda) estão no
 14. **Texto lê-se em todos os temas:** contraste de 4,5 ou mais. Palavras na cor
     principal usam `--accent-text`; botões e linhas usam `--accent`.
 
+15. **Anular em vez de perguntar**, quando se apaga uma só coisa e ela pode voltar
+    exatamente como estava. O que não tem volta (apagar a conta, vários de uma vez)
+    continua a pedir confirmação.
+16. **Um botão "Guardar" só fica dourado quando há algo por guardar** (`SaveButton`).
+
 ## O que não fazemos
 
 Sequências de dias, pontos, medalhas, ameaças de perda, urgência falsa nem

@@ -22,6 +22,10 @@ const LEGAL = new Set(Object.values(LEGAL_PATHS));
  * an account exists, and by someone who can no longer sign in — an app store
  * requires all three to open for anyone. Exact paths only: nothing beneath them.
  *
+ * /welcome is what the site's own address shows to someone with no account, and
+ * /invite the steps for people asked to test it. Same text for everyone. A search
+ * engine reads robots.txt and the site map before anything else.
+ *
  * The rest is what an installed app needs before anyone has logged in. The
  * browser fetches the manifest and registers the service worker outside any
  * page's session, and the offline page is served precisely when nothing can
@@ -42,9 +46,11 @@ export function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/api/public") ||
     pathname.startsWith("/api/sync") ||
     LEGAL.has(pathname) ||
+    ["/welcome", "/invite", "/robots.txt", "/sitemap.xml"].includes(pathname) ||
     pathname === "/manifest.webmanifest" ||
     pathname === "/sw.js" ||
     pathname === "/offline.html" ||
-    pathname.startsWith("/icons/")
+    pathname.startsWith("/icons/") ||
+    pathname.startsWith("/welcome/")
   );
 }
