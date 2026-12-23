@@ -154,7 +154,7 @@ export default function TradeAnalysis({
               className="badge border text-xs"
               style={{
                 borderColor: grouping === g.key ? "var(--accent)" : "var(--border)",
-                color: grouping === g.key ? "var(--accent)" : "var(--muted)",
+                color: grouping === g.key ? "var(--accent-text)" : "var(--muted)",
               }}
             >
               {uiText(g.label ?? "")}

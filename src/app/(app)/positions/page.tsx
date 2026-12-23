@@ -503,7 +503,7 @@ export default async function PositionsPage() {
                     playlists={playlistList}
                   />
                   <details className="text-xs">
-                    <summary className="cursor-pointer text-[var(--accent)] py-2">{uiText("Where the price comes from")}</summary>
+                    <summary className="cursor-pointer text-[var(--accent-text)] py-2">{uiText("Where the price comes from")}</summary>
                     <div className="pt-1">
                       <QuoteSymbolField id={h.id} symbol={h.quoteSymbol} currency={h.currency} ticker={h.symbol} />
                     </div>
@@ -703,7 +703,7 @@ export default async function PositionsPage() {
                     <Fact detail label={uiText("Size")}>{p.size}</Fact>
                     <Fact detail label={uiText("Entry *")}>
                       {p.entryPrice === null ? "—" : <Bare value={p.entryPrice} />}
-                      {p.entryOverridden && <span className="text-xs text-[var(--accent)] ml-1">{uiText("yours")}</span>}
+                      {p.entryOverridden && <span className="text-xs text-[var(--accent-text)] ml-1">{uiText("yours")}</span>}
                     </Fact>
                     <Fact detail label={uiText("Mark *")}>{p.markPrice === null ? "—" : <Bare value={p.markPrice} />}</Fact>
                     <Fact label={uiText("Liquidation *")} className="text-[var(--amber)]">
@@ -806,7 +806,7 @@ export default async function PositionsPage() {
                         {p.entryPrice === null ? "—" : <Bare value={p.entryPrice} />}
                         {p.entryOverridden && (
                           <div
-                            className="text-xs text-[var(--accent)]"
+                            className="text-xs text-[var(--accent-text)]"
                             title={
                               p.venueEntryPrice === null
                                 ? uiText("The platform states no entry price")

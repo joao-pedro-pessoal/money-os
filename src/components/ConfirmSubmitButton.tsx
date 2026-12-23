@@ -18,7 +18,7 @@ export default function ConfirmSubmitButton({
       onClick={(e) => {
         if (!window.confirm(uiText(confirmMessage))) e.preventDefault();
       }}
-      className={variant === "danger" ? "min-h-11 md:min-h-0 px-2 text-xs text-[var(--red)] hover:underline" : "min-h-11 md:min-h-0 px-2 text-xs text-[var(--accent)] hover:underline"}
+      className={variant === "danger" ? "min-h-11 md:min-h-0 px-2 text-xs text-[var(--red)] hover:underline" : "min-h-11 md:min-h-0 px-2 text-xs text-[var(--accent-text)] hover:underline"}
     >
       {uiText(label ?? "")}
     </button>

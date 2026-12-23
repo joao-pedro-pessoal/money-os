@@ -1,7 +1,8 @@
 # Regras de desenho do Money OS
 
-Doze regras para qualquer ecrã novo ou alterado, no computador e no telemóvel,
-nas duas edições (dinheiro e completa). Saíram da revisão de UX de 21/12/2026.
+Catorze regras para qualquer ecrã novo ou alterado, no computador e no telemóvel,
+nas duas edições (dinheiro e completa). Saíram da revisão de UX de 21/12/2026
+(1 a 12) e do plano até ao lançamento de 23/12/2026 (13 e 14).
 As regras técnicas (temas, tabelas, painéis do telemóvel, moeda) estão no
 `CLAUDE.md`; aqui está só o que a pessoa vê.
 
@@ -33,6 +34,15 @@ As regras técnicas (temas, tabelas, painéis do telemóvel, moeda) estão no
 12. **O telemóvel não é o computador apertado.** Uma lista é uma linha por coisa,
     sem cartões dentro de cartões nem a mesma lista duas vezes. Os botões têm pelo
     menos 44 px. O que é só do telemóvel fica abaixo de 768 px.
+13. **Cada campo tem o nome sempre à vista**, por cima. O texto cinzento dentro
+    do campo é só um exemplo e desaparece quando se escreve.
+14. **Texto lê-se em todos os temas:** contraste de 4,5 ou mais. Palavras na cor
+    principal usam `--accent-text`; botões e linhas usam `--accent`.
+
+15. **Anular em vez de perguntar**, quando se apaga uma só coisa e ela pode voltar
+    exatamente como estava. O que não tem volta (apagar a conta, vários de uma vez)
+    continua a pedir confirmação.
+16. **Um botão "Guardar" só fica dourado quando há algo por guardar** (`SaveButton`).
 
 ## O que não fazemos
 

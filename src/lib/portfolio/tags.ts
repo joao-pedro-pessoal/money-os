@@ -326,7 +326,7 @@ export function timeHorizonColor(value: string | null | undefined): string {
     case "short":
       return "var(--amber)";
     case "medium":
-      return "var(--accent)";
+      return "var(--accent-text)";
     case "long":
       return "var(--green)";
     default:

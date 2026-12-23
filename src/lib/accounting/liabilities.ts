@@ -6,6 +6,7 @@
  *
  * Pure — no DB, no dates from the clock.
  */
+import { sourceText, type TextTranslator } from "@/lib/i18n/text";
 
 export const LIABILITY_KINDS = [
   { value: "mortgage", label: "Mortgage" },
@@ -64,14 +65,16 @@ export function payoffMonths(
 }
 
 /** "3 years, 2 months" reads better than "38" wherever it fits. */
-export function describeMonths(months: number | null): string {
-  if (months === null) return "never at this payment";
-  if (months < 1) return "this month";
-  if (months < 12) return `${months} month${months === 1 ? "" : "s"}`;
+export function describeMonths(months: number | null, text: TextTranslator = sourceText): string {
+  if (months === null) return text("never at this payment");
+  if (months < 1) return text("this month");
+  const count = (n: number, one: string, many: string) => text(n === 1 ? one : many, { count: n });
   const years = Math.floor(months / 12);
   const rest = months % 12;
-  const y = `${years} year${years === 1 ? "" : "s"}`;
-  return rest === 0 ? y : `${y}, ${rest} month${rest === 1 ? "" : "s"}`;
+  const m = count(rest, "{count} month", "{count} months");
+  if (years === 0) return m;
+  const y = count(years, "{count} year", "{count} years");
+  return rest === 0 ? y : text("{years}, {months}", { years: y, months: m });
 }
 
 export interface PayoffComparison {

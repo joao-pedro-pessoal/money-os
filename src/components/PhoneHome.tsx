@@ -18,7 +18,7 @@ type Row = PhoneTransaction;
  * except the month's budget line, from `monthBudgetLine`.
  */
 export default function PhoneHome({
-  uiText, locale, currency, worth, figures, month, series, recent, budgets, goals, coming, subscriptions, due, canSend, hasAccounts, getStarted,
+  uiText, locale, currency, worth, figures, month, series, recent, budgets, goals, coming, subscriptions, due, canSend, hasAccounts, getStarted, monthClose,
 }: {
   uiText: TextTranslator;
   locale: string;
@@ -37,6 +37,7 @@ export default function PhoneHome({
   canSend: boolean;
   hasAccounts: boolean;
   getStarted: React.ReactNode;
+  monthClose: React.ReactNode;
 }) {
   const today = new Date();
   const net = Math.round((month.income - month.expenses) * 100) / 100;
@@ -89,6 +90,7 @@ export default function PhoneHome({
       </nav>
 
       {getStarted}
+      {monthClose}
       <DueSubscriptionCharges {...due} compact titleId="ph-due-charges" />
 
       <section className="ph-section" aria-labelledby="ph-recent">

@@ -127,7 +127,7 @@ export default function BrokerStatementForm({
             onClick={() => switchTo(m)}
             className="pb-1"
             style={{
-              color: mode === m ? "var(--accent)" : "var(--muted)",
+              color: mode === m ? "var(--accent-text)" : "var(--muted)",
               borderBottom: mode === m ? "1px solid var(--accent)" : "1px solid transparent",
             }}
           >
@@ -184,7 +184,7 @@ export default function BrokerStatementForm({
             type="button"
             onClick={() => check(text)}
             className="text-xs"
-            style={{ color: "var(--accent)" }}
+            style={{ color: "var(--accent-text)" }}
           >{uiText("Check the file")}</button>
         )}
       </div>

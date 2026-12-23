@@ -42,7 +42,7 @@ export default function DueSubscriptionCharges({
         <h2 id={titleId} className="text-sm font-medium">{uiText("Subscription charges to confirm · ")}{charges.length}
         </h2>
         {compact && charges.length > shown.length && (
-          <Link href="/subscriptions" className="text-xs text-[var(--accent)]">{uiText("See all")}</Link>
+          <Link href="/subscriptions" className="text-xs text-[var(--accent-text)]">{uiText("See all")}</Link>
         )}
       </div>
       <p className="text-xs text-[var(--muted)]">{uiText("Due and not yet in your records. Nothing is added until you choose.")}</p>

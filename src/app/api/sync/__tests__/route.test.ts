@@ -6,7 +6,7 @@ const seen = vi.hoisted(() => ({ rates: [] as string[], prices: [] as string[], 
 vi.mock("@/db/acting", async (original) => await original());
 vi.mock("@/db/client", async () => ({
   asUser: (await import("@/db/acting")).asUser,
-  db: { select: () => ({ from: async () => [{ id: "owner" }, { id: "ana" }] }) },
+  db: { select: () => ({ from: () => ({ where: async () => [{ id: "owner" }, { id: "ana" }] }) }) },
 }));
 // A scheduler has no session: nothing here may lean on a cookie.
 vi.mock("@/actions/session", () => ({ currentUserId: async () => null, hasSession: async () => false }));

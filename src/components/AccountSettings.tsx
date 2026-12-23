@@ -130,7 +130,7 @@ export default function AccountSettings({ email, canDelete, google = { enabled: 
           </button>
         </form>
       ) : (
-        <button type="button" className="btn" disabled={!email} onClick={() => setAsking(true)}>
+        <button type="button" className="btn-secondary" disabled={!email} onClick={() => setAsking(true)}>
           {w.newCode}
         </button>
       )}

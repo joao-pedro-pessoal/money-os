@@ -60,7 +60,7 @@ export default function ResourceForm({
             className="badge border text-xs"
             style={{
               borderColor: type === t.value ? "var(--accent)" : "var(--border)",
-              color: type === t.value ? "var(--accent)" : "var(--muted)",
+              color: type === t.value ? "var(--accent-text)" : "var(--muted)",
             }}
           >
             {t.singular}

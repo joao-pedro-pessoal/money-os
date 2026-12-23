@@ -84,6 +84,7 @@ export default async function ReportPage({
 
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
+          {kind === "month" && current !== null && key < current && scope !== "investments" && <Link href={`/analytics/month?at=${key}`} className="ph-link">{uiText("What changed in this month")}</Link>}
           <h2 className="text-xl font-semibold">{uiText(REPORT_TITLE[kind])} · {translatedDate(loaded.label, uiText)}</h2>
           <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">
             {kind === "custom"
@@ -151,8 +152,8 @@ export default async function ReportPage({
 
       {report === null ? null : !hasAnything ? (
         <div className="card p-8 text-center text-sm text-[var(--muted)]">{uiText("Nothing recorded in ")}{translatedDate(report.label, uiText)}.{" "}
-          <Link href="/transactions" className="text-[var(--accent)]">{uiText("Record a movement")}</Link>{uiText(" or")}{" "}
-          <Link href="/import" className="text-[var(--accent)]">{uiText("import a statement")}</Link>.
+          <Link href="/transactions" className="text-[var(--accent-text)]">{uiText("Record a movement")}</Link>{uiText(" or")}{" "}
+          <Link href="/import" className="text-[var(--accent-text)]">{uiText("import a statement")}</Link>.
         </div>
       ) : (
         <>
@@ -342,7 +343,7 @@ export default async function ReportPage({
               {report.totals.uncategorised > 0 && (
                 <p className="text-xs text-[var(--muted)] mt-2">
                   <Money value={report.totals.uncategorised} currency={base} />{uiText(" has no category —")}{" "}
-                  <Link href="/transactions" className="text-[var(--accent)]">{uiText("file it")}</Link>{uiText(" and this breakdown gets sharper.")}</p>
+                  <Link href="/transactions" className="text-[var(--accent-text)]">{uiText("file it")}</Link>{uiText(" and this breakdown gets sharper.")}</p>
               )}
             </div>
           )}

@@ -30,7 +30,7 @@ export default function RateRefresh({ quote }: { quote?: string }) {
     finally { pending.current = false; setBusy(false); }
   }
   return <div className="flex flex-wrap items-center gap-2">
-    <button type="button" className={quote ? "text-xs text-[var(--accent)] hover:underline" : "btn whitespace-nowrap"} onClick={run} disabled={busy} aria-busy={busy}>{busy ? uiText("Updating…") : uiText(quote ? "Use automatic" : "Refresh now")}</button>
+    <button type="button" className={quote ? "text-xs text-[var(--accent-text)] hover:underline" : "btn whitespace-nowrap"} onClick={run} disabled={busy} aria-busy={busy}>{busy ? uiText("Updating…") : uiText(quote ? "Use automatic" : "Refresh now")}</button>
     {message && <span className={`text-xs ${failed ? "text-[var(--red)]" : "text-[var(--muted)]"}`} role={failed ? "alert" : "status"}>{message}</span>}
   </div>;
 }

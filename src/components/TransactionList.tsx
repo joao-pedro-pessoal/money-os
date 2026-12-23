@@ -12,18 +12,21 @@ import { filterTransactionHistory } from "@/actions/transactions";
 import Link from "next/link";
 import {
   hasActiveTransactionFilters,
+  balanceWithout,
   directionOf,
   NO_TRANSACTION_FILTERS,
   parseTransactionFilters,
   type TransactionFilters,
+  totalsWithout,
   type TransactionRow,
 } from "@/lib/money/transactionFilter";
 import { Money } from "@/components/PrivacyContext";
-import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import MultiSelect from "@/components/MultiSelect";
 import SavedFilters from "@/components/SavedFilters";
 import PhoneTransactionRow from "@/components/PhoneTransactionRow";
 import PhoneIcon from "@/components/PhoneIcon";
+import UndoToast from "@/components/UndoToast";
+import { useUndoableDelete } from "@/components/useUndoableDelete";
 import TransactionBatchEdit, { type BatchAccount, type BatchCategory } from "@/components/TransactionBatchEdit";
 import { NONE } from "@/lib/filters/multi";
 import { localDay } from "@/lib/calendar/localDay";
@@ -54,7 +57,8 @@ export default function TransactionList({
   deleteAction: (formData: FormData) => Promise<void>;
   /** Arriving from a figure that is only one direction, such as the dashboard's income. */
   initialDirection?: "in" | "out" | null;
-  batchAccounts?: BatchAccount[];
+  /** `balance` is null where a platform reports it instead of the records here. */
+  batchAccounts?: (BatchAccount & { balance: number | null })[];
   batchCategories?: BatchCategory[];
 }) {
   const uiText = useText();
@@ -62,7 +66,17 @@ export default function TransactionList({
   const [filters, setFilters] = useState<TransactionFilters>({ ...NO_TRANSACTION_FILTERS, direction: initialDirection ?? null });
   const [opening] = useState(filters);
   const history = useTransactionHistory(filters, opening, initialHistory);
-  const { rows, totals, unconverted, approximate, baseCurrency: currency, options } = history.page;
+  const { unconverted, approximate, baseCurrency: currency, options } = history.page;
+  const removal = useUndoableDelete<TransactionRow>(async row => {
+    const form = new FormData();
+    form.set("id", row.id);
+    await deleteAction(form);
+    history.refresh();
+  });
+  // Off the list from the tap; the entry itself goes when Undo is no longer offered.
+  const taken = history.page.rows.filter(row => removal.hidden.has(row.id));
+  const rows = useMemo(() => history.page.rows.filter(row => !removal.hidden.has(row.id)), [history.page.rows, removal.hidden]);
+  const totals = taken.reduce(totalsWithout, history.page.totals);
 
   const [openFilter, setOpenFilter] = useState<"period" | "accounts" | "categories" | "more" | null>(null);
   const [draft, setDraft] = useState(filters);
@@ -127,6 +141,8 @@ export default function TransactionList({
   }, [rows, language, uiText]);
 
   const active = hasActiveTransactionFilters(filters);
+  const rowName = (row: TransactionRow) => transactionDescription(row.description, uiText) || row.merchant || row.categoryName || transactionTypeLabel(row.type, uiText);
+  const balanceAfter = removal.pending ? balanceWithout(removal.pending, batchAccounts.find(account => account.id === removal.pending?.accountId)) : null;
 
   const set = <K extends keyof TransactionFilters>(key: K, value: TransactionFilters[K]) =>
     setFilters((f) => ({ ...f, [key]: value }));
@@ -155,7 +171,7 @@ export default function TransactionList({
           {active && (
             <button
               onClick={() => setFilters(NO_TRANSACTION_FILTERS)}
-              className="text-xs text-[var(--accent)]"
+              className="text-xs text-[var(--accent-text)]"
             >
               {uiText("Clear filters")}
             </button>
@@ -382,13 +398,10 @@ export default function TransactionList({
               {!!selectedRow.tagNames?.length && <div><dt>{uiText("Tags")}</dt><dd translate="no">{selectedRow.tagNames.join(" · ")}</dd></div>}
             </dl>
             {selectedRow.type !== "transfer" && <Link href={`/transactions/${selectedRow.id}/edit`} className="btn phone-filter-apply">{uiText("Edit transaction")}</Link>}
-            <form action={async formData => {
-              await deleteAction(formData);
+            <button type="button" data-changes className="min-h-11 px-2 text-xs text-[var(--red)]" onClick={() => {
+              removal.remove(selectedRow);
               detailsDialog.current?.close();
-            }}>
-              <input type="hidden" name="id" value={selectedRow.id} />
-              <ConfirmSubmitButton label={uiText("Delete")} confirmMessage="Remove this transaction? The account balance goes back to what it was." />
-            </form>
+            }}>{uiText("Delete")}</button>
           </div>}
         </dialog>
 
@@ -445,13 +458,7 @@ export default function TransactionList({
                     </td>
                     <td role="cell" data-label={uiText("Actions")} className="record-actions text-right whitespace-nowrap">
                       <Link href={`/transactions/${t.id}/edit`} className="text-xs mr-3">{uiText("Edit")}</Link>
-                      <form action={deleteAction} className="inline">
-                        <input type="hidden" name="id" value={t.id} />
-                        <ConfirmSubmitButton
-                          label={uiText("Delete")}
-                          confirmMessage="Remove this transaction? The account balance goes back to what it was."
-                        />
-                      </form>
+                      <button type="button" data-changes className="px-2 text-xs text-[var(--red)] hover:underline" onClick={() => removal.remove(t)}>{uiText("Delete")}</button>
                     </td>
                   </tr>
                 );
@@ -459,6 +466,12 @@ export default function TransactionList({
             </tbody>
           </ResponsiveTable></div>
         </div>
+
+        {removal.pending && <UndoToast title={uiText("Transaction deleted")} onUndo={removal.undo} onHold={removal.hold} onRelease={removal.release}>
+          <span translate="no">{rowName(removal.pending)}</span>, <Money value={Math.abs(removal.pending.recorded ?? removal.pending.amount)} currency={removal.pending.recorded === undefined ? currency : removal.pending.currency} />.{" "}
+          {balanceAfter !== null && <>{uiText("Balance")}: <Money value={balanceAfter} currency={removal.pending.currency} /></>}
+        </UndoToast>}
+        {removal.failed && <p role="alert" className="text-sm text-[var(--red)] my-3">{uiText("Could not delete the transaction. It is still in the list.")}</p>}
 
         {selected.length > 0 && (
           <div className="movement-selection-bar card p-3 flex flex-wrap items-center justify-between gap-2">

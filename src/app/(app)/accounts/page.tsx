@@ -227,7 +227,7 @@ export default async function AccountsPage() {
                       <input type="hidden" name="id" value={a.id} />
                       <button
                         type="submit"
-                        className="text-xs text-[var(--accent)] hover:underline"
+                        className="text-xs text-[var(--accent-text)] hover:underline"
                       >{uiText("Unarchive")}</button>
                     </form>
                   </td>

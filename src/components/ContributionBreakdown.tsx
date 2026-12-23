@@ -28,7 +28,7 @@ export default async function ContributionBreakdown() {
       <div className="card p-4">
         <div className="text-sm font-medium">{uiText("Money added versus money made")}</div>
         <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("Import a broker statement and this splits the two apart. Without one there is no honest way to tell a deposit from a gain — a balance that rose because you paid money in looks exactly like a balance that rose because you did well.")}{" "}
-          <Link href="/import" className="text-[var(--accent)]">{uiText("Import a statement")}</Link>
+          <Link href="/import" className="text-[var(--accent-text)]">{uiText("Import a statement")}</Link>
         </p>
       </div>
     );

@@ -1,4 +1,4 @@
-import { BackupError, createServiceBackup, restoreServiceBackup, verifyServiceBackup } from "./backup/service";
+import { BackupError, createServiceBackup, recordServiceBackup, restoreServiceBackup, verifyServiceBackup } from "./backup/service";
 
 const help=`Money OS service backup (no dotenv loading, no default connection).
   tsx scripts/service-backup.ts create --file <new-file> [--allow-remote-source]
@@ -22,6 +22,7 @@ export async function main(args:string[]=process.argv.slice(2)) {
   if(!file)throw new BackupError("Choose an explicit backup file with --file.");
   const result=command==="create"?await createServiceBackup(file,process.env,remote):command==="verify"?await verifyServiceBackup(file):await restoreServiceBackup(file);
   console.log(JSON.stringify(result));
+  if(command==="create"&&!(await recordServiceBackup(process.env,remote)))console.error("The backup is complete, but the status page could not be told about it.");
 }
 
 main().catch(error=>{

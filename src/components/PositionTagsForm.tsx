@@ -103,7 +103,7 @@ export default function PositionTagsForm({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="text-xs text-[var(--accent)] hover:underline mt-1"
+          className="text-xs text-[var(--accent-text)] hover:underline mt-1"
         >
           {hasTags ? uiText("Edit tags") : uiText("Add tags")}
         </button>

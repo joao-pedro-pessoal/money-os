@@ -32,6 +32,8 @@ export default function RangePicker({
 
   return (
     <form
+      // Only opens another address, so it also works over the examples.
+      data-demo-allowed
       className="report-actions flex gap-2 flex-wrap items-end"
       onSubmit={(e) => {
         e.preventDefault();

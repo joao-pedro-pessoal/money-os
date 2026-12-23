@@ -96,7 +96,7 @@ export default function HoldingTagsForm({
           type="button"
           onClick={() => setOpen(!open)}
           className="text-xs"
-          style={{ color: "var(--accent)" }}
+          style={{ color: "var(--accent-text)" }}
         >
           {open ? uiText("Cancel") : assetType === null ? uiText("Set type") : uiText("Edit tags")}
         </button>

@@ -232,7 +232,7 @@ export default async function InvestmentsPage() {
           <div className="text-xs text-[var(--muted)]">{uiText("open trades are shown but not added to Portfolio Value")}</div>
         </div>
         <div className="text-xs text-[var(--muted)] mb-3">{uiText("Tag positions on the")}{" "}
-          <Link href="/positions" className="text-[var(--accent)]">{uiText("Positions page")}</Link>{" "}{uiText("and they group here.")}</div>
+          <Link href="/positions" className="text-[var(--accent-text)]">{uiText("Positions page")}</Link>{" "}{uiText("and they group here.")}</div>
         <PortfolioTable
           items={portfolioItems.items}
           currency={portfolioItems.baseCurrency}

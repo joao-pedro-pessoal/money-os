@@ -6,6 +6,8 @@ import {
   totalCost,
   liabilityLabel,
 } from "../liabilities";
+import { translateText, type TextValues } from "@/lib/i18n/text";
+import portuguese from "@/lib/i18n/full/pt.json";
 
 describe("what owing costs this month", () => {
   it("works out the interest from the rate", () => {
@@ -79,6 +81,14 @@ describe("reading months as time", () => {
     expect(describeMonths(11)).toBe("11 months");
     expect(describeMonths(12)).toBe("1 year");
     expect(describeMonths(38)).toBe("3 years, 2 months");
+  });
+
+  it("says it in the chosen language, singular and plural", () => {
+    const pt = (source: string, values?: TextValues) => translateText(portuguese, source, values);
+    expect(describeMonths(26, pt)).toBe("2 anos e 2 meses");
+    expect(describeMonths(13, pt)).toBe("1 ano e 1 mês");
+    expect(describeMonths(12, pt)).toBe("1 ano");
+    expect(describeMonths(5, pt)).toBe("5 meses");
   });
 
   it("says never rather than showing an enormous number", () => {

@@ -34,6 +34,7 @@ import { getFavouriteCurrencies, getDashboardCurrency } from "@/actions/settings
 import { resolveDisplayCurrency } from "@/lib/fx/favourites";
 import CurrencySwitch from "@/components/CurrencySwitch";
 import Explain from "@/components/Explain";
+import MonthCloseNotice from "@/components/MonthCloseNotice";
 import SimpleOverview from "@/components/SimpleOverview";
 import MobileFold from "@/components/MobileFold";
 import DueSubscriptionCharges from "@/components/DueSubscriptionCharges";
@@ -302,7 +303,7 @@ export default async function DashboardPage({
         title={RECORDED_VALUE_COPY.overTime}
         persistKey="Net worth over time"
         defaultOpen
-        summary={<Link href="/analytics" className="text-xs text-[var(--accent)]">{uiText("More charts →")}</Link>}
+        summary={<Link href="/analytics" className="text-xs text-[var(--accent-text)]">{uiText("More charts →")}</Link>}
       >
         {/* The series is stored in the base currency, so every point converts
             with the same helper the cards use — a chart labelled in dollars
@@ -319,7 +320,7 @@ export default async function DashboardPage({
       {/* This month, split into what's already decided and what isn't. A single
           expenses figure can't answer "how much of this month is settled?". */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Section title="This month" defaultOpen essential summary={<Link href="/transactions" className="text-xs text-[var(--accent)]">{uiText("Open →")}</Link>}>
+        <Section title="This month" defaultOpen essential summary={<Link href="/transactions" className="text-xs text-[var(--accent-text)]">{uiText("Open →")}</Link>}>
           <FlowBars
             shape={{
               flows: {
@@ -360,13 +361,13 @@ export default async function DashboardPage({
           summary={
             <>
               {topBuckets.length} · <Money value={inDisplay(bucketTotalValue)} currency={base} />{" · "}
-              <Link href="/buckets" className="text-[var(--accent)]">{uiText("Open →")}</Link>
+              <Link href="/buckets" className="text-[var(--accent-text)]">{uiText("Open →")}</Link>
             </>
           }
         >
           {topBuckets.length === 0 ? (
             <div className="text-xs text-[var(--muted)] py-4 text-center">{uiText("No buckets yet.")}{" "}
-              <Link href="/buckets" className="text-[var(--accent)]">{uiText("Create one")}</Link>
+              <Link href="/buckets" className="text-[var(--accent-text)]">{uiText("Create one")}</Link>
             </div>
           ) : (
             <div className="space-y-3">
@@ -404,7 +405,7 @@ export default async function DashboardPage({
                   )}
                 </div>
               ))}
-              <Link href="/buckets" className="text-xs text-[var(--accent)] block pt-1">{uiText("All buckets →")}</Link>
+              <Link href="/buckets" className="text-xs text-[var(--accent-text)] block pt-1">{uiText("All buckets →")}</Link>
             </div>
           )}
         </Section>
@@ -424,7 +425,7 @@ export default async function DashboardPage({
               </>
             )}
             {" · "}
-            <Link href="/accounts" className="text-[var(--accent)]">{uiText("Open →")}</Link>
+            <Link href="/accounts" className="text-[var(--accent-text)]">{uiText("Open →")}</Link>
           </>
         }
       >
@@ -468,7 +469,7 @@ export default async function DashboardPage({
           </tbody>
         </ResponsiveTable></div>
         </div>
-        <Link href="/transactions" className="text-xs text-[var(--accent)] block pt-3">{uiText("All transactions →")}</Link>
+        <Link href="/transactions" className="text-xs text-[var(--accent-text)] block pt-3">{uiText("All transactions →")}</Link>
       </Section>
     </> }
   ], (block) => block.id);
@@ -487,6 +488,7 @@ export default async function DashboardPage({
       {/* Only when a subscription has fallen due and nobody has answered it. */}
       <DueSubscriptionCharges charges={due.charges} accounts={due.accounts} compact />
 
+      <MonthCloseNotice />
       <SimpleOverview>
         <StatCard
           label={uiText("Net Worth")}
@@ -613,7 +615,7 @@ export default async function DashboardPage({
         <div className="card p-3 text-xs flex items-center justify-between gap-3 flex-wrap">
           <span className="text-[var(--muted)]">
             <span className="text-[var(--foreground)]"><Money value={inDisplay(subs.monthly)} currency={base} /></span>{uiText(" a month is already committed across ")}{subscriptionCountText(subs.activeCount, true, uiText)} — <Money value={inDisplay(subs.yearly)} currency={base} />{uiText(" a year. Not counted in the figures above; those charges arrive as normal transactions.")}</span>
-          <Link href="/subscriptions" className="text-[var(--accent)] whitespace-nowrap">{uiText("Review")}</Link>
+          <Link href="/subscriptions" className="text-[var(--accent-text)] whitespace-nowrap">{uiText("Review")}</Link>
         </div>
       )}
 
@@ -622,7 +624,7 @@ export default async function DashboardPage({
         <div className="card p-4 border-l-2" style={{ borderLeftColor: "var(--amber)" }}>
           <div className="text-sm">{uiText("Some amounts could not be converted to EUR")}</div>
           <div className="text-xs text-[var(--muted)] mt-1">{uiText("No exchange rate for ")}{Array.from(new Set(unconverted.map((u) => u.currency))).join(", ")}{uiText(". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in")}{" "}
-            <Link href="/settings" className="text-[var(--accent)]">{uiText("Settings")}</Link>
+            <Link href="/settings" className="text-[var(--accent-text)]">{uiText("Settings")}</Link>
             .
           </div>
         </div>
@@ -636,7 +638,7 @@ export default async function DashboardPage({
               <span>
                 {a.state === "OVERALLOCATED" ? "⚠️" : "🕒"} <span translate="no">{a.name}</span> — {a.state === "OVERALLOCATED" ? uiText("overallocated by €{0}", { "0": a.overallocatedBy.toFixed(2) }) : uiText("balance is stale")}
               </span>
-              <Link href={`/accounts/${a.id}`} className="text-[var(--accent)] text-xs">{uiText("Reconcile")}</Link>
+              <Link href={`/accounts/${a.id}`} className="text-[var(--accent-text)] text-xs">{uiText("Reconcile")}</Link>
             </div>
           ))}
         </div>
@@ -732,12 +734,12 @@ async function StatCard({
       )}
       {note && <div className="text-xs text-[var(--muted)] mt-1">{note}</div>}
       {explain && !href && (
-        <div className="text-xs mt-1" style={{ color: "var(--accent)" }}>{uiText("what is this?")}</div>
+        <div className="text-xs mt-1" style={{ color: "var(--accent-text)" }}>{uiText("what is this?")}</div>
       )}
       {explain && href && (
         <div className="above-card-link mt-1">
           <Explain title={label} body={explain}>
-            <div className="text-xs" style={{ color: "var(--accent)" }}>{uiText("what is this?")}</div>
+            <div className="text-xs" style={{ color: "var(--accent-text)" }}>{uiText("what is this?")}</div>
           </Explain>
         </div>
       )}

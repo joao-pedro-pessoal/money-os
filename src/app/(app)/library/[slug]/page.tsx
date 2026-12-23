@@ -59,7 +59,7 @@ export default async function ResourceDetailPage({
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <Link href="/library" className="text-xs text-[var(--accent)]">{uiText("← Library")}</Link>
+        <Link href="/library" className="text-xs text-[var(--accent-text)]">{uiText("← Library")}</Link>
         <div className="flex items-start gap-4 mt-2 flex-wrap">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -106,7 +106,7 @@ export default async function ResourceDetailPage({
               <LevelBadge level={r.level as Level} size="md" />
               <span className="text-[var(--muted)]">{uiText(tagLabelFor(r.status) ?? "")}</span>
               {r.personalRating && (
-                <span className="text-[var(--accent)]">· {"★".repeat(r.personalRating)}</span>
+                <span className="text-[var(--accent-text)]">· {"★".repeat(r.personalRating)}</span>
               )}
               {r.language && <span className="text-[var(--muted)]">· {r.language}</span>}
               {r.publicationYear && (
@@ -202,7 +202,7 @@ export default async function ResourceDetailPage({
                   .filter(Boolean)
                   .map((line, i) => (
                     <li key={i} className="flex gap-2">
-                      <span className="text-[var(--accent)] shrink-0">·</span>
+                      <span className="text-[var(--accent-text)] shrink-0">·</span>
                       <span>{line}</span>
                     </li>
                   ))}
@@ -228,7 +228,7 @@ export default async function ResourceDetailPage({
               <div key={group.categorySlug}>
                 <Link
                   href={`/library?category=${group.categorySlug}`}
-                  className="text-xs text-[var(--accent)] hover:underline"
+                  className="text-xs text-[var(--accent-text)] hover:underline"
                 >
                   {group.category}
                 </Link>
@@ -371,7 +371,7 @@ export default async function ResourceDetailPage({
                 href={coverSearchUrl(r.title, r.creator)}
                 target="_blank"
                 rel={relFor("external")}
-                className="text-xs text-[var(--accent)]"
+                className="text-xs text-[var(--accent-text)]"
               >{uiText("Find a cover on Open Library ↗")}</a>
             </div>
           </form>

@@ -101,7 +101,7 @@ export default function FlowBars({
         <div className="text-xs text-[var(--muted)]">{uiText("Not marked fixed or variable yet:")}{" "}
           <span translate="no">{shape.unclassified.slice(0, 3).map((c) => c.name).join(", ")}</span>
           {shape.unclassified.length > 3 && ` +${shape.unclassified.length - 3}`}.{" "}
-          <Link href="/settings/categories" className="text-[var(--accent)]">{uiText("Classify")}</Link>
+          <Link href="/settings/categories" className="text-[var(--accent-text)]">{uiText("Classify")}</Link>
         </div>
       )}
     </div>

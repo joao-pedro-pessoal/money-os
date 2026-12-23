@@ -96,7 +96,7 @@ export default async function LiabilitiesPage() {
           title="Debts"
           defaultOpen
           essential
-          summary={`${data.items.length} ${data.items.length === 1 ? "debt" : "debts"}`}
+          summary={uiText(data.items.length === 1 ? "{count} debt" : "{count} debts", { count: data.items.length })}
         >
           <div className="overflow-x-auto">
             <div className="table-scroll" role="region" aria-label={uiText("Scrollable data table")} tabIndex={0}><ResponsiveTable className="data-table" style={{ minWidth: 720 }}>
@@ -149,7 +149,7 @@ export default async function LiabilitiesPage() {
                           className="input input-narrow text-xs py-1 w-24 text-right"
                           aria-label={uiText("Amount still owed on {0}", { "0": l.name })}
                         />
-                        <button type="submit" className="text-xs" style={{ color: "var(--accent)" }}>{uiText("Save")}</button>
+                        <button type="submit" className="text-xs" style={{ color: "var(--accent-text)" }}>{uiText("Save")}</button>
                       </form>
                       <div className="text-xs text-[var(--muted)] mt-0.5">{l.currency}</div>
                     </td>
@@ -178,7 +178,7 @@ export default async function LiabilitiesPage() {
                       ) : l.payoffMonths === null ? (
                         <span style={{ color: "var(--red)" }} title={uiText("The payment does not cover the interest, so the balance never falls.")}>{uiText("never at this payment")}</span>
                       ) : (
-                        <span className="text-[var(--muted)]">{describeMonths(l.payoffMonths)}</span>
+                        <span className="text-[var(--muted)]">{describeMonths(l.payoffMonths, uiText)}</span>
                       )}
                     </td>
                     <td className="text-right">

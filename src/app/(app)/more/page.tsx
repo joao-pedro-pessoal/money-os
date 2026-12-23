@@ -6,6 +6,7 @@ import { listBudgets } from "@/actions/budgets";
 import { listBucketsWithTotals } from "@/actions/buckets";
 import { listExpected } from "@/actions/expected";
 import { listSubscriptions } from "@/actions/subscriptions";
+import { isOwner } from "@/actions/owner";
 import { getNetWorth } from "@/actions/networth";
 import { logout } from "@/app/login/actions";
 import { messagesFor } from "@/lib/i18n/messages";
@@ -21,8 +22,8 @@ import MoreSettings from "@/components/MoreSettings";
  * the page still works there, it is just not linked.
  */
 export default async function MorePage() {
-  const [uiText, language, investmentsEnabled, budgets, goals, coming, subscriptions, worth] = await Promise.all([
-    textForRequest(), currentLanguage(), currentInvestments(), listBudgets(), listBucketsWithTotals(), listExpected(), listSubscriptions(), getNetWorth(),
+  const [uiText, language, investmentsEnabled, budgets, goals, coming, subscriptions, worth, owner] = await Promise.all([
+    textForRequest(), currentLanguage(), currentInvestments(), listBudgets(), listBucketsWithTotals(), listExpected(), listSubscriptions(), getNetWorth(), isOwner(),
   ]);
   const t = messagesFor(language).nav;
   const currency = worth.baseCurrency;
@@ -56,7 +57,7 @@ export default async function MorePage() {
       </nav>
       <section aria-labelledby="more-settings" className="space-y-3">
         <h2 id="more-settings" className="ph-h2">{t.settings}</h2>
-        <MoreSettings />
+        <MoreSettings owner={owner} />
       </section>
       <form action={logout}>
         <button type="submit" className="ph-quiet-button">{t.logOut}</button>
