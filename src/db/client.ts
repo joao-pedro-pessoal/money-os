@@ -172,9 +172,9 @@ async function checkRole(client: PoolClient): Promise<void> {
 }
 
 /**
- * The pool drizzle is given. Named so drizzle treats it as a pool — it checks
- * the class name — and giving out only connections already set to the right
- * person.
+ * The pool drizzle is given: it gives out only connections already set to the
+ * right person. drizzle takes one connection for a whole transaction only from
+ * something whose class name contains "Pool"; see the line below the class.
  */
 class ActingPool {
   async connect(): Promise<PoolClient> {
@@ -210,5 +210,9 @@ class ActingPool {
     return pool.end();
   }
 }
+
+// A production build drops class names. Without this, `begin`, the statements and
+// `commit` of one transaction each went to whichever connection was free.
+Object.defineProperty(ActingPool, "name", { value: "ActingPool" });
 
 export const db = drizzle(new ActingPool() as unknown as Pool, { schema });
