@@ -81,8 +81,8 @@ export default function Explain({
         >
           <div className="text-xs font-medium mb-1">{title}</div>
           {paragraphs.map((p, i) => (
-            <p key={i} className="text-[11px] text-[var(--muted)] leading-snug mt-1 first:mt-0">
-              {p}
+            <p key={i} className="text-xs text-[var(--muted)] leading-snug mt-1 first:mt-0">
+              {uiText(p)}
             </p>
           ))}
         </div>

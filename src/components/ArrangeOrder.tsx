@@ -94,7 +94,7 @@ export default function ArrangeOrder({ list, items, title }: { list: OrderList; 
 
   return (
     <>
-      <button type="button" className="text-xs text-[var(--accent)] hover:underline min-h-8" onClick={open}>
+      <button type="button" className="text-xs text-[var(--accent-text)] hover:underline min-h-8" onClick={open}>
         ⠿ {uiText("Arrange")}
       </button>
       <dialog ref={dialog} className="quick-entry" aria-labelledby={`arrange-${list}`}

@@ -37,6 +37,11 @@ describe("what opens without a session", () => {
     expect(isPublicPath("/149e9513-01fa-4fb0-aad4-566afd725d1b/other")).toBe(false);
   });
 
+  it("opens what tells a visitor and a search engine about the app", () => {
+    for (const path of ["/welcome", "/welcome/share-pt.png", "/invite", "/robots.txt", "/sitemap.xml"]) expect(isPublicPath(path)).toBe(true);
+    for (const path of ["/share", "/needs-account", "/invite/code"]) expect(isPublicPath(path)).toBe(false);
+  });
+
   it("keeps every page with a figure on it behind the sign-in", () => {
     for (const path of ["/", "/settings", "/transactions", "/api/widget", "/api/alerts", "/api/report/pdf", "/analytics/report"]) {
       expect(isPublicPath(path)).toBe(false);

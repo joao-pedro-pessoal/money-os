@@ -33,22 +33,24 @@ export default function ArrivalFields({ defaultArrival, defaultDate, defaultDay,
 
   return (
     <>
-      <select
-        name="arrival"
-        className="input"
-        value={arrival}
-        onChange={(e) => setArrival(e.target.value as Arrival)}
-      >
-        {ARRIVALS.map((a) => (
-          <option key={a.value} value={a.value}>
-            {uiText(a.label ?? "")}
-          </option>
-        ))}
-      </select>
+      <label className="block text-sm">{uiText("Does it repeat?")}
+        <select
+          name="arrival"
+          className="input mt-1"
+          value={arrival}
+          onChange={(e) => setArrival(e.target.value as Arrival)}
+        >
+          {ARRIVALS.map((a) => (
+            <option key={a.value} value={a.value}>
+              {uiText(a.label ?? "")}
+            </option>
+          ))}
+        </select>
+      </label>
 
       {kind === "dayOfMonth" && (
-        <label className="text-xs block">
-          <span className="text-[var(--muted)]">{uiText("Day of the month")}</span>
+        <label className="text-sm block">
+          <span>{uiText("Day of the month")}</span>
           <input
             name="dayOfMonth"
             type="number"
@@ -60,13 +62,13 @@ export default function ArrivalFields({ defaultArrival, defaultDate, defaultDay,
           />
           {/* The 31st stays the 31st. A month without one is skipped, and
               February lands on the 28th without the day being forgotten. */}
-          <span className="text-[10px] text-[var(--muted)]">{uiText("A 29th, 30th or 31st lands on the last day of a month too short for it, and goes back to the day you chose in the months that have it.")}</span>
+          <span className="text-xs text-[var(--muted)]">{uiText("A 29th, 30th or 31st lands on the last day of a month too short for it, and goes back to the day you chose in the months that have it.")}</span>
         </label>
       )}
 
       {kind === "weekday" && (
-        <label className="text-xs block">
-          <span className="text-[var(--muted)]">{uiText("Day of the week")}</span>
+        <label className="text-sm block">
+          <span>{uiText("Day of the week")}</span>
           <select name="weekday" className="input mt-1" defaultValue={defaultWeekday ?? ""}>
             <option value="">{uiText("Pick a day")}</option>
             {WEEKDAYS.map((d) => (
@@ -79,8 +81,8 @@ export default function ArrivalFields({ defaultArrival, defaultDate, defaultDay,
       )}
 
       {kind === "date" && (
-        <label className="text-xs block">
-          <span className="text-[var(--muted)]">{uiText("When — leave empty if there is no agreed day")}</span>
+        <label className="text-sm block">
+          <span>{uiText("When — leave empty if there is no agreed day")}</span>
           <input name="expectedAt" type="date" className="input mt-1" defaultValue={defaultDate} />
         </label>
       )}

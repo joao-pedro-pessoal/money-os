@@ -83,7 +83,7 @@ export default function QuoteProbe({ suggestions }: { suggestions: string[] }) {
         <div className="text-xs space-y-2">
           <div style={{ color: "var(--amber)" }}>{uiText(result.reason ?? "")}</div>
           {"attempts" in result && result.attempts && (
-            <ul className="space-y-0.5 text-[10px] text-[var(--muted)]">
+            <ul className="space-y-0.5 text-xs text-[var(--muted)]">
               {result.attempts.map((a) => (
                 <li key={a.path}>
                   <code>{a.path}</code> — {a.note}
@@ -102,13 +102,13 @@ export default function QuoteProbe({ suggestions }: { suggestions: string[] }) {
           </div>
 
           <div>
-            <div className="text-[10px] text-[var(--muted)] mb-1">
+            <div className="text-xs text-[var(--muted)] mb-1">
               {uiText(result.candidates.length === 1 ? "{count} listing" : "{count} listings", { count: result.candidates.length })}{uiText(" for that ISIN")}{result.currencies.length > 1 && (
                 <span style={{ color: "var(--amber)" }}>
                   {" "}{uiText("· in ")}{result.currencies.length}{uiText(" currencies, which is why the choice can't be automatic")}</span>
               )}
             </div>
-            <div className="table-scroll" role="region" aria-label={uiText("Scrollable data table")} tabIndex={0}><ResponsiveTable className="w-full text-[11px]">
+            <div className="table-scroll" role="region" aria-label={uiText("Scrollable data table")} tabIndex={0}><ResponsiveTable className="w-full text-xs">
               <tbody>
                 {result.candidates.slice(0, 8).map((c) => (
                   <tr key={c.conid} className="border-t border-[var(--border)]">

@@ -13,10 +13,11 @@ describe("personal backup coverage and dependency order", () => {
     // Read snapshots are disposable derivatives, scoped by RLS and invalidated
     // on restore; importing an old cache could resurrect stale figures.
     // A bank connection is access to a bank, not history: a restore reconnects nobody.
-    const excluded = new Set(["authIdentities", "privateSnapshots", "bankConnections"]);
+    // Service events are the site's own log, not anything the owner recorded.
+    const excluded = new Set(["authIdentities", "privateSnapshots", "serviceEvents", "bankConnections"]);
     const owned = tables.filter(([name, table]) => !excluded.has(name) && getTableConfig(table).columns.some((column) => column.name === "user_id"));
     expect([...BACKUP_TABLES].sort()).toEqual(owned.map(([name]) => name).sort());
-    for (const name of ["authIdentities", "googleAuthRequests", "users", "qrSignIns", "requestLimits", "privateSnapshots", "bankConnections"]) expect(BACKUP_TABLES).not.toContain(name);
+    for (const name of ["authIdentities", "googleAuthRequests", "users", "qrSignIns", "requestLimits", "privateSnapshots", "serviceEvents", "bankConnections"]) expect(BACKUP_TABLES).not.toContain(name);
   });
   it("restores each parent before its children", () => {
     const order = new Map<string, number>(BACKUP_TABLES.map((name, index) => [name, index]));

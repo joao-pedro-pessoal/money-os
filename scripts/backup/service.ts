@@ -180,3 +180,20 @@ export async function restoreServiceBackup(path:string,environment:Environment=p
     return {restored:true,format:"moneyos-service-backup-v1"};
   } finally{await archive.close();}
 }
+
+/**
+ * Leaves a dated note of a finished backup, for the owner's status page: the
+ * time and nothing else. The copy already exists and was verified by then, so
+ * failing to leave the note never undoes it.
+ */
+export async function recordServiceBackup(environment:Environment=process.env,allowRemote=false):Promise<boolean> {
+  connectionSettings(environment.DATABASE_ADMIN_URL,allowRemote);
+  const client=new Client({connectionString:environment.DATABASE_ADMIN_URL,connectionTimeoutMillis:10_000});
+  try {
+    await client.connect();
+    await client.query("select set_config('app.user_id','owner',false)");
+    await client.query("insert into service_events (kind,area,hour,last_at) values ('backup','service',date_trunc('hour',now()),now()) on conflict (user_id,kind,area,hour) do update set last_at=excluded.last_at");
+    return true;
+  } catch {return false;}
+  finally{await client.end().catch(()=>{});}
+}

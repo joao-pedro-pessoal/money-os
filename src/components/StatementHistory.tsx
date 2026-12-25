@@ -66,7 +66,7 @@ export default async function StatementHistory() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 text-xs">
         <div>
-          <div className="text-[var(--accent)]">{uiText("Cost of purchases")}</div>
+          <div className="text-[var(--accent-text)]">{uiText("Cost of purchases")}</div>
           <div className="text-sm mt-0.5">
             <Money value={last.investedAtCost} currency={currency} />
           </div>

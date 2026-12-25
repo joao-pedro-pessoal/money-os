@@ -13,3 +13,6 @@ for-vercel.txt
 *.moneyos.enc
 *.moneyos.enc.sha256
 *.moneyos.enc.partial-*
+
+# Raw footage for the ad videos: large, and this repository is public.
+marketing/videos/brutos/

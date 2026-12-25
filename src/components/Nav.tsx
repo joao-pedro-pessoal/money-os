@@ -96,7 +96,7 @@ export default function Nav() {
         {groups.map((g, i) => (
           <div key={g.label ?? i}>
             {g.label && (
-              <div className="px-3 mb-1.5 text-[10px] uppercase tracking-wider text-[var(--muted)]">
+              <div className="px-3 mb-1.5 text-xs uppercase tracking-wider text-[var(--muted)]">
                 {t[g.label]}
               </div>
             )}

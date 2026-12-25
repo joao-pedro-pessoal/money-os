@@ -3,12 +3,28 @@ import "./globals.css";
 import { PAGE_BACKGROUND } from "@/lib/themeColors";
 import { currentLanguage } from "@/actions/language";
 import { LanguageProvider } from "@/components/LanguageContext";
-import { pageCatalog } from "@/actions/pageLanguage";
+import { pageCatalog, textForRequest } from "@/actions/pageLanguage";
+import { siteAddress } from "@/actions/siteAddress";
+import { demoLanguage } from "@/lib/demo/identity";
 import { directionOf } from "@/lib/i18n/languages";
 
-export const metadata: Metadata = {
+/** How the site names itself in a search result, a message and a browser tab, in the reader's language. */
+export async function generateMetadata(): Promise<Metadata> {
+  const [address, uiText, language] = await Promise.all([siteAddress(), textForRequest(), currentLanguage()]);
+  const title = `Money OS: ${uiText("know how much you can still spend")}`;
+  const description = uiText("Accounts, expenses, budgets, subscriptions and goals in one place. No ads.");
+  const picture = { url: `/welcome/share-${demoLanguage(language)}.png`, width: 1200, height: 630, alt: title };
+  return {
+    ...appMetadata,
+    metadataBase: new URL(address),
+    description,
+    openGraph: { type: "website", siteName: "Money OS", title, description, url: "/", images: [picture] },
+    twitter: { card: "summary_large_image", title, description, images: [picture] },
+  };
+}
+
+const appMetadata: Metadata = {
   title: "Money OS",
-  description: "Personal Finance, Capital & Trading OS",
   manifest: "/manifest.webmanifest",
   // iOS ignores the manifest's icons and reads this instead.
   appleWebApp: {

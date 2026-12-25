@@ -90,7 +90,7 @@ export default async function ResourceCard({ resource }: { resource: LibraryReso
         <div className="flex items-start justify-between gap-2">
           <span className="text-sm font-medium leading-tight line-clamp-2">{r.title}</span>
           {/* Right margin leaves room for the star sitting above this corner. */}
-          <span className="badge border border-[var(--border)] text-[var(--muted)] text-[10px] shrink-0 mr-5">
+          <span className="badge border border-[var(--border)] text-[var(--muted)] text-xs shrink-0 mr-5">
             {uiText(tagLabelFor(r.type) ?? "")}
           </span>
         </div>
@@ -102,7 +102,7 @@ export default async function ResourceCard({ resource }: { resource: LibraryReso
             belong to the reader. */}
         {editorial && (
           <div
-            className="inline-block text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded mt-1"
+            className="inline-block text-xs uppercase tracking-wider px-1.5 py-0.5 rounded mt-1"
             style={{ color: EDITORIAL, border: `1px solid ${EDITORIAL_LINE}` }}
           >
             {r.specialBadge}
@@ -112,7 +112,7 @@ export default async function ResourceCard({ resource }: { resource: LibraryReso
         <div className="flex gap-1.5 flex-wrap items-center mt-1.5">
           <LevelBadge level={r.level as Level} />
           {r.categories.slice(0, 2).map((c) => (
-            <span key={c.id} className="text-[10px] text-[var(--accent)]">
+            <span key={c.id} className="text-xs text-[var(--accent-text)]">
               <span translate="no">{c.name}</span>
             </span>
           ))}
@@ -131,7 +131,7 @@ export default async function ResourceCard({ resource }: { resource: LibraryReso
                 }}
               />
             </div>
-            <div className="text-[10px] text-[var(--muted)] mt-0.5">{uiText(r.progress.label ?? "")}</div>
+            <div className="text-xs text-[var(--muted)] mt-0.5">{uiText(r.progress.label ?? "")}</div>
           </div>
         )}
         </div>

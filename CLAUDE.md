@@ -59,6 +59,9 @@ update it when tasks change. Other documents preserve technical details and
 dated history; do not create competing pending-task lists there. An old
 "resolved" note does not override a current audit finding.
 
+What a screen should look like and say is in `docs/DESIGN.md`: sixteen rules. Read
+them before adding or changing anything visible.
+
 Two things orient faster than reading the rest of this file.
 
 Run `npm run audit`. It checks the invariants below against the real database
@@ -141,6 +144,10 @@ is no session (the scheduled sync, scripts, sign-up).
 - The app connects as `moneyos_app` (`npm run db:app-role`), which cannot
   bypass the policies; `src/db/client.ts` refuses a login that can.
   Migrations run as `DATABASE_ADMIN_URL`, the database's owner.
+- drizzle decides whether a transaction gets a connection of its own by reading
+  the pool's class name, and a production build drops class names. `client.ts`
+  sets that name as a value; `src/db/__tests__/transaction-connection.test.ts`
+  fails without it. Check transactions against `next build`, not `next dev`.
 - Never cache someone's data in module-level state: the server serves
   everyone from one process.
 
@@ -554,6 +561,21 @@ charge, not per subscription). Never add a rule in Java, and never notify from a
 stale copy: unreachable means silence. No push service or email — that would
 need credentials the user sets up.
 
+## The owner's status page, and what people write
+
+`/service` (`actions/serviceStatus.ts`) is for whoever runs the site: `isOwner`
+in `actions/owner.ts` is the only test for that, and anyone else gets a 404.
+
+- It must open when something is broken. Each reading degrades to "could not be
+  read" (`orUnread`); unread and never recorded are `unknown`, never a tick.
+- `service_events` holds an address pattern (`areaOf`), an hour and a count.
+  Never a message, a parameter or who it happened to: `/privacy` says so.
+- `feedback_messages` has a second policy, `reader`, beside `own_rows`: the
+  owner reads other people's messages only inside a transaction that sets
+  `app.reads_feedback`. Without it the owner's own backup would carry everyone's
+  words. Do not add a wider policy.
+- A site or a database that is down records nothing and notifies nobody.
+
 ## A widget shows what a page shows, never a figure of its own
 
 The Android app's home-screen widgets and quick settings tiles
@@ -581,6 +603,35 @@ A widget's picture in the launcher's list is a PNG in
 layout used as a preview drew the same dark box for every widget. Change a
 widget, redraw its picture. When adding a figure to the JSON, read it with
 `opt…` in `WidgetData.java`: a phone keeps the older JSON until it next refreshes.
+
+## The examples are a person nobody is
+
+"Try it with examples" shows the whole app without an account. The cookie
+`moneyos_demo` can only name one of two invented users (`lib/demo/identity.ts`),
+and it wins over a session, so a signed-in person sees the examples and not a mix.
+
+- **Read-only below the actions.** `src/db/client.ts` refuses any statement that
+  writes (`changesDemo`) for these users. A new table that a *read* writes to
+  (a quota, a cache) goes in `KEPT_BY_READS`, or its page fails in the examples.
+- The rows are rebuilt by the first visitor of the day (`actions/demoData.ts`),
+  through `asUser`. A schema change that adds a required column changes
+  `lib/demo/data.ts` too; `demo-postgres.test.ts` builds them over the migrations.
+- Anything that counts or loops over people leaves `DEMO_USERS` out: sign-up
+  limits, the service page and `/api/sync` do.
+- `/api/*` answers 403 in the examples (the PDF aside): a widget must never show an
+  invented figure as someone's own.
+- A button that changes data outside a form is marked `data-changes`, so it
+  answers with a sentence at once.
+
+`/welcome` is what `/` shows without a session cookie (`src/proxy.ts`), except in
+the Android app. It and `/invite` are public: only what the app does today, and no
+figure of anyone's. Its pictures (`public/welcome/`) are captures of the examples.
+
+## Deleting one movement waits; undoing touches nothing
+
+`useUndoableDelete` hides the row and calls the real delete 7 seconds later, on the
+next deletion, or on leaving the page. Undo cancels the call, so no "restore" has to
+rebuild tags, links or a balance. Do not replace it with delete-then-recreate.
 
 ## Never add two amounts without converting first
 
@@ -732,7 +783,8 @@ records. Single-row headers with more than three columns become records; small
 tables wrap in place. Keep group totals in the same table with correct `colSpan`
 so their labels still match after columns are hidden. Verify internal horizontal
 scroll containers with panels expanded, not just the document width. The web UI,
-including the Simple and Complex modes, must be in English.
+must be written in English in the source; every visible string, the Simple and
+Complex mode names included, comes translated from the 15 catalogs.
 
 A `<table>` sizes its columns from its own content. The analysis page's group
 detail was a nested table inside a `colSpan` cell, so its Value could never line
@@ -746,6 +798,10 @@ on the table is inherited by prose inside it — an explanatory paragraph ran of
 the right edge and ended mid-word, readable only by scrolling sideways.
 
 ## A token used anywhere must exist in every theme
+
+`--accent` paints buttons, borders and fills; words in the accent colour use
+`--accent-text`, which is lighter where the button colour is too dark to read.
+`themeContrast.test.ts` measures both.
 
 `--border-strong` was defined in three of the eight themes; in the other five
 the borders using it fell back to `currentColor`, so a chart baseline drew in

@@ -143,7 +143,7 @@ export default function InvestmentActivityImporter({
             <div className="text-sm font-medium">{uiText("Convert any broker statement with AI")}</div>
             <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("Copy this prompt, attach the broker's CSV, PDF, screenshot, or copied table to the AI, then save its answer as a CSV. Remove account numbers first if they are not needed.")}</p>
           </div>
-          <button type="button" className="btn" onClick={() => setPromptOpen((open) => !open)}>
+          <button type="button" className="btn-secondary" onClick={() => setPromptOpen((open) => !open)}>
             {promptOpen ? uiText("Hide prompt") : uiText("Show prompt")}
           </button>
         </div>
@@ -152,12 +152,12 @@ export default function InvestmentActivityImporter({
             <button type="button" className="btn" onClick={copyPrompt}>
               {copied ? uiText("Copied") : uiText("Copy AI prompt")}
             </button>
-            <pre className="text-[10px] font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-auto max-h-72 whitespace-pre-wrap">
+            <pre className="text-xs font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-auto max-h-72 whitespace-pre-wrap">
               {prompt}
             </pre>
             <div>
               <div className="text-xs font-medium mb-1">{uiText("Expected CSV")}</div>
-              <pre className="text-[10px] font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-x-auto">
+              <pre className="text-xs font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-x-auto">
                 {INVESTMENT_ACTIVITY_EXAMPLE}
               </pre>
             </div>
@@ -208,7 +208,7 @@ export default function InvestmentActivityImporter({
                   className="text-xs px-2 py-1 rounded border"
                   style={{
                     borderColor: mode === m ? "var(--accent)" : "var(--border)",
-                    color: mode === m ? "var(--accent)" : undefined,
+                    color: mode === m ? "var(--accent-text)" : undefined,
                   }}
                 >
                   {m === "file" ? uiText("Upload a file") : uiText("Paste or type")}
@@ -243,7 +243,7 @@ export default function InvestmentActivityImporter({
                   >{uiText("Read these rows")}</button>
                   <button
                     type="button"
-                    className="text-xs text-[var(--accent)]"
+                    className="text-xs text-[var(--accent-text)]"
                     onClick={() => setPasted(INVESTMENT_ACTIVITY_EXAMPLE)}
                   >{uiText("Start from an example")}</button>
                   {pasted !== "" && (
@@ -258,7 +258,7 @@ export default function InvestmentActivityImporter({
                     >{uiText("Clear")}</button>
                   )}
                 </div>
-                <p className="text-[10px] text-[var(--muted)] leading-relaxed">{uiText("The first line must be the header. Everything the file path checks is checked here too — the same reader, so a row that would be rejected from a file is rejected here, with the same reason.")}</p>
+                <p className="text-xs text-[var(--muted)] leading-relaxed">{uiText("The first line must be the header. Everything the file path checks is checked here too — the same reader, so a row that would be rejected from a file is rejected here, with the same reason.")}</p>
               </div>
             )}
           </>
@@ -289,7 +289,7 @@ export default function InvestmentActivityImporter({
                       <tr key={index} style={item.problem || duplicate ? { opacity: 0.55 } : undefined}>
                         <td>{item.row?.date ?? "—"}</td><td>{item.row?.type ?? "—"}</td><td><span translate="no">{item.row?.symbol || "—"}</span></td>
                         <td className="max-w-64 truncate"><span translate="no">{item.row?.description || "—"}</span></td>
-                        <td className={`text-right ${(item.row?.amount ?? 0) > 0 ? "text-[var(--green)]" : (item.row?.amount ?? 0) < 0 ? "text-[var(--red)]" : "text-[var(--accent)]"}`}>
+                        <td className={`text-right ${(item.row?.amount ?? 0) > 0 ? "text-[var(--green)]" : (item.row?.amount ?? 0) < 0 ? "text-[var(--red)]" : "text-[var(--accent-text)]"}`}>
                           {item.row ? `${item.row.amount.toFixed(2)} ${item.row.currency}` : "—"}
                         </td>
                         <td>{item.problem ? <span className="text-[var(--red)]">{item.problem}</span> : duplicate ? <span className="text-[var(--amber)]">{uiText("Duplicate")}</span> : <span className="text-[var(--green)]">{uiText("Ready")}</span>}</td>

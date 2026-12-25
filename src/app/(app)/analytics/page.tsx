@@ -144,12 +144,12 @@ export default async function AnalyticsPage() {
           <div className="flex items-baseline justify-between gap-2 mb-3">
             <div className="text-sm font-medium">{uiText("Budgets this period")}</div>
             {budgets.overCount > 0 && (
-              <span className="text-[10px]" style={{ color: "var(--red)" }}>
+              <span className="text-xs" style={{ color: "var(--red)" }}>
                 {budgets.overCount}{uiText(" over")}</span>
             )}
           </div>
           <BudgetBars items={budgetItems} currency={budgets.baseCurrency} />
-          <div className="text-[10px] text-[var(--muted)] mt-3 leading-snug">{uiText("Amber means you are inside the limit but spending faster than the period is passing — on track to go over without being over yet.")}</div>
+          <div className="text-xs text-[var(--muted)] mt-3 leading-snug">{uiText("Amber means you are inside the limit but spending faster than the period is passing — on track to go over without being over yet.")}</div>
         </div>
       </div>
     </div>

@@ -39,10 +39,10 @@ async function CategoryColumn({
                   <input type="hidden" name="fixed" value={String(!c.fixed)} />
                   <button
                     type="submit"
-                    className="badge border text-[10px]"
+                    className="badge border text-xs"
                     style={{
                       borderColor: c.fixed ? "var(--accent)" : "var(--border)",
-                      color: c.fixed ? "var(--accent)" : "var(--muted)",
+                      color: c.fixed ? "var(--accent-text)" : "var(--muted)",
                     }}
                     title={
                       c.fixed

@@ -63,11 +63,11 @@ export default function CompositionCard({
         <div>
           <div className="text-sm font-medium">{title}</div>
           {total > 0 && (
-            <div className="text-[10px] text-[var(--muted)] mt-0.5">
+            <div className="text-xs text-[var(--muted)] mt-0.5">
               <Money value={total} currency={currency} />{uiText(" in total")}</div>
           )}
         </div>
-        <div className="flex gap-1 text-[10px] shrink-0">
+        <div className="flex gap-1 text-xs shrink-0">
           {SHAPES.map((s) => (
             <button
               key={s.value}
@@ -76,7 +76,7 @@ export default function CompositionCard({
               className="px-1.5 py-0.5 rounded"
               style={{
                 background: shape === s.value ? "var(--surface-2)" : "transparent",
-                color: shape === s.value ? "var(--accent)" : "var(--muted)",
+                color: shape === s.value ? "var(--accent-text)" : "var(--muted)",
               }}
             >
               {uiText(s.label ?? "")}
@@ -141,7 +141,7 @@ export default function CompositionCard({
         </ResponsiveTable></div>
       )}
 
-      {note && <div className="text-[10px] text-[var(--muted)] mt-3 leading-snug">{typeof note === "string" ? uiText(note) : note}</div>}
+      {note && <div className="text-xs text-[var(--muted)] mt-3 leading-snug">{typeof note === "string" ? uiText(note) : note}</div>}
     </div>
   );
 }
@@ -204,7 +204,7 @@ export function BudgetBars({
               <div className="h-full rounded-full" style={{ width: `${filled}%`, background: colour }} />
             </div>
 
-            <div className="text-[10px] mt-0.5" style={{ color: over ? "var(--red)" : "var(--muted)" }}>
+            <div className="text-xs mt-0.5" style={{ color: over ? "var(--red)" : "var(--muted)" }}>
               {over
                 ? uiText("{0} over", { "0": fmt(b.spent - b.limit, currency) })
                 : b.pacingOver

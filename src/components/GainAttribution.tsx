@@ -34,10 +34,10 @@ export default async function GainAttribution() {
           const unknown = line.key === "realisedTrades" && a.realisedTradesUnknown;
           return (
             <div key={line.key} className="flex items-center gap-3 text-xs">
-              <span className="w-36 shrink-0" title={line.help}>
+              <span className="w-36 shrink-0" title={uiText(line.help)}>
                 {uiText(line.label ?? "")}
                 {!line.realised && (
-                  <span className="text-[10px] text-[var(--muted)] block">{uiText("on paper")}</span>
+                  <span className="text-xs text-[var(--muted)] block">{uiText("on paper")}</span>
                 )}
               </span>
 
@@ -80,19 +80,19 @@ export default async function GainAttribution() {
       </div>
 
       {costUnknown > 0 && (
-        <p className="text-[10px] text-[var(--muted)] mt-2">{uiText("Unrealised gains leave out ")}<Money value={costUnknown} currency={currency} />{uiText(" whose cost is unknown.")}</p>
+        <p className="text-xs text-[var(--muted)] mt-2">{uiText("Unrealised gains leave out ")}<Money value={costUnknown} currency={currency} />{uiText(" whose cost is unknown.")}</p>
       )}
       {unconverted > 0 && (
-        <p className="text-[10px] text-[var(--muted)] mt-2">
+        <p className="text-xs text-[var(--muted)] mt-2">
           {unconverted} {unconverted === 1 ? uiText("movement") : uiText("movements")}{uiText(" left out of what was realised: no exchange rate.")}</p>
       )}
       {banked !== null && (
-        <p className="text-[10px] text-[var(--muted)] mt-3">
+        <p className="text-xs text-[var(--muted)] mt-3">
           {banked}{uiText("% of everything that has moved is money you actually hold.")}</p>
       )}
 
       {a.realisedTradesUnknown && (
-        <p className="text-[10px] text-[var(--muted)] mt-2">{uiText("No connected platform reports realised profit on closed trades")}{silentPlatforms.length > 0 &&
+        <p className="text-xs text-[var(--muted)] mt-2">{uiText("No connected platform reports realised profit on closed trades")}{silentPlatforms.length > 0 &&
             ` (${silentPlatforms.map((p) => uiText(PLATFORM_LABELS[p] ?? p)).join(", ")})`}{uiText(". No result could be measured from the available trade history either.")}</p>
       )}
     </div>

@@ -307,7 +307,7 @@ export default function InsideFunds({
             {(query || sector || industry || country || fund || minimum !== "") && (
               <button
                 type="button"
-                className="text-xs text-[var(--accent)] hover:underline mb-1"
+                className="text-xs text-[var(--accent-text)] hover:underline mb-1"
                 onClick={() => {
                   setQuery("");
                   setSector("");
@@ -320,7 +320,7 @@ export default function InsideFunds({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--muted)]">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted)]">
             <span>{uiText("Columns:")}</span>
             {EXTRA_COLUMNS.map((c) => (
               <label key={c.key} className="flex items-center gap-1">
@@ -331,7 +331,7 @@ export default function InsideFunds({
           </div>
           </MobileFold>
 
-          <p className="text-[11px] text-[var(--muted)]">
+          <p className="text-xs text-[var(--muted)]">
             {narrowed ? (
               <>
                 {matching.length}{uiText(" of ")}{data.companies.length}{uiText(" companies match,")}{" "}
@@ -346,7 +346,7 @@ export default function InsideFunds({
                   <>
                     {" "}
                     —{" "}
-                    <FilterLink href={showAllHref} className="text-[var(--accent)] hover:underline">{uiText("send every company")}</FilterLink>
+                    <FilterLink href={showAllHref} className="text-[var(--accent-text)] hover:underline">{uiText("send every company")}</FilterLink>
                   </>
                 ) : null}
                 .
@@ -355,7 +355,7 @@ export default function InsideFunds({
             {showFewerHref && (
               <>
                 {" "}{uiText("Every company a fund publishes was sent to this page —")}{" "}
-                <FilterLink href={showFewerHref} className="text-[var(--accent)] hover:underline">{uiText("send the largest 250 instead")}</FilterLink>
+                <FilterLink href={showFewerHref} className="text-[var(--accent-text)] hover:underline">{uiText("send the largest 250 instead")}</FilterLink>
                 .
               </>
             )}
@@ -392,10 +392,10 @@ export default function InsideFunds({
                             <span translate="no">{c.name}</span>
                             {/* The listing it trades under: the name is what a fund
                                 writes, the symbol is what you type into a broker. */}
-                            {c.symbol && <span className="text-[11px] text-[var(--muted)] ml-2"><span translate="no">{c.symbol}</span></span>}
+                            {c.symbol && <span className="text-xs text-[var(--muted)] ml-2"><span translate="no">{c.symbol}</span></span>}
                           </div>
                           {c.funds.length > 0 && (
-                            <div className="text-[11px] text-[var(--muted)]">{uiText("via ")}{c.funds.map(shortName).join(", ")}</div>
+                            <div className="text-xs text-[var(--muted)]">{uiText("via ")}{c.funds.map(shortName).join(", ")}</div>
                           )}
                         </div>
                       </div>
@@ -445,7 +445,7 @@ export default function InsideFunds({
         </>
       )}
 
-      <p className="text-[11px] text-[var(--muted)]">{uiText("Share is of the stocks and funds you hold.")}{" "}
+      <p className="text-xs text-[var(--muted)]">{uiText("Share is of the stocks and funds you hold.")}{" "}
         <strong className="text-[var(--foreground)]">{uiText("The month and year columns are the company's own move")}</strong>{uiText(", not your return: you bought a fund, not the shares inside it, and what its slice of a company cost you is not knowable. ")}<strong className="text-[var(--foreground)]">{uiText("Since you bought")}</strong>{uiText(" is yours, and is filled in only for what you bought yourself. A window a listing is younger than is left empty rather than measured from its first day. Sources: the fund managers' own published files")}{files.length > 0 && (
           <>
             {" "}
@@ -511,10 +511,10 @@ function SectorMoves({
               — {uiText(sectorLabel(best.sector ?? "") ?? "")}{uiText(" most, ")}{uiText(sectorLabel(worst.sector ?? "") ?? "")}{uiText(" least")}</span>
           )}
         </div>
-        <label className="text-[11px] text-[var(--muted)] flex items-center gap-1">{uiText("over")}<select
+        <label className="text-xs text-[var(--muted)] flex items-center gap-1">{uiText("over")}<select
             value={window}
             onChange={(e) => onWindow(e.target.value as WindowKey)}
-            className="input py-0.5 text-[11px]"
+            className="input py-0.5 text-xs"
           >
             {WINDOWS.map((w) => (
               <option key={w.key} value={w.key}>

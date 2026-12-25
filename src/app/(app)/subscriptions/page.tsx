@@ -124,7 +124,7 @@ export default async function SubscriptionsPage() {
           <div className="text-sm text-[var(--muted)] py-6 text-center">{uiText("Nothing here yet. Add the ones you already pay — streaming, storage, software, gym.")}</div>
         ) : (
           <div className="overflow-x-auto">
-            <div className="table-scroll" role="region" aria-label={uiText("Scrollable data table")} tabIndex={0}><ResponsiveTable className="data-table whitespace-nowrap">
+            <div className="table-scroll subscription-records" role="region" aria-label={uiText("Scrollable data table")} tabIndex={0}><ResponsiveTable className="data-table whitespace-nowrap">
               <thead>
                 <tr>
                   <th>{uiText("Name")}</th>
@@ -142,7 +142,7 @@ export default async function SubscriptionsPage() {
                     <td className="font-medium">
                       <span translate="no">{s.name}</span>
                       {s.categoryName && (
-                        <div className="text-[10px] text-[var(--muted)]"><span translate="no">{s.categoryName}</span></div>
+                        <div className="text-xs text-[var(--muted)]"><span translate="no">{s.categoryName}</span></div>
                       )}
                     </td>
                     <td className="text-right">
@@ -179,7 +179,7 @@ export default async function SubscriptionsPage() {
                         <form action={toggleSubscription}>
                           <input type="hidden" name="id" value={s.id} />
                           <input type="hidden" name="active" value="false" />
-                          <button type="submit" className="text-xs text-[var(--accent)] hover:underline">{uiText("Cancelled it")}</button>
+                          <button type="submit" className="text-xs text-[var(--accent-text)] hover:underline">{uiText("Cancelled it")}</button>
                         </form>
                       </div>
                     </td>
@@ -207,7 +207,7 @@ export default async function SubscriptionsPage() {
                       <form action={toggleSubscription}>
                         <input type="hidden" name="id" value={s.id} />
                           <input type="hidden" name="active" value="true" />
-                        <button type="submit" className="text-xs text-[var(--accent)] hover:underline">{uiText("Resume")}</button>
+                        <button type="submit" className="text-xs text-[var(--accent-text)] hover:underline">{uiText("Resume")}</button>
                       </form>
                     </div>
                   </td>

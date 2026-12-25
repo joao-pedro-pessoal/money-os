@@ -1,5 +1,6 @@
 "use client";
 
+import SaveButton from "@/components/SaveButton";
 import { useState } from "react";
 import { useText } from "@/components/useText";
 import { setHomeCardFigures } from "@/actions/settings";
@@ -24,7 +25,7 @@ export default function HomeCardSettings({ chosen }: { chosen: HomeCardFigure[] 
           );
         })}
       </div>
-      <button type="submit" className="btn">{uiText("Save")}</button>
+      <SaveButton>{uiText("Save")}</SaveButton>
     </form>
   );
 }

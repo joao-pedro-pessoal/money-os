@@ -199,7 +199,6 @@ export const en = {
     income: "Income",
     amount: (currency: string | null) => (currency ? `Amount (${currency})` : "Amount"),
     account: "Account",
-    details: "Details · category, note and date",
     category: "Category",
     noCategory: "No category",
     description: "Description",
@@ -603,7 +602,6 @@ export const pt: Messages = {
     income: "Receita",
     amount: (currency: string | null) => (currency ? `Valor (${currency})` : "Valor"),
     account: "Conta",
-    details: "Detalhes · categoria, nota e data",
     category: "Categoria",
     noCategory: "Sem categoria",
     description: "Descrição",
@@ -656,7 +654,7 @@ export const pt: Messages = {
     appearanceText: "Cada tema tem uma versão clara e uma escura.",
     windowsTitle: "Janelas de análise",
     windowsText:
-      "Escolhe que detalhes de análise aparecem. Ao guardar, repões estes estados iniciais em todos os teus aparelhos. Abrir ou minimizar um painel depois fica guardado apenas neste navegador, separadamente para Simple e Complex. No telemóvel, os painéis não essenciais começam minimizados.",
+      "Escolhe que detalhes de análise aparecem. Ao guardar, repões estes estados iniciais em todos os teus aparelhos. Abrir ou minimizar um painel depois fica guardado apenas neste navegador, separadamente para Simples e Completo. No telemóvel, os painéis não essenciais começam minimizados.",
     accountTitle: "A tua conta",
     accountText:
       "O código de recuperação serve para escolheres uma palavra-passe nova se esqueceres esta. Cria um novo se o perdeste ou se alguém o pode ter visto.",

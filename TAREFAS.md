@@ -1,6 +1,6 @@
 # Money OS — tarefas e estado do projeto
 
-Atualizado em **21 de dezembro de 2026**.
+Atualizado em **25 de dezembro de 2026**.
 
 **Esta é a única lista de tarefas do projeto.** Atualizar estados, prioridades e
 novos pedidos aqui. Os outros documentos guardam instruções de utilização,
@@ -11,6 +11,13 @@ recentes. Não constitui uma nova validação completa de todas as funcionalidad
 Valores históricos de auditorias referem-se às datas indicadas, não a valores a fixar no código.
 
 ## 1. Direção atual
+
+- **F44 — revisão de UX, propostas 15 a 17: ecrãs do computador (23/12/2026, Claude):** aceite pelo Jhonny a 23/12/2026 (PR 6). (15) Movimentos abre no mês atual, com "Entrou", "Saiu" e "Ficou" somados sobre todos os movimentos à vista; procurar vê todo o histórico; filtros de Período, Conta, Categoria, Tipo e Valor; editar e eliminar num menu "···"; o formulário completo abre ao carregar em "Registar". (16) Início com o património, "Ainda podes gastar", últimos movimentos, o que vale a pena ver e objetivos, nas duas edições. (17) Orçamentos com o total que resta do mês, uma linha por orçamento com o ritmo, limite e saldo no menu "···", e "Novo orçamento" numa janela. No telemóvel os ecrãs ficam como estavam. Também corrigido: filtros do histórico de investimentos que saíam do ecrã, e frases que ainda apareciam em inglês, nas 15 línguas. Falta das propostas: 22 (adiada).
+- **F43 — gravações na base de dados sempre inteiras (23/12/2026, Claude):** aceite pelo Jhonny a 23/12/2026 (PR 6). Na versão compilada, uma gravação feita em várias partes podia ser enviada por mais do que uma ligação à base de dados, e com várias páginas abertas ao mesmo tempo as respostas ficavam presas. Agora cada gravação usa uma só ligação (`src/db/client.ts`), com teste. Medido na edição completa com 4 pedidos em simultâneo: antes 10 respostas em 25 s, com esperas de 5 a 15 s; agora 247 em 20 s, a mais lenta em 1,4 s.
+- **F42 — melhorias 6 a 13, 16, 18 e 20 (23/12/2026, Claude):** no mesmo pedido de alteração do F41, publicado (PR 5). (9) Apagar um movimento deixa de perguntar: sai logo da lista e há 7 segundos para "Anular"; só depois é apagado. (10) Nas Definições, "Guardar" só fica dourado quando há algo por guardar. (8) Conta nova: um ecrã com uma pergunta, a primeira conta. (7) "Experimentar com exemplos", sem conta: um ano de dados inventados, em português ou inglês, refeito todos os dias; nada do que a pessoa faz fica guardado. (11, 12) Quem abre o endereço do site sem conta vê uma página que explica a app. (6) `/invite`, com os passos para quem testa. (13) Título, texto e imagem do link na pesquisa e nas mensagens. (16) Mais → Partilhar o Money OS, com QR code. (18) "Mês, fechado": o que ficou e o que mudou, com lembrete no Início nos primeiros 10 dias. (20) Movimentos em calendário, com os pagamentos previstos. Sem alterações na base além das do F41. **Por fazer:** 14 (no dia da abertura na loja), 15 (serviço de email), 17 (publicações do Jhonny) e 19 (cartão de crédito, para depois do teste). Falta ver num telemóvel real e no site publicado.
+- **F41 — plano até ao lançamento e melhorias 1 a 5 (23/12/2026, Claude):** plano, regras e decisões em [PLANO_LANCAMENTO.md](docs/PLANO_LANCAMENTO.md). Aprovadas e feitas: (1) "Ajuda e opinião" em Mais e nas Definições: assunto, texto e, a não ser que se desmarque, versão e modelo do telemóvel; a mensagem é guardada uma só vez e só quem a escreveu e quem gere o site a podem ler. (2) "Estado do Money OS", só para quem gere o site: base de dados, cópia de segurança, falhas das últimas 24 horas, lugares ocupados, mensagens recebidas e avisos no sino e no telemóvel. (3) Simple/Complex e as expressões em inglês de O que deves traduzidas. (4) Verde escuro e índigo escuro mais legíveis. (5) Nome visível em cada campo de A receber. Aviso de privacidade atualizado nas 15 línguas. **Antes de publicar:** aplicar as migrações 0079 e 0080 (e confirmar 0077 e 0078) com `npm run db:migrate`. 4273 testes, TypeScript, ESLint, compilação das duas edições e percurso em navegador a 360, 390, 768 e 1280 px com dados fictícios. Num ramo, publicado (PR 5). **Por decidir:** A (medição) e B (nome) ficaram para depois, C (preço) decide-se mais tarde, D (alojamento) tem recomendação por aprovar; melhorias 6 a 20 por aprovar. **Por fazer fora do código:** ativar a cópia automática (R04) e escolher uma vigilância externa, porque com o site parado a página de estado não avisa (R03).
+- **F40 — revisão de UX, grupo B: base visual (22/12/2026, Claude):** transferências entre contas próprias deixam de contar em "Entradas" e "Saídas" de Movimentos, com a indicação de quantas ficaram de fora (igual à Análise). (7) No computador o menu acompanha a página. (8) Títulos de página maiores e botões secundários sem fundo dourado. (9) Texto da interface com 12 px no mínimo. (10) Registo rápido do computador com as categorias à vista; a tecla N abre-o. (11) Depois de guardar, confirmação no topo e campos limpos; criar uma conta também confirma e um pedido repetido não a duplica. (12) Um orçamento novo começa no dia 1 (semanal: segunda-feira). (13) "Movimentos" em vez de "transações" e "escolhe" em vez de "toca", nas 15 línguas. (14) No telemóvel, subscrições em duas linhas e orçamentos sem lista repetida. Regras em `docs/DESIGN.md`. Segunda ronda de testes (22/12): a conta sugerida em Contas a pagar, registo rápido e A receber mudava sozinha depois de cada registo, porque a lista vinha sem ordem fixa (já existia; corrigido, com teste); "Ignorar esta cobrança" sem fundo dourado; avisos que ainda diziam "Fluxo de caixa" dizem "Movimentos"; botões de Análise já não saem do ecrã a 320 px. "A receber", "O que deves" e posições à mão confirmam e já não gravam duas vezes com um duplo clique. 4211 testes. Já existiam e ficam por decidir: cerca de 30 frases em inglês na versão portuguesa (sobretudo Estatísticas e o painel no modo simples), contraste um pouco baixo nos temas verde escuro (botões) e índigo escuro (ligações), filtros do histórico de investimentos que saem do ecrã do telemóvel, e campos de A receber sem nome para leitores de ecrã. Aceite e publicado em `003c6de` (PR 3, 22/12/2026). As propostas 15 a 22 ainda não foram aprovadas.
+- **F39 — revisão de UX, grupo A: seis erros (21/12/2026, Claude):** (1) em Movimentos, filtros e totais passam a contar todo o histórico; antes só viam os 200 mais recentes e um período antigo dava 0,00 €. A lista desenha 200 de cada vez, com "Mostrar mais", e diz quantos movimentos somou. (2) Etiquetas "Valor de/até" e "Desde/Até" por cima dos campos no computador. (3) Em "Para onde foi", o gráfico e a tabela mostram a mesma percentagem (o gráfico junta o que passa da oitava categoria em "Outro"). (4) O mesmo orçamento tem a mesma cor em cima e em baixo. (5) As perguntas antes de apagar aparecem na língua escolhida (15 línguas), com teste que falha se faltar uma. (6) Páginas próprias para endereço inexistente (404) e base de dados sem resposta (503). 4203 testes, TypeScript, ESLint, compilação das duas edições e percurso em navegador a 375, 768, 1024 e 1280 px com dados fictícios. Aceite e publicado em `003c6de` (PR 3, 22/12/2026). As transferências entre contas próprias ficaram resolvidas em F40.
 
 - **F38 — Open Banking (21/12/2026).** Investigação e especificação em
   [análise](docs/OPEN_BANKING.md) e [guia para o Claude Code](docs/OPEN_BANKING_CLAUDE_CODE.md).
@@ -76,7 +83,7 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   grava se a base se chamar `bank_demo`, a temporária de `EXPERIMENTAR_BANCO*.cmd`;
   noutra base não há botão e o pedido é recusado. Os valores vêm da leitura guardada no
   servidor; o navegador envia só as escolhas. A tabela nova `bank_movement_links`
-  (migração 0079, com RLS e na cópia pessoal) reconhece cada movimento por resumos, sem
+  (migração 0081, com RLS e na cópia pessoal) reconhece cada movimento por resumos, sem
   IBAN nem sessão. Repetidos não voltam a entrar; possíveis duplicados, transferências
   entre contas próprias e registos retirados esperam decisão; um valor alterado no banco
   nunca é escrito por cima. O saldo só muda por pedido explícito. Anular retira o que
@@ -107,7 +114,7 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   pasta `BANKING_STORE_PATH`, fora da base e da cópia pessoal; sem essa pasta não há
   caixa nem ligação guardada. Trocar o `.pem` ou perder o ficheiro obriga a ligar outra
   vez. "Desligar" retira a autorização no banco e apaga o ficheiro; os movimentos ficam.
-  A tabela nova é `bank_connections` (migração 0080, com RLS).
+  A tabela nova é `bank_connections` (migração 0081, com RLS).
   `EXPERIMENTAR_BANCO_SANDBOX.cmd` passou a manter a base fictícia, as palavras-passe
   geradas e as ligações em `.local-checkpoints/bank-demo/guardado`, ignorada pelo Git;
   apagar essa pasta recomeça do zero. A simulação continua temporária.
@@ -174,7 +181,7 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   abre esse site servido pelo PC. Preservar o design e as funcionalidades; a
   interface é em inglês por defeito, com 15 idiomas à escolha no catálogo
   partilhado (F18, por fases; cobertura em `docs/I18N.md`);
-  Simple e Complex mantêm o nome.
+  os modos chamam-se Simples e Completo em português e têm nome próprio em cada língua (F41).
 - **Última funcionalidade entregue:** F17 — relatórios à medida, com período
   livre, dinheiro e/ou investimentos, em PDF com gráficos e em CSV (01/10/2026, H28).
 - **Publicado a 07/10/2026:** o `main` passou a incluir F17 (relatórios), B01–B09,

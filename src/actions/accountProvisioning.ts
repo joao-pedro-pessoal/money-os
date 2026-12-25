@@ -1,16 +1,19 @@
 // Shared admission/creation for password and Google. Not a Server Action.
-import { eq, sql } from "drizzle-orm";
+import { eq, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { users, OWNER_USER_ID, categories, exchangeRates } from "@/db/schema";
 import { DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from "@/db/defaultCategories";
 import { refreshRates } from "./fx";
 import { maxAccounts, registrationRefusal } from "@/lib/accounts/limits";
+import { DEMO_USERS } from "@/lib/demo/identity";
 import { normalizeEmail } from "@/lib/accounts/credentials";
 
 export type AuthTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export class RegistrationRefused extends Error {}
 export async function registrationCounts(reader: Pick<typeof db, "select"> = db) {
-  const [counts] = await reader.select({ total: sql<number>`count(*)::int`, lastHour: sql<number>`count(*) filter (where ${users.createdAt} > now() - interval '1 hour')::int`, lastDay: sql<number>`count(*) filter (where ${users.createdAt} > now() - interval '1 day')::int` }).from(users);
+  const [counts] = await reader.select({ total: sql<number>`count(*)::int`, lastHour: sql<number>`count(*) filter (where ${users.createdAt} > now() - interval '1 hour')::int`, lastDay: sql<number>`count(*) filter (where ${users.createdAt} > now() - interval '1 day')::int` }).from(users)
+    // The two invented people of the examples take nobody's place.
+    .where(notInArray(users.id, Object.values(DEMO_USERS)));
   return counts;
 }
 

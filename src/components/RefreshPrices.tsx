@@ -39,7 +39,7 @@ export default function RefreshPrices() {
 
   return (
     <span className="text-xs">
-      <button type="button" onClick={run} disabled={busy} style={{ color: "var(--accent)" }}>
+      <button type="button" onClick={run} disabled={busy} style={{ color: "var(--accent-text)" }}>
         {busy ? uiText("Fetching…") : uiText("Refresh prices")}
       </button>
       {summary && <span className="text-[var(--muted)] ml-2">{summary}</span>}
@@ -48,7 +48,7 @@ export default function RefreshPrices() {
       {failures.length > 0 && (
         <ul className="mt-1 space-y-0.5">
           {failures.map((f) => (
-            <li key={f.symbol} className="text-[10px]" style={{ color: "var(--amber)" }}>
+            <li key={f.symbol} className="text-xs" style={{ color: "var(--amber)" }}>
               <span translate="no">{f.symbol}</span>: {f.note}
             </li>
           ))}

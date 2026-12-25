@@ -62,8 +62,8 @@ export default function AccountQuick({
 
         <div className="grid grid-cols-2 gap-2 mb-5">
           <button type="button" className="btn" onClick={() => entry("expense")}>{uiText("Add expense")}</button>
-          <button type="button" className="btn" onClick={() => entry("income")}>{uiText("Add income")}</button>
-          {canSend && <button type="button" className="btn col-span-2" onClick={() => entry("transfer")}>{uiText("Send money")}</button>}
+          <button type="button" className="btn-secondary" onClick={() => entry("income")}>{uiText("Add income")}</button>
+          {canSend && <button type="button" className="btn-secondary col-span-2" onClick={() => entry("transfer")}>{uiText("Send money")}</button>}
         </div>
 
         <h3 className="text-sm font-semibold mb-2">{uiText("Set balance")}</h3>
@@ -71,7 +71,7 @@ export default function AccountQuick({
           <AccountBalanceFields account={account} value={typed} onChange={setTyped} />
         </EditForm>
 
-        <Link href={`/accounts/${account.id}`} className="inline-block mt-5 text-sm text-[var(--accent)]" onClick={close}>{uiText("Account details")} →</Link>
+        <Link href={`/accounts/${account.id}`} className="inline-block mt-5 text-sm text-[var(--accent-text)]" onClick={close}>{uiText("Account details")} →</Link>
       </dialog>
     </>
   );

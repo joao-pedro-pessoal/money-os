@@ -30,14 +30,14 @@ export default function MonthAheadCard({ ahead, currency }: { ahead: MonthAhead;
 
       {nothing ? (
         <p className="text-sm text-[var(--muted)]">{uiText("Nothing scheduled for the rest of the month. Add")}{" "}
-          <Link href="/subscriptions" className="text-[var(--accent)]">{uiText("subscriptions")}</Link>,{" "}
-          <Link href="/budgets" className="text-[var(--accent)]">{uiText("budgets")}</Link>{uiText(" or money")}{" "}
-          <Link href="/expected" className="text-[var(--accent)]">{uiText("coming in")}</Link>{uiText(" to see it here.")}</p>
+          <Link href="/subscriptions" className="text-[var(--accent-text)]">{uiText("subscriptions")}</Link>,{" "}
+          <Link href="/budgets" className="text-[var(--accent-text)]">{uiText("budgets")}</Link>{uiText(" or money")}{" "}
+          <Link href="/expected" className="text-[var(--accent-text)]">{uiText("coming in")}</Link>{uiText(" to see it here.")}</p>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">{uiText("Going out")}</div>
+              <div className="text-xs uppercase tracking-wider text-[var(--muted)]">{uiText("Going out")}</div>
               <Line
                 href="/subscriptions"
                 label={uiText("Subscriptions")}
@@ -56,7 +56,7 @@ export default function MonthAheadCard({ ahead, currency }: { ahead: MonthAhead;
               />
             </div>
             <div className="space-y-1.5">
-              <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">{uiText("Coming in")}</div>
+              <div className="text-xs uppercase tracking-wider text-[var(--muted)]">{uiText("Coming in")}</div>
               <Line
                 href="/expected"
                 label={uiText("Expected")}

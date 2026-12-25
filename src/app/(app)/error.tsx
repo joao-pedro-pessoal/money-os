@@ -58,11 +58,11 @@ export default function AppError({
           <p>{uiText("This page hit an error it didn't expect. Your data is untouched — nothing here writes anything.")}</p>
           {/* The message, not the stack. Enough to report, not a wall of SQL. */}
           {error.message && (
-            <p className="font-mono text-[10px] break-words text-[var(--foreground)]">
+            <p className="font-mono text-xs break-words text-[var(--foreground)]">
               {uiText(error.message.slice(0, 300) ?? "")}
             </p>
           )}
-          {error.digest && <p className="text-[10px]">{uiText("Reference: ")}{error.digest}</p>}
+          {error.digest && <p className="text-xs">{uiText("Reference: ")}{error.digest}</p>}
         </div>
       )}
 

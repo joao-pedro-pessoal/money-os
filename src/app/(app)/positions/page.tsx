@@ -62,7 +62,7 @@ async function Fact({ label, children, className = "", detail = false }: {
   const uiText = await textForRequest();
   return (
     <div className={`min-w-0${detail ? " positions-simple-hide" : ""}`}>
-      <div className="text-[10px] uppercase tracking-wide text-[var(--muted)]">{uiText(label ?? "")}</div>
+      <div className="text-xs uppercase tracking-wide text-[var(--muted)]">{uiText(label ?? "")}</div>
       <div className={`text-sm tabular-nums break-words ${className}`}>{children}</div>
     </div>
   );
@@ -71,7 +71,7 @@ async function Fact({ label, children, className = "", detail = false }: {
 /** What a total could not include, under the figure it is missing from. */
 function LeftOut({ total, noun }: { total: BaseTotal; noun: string | null }) {
   const line = leftOut(total, noun);
-  return line === null ? null : <div className="text-[10px] text-[var(--amber)] mt-1">{line}</div>;
+  return line === null ? null : <div className="text-xs text-[var(--amber)] mt-1">{line}</div>;
 }
 
 function SideBadge({ side }: { side: string }) {
@@ -156,7 +156,7 @@ export default async function PositionsPage() {
             </div>
           )}
         </div>
-        <Link href="/connections" className="btn whitespace-nowrap">{uiText("Connections")}</Link>
+        <Link href="/connections" className="btn-secondary whitespace-nowrap">{uiText("Connections")}</Link>
       </div>
 
       {connections.length > 0 && (
@@ -166,7 +166,7 @@ export default async function PositionsPage() {
             <div className="text-xl font-semibold truncate">
               <Money value={totals.equity.total} currency={base} />
             </div>
-            <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("includes open position P&L")}</div>
+            <div className="text-xs text-[var(--muted)] mt-1">{uiText("includes open position P&L")}</div>
             <LeftOut total={totals.equity} noun="platform" />
           </div>
           <div className="card p-4 positions-simple-hide">
@@ -174,7 +174,7 @@ export default async function PositionsPage() {
             <div className="text-xl font-semibold truncate">
               <Money value={totals.spot.total} currency={base} />
             </div>
-            <div className="text-[10px] text-[var(--muted)] mt-1">
+            <div className="text-xs text-[var(--muted)] mt-1">
               {unpricedCoins.length === 0
                 ? uiText("counted in Investments, not here")
                 : uiText("{0} not priced, so not in this figure", { "0": unpricedCoins.join(", ") })}
@@ -263,7 +263,7 @@ export default async function PositionsPage() {
                         <div className="min-w-0 break-words"><span translate="no">{b.accountName}</span></div>
                         <div className="text-right shrink-0">
                           {b.usdValue === null ? "—" : <Money value={b.usdValue} currency={b.currency} />}
-                          <div className="text-[10px] text-[var(--muted)]">
+                          <div className="text-xs text-[var(--muted)]">
                             {b.total}
                             {b.hold > 0 && ` · ${b.hold} on hold`}
                           </div>
@@ -318,7 +318,7 @@ export default async function PositionsPage() {
                       <td className="font-medium">
                         <Link href={`/investments/asset/${encodeURIComponent(g.coin)}?type=${encodeURIComponent(g.parts[0]?.assetType ?? "")}`} className="hover:underline">{g.coin}</Link>
                         {g.parts.length > 1 && (
-                          <div className="text-[10px] text-[var(--muted)]">{uiText("across ")}{g.parts.length}{uiText(" accounts")}</div>
+                          <div className="text-xs text-[var(--muted)]">{uiText("across ")}{g.parts.length}{uiText(" accounts")}</div>
                         )}
                       </td>
                       <td className="whitespace-normal">
@@ -346,7 +346,7 @@ export default async function PositionsPage() {
                             entryFor="balance"
                           />
                         ) : (
-                          <span className="text-[10px] text-[var(--muted)]">{uiText("tagged per account, below")}</span>
+                          <span className="text-xs text-[var(--muted)]">{uiText("tagged per account, below")}</span>
                         )}
                       </td>
                       <td className="text-[var(--muted)]">
@@ -464,7 +464,7 @@ export default async function PositionsPage() {
                       <SymbolName symbol={h.symbol} />
                     </Link>
                     {h.name && h.name !== h.symbol && (
-                      <div className="text-[11px] text-[var(--muted)] break-words"><span translate="no">{h.name}</span></div>
+                      <div className="text-xs text-[var(--muted)] break-words"><span translate="no">{h.name}</span></div>
                     )}
                     <div className="text-xs text-[var(--muted)] break-words"><span translate="no">{h.accountName ?? uiText("No account")}</span></div>
                     </div>
@@ -485,7 +485,7 @@ export default async function PositionsPage() {
                   <Fact detail label={uiText("Price now")}>
                     <Money value={h.currentPrice} currency={h.currency} />
                     {displaySymbol(h.quoteSymbol) && (
-                      <div className="text-[10px] text-[var(--muted)]">{displaySymbol(h.quoteSymbol)}</div>
+                      <div className="text-xs text-[var(--muted)]">{displaySymbol(h.quoteSymbol)}</div>
                     )}
                   </Fact>
                 </div>
@@ -503,7 +503,7 @@ export default async function PositionsPage() {
                     playlists={playlistList}
                   />
                   <details className="text-xs">
-                    <summary className="cursor-pointer text-[var(--accent)] py-2">{uiText("Where the price comes from")}</summary>
+                    <summary className="cursor-pointer text-[var(--accent-text)] py-2">{uiText("Where the price comes from")}</summary>
                     <div className="pt-1">
                       <QuoteSymbolField id={h.id} symbol={h.quoteSymbol} currency={h.currency} ticker={h.symbol} />
                     </div>
@@ -539,7 +539,7 @@ export default async function PositionsPage() {
                           </Link>
                           {/* The ISIN, when a statement supplied one. */}
                           {h.name && h.name !== h.symbol && (
-                            <span className="block text-[10px] text-[var(--muted)]"><span translate="no">{h.name}</span></span>
+                            <span className="block text-xs text-[var(--muted)]"><span translate="no">{h.name}</span></span>
                           )}
                         </span>
                       </span>
@@ -578,7 +578,7 @@ export default async function PositionsPage() {
                           way to spot it is to see the price beside the source
                           and compare it with your broker's screen. */}
                       {displaySymbol(h.quoteSymbol) && (
-                        <div className="text-[10px] text-[var(--muted)]">
+                        <div className="text-xs text-[var(--muted)]">
                           {displaySymbol(h.quoteSymbol)}
                         </div>
                       )}
@@ -609,7 +609,7 @@ export default async function PositionsPage() {
             </ResponsiveTable></div>
           </div>
 
-          <p className="text-[10px] text-[var(--muted)] mt-3 leading-snug">{uiText("A dash under Unrealized means the price still equals what you paid — nothing has been measured yet, rather than nothing having happened. Open a position to set its current price.")}</p>
+          <p className="text-xs text-[var(--muted)] mt-3 leading-snug">{uiText("A dash under Unrealized means the price still equals what you paid — nothing has been measured yet, rather than nothing having happened. Open a position to set its current price.")}</p>
         </Section>
       )}
 
@@ -690,7 +690,7 @@ export default async function PositionsPage() {
                         <div className="text-xs">{(p.returnOnEquity * 100).toFixed(2)}%</div>
                       )}
                       {describePnlSource(p.pnlSource) && (
-                        <div className="text-[10px] text-[var(--muted)] positions-simple-hide">
+                        <div className="text-xs text-[var(--muted)] positions-simple-hide">
                           {p.pnlSource === "yours" ? uiText("your entry") : uiText("platform's result")}
                         </div>
                       )}
@@ -703,7 +703,7 @@ export default async function PositionsPage() {
                     <Fact detail label={uiText("Size")}>{p.size}</Fact>
                     <Fact detail label={uiText("Entry *")}>
                       {p.entryPrice === null ? "—" : <Bare value={p.entryPrice} />}
-                      {p.entryOverridden && <span className="text-[10px] text-[var(--accent)] ml-1">{uiText("yours")}</span>}
+                      {p.entryOverridden && <span className="text-xs text-[var(--accent-text)] ml-1">{uiText("yours")}</span>}
                     </Fact>
                     <Fact detail label={uiText("Mark *")}>{p.markPrice === null ? "—" : <Bare value={p.markPrice} />}</Fact>
                     <Fact label={uiText("Liquidation *")} className="text-[var(--amber)]">
@@ -732,7 +732,7 @@ export default async function PositionsPage() {
                   </div>
                 </article>
               ))}
-              <p className="text-[10px] text-[var(--muted)] positions-simple-hide">{uiText("* Entry, mark and liquidation are in the instrument's own currency, which the platform does not state.")}</p>
+              <p className="text-xs text-[var(--muted)] positions-simple-hide">{uiText("* Entry, mark and liquidation are in the instrument's own currency, which the platform does not state.")}</p>
             </div>
             <div className="positions-desktop-only overflow-x-auto">
               <div className="table-scroll" role="region" aria-label={uiText("Scrollable data table")} tabIndex={0}><ResponsiveTable className="data-table whitespace-nowrap">
@@ -806,7 +806,7 @@ export default async function PositionsPage() {
                         {p.entryPrice === null ? "—" : <Bare value={p.entryPrice} />}
                         {p.entryOverridden && (
                           <div
-                            className="text-[10px] text-[var(--accent)]"
+                            className="text-xs text-[var(--accent-text)]"
                             title={
                               p.venueEntryPrice === null
                                 ? uiText("The platform states no entry price")
@@ -850,7 +850,7 @@ export default async function PositionsPage() {
                             keeps the two from being read as one. */}
                         {describePnlSource(p.pnlSource) && (
                           <div
-                            className="text-[10px] text-[var(--muted)] whitespace-normal max-w-[16rem] ml-auto"
+                            className="text-xs text-[var(--muted)] whitespace-normal max-w-[16rem] ml-auto"
                             title={describePnlSource(p.pnlSource) ?? undefined}
                           >
                             {p.pnlSource === "yours" ? uiText("your entry") : uiText("platform's result")}

@@ -14,17 +14,19 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/actions/session", () => ({ hasSession: async () => isolated.signedIn }));
 vi.mock("@/actions/fx", () => ({ getRates: async () => ({ EUR: 1, USD: 1.25 }) }));
 vi.mock("@/actions/settings", () => ({ getBaseCurrency: async () => isolated.base, getDefaultAccountId: async () => null }));
-import { createTransaction, listTransactions, searchTransactionHistory, submitMovementBatch, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
+import { createTransaction, getQuickEntryOptions, filterTransactionHistory, listTransactions, submitMovementBatch, submitTransactionCreation, createQuickTransaction, undoQuickTransaction, updateTransaction, deleteTransaction, createTransfer, createInterestPayment } from "../transactions";
+import { NO_TRANSACTION_FILTERS } from "@/lib/money/transactionFilter";
 import { createBucket, submitBucketCreation, submitAllocationAddition, submitBucketEdit, submitExactAllocation, updateBucket, deleteBucket, addToAllocation, setAllocation, listBucketsWithTotals } from "../buckets";
+import { submitAccountCreation } from "../accounts";
 import { createBudget, submitBudgetCreation, submitBudgetLimit, updateBudget, deleteBudget, listBudgets, getUnbudgetedSpending, getBudgetsLeft, getKeptForBudgets, toggleBudgetCategory } from "../budgets";
 import { createSubscription, submitSubscriptionCreation, submitSubscriptionEdit, updateSubscription, toggleSubscription, deleteSubscription } from "../subscriptions";
-import { createHolding, updateHolding, submitHoldingEdit, submitHoldingOperation, updateHoldingPrice, reinforceHolding, sellHolding, addRewards } from "../investments";
+import { createHolding, submitHoldingCreation, updateHolding, submitHoldingEdit, submitHoldingOperation, updateHoldingPrice, reinforceHolding, sellHolding, addRewards } from "../investments";
 import { setHoldingAllocation } from "../purpose";
-import { createLiability, updateLiability } from "../liabilities";
-import { createExpected, listExpected, recordExpectedArrival, undoExpectedArrival } from "../expected";
+import { createLiability, submitLiabilityCreation, updateLiability } from "../liabilities";
+import { createExpected, submitExpectedCreation, listExpected, listExpectedOptions, recordExpectedArrival, undoExpectedArrival } from "../expected";
 import { MANUAL_EDIT_RETRY_MESSAGE } from "@/lib/money/manualRequest";
 import { planDistribution, applyDistribution } from "../distribute";
-import { answerSubscriptionCharge, recordSubscriptionCharge } from "../subscriptionCharges";
+import { answerSubscriptionCharge, getDueSubscriptionCharges, recordSubscriptionCharge } from "../subscriptionCharges";
 import { listBillOccurrences, listOverdueBills, submitBillCancellation, submitBillCreation, submitBillPayment, submitBillSkip } from "../bills";
 
 let engine: PGlite;
@@ -92,6 +94,29 @@ afterEach(async () => {
 afterAll(async () => { await engine?.close(); vi.unstubAllEnvs(); });
 
 describe("editing a batch of movements", () => {
+  it("adds an expected amount and a debt once when the same request arrives twice", async () => {
+    const coming = form({ name: "Synthetic refund", amount: "100", arrival: "once" });
+    expect(await submitExpectedCreation(coming)).toEqual({ saved: true });
+    expect(await submitExpectedCreation(coming)).toEqual({ saved: true });
+    expect(await isolated.db.select().from(schema.expectedMoney)).toHaveLength(1);
+    const owed = form({ name: "Synthetic loan", balance: "100", kind: "other", currency: "EUR" });
+    expect(await submitLiabilityCreation(owed)).toEqual({ saved: true });
+    expect(await submitLiabilityCreation(owed)).toEqual({ saved: true });
+    expect(await isolated.db.select().from(schema.liabilities)).toHaveLength(1);
+    expect((await submitLiabilityCreation(form({ name: "Synthetic loan", balance: "-5" }))).error).toBe("Enter zero or a positive amount.");
+  });
+
+  it("keeps offering accounts in the same order after one of them is used", async () => {
+    // Without an order PostgreSQL returns the row updated last at the end, so
+    // paying part of a bill moved the next payment to a different account.
+    const lists = async () => [
+      (await getQuickEntryOptions()).accounts, (await getDueSubscriptionCharges()).accounts, (await listExpectedOptions()).accounts,
+    ].map((rows) => rows.map((row) => row.id));
+    const before = await lists();
+    expect(before[0].length).toBeGreaterThan(1);
+    await createTransaction(form({ accountId: before[0][0], type: "expense", amount: "1", date: today() }));
+    expect(await lists()).toEqual(before);
+  });
   async function expense(accountId = "eur-a", amount = "20") {
     const data = form({ type: "expense", accountId, amount, date: today(), categoryId: "food" });
     const result = await createQuickTransaction(data);
@@ -171,25 +196,48 @@ describe("search movement history", () => {
     await engine.exec("SELECT set_config('app.user_id','flow-a',false)");
 
     expect((await listTransactions(200)).rows.some(row => row.id === "archive")).toBe(false);
-    const result = await searchTransactionHistory("market 10%_OFF");
+    const result = await filterTransactionHistory({ ...NO_TRANSACTION_FILTERS, search: "market 10%_OFF" });
     expect(result.rows.map(row => row.id)).toEqual(["archive"]);
-    expect(result.next).toBeNull();
+    expect(result.totals).toEqual({ inflow: 0, outflow: 10, net: -10, count: 1, transfers: 0 });
+    expect(result.recorded).toBe(207);
   });
 
-  it("pages past equal dates and rows omitted for lack of an exchange rate", async () => {
+  it("adds up an old period even when 200 newer movements come before it", async () => {
+    await isolated.db.insert(schema.transactions).values(Array.from({ length: 205 }, (_, i) => ({
+      ...ordinary, id: `recent-${i}`, date: new Date("2026-11-25T12:00:00Z"),
+    })));
+    await isolated.db.insert(schema.transactions).values([
+      { ...ordinary, id: "january", date: new Date("2024-01-31T12:00:00Z") },
+      { ...ordinary, id: "february", amount: "-2.50", date: new Date("2024-02-01T12:00:00Z") },
+      { ...ordinary, id: "march", date: new Date("2024-03-01T12:00:00Z") },
+    ]);
+    const old = await filterTransactionHistory({ ...NO_TRANSACTION_FILTERS, from: "2024-01-01", to: "2024-02-29" });
+    expect(old.rows.map(row => row.id)).toEqual(["february", "january"]);
+    expect(old.totals).toMatchObject({ outflow: 12.5, count: 2 });
+  });
+
+  it("draws a page, totals everything, and says which rows had no exchange rate", async () => {
     await isolated.db.insert(schema.transactions).values(Array.from({ length: 205 }, (_, i) => ({
       ...ordinary, id: `batch-${String(i).padStart(3, "0")}`, date: new Date("2024-01-02T12:00:00Z"),
       description: "Synthetic batch", currency: i === 5 ? "JPY" : "EUR",
     })));
+    const filters = { ...NO_TRANSACTION_FILTERS, search: "synthetic batch" };
 
-    const first = await searchTransactionHistory("synthetic batch");
-    expect(first.rows).toHaveLength(199);
-    expect(first.unconverted).toHaveLength(1);
-    expect(first.next?.id).toBe("batch-005");
-    const second = await searchTransactionHistory("synthetic batch", first.next!);
-    expect(second.rows.map(row => row.id)).toEqual(["batch-004", "batch-003", "batch-002", "batch-001", "batch-000"]);
-    expect(second.next).toBeNull();
-    expect(new Set([...first.rows, ...second.rows].map(row => row.id)).size).toBe(204);
+    const first = await filterTransactionHistory(filters);
+    expect(first.rows).toHaveLength(200);
+    expect(first.totals).toMatchObject({ outflow: 2040, count: 204 });
+    expect(first.unconverted).toEqual([{ amount: -10, currency: "JPY" }]);
+    const more = await filterTransactionHistory(filters, 400);
+    expect(more.rows).toHaveLength(204);
+    expect(more.rows.slice(0, 200)).toEqual(first.rows);
+    expect(more.totals).toEqual(first.totals);
+  });
+
+  it("answers a name nothing is filed under with nothing, not with everything", async () => {
+    await isolated.db.insert(schema.transactions).values({ ...ordinary, id: "only", date: new Date("2024-01-02T12:00:00Z") });
+    const none = await filterTransactionHistory({ ...NO_TRANSACTION_FILTERS, accounts: ["No such account"] });
+    expect(none.rows).toEqual([]);
+    expect(none.recorded).toBe(1);
   });
 });
 
@@ -861,7 +909,7 @@ describe("audit: investment relationship ownership", () => {
   });
   it("creates a valid holding with its snapshot and rolls all of it back if audit fails", async () => {
     await engine.exec(`RESET ROLE; CREATE FUNCTION synthetic_money_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic audit failure'; END $$;
-      CREATE TRIGGER fail_money_audit BEFORE INSERT ON audit_log FOR EACH ROW EXECUTE FUNCTION synthetic_money_failure(); SET ROLE money_flows_test;`);
+      CREATE TRIGGER fail_money_audit BEFORE INSERT ON audit_log FOR EACH ROW WHEN (NEW.action = 'holding_created') EXECUTE FUNCTION synthetic_money_failure(); SET ROLE money_flows_test;`);
     await expect(createHolding(form(holding))).rejects.toThrow();
     expect(await isolated.db.select().from(schema.holdings)).toEqual([]);
     expect(await isolated.db.select().from(schema.holdingSnapshots)).toEqual([]);
@@ -981,6 +1029,14 @@ describe("manual holding detail validation", () => {
     {avgEntryPrice:"-1"}, {avgEntryPrice:"NaN"}, {avgEntryPrice:"1.00001"},
     {currency:"BTC"}, {direction:"sideways"}, {apr:"NaN"},
   ];
+  it("adds a holding once when the same request arrives twice, and says why it refuses one", async () => {
+    const attempt = form(draft);
+    expect(await submitHoldingCreation(attempt)).toEqual({ saved: true });
+    expect(await submitHoldingCreation(attempt)).toEqual({ saved: true });
+    expect(await isolated.db.select().from(schema.holdings)).toHaveLength(1);
+    expect(await isolated.db.select().from(schema.holdingSnapshots)).toHaveLength(1);
+    expect((await submitHoldingCreation(form({ ...draft, currency: "BTC" }))).error).toBe("Choose a valid currency.");
+  });
   it.each(invalid)("refuses invalid creation details %j without leaving rows", async values => {
     await expect(createHolding(form({...draft,...values}))).rejects.toThrow();
     expect(await isolated.db.select().from(schema.holdings)).toEqual([]);
@@ -1163,6 +1219,24 @@ describe("investment operation outcomes", () => {
   });
 });
 
+
+describe("account creation", () => {
+  const data = { institution: "Bank", name: "Everyday two", accountType: "bank", currency: "EUR", balance: "250.50" };
+  const made = () => isolated.db.select().from(schema.accounts).where(eq(schema.accounts.name, data.name));
+  it("makes one account however often the same request arrives", async () => {
+    const attempt = form(data);
+    expect(await submitAccountCreation(attempt)).toEqual({ saved: true });
+    expect(await submitAccountCreation(attempt)).toEqual({ saved: true });
+    const rows = await made();
+    expect(rows).toHaveLength(1);
+    expect(Number(rows[0].balance)).toBe(250.5);
+  });
+  it("says what is wrong instead of failing the page", async () => {
+    expect((await submitAccountCreation(form({ ...data, institution: " " }))).error).toBe("Institution and name are required");
+    expect((await submitAccountCreation(form({ ...data, balance: "" }))).error).toBeTruthy();
+    expect(await made()).toEqual([]);
+  });
+});
 
 describe("goal, budget and subscription creation retries", () => {
   const cases: { name: string; action: (data: FormData) => Promise<void>; data: Record<string,string|string[]>; table: typeof schema.buckets | typeof schema.budgets | typeof schema.subscriptions }[] = [

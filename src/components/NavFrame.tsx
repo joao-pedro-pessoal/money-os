@@ -19,6 +19,9 @@ export function navLinkClass(active: boolean): string {
  * content once the page padding was taken off — every table and every card
  * squeezed into a column narrower than the sidebar beside it.
  *
+ * The rail is one screen tall and stays put: as tall as the page, it left a
+ * long list with no menu beside it and Settings at the very bottom.
+ *
  * What goes inside is Nav's: the pages, the search and log out. The frame,
  * the drawer and the brand live here, apart from the list of pages.
  */
@@ -48,7 +51,7 @@ export default function NavFrame({
           transition-transform duration-200 ease-out
           motion-reduce:transition-none
           ${open ? "translate-x-0 visible" : "-translate-x-full invisible"}
-          md:visible md:static md:translate-x-0 md:w-56 md:shrink-0 md:min-h-screen md:z-auto
+          md:visible md:sticky md:translate-x-0 md:w-56 md:shrink-0 md:h-screen md:z-auto
         `}
         aria-label={label}
       >

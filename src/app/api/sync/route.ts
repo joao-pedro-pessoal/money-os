@@ -1,3 +1,5 @@
+import { notInArray } from "drizzle-orm";
+import { DEMO_USERS } from "@/lib/demo/identity";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readJson } from "@/actions/readHttp";
 import { withScheduledWork, WorkLimitedError } from "@/actions/workGate";
@@ -69,7 +71,7 @@ async function runSync() {
    * account at a time, so a slow platform delays the rest rather than piling
    * every account's requests onto it at once.
    */
-  const accounts = await db.select({ id: users.id }).from(users);
+  const accounts = await db.select({ id: users.id }).from(users).where(notInArray(users.id, Object.values(DEMO_USERS)));
   const totals = { fxUpdated: 0, pricesAttempted: 0, pricesUpdated: 0, accountsFailed: 0 };
   const results: Awaited<ReturnType<typeof syncAllConnections>> = [];
   for (const { id } of accounts) {

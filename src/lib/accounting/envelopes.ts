@@ -25,6 +25,23 @@ export function isPeriod(value: string): value is Period {
   return PERIODS.some((p) => p.value === value);
 }
 
+/**
+ * The day a period containing `today` starts by the calendar: Monday, the 1st,
+ * the first day of the quarter or of the year.
+ *
+ * What a new budget offers. It used to offer today, so a monthly budget made on
+ * the 22nd ran from the 22nd to the 22nd and ignored what the month had spent.
+ */
+export function naturalPeriodStart(period: Period, today: string): string {
+  const [year, month, day] = today.split("-").map(Number);
+  const start = new Date(Date.UTC(year, month - 1, day));
+  if (period === "weekly") start.setUTCDate(day - ((start.getUTCDay() + 6) % 7));
+  else start.setUTCDate(1);
+  if (period === "quarterly") start.setUTCMonth(month - 1 - ((month - 1) % 3));
+  if (period === "yearly") start.setUTCMonth(0);
+  return start.toISOString().slice(0, 10);
+}
+
 export interface Bounds {
   start: Date;
   /** Exclusive: the first moment of the next period. */
@@ -125,6 +142,13 @@ function fmtRange(from: Date, to: Date, locale = "pt-PT"): string {
 /** A period's dates in the reader's language, for the screen. */
 export function periodRange(bounds: Bounds, locale: string): string {
   return fmtRange(bounds.start, addDays(bounds.end, -1), locale);
+}
+
+/** The same dates written out, for a title: "1 – 31 December". */
+export function periodDates(bounds: Bounds, locale: string): string {
+  const last = addDays(bounds.end, -1);
+  const year = bounds.start.getFullYear() === last.getFullYear() && last.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year }).formatRange(bounds.start, last);
 }
 
 /** Steps to the previous or next period. */
@@ -265,7 +289,7 @@ export function keptForBudgets(states: { remaining: number }[]): number {
 }
 
 /** How far through the period we are, 0-1. */
-export function periodProgress(bounds: Bounds, today: Date): number {
+export function periodProgress(bounds: Pick<Bounds, "start" | "end">, today: Date): number {
   const span = bounds.end.getTime() - bounds.start.getTime();
   if (span <= 0) return 1;
   const done = today.getTime() - bounds.start.getTime();

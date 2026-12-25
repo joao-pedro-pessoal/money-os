@@ -41,7 +41,7 @@ export default async function LegalPage({ kind }: { kind: LegalKind }) {
                 {names[k]}
               </span>
             ) : (
-              <Link key={k} href={LEGAL_PATHS[k]} className="text-[var(--accent)] hover:underline">
+              <Link key={k} href={LEGAL_PATHS[k]} className="text-[var(--accent-text)] hover:underline">
                 {names[k]}
               </Link>
             )
@@ -87,7 +87,7 @@ function Linked({ text }: { text: string }) {
         const href = target.startsWith("https://") ? target : `mailto:${target}`;
         return (
           <span key={i}>
-            <a href={href} className="text-[var(--accent)] hover:underline break-all" rel="noreferrer">
+            <a href={href} className="text-[var(--accent-text)] hover:underline break-all" rel="noreferrer">
               {target}
             </a>
             {trail}

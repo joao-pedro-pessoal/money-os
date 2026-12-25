@@ -46,10 +46,10 @@ export default function MobileModeSwitch() {
   return (
     <div className="mobile-mode-picker" role="group" aria-label={uiText("Mobile display mode")}>
       <button type="button" aria-pressed={mode === "simple"} onClick={() => setMode("simple")}>
-        <span>Simple</span><small>{uiText("The essentials")}</small>
+        <span>{uiText("Simple")}</span><small>{uiText("The essentials")}</small>
       </button>
       <button type="button" aria-pressed={mode === "complex"} onClick={() => setMode("complex")}>
-        <span>Complex</span><small>{uiText("All options")}</small>
+        <span>{uiText("Complex")}</span><small>{uiText("All options")}</small>
       </button>
     </div>
   );

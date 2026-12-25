@@ -105,15 +105,15 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
           {/* The facts that were only discoverable by scrolling to the edit
               form and reading two unlabelled dropdowns. */}
           <div className="flex gap-1.5 flex-wrap mt-2">
-            <span className="badge border border-[var(--border)] text-[var(--muted)] text-[10px]">
+            <span className="badge border border-[var(--border)] text-[var(--muted)] text-xs">
               {account.accountType}
             </span>
-            <span className="badge border border-[var(--border)] text-[var(--muted)] text-[10px]">
+            <span className="badge border border-[var(--border)] text-[var(--muted)] text-xs">
               {account.currency}
             </span>
             {investmentsEnabled && account.portfolioCashPercent !== null && (
               <span
-                className="badge border text-[10px]"
+                className="badge border text-xs"
                 style={{ borderColor: "var(--border)", color: "var(--muted)" }}
               >
                 {Number(account.portfolioCashPercent)}{uiText("% investing cash")}</span>
@@ -147,7 +147,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
           {/* Why it is less than the balance. Without this, "Free 144,84"
               beside "Balance 144,84" on a fully invested account read as a
               claim that none of it was invested. */}
-          <div className="text-[10px] text-[var(--muted)] mt-1 leading-snug">
+          <div className="text-xs text-[var(--muted)] mt-1 leading-snug">
             {platform && (
               <div>{(Number(account.balance) - platform.available).toFixed(2)}{uiText(" invested")}</div>
             )}
@@ -163,7 +163,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
               as spendable, and an account of ETFs looks like ready money. */}
           {meaningOf(account.balanceMeaning) === "bank_and_broker" &&
             account.investedValue === null && (
-              <div className="text-[10px] mt-1 leading-snug" style={{ color: "var(--amber)" }}>{uiText("This account is set to hold cash and investments together, but hasn't said how much is invested — so all of it counts as spendable. Fill it in below.")}</div>
+              <div className="text-xs mt-1 leading-snug" style={{ color: "var(--amber)" }}>{uiText("This account is set to hold cash and investments together, but hasn't said how much is invested — so all of it counts as spendable. Fill it in below.")}</div>
             )}
         </div>
         <div className="card p-4">
@@ -328,7 +328,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
               />
               <span className="text-[var(--muted)]">%</span>
             </div>
-            <span className="text-[10px] text-[var(--muted)] block mt-1">{uiText("Left blank, it counts as spendable and the dashboard says it hasn't been set.")}</span>
+            <span className="text-xs text-[var(--muted)] block mt-1">{uiText("Left blank, it counts as spendable and the dashboard says it hasn't been set.")}</span>
           </label>) : <input type="hidden" name="portfolioCashPercent" value={account.portfolioCashPercent ?? ""} />}
 
           <label className="block text-xs">

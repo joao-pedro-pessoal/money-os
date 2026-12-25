@@ -191,7 +191,7 @@ export default function TradeHistory({
           {active && (
             <button
               onClick={() => { setFilters(NO_TRADE_FILTERS); setVisibleCount(15); }}
-              className="text-xs text-[var(--accent)]"
+              className="text-xs text-[var(--accent-text)]"
             >{uiText("Clear (")}{uiText(hidden === 1 ? "{count} row" : "{count} rows", { count: hidden })}{uiText(" hidden)")}</button>
           )}
         </div>
@@ -206,7 +206,7 @@ export default function TradeHistory({
           <MultiSelect label={uiText("Tag")} options={options.tags} selected={filters.tags} onChange={(v) => set("tags", v)} noneLabel="No tag" />
           <MultiSelect label={uiText("Direction")} options={options.directions} selected={filters.directions} onChange={(v) => set("directions", v as Direction[])} />
           <label className="block">
-            <span className="text-[10px] text-[var(--muted)] block mb-1">{uiText("From")}</span>
+            <span className="text-xs text-[var(--muted)] block mb-1">{uiText("From")}</span>
             <input
               type="date"
               className="input input-narrow text-xs w-full"
@@ -217,7 +217,7 @@ export default function TradeHistory({
             />
           </label>
           <label className="block">
-            <span className="text-[10px] text-[var(--muted)] block mb-1">{uiText("To")}</span>
+            <span className="text-xs text-[var(--muted)] block mb-1">{uiText("To")}</span>
             <input
               type="date"
               className="input input-narrow text-xs w-full"
@@ -241,7 +241,7 @@ export default function TradeHistory({
         </div>
 
         {describing !== null && (
-          <p className="text-xs mt-3" style={{ color: "var(--accent)" }}>{uiText("Every figure below is ")}{describing} — {filtered.length}{uiText(" of ")}{rows.length}{uiText(" events.")}</p>
+          <p className="text-xs mt-3" style={{ color: "var(--accent-text)" }}>{uiText("Every figure below is ")}{describing} — {filtered.length}{uiText(" of ")}{rows.length}{uiText(" events.")}</p>
         )}
 
         {active && filtered.length === 0 && (
@@ -267,7 +267,7 @@ export default function TradeHistory({
             same question by different methods and will not agree, so a total
             mixing them without saying so cannot be checked against anything. */}
         {(stats.provenance.derived > 0 || stats.provenance.conversions > 0) && (
-          <p className="text-[10px] text-[var(--muted)] mt-3 leading-relaxed">
+          <p className="text-xs text-[var(--muted)] mt-3 leading-relaxed">
             {stats.provenance.derived > 0 && (
               <>
                 {stats.provenance.reported > 0
@@ -327,11 +327,11 @@ export default function TradeHistory({
             {completedTrades.slice(0, visibleCount).map(r => <article key={r.id} className="trade-phone-card">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0"><div className="font-semibold break-words">{r.symbol ? <Link href={`/investments/asset/${encodeURIComponent(r.symbol)}`}><SymbolName symbol={r.symbol} /></Link> : uiText("Unknown asset")}</div><div className="text-xs text-[var(--muted)] break-words"><span translate="no">{r.accountName}</span></div></div>
-                <div className="shrink-0 text-right"><div className={`font-semibold ${toneOf(r.realizedPnl!)}`}><Money value={r.realizedPnl!} currency={currency} /></div><div className="text-[10px] text-[var(--muted)]">{uiText("Realized P&L")}</div></div>
+                <div className="shrink-0 text-right"><div className={`font-semibold ${toneOf(r.realizedPnl!)}`}><Money value={r.realizedPnl!} currency={currency} /></div><div className="text-xs text-[var(--muted)]">{uiText("Realized P&L")}</div></div>
               </div>
               <div className="text-xs text-[var(--muted)] mt-2">{r.date.slice(0, 10)} · {r.type}</div>
               <details className="mt-2 text-xs">
-                <summary className="cursor-pointer text-[var(--accent)] py-2">{uiText("Trade details")}</summary>
+                <summary className="cursor-pointer text-[var(--accent-text)] py-2">{uiText("Trade details")}</summary>
                 <div className="space-y-3 pt-2 break-words">
                   <p>{uiText("Closed: ")}{r.date.replace("T", " ").replace("Z", " UTC")}</p>
                   <p><span translate="no">{r.description ?? uiText("No description")}</span></p>
@@ -341,7 +341,7 @@ export default function TradeHistory({
                 </div>
               </details>
             </article>)}
-            {visibleCount < completedTrades.length && <button type="button" className="btn w-full" onClick={() => setVisibleCount(count => count + 15)}>{uiText("Show more trades")}</button>}
+            {visibleCount < completedTrades.length && <button type="button" className="btn-secondary w-full" onClick={() => setVisibleCount(count => count + 15)}>{uiText("Show more trades")}</button>}
           </div>
         ) : (
           <div className="overflow-auto max-h-[36rem] mt-3">
@@ -417,6 +417,6 @@ function toneOf(amount: number): string {
     ? "text-[var(--green)]"
     : amount < 0
       ? "text-[var(--red)]"
-      : "text-[var(--accent)]";
+      : "text-[var(--accent-text)]";
 }
 

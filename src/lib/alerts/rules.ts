@@ -37,7 +37,7 @@ export interface Alert {
   /** Where to go to act on it. */
   href: string;
   /** Groups the panel by area. */
-  kind: "budget" | "subscription" | "account" | "connection" | "watchlist" | "portfolio";
+  kind: "budget" | "subscription" | "account" | "connection" | "watchlist" | "portfolio" | "service";
 }
 
 const ORDER: Record<Severity, number> = { critical: 0, warning: 1, info: 2 };
@@ -427,4 +427,46 @@ export function valuationAlerts(items: ValuationAlertInput[]): Alert[] {
       detail: "Its value in your net worth is only as current as the last one you entered.",
       href: `/investments/${i.id}`,
     }));
+}
+
+// ---------------------------------------------------------------------------
+// The service itself, for whoever runs the site
+// ---------------------------------------------------------------------------
+
+export interface ServiceAlertInput {
+  /** Pages that failed in the last 24 hours. */
+  failures: { area: string; lastAt: Date }[];
+  /** Null when the owner turned this notice off. */
+  backup: { state: "ok" | "attention" | "unknown"; lastAt: Date | null } | null;
+}
+
+/**
+ * A page that failed, and a backup that is late.
+ *
+ * One alert per page per day, so a second page failing is news and the same
+ * one failing all afternoon is not. A backup that was never recorded says
+ * nothing here: not having set it up is a state the page shows, not something
+ * that went wrong today.
+ */
+export function serviceAlerts({ failures, backup }: ServiceAlertInput): Alert[] {
+  const day = (date: Date) => date.toISOString().slice(0, 10);
+  const alerts: Alert[] = failures.map((f) => ({
+    id: `service:failure:${f.area}:${day(f.lastAt)}`,
+    severity: "warning" as const,
+    kind: "service" as const,
+    title: "Something failed in Money OS",
+    detail: `Page affected: ${f.area}`,
+    href: "/service",
+  }));
+  if (backup?.state === "attention" && backup.lastAt) {
+    alerts.push({
+      id: `service:backup:${day(backup.lastAt)}`,
+      severity: "warning",
+      kind: "service",
+      title: "The backup is late",
+      detail: `The last one recorded is from ${day(backup.lastAt)}.`,
+      href: "/service",
+    });
+  }
+  return alerts;
 }

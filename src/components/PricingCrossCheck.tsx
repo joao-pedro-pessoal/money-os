@@ -51,7 +51,7 @@ export default async function PricingCrossCheck() {
               <p className="text-xs mt-2 leading-snug" style={{ color: "var(--amber)" }}>{uiText("They differ by ")}<span translate="no">{fmt(Math.abs(check.difference), currency)}</span>
                 {check.percent !== null && ` (${Math.abs(check.percent).toFixed(1)}%)`}{uiText(", which is more than a few days of market movement. The likeliest cause is a price matched to the wrong listing — the same fund on another exchange, or a different share class. Both are real instruments with real prices, so the wrong one looks entirely normal on its own row. Check the symbols on the Positions page against what your broker shows.")}</p>
             ) : (
-              <p className="text-[10px] text-[var(--muted)] mt-2 leading-snug">{uiText("Within a few percent, which is ordinary movement between the day you last updated the balance and the day these prices were fetched. Two independent routes to the same figure agreeing is the best evidence available that the listings are right.")}</p>
+              <p className="text-xs text-[var(--muted)] mt-2 leading-snug">{uiText("Within a few percent, which is ordinary movement between the day you last updated the balance and the day these prices were fetched. Two independent routes to the same figure agreeing is the best evidence available that the listings are right.")}</p>
             )}
           </div>
         );

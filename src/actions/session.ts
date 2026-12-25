@@ -6,6 +6,7 @@ import { and, eq, isNull, lte, or } from "drizzle-orm";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
 import { endedBy, newSessionValue, readSession, sessionCookieOptions, SESSION_COOKIE_NAME } from "@/lib/auth";
+import { DEMO_COOKIE_NAME, demoUserFor } from "@/lib/demo/identity";
 import { forgetSessionRevocation, sessionsNotBefore } from "./sessionRevocation";
 
 /**
@@ -18,9 +19,12 @@ import { forgetSessionRevocation, sessionsNotBefore } from "./sessionRevocation"
  * an account before anyone is signed in), so these reads work for anyone.
  */
 
-/** The signed-in account, or null. */
+/** The signed-in account, or null. Someone looking at the examples is the invented person, and nobody else until they leave. */
 export async function currentUserId(requiredUserId?: string): Promise<string | null> {
-  const session = await readSession((await cookies()).get(SESSION_COOKIE_NAME)?.value ?? null);
+  const jar = await cookies();
+  const demo = demoUserFor(jar.get(DEMO_COOKIE_NAME)?.value);
+  if (demo) return requiredUserId === undefined || requiredUserId === demo ? demo : null;
+  const session = await readSession(jar.get(SESSION_COOKIE_NAME)?.value ?? null);
   // A server-side restriction can only narrow the signed identity, never select another one.
   if (!session.valid || (requiredUserId !== undefined && session.userId !== requiredUserId)) return null;
   return endedBy(await sessionsNotBefore(session.userId), session.issuedAt) ? null : session.userId;

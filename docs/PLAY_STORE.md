@@ -173,6 +173,10 @@ Store: se já houver uma app com esse nome, a Google pode pedir outro.
   - **Informações financeiras → Outras informações financeiras** e **Histórico de
     compras** — recolhidos, opcionais (cada pessoa decide o que regista); fim:
     **Funcionalidade da app**.
+  - **Mensagens de "Ajuda e opinião"** (desde 23/12/2026) — texto escrito pela
+    pessoa, opcional, com a versão da app e o modelo do telemóvel se a opção
+    ficar marcada; fim: **Funcionalidade da app**. Declarar no tipo que o
+    formulário da Google oferecer para mensagens ou outro conteúdo do utilizador.
 - Não são adicionados localização, contactos, fotos, identificadores do aparelho
   ou estatísticas de utilização. A preparação de 09/10 inclui eventos genéricos
   de falha do servidor nos logs do alojamento, sem conteúdo do pedido nem valores

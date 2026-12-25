@@ -78,7 +78,7 @@ export default function AlertBell({ alerts }: { alerts: Alert[] }) {
           </svg>
           {pressing > 0 && (
             <span
-              className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-[9px] font-medium flex items-center justify-center"
+              className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-xs font-medium flex items-center justify-center"
               style={{ background: TONE[worst].colour, color: "var(--background)" }}
             >
               {pressing}
@@ -123,7 +123,7 @@ export default function AlertBell({ alerts }: { alerts: Alert[] }) {
                       <div className="min-w-0">
                         <div className="text-xs font-medium">{uiText(a.title ?? "")}</div>
                         {a.detail && (
-                          <div className="text-[11px] text-[var(--muted)] mt-0.5">{uiText(a.detail ?? "")}</div>
+                          <div className="text-xs text-[var(--muted)] mt-0.5">{uiText(a.detail ?? "")}</div>
                         )}
                       </div>
                     </div>

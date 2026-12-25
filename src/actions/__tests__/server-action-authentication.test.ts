@@ -192,6 +192,9 @@ const entries = [
   ["settings","setDashboardWindowPreferences"],
   ["settings","getDefaultAccountId"],
   ["settings","setDefaultAccountId"],
+  ["serviceStatus","getServiceStatus"],
+  ["serviceStatus","getServiceNotices"],
+  ["serviceStatus","setServiceNotices"],
   ["spending","getSpendingAnalysis"],
   ["stats","getStatistics"],
   ["subscriptionCharges","getDueSubscriptionCharges"],
@@ -203,7 +206,7 @@ const entries = [
   ["symbolNames","getSymbolNames"],
   ["symbolNames","listSymbolsToName"],
   ["transactions","listTransactions"],
-  ["transactions","searchTransactionHistory"],
+  ["transactions","filterTransactionHistory"],
   ["transactions","getTransaction"],
   ["transactions","isTransferLeg"],
   ["transactions","listCategories"],
@@ -216,11 +219,11 @@ beforeEach(() => { boundary.touched=0; vi.mocked(fetch).mockClear(); });
 afterAll(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 describe("every previously unguarded private action rejects an anonymous caller", () => {
  it("keeps a local authorization check on every private Server Action export", () => {
-  const guarded = new Set(["requireServerSession", "requireBanking", "requireInvestments", "requireSession", "hasSession", "authorize", "manualRequestId", "manualEntryResult", "holdingOperationRequest"]);
+  const guarded = new Set(["requireServerSession", "requireOwner", "requireBanking", "requireInvestments", "requireSession", "hasSession", "authorize", "manualRequestId", "manualEntryResult", "holdingOperationRequest"]);
   const delegates = new Set(["createSubscription", "submitHoldingOperation", "submitTransfer", "submitInterestPayment"]);
   const missing: string[] = [];
   for (const file of readdirSync("src/actions").filter(name => name.endsWith(".ts"))) {
-   if (["auth.ts", "qrSignIn.ts", "session.ts"].includes(file)) continue; // Dedicated credential/capability suites cover these public protocols.
+   if (["auth.ts", "qrSignIn.ts", "session.ts", "demo.ts"].includes(file)) continue; // demo.ts opens invented figures to anyone, by design (demo-postgres.test.ts). Dedicated credential/capability suites cover these public protocols.
    const ast = ts.createSourceFile(file, readFileSync(path.join("src/actions", file), "utf8"), ts.ScriptTarget.Latest, true);
    if (!ast.statements.some(s => ts.isExpressionStatement(s) && ts.isStringLiteral(s.expression) && s.expression.text === "use server")) continue;
    for (const statement of ast.statements) {

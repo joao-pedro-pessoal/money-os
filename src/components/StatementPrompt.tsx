@@ -42,7 +42,7 @@ export default function StatementPrompt({
           <div className="text-sm font-medium">{uiText("Your bank's format doesn't matter")}</div>
           <p className="text-xs text-[var(--muted)] mt-1 max-w-xl">{uiText("Copy the instruction below, paste it into any AI along with your statement — the CSV your bank gave you, text copied out of a PDF, even a table off the screen — and it returns a file this importer reads without you mapping anything.")}</p>
         </div>
-        <button type="button" onClick={() => setOpen(!open)} className="btn whitespace-nowrap">
+        <button type="button" onClick={() => setOpen(!open)} className="btn-secondary whitespace-nowrap">
           {open ? uiText("Hide") : uiText("Show the instruction")}
         </button>
       </div>
@@ -55,13 +55,13 @@ export default function StatementPrompt({
             </button>
           </div>
 
-          <pre className="text-[10px] font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-x-auto max-h-64 overflow-y-auto whitespace-pre-wrap">
+          <pre className="text-xs font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-x-auto max-h-64 overflow-y-auto whitespace-pre-wrap">
             {prompt}
           </pre>
 
           <div>
             <div className="text-xs font-medium mb-1">{uiText("What should come back")}</div>
-            <pre className="text-[10px] font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-x-auto">
+            <pre className="text-xs font-mono bg-[var(--surface)] border border-[var(--border)] rounded p-3 overflow-x-auto">
               {CANONICAL_EXAMPLE}
             </pre>
           </div>

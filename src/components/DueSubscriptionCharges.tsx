@@ -42,7 +42,7 @@ export default function DueSubscriptionCharges({
         <h2 id={titleId} className="text-sm font-medium">{uiText("Subscription charges to confirm · ")}{charges.length}
         </h2>
         {compact && charges.length > shown.length && (
-          <Link href="/subscriptions" className="text-xs text-[var(--accent)]">{uiText("See all")}</Link>
+          <Link href="/subscriptions" className="text-xs text-[var(--accent-text)]">{uiText("See all")}</Link>
         )}
       </div>
       <p className="text-xs text-[var(--muted)]">{uiText("Due and not yet in your records. Nothing is added until you choose.")}</p>
@@ -140,7 +140,7 @@ function ChargeRow({ charge, accounts }: { charge: DueCharge; accounts: { id: st
           <label className="text-xs">{uiText("Date")}<input className="input mt-1" type="date" value={date} onChange={(e) => setDate(e.target.value)} disabled={pending} />
           </label>
           {otherCurrency && (
-            <p className="text-[11px] text-[var(--amber)] sm:col-span-3">{uiText("The subscription is in ")}{charge.currency}{uiText(" and this account in ")}{accountCurrency}{uiText(": enter what the account was charged.")}</p>
+            <p className="text-xs text-[var(--amber)] sm:col-span-3">{uiText("The subscription is in ")}{charge.currency}{uiText(" and this account in ")}{accountCurrency}{uiText(": enter what the account was charged.")}</p>
           )}
         </div>
       )}
@@ -160,7 +160,7 @@ function ChargeRow({ charge, accounts }: { charge: DueCharge; accounts: { id: st
               disabled={pending}
               onClick={() => run(answerSubscriptionCharge, { answer: "matched", transactionId: charge.match!.id })}
             >{uiText("Yes, that's it")}</button>
-            <button type="button" className="btn" disabled={pending} onClick={record}>{uiText("No, record it")}</button>
+            <button type="button" className="btn-secondary" disabled={pending} onClick={record}>{uiText("No, record it")}</button>
           </>
         ) : (
           <button type="button" className="btn" disabled={pending} onClick={record}>
@@ -168,7 +168,7 @@ function ChargeRow({ charge, accounts }: { charge: DueCharge; accounts: { id: st
           </button>
         )}
         {!editing && (
-          <button type="button" className="btn" disabled={pending} onClick={() => setEditing(true)}>{uiText("Change details")}</button>
+          <button type="button" className="btn-secondary" disabled={pending} onClick={() => setEditing(true)}>{uiText("Change details")}</button>
         )}
         <button
           type="button"

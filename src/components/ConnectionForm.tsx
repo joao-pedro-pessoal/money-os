@@ -173,7 +173,7 @@ export default function ConnectionForm({
         >
           <div className="text-[var(--foreground)]">{uiText("This platform stores an API secret, which needs an encryption key. On a copy running on a hosting service, add it on your own computer instead: the key is kept off the service on purpose. On your own computer, add this line to your ")}<span className="font-mono">{uiText(".env")}</span>:
           </div>
-          <pre className="font-mono text-[10px] bg-[var(--surface-2)] p-2 rounded overflow-x-auto">
+          <pre className="font-mono text-xs bg-[var(--surface-2)] p-2 rounded overflow-x-auto">
 ENCRYPTION_KEY=&quot;{"paste-a-long-random-string-here-at-least-16-chars"}&quot;
           </pre>
           <div className="text-[var(--muted)]">{uiText("Then ")}<span className="text-[var(--foreground)]">{uiText("restart the app")}</span>{uiText(" — the file is only read at startup, so a change while it's running has no effect. Keep the key safe: whoever has it can decrypt your stored secrets, and losing it loses them.")}</div>

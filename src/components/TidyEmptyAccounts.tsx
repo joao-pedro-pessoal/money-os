@@ -71,7 +71,7 @@ export default function TidyEmptyAccounts({
           disabled={selected.size === 0}
           style={selected.size === 0 ? { opacity: 0.5 } : undefined}
           onClick={(e) => {
-            if (!confirm(`Permanently remove ${selected.size} empty account(s)?`)) e.preventDefault();
+            if (!confirm(uiText("Permanently remove {0} empty account(s)?", { 0: selected.size }))) e.preventDefault();
           }}
         >{uiText("Remove ")}{selected.size}{uiText(" selected")}</button>
       </form>

@@ -76,7 +76,7 @@ export default async function LibraryPage({
       className="badge border text-xs whitespace-nowrap"
       style={{
         borderColor: active ? "var(--accent)" : "var(--border)",
-        color: active ? "var(--accent)" : "var(--muted)",
+        color: active ? "var(--accent-text)" : "var(--muted)",
       }}
     >
       {uiText(label ?? "")}
@@ -158,7 +158,7 @@ export default async function LibraryPage({
         {activeCategory && (
           <FilterLink
             href={qs({ category: null })}
-            className="badge border border-[var(--accent)] text-[var(--accent)] text-xs"
+            className="badge border border-[var(--accent)] text-[var(--accent-text)] text-xs"
           >
             <span translate="no">{taxonomy.find((c) => c.slug === activeCategory)?.name ?? activeCategory}</span> ×
           </FilterLink>
@@ -192,7 +192,7 @@ export default async function LibraryPage({
             <div>
               <div className="flex items-baseline justify-between mb-2">
                 <span className="text-sm font-medium">{uiText("Your favourites")}</span>
-                <FilterLink href={qs({ view: "favourites" })} className="text-xs text-[var(--accent)]">{uiText("All ")}{favourites.length} →
+                <FilterLink href={qs({ view: "favourites" })} className="text-xs text-[var(--accent-text)]">{uiText("All ")}{favourites.length} →
                 </FilterLink>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -229,7 +229,7 @@ export default async function LibraryPage({
                 <div key={t.value}>
                   <div className="flex items-baseline justify-between mb-2">
                     <span className="text-sm font-medium">{uiText(t.label)}</span>
-                    <FilterLink href={qs({ type: t.value })} className="text-xs text-[var(--accent)]">{uiText("All ")}{rows.length} →
+                    <FilterLink href={qs({ type: t.value })} className="text-xs text-[var(--accent-text)]">{uiText("All ")}{rows.length} →
                     </FilterLink>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -252,7 +252,7 @@ export default async function LibraryPage({
                   className="card px-3 py-2 hover:opacity-90 transition-opacity"
                 >
                   <div className="text-xs font-medium"><span translate="no">{c.name}</span></div>
-                  <div className="text-[10px] text-[var(--muted)]">
+                  <div className="text-xs text-[var(--muted)]">
                     {c.count} {c.count === 1 ? uiText("resource") : uiText("resources")} · {c.subtags.length}{uiText(" subtags")}</div>
                 </FilterLink>
               ))}
@@ -279,7 +279,7 @@ export default async function LibraryPage({
                   <div key={t.value} className="card p-3">
                     <div className="text-xs text-[var(--muted)]">{uiText(t.label)}</div>
                     <div className="text-lg font-semibold mt-1">{s.completed}{uiText(" completed")}</div>
-                    <div className="text-[10px] text-[var(--muted)] mt-1">
+                    <div className="text-xs text-[var(--muted)] mt-1">
                       {s.unitsDone} {s.unit.toLowerCase()} · {s.inProgress}{uiText(" in progress")}</div>
                   </div>
                 );

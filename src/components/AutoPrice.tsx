@@ -84,7 +84,7 @@ export default function AutoPrice() {
           {/* Undo for prices saved before the check above existed. Without it a
               wrong price is permanent, because the guard only refuses to write
               a new one. */}
-          <button type="button" onClick={forget} disabled={busy} className="btn text-xs whitespace-nowrap">
+          <button type="button" onClick={forget} disabled={busy} className="btn-secondary text-xs whitespace-nowrap">
             {busy ? "…" : uiText("Forget found prices")}
           </button>
           <button type="button" onClick={run} disabled={busy} className="btn text-xs whitespace-nowrap">
@@ -102,7 +102,7 @@ export default function AutoPrice() {
           {rows.map((r) => (
             <li
               key={r.symbol + r.note}
-              className="text-[10px] leading-snug"
+              className="text-xs leading-snug"
               style={{ color: r.ok ? "var(--green)" : "var(--amber)" }}
             >
               {/* The whole note, wrapped rather than clipped: it names every
@@ -114,7 +114,7 @@ export default function AutoPrice() {
         </ul>
       )}
 
-      <p className="text-[10px] text-[var(--muted)] mt-3 leading-snug">{uiText("Daily closing prices, not live ones. Three checks before anything is saved: the price must state the currency you paid in, it must be from the last few days rather than from a venue that stopped trading, and the prices together must agree with what your broker says the account is worth. A batch that fails the last one is reported, not stored.")}</p>
+      <p className="text-xs text-[var(--muted)] mt-3 leading-snug">{uiText("Daily closing prices, not live ones. Three checks before anything is saved: the price must state the currency you paid in, it must be from the last few days rather than from a venue that stopped trading, and the prices together must agree with what your broker says the account is worth. A batch that fails the last one is reported, not stored.")}</p>
     </div>
   );
 }

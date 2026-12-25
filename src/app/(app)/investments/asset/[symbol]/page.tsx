@@ -21,7 +21,7 @@ export default async function AssetInfoPage({ params, searchParams }: { params: 
           <h1 className="text-xl font-semibold"><SymbolName symbol={symbol} /></h1>
           <p className="text-xs text-[var(--muted)] mt-1">{tagLabel(assetType, "assetType") ?? uiText("Asset type not set")}</p>
         </div>
-        <Link href="/investments" className="btn">{uiText("Back to holdings")}</Link>
+        <Link href="/investments" className="btn-secondary">{uiText("Back to holdings")}</Link>
       </div>
       <ExternalResearchLinks assetType={assetType} symbol={symbol} name={name} />
       <div className="card p-4 space-y-3">

@@ -135,10 +135,10 @@ export default async function ImportPage() {
                 ))}
               </tbody>
             </ResponsiveTable></div>
-            <p className="text-[10px] text-[var(--muted)] mt-2 leading-snug">{uiText("An account missing from this list has no broker statement, whatever else was imported for it. A statement with no instruments has no positions to rebuild — usually a cash or card export rather than the transaction one.")}</p>
+            <p className="text-xs text-[var(--muted)] mt-2 leading-snug">{uiText("An account missing from this list has no broker statement, whatever else was imported for it. A statement with no instruments has no positions to rebuild — usually a cash or card export rather than the transaction one.")}</p>
           </div>
         ) : (
-          <p className="text-[10px] text-[var(--muted)] mt-3">{uiText("No broker statement has been imported yet.")}</p>
+          <p className="text-xs text-[var(--muted)] mt-3">{uiText("No broker statement has been imported yet.")}</p>
         )}
       </Section>)}
 
@@ -163,7 +163,7 @@ export default async function ImportPage() {
                 ].map(source => (
                   <li key={source.name}>
                     <a href={source.href} target="_blank" rel="noreferrer" translate="no"
-                      className="font-medium text-[var(--accent)] underline">{source.name}</a>
+                      className="font-medium text-[var(--accent-text)] underline">{source.name}</a>
                     {" · "}{uiText(source.instruction)}
                   </li>
                 ))}
@@ -204,7 +204,7 @@ export default async function ImportPage() {
               offer an empty list and fail only after the file was read. */}
           {accounts.length === 0
             ? <p className="text-sm text-[var(--muted)]">{uiText("Imported transactions go into one of your accounts. Add the account this statement belongs to first.")}{" "}
-                <Link href="/accounts#add-account" className="text-[var(--accent)]">{uiText("Add account")}</Link></p>
+                <Link href="/accounts#add-account" className="text-[var(--accent-text)]">{uiText("Add account")}</Link></p>
             : <CsvImportForm maxBytes={transferLimits().csvBytes} maxRows={transferLimits().csvRows} accounts={accounts.map((a) => ({ id: a.id, name: a.name }))} />}
         </div>
       </Step>
@@ -234,12 +234,9 @@ export default async function ImportPage() {
                     <td className="text-right">
                       <form action={undoImport}>
                         <input type="hidden" name="importId" value={i.id} />
-                        <ConfirmSubmitButton
-                          label={uiText("Undo")}
-                          confirmMessage={i.fromBank
-                            ? uiText("Remove the movements imported from {name}? Any you changed since then stay.", { name: i.fileName })
-                            : `Remove the ${i.rowsImported} transactions imported from "${i.fileName}"?`}
-                        />
+                        {i.fromBank
+                          ? <ConfirmSubmitButton label={uiText("Undo")} confirmMessage={uiText("Remove the movements imported from {name}? Any you changed since then stay.", { name: i.fileName })} />
+                          : <ConfirmSubmitButton label={uiText("Undo")} confirmMessage={`Remove the ${i.rowsImported} transactions imported from "${i.fileName}"?`} />}
                       </form>
                     </td>
                   </tr>

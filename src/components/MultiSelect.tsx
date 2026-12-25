@@ -3,6 +3,17 @@
 import { useText } from "@/components/useText";
 import { NONE, toggled } from "@/lib/filters/multi";
 
+/** Slides an opened list back inside the screen: a field near the edge is narrower than its list. */
+function keepOnScreen(details: HTMLDetailsElement) {
+  const list = details.querySelector<HTMLElement>("summary + div");
+  if (!details.open || !list) return;
+  list.style.translate = "";
+  const { left, right } = list.getBoundingClientRect();
+  const edge = document.documentElement.clientWidth - 8;
+  const by = right > edge ? Math.max(edge - right, 8 - left) : left < 8 ? 8 - left : 0;
+  if (by !== 0) list.style.translate = `${by}px 0`;
+}
+
 /**
  * A filter field that takes several values: a button that opens a list of
  * boxes. Nothing ticked means everything. Built on <details>, so it opens and
@@ -32,10 +43,10 @@ export default function MultiSelect({
     selected.length === 0 ? uiText("All") : selected.length === 1 ? shown(selected[0]) : uiText("{0} chosen", { 0: selected.length });
   return (
     <div className="block min-w-0">
-      <span className="text-[10px] text-[var(--muted)] block mb-1">{uiText(label ?? "")}</span>
-      <details className="relative">
+      <span className="text-xs text-[var(--muted)] block mb-1">{uiText(label ?? "")}</span>
+      <details className="relative" onToggle={(e) => keepOnScreen(e.currentTarget)}>
         <summary
-          className={`input input-narrow text-xs w-full cursor-pointer list-none truncate ${selected.length > 0 ? "text-[var(--accent)]" : ""}`}
+          className={`input input-narrow text-xs w-full cursor-pointer list-none truncate ${selected.length > 0 ? "text-[var(--accent-text)]" : ""}`}
           aria-label={`${uiText(label)}: ${summary}`}
         >
           <span translate="no">{summary}</span>
@@ -51,7 +62,7 @@ export default function MultiSelect({
             </label>
           ))}
           {selected.length > 0 && (
-            <button type="button" className="text-xs text-[var(--accent)] pt-1" onClick={() => onChange([])}>{uiText("Clear {0}", { 0: uiText(label) })}
+            <button type="button" className="text-xs text-[var(--accent-text)] pt-1" onClick={() => onChange([])}>{uiText("Clear {0}", { 0: uiText(label) })}
             </button>
           )}
         </div>

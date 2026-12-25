@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   periodBounds,
+  periodDates,
   shiftPeriod,
   statusFor,
   envelopeState,
@@ -12,6 +13,7 @@ import {
   keptForBudgets,
   type Envelope,
   type Spend,
+  naturalPeriodStart,
 } from "../envelopes";
 
 const envelope = (o: Partial<Envelope> = {}): Envelope => ({
@@ -91,6 +93,20 @@ describe("periodBounds", () => {
   it("recognises valid periods only", () => {
     expect(isPeriod("weekly")).toBe(true);
     expect(isPeriod("fortnightly")).toBe(false);
+  });
+});
+
+describe("naturalPeriodStart", () => {
+  it("offers the calendar's own start for each period", () => {
+    expect(naturalPeriodStart("monthly", "2026-12-22")).toBe("2026-12-01");
+    expect(naturalPeriodStart("quarterly", "2026-12-22")).toBe("2026-10-01");
+    expect(naturalPeriodStart("quarterly", "2026-05-31")).toBe("2026-04-01");
+    expect(naturalPeriodStart("yearly", "2026-12-22")).toBe("2026-01-01");
+  });
+  it("starts a week on Monday, also from a Sunday and across a month", () => {
+    expect(naturalPeriodStart("weekly", "2026-12-21")).toBe("2026-12-21");
+    expect(naturalPeriodStart("weekly", "2026-12-27")).toBe("2026-12-21");
+    expect(naturalPeriodStart("weekly", "2026-03-01")).toBe("2026-02-23");
   });
 });
 
@@ -279,5 +295,17 @@ describe("keptForBudgets", () => {
 
   it("is nothing without budgets", () => {
     expect(keptForBudgets([])).toBe(0);
+  });
+});
+
+describe("periodDates: a period written out on the page", () => {
+  it("ends on the last day inside the period, not on the first of the next", () => {
+    const year = new Date().getFullYear();
+    const text = periodDates({ start: new Date(year, 10, 1), end: new Date(year, 11, 1), label: "" }, "en-GB");
+    expect(text).toMatch(/^1\D+30 November$/);
+  });
+
+  it("names the year when the period is not in this one", () => {
+    expect(periodDates({ start: new Date(2024, 1, 1), end: new Date(2024, 2, 1), label: "" }, "en-GB")).toMatch(/29 February 2024$/);
   });
 });

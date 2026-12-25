@@ -54,7 +54,7 @@ async function Note({
       style={{ borderLeft: `2px solid ${colour}` }}
     >
       <div
-        className="text-[10px] uppercase tracking-wider mb-1"
+        className="text-xs uppercase tracking-wider mb-1"
         style={{ color: tone === "plain" ? "var(--muted)" : colour }}
       >
         {uiText(label ?? "")}
@@ -104,7 +104,7 @@ async function Part({
     <div className="space-y-6">
       <div className="pt-2">
         <div
-          className="text-[10px] uppercase tracking-wider mb-2"
+          className="text-xs uppercase tracking-wider mb-2"
           style={{ color: accent }}
         >
           {uiText(eyebrow ?? "")}
@@ -193,7 +193,7 @@ export default async function ManualPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-5">
           {CONTENTS.map((group) => (
             <div key={group.label}>
-              <div className="text-[10px] uppercase tracking-wider text-[var(--muted)] mb-2">
+              <div className="text-xs uppercase tracking-wider text-[var(--muted)] mb-2">
                 {uiText(group.label ?? "")}
               </div>
               <ul className="space-y-1">
@@ -202,7 +202,7 @@ export default async function ManualPage() {
                     <a
                       href={`#${id}`}
                       className="text-xs hover:underline"
-                      style={{ color: "var(--accent)" }}
+                      style={{ color: "var(--accent-text)" }}
                     >
                       {uiText(label ?? "")}
                     </a>
@@ -221,7 +221,7 @@ export default async function ManualPage() {
             <li>
               <strong className="text-[var(--foreground)]">{uiText("Set your base currency")}</strong>{uiText(" in Settings. Every total on every page is shown in it, and everything else is converted before being added.")}</li>
             <li>
-              <strong className="text-[var(--foreground)]">{uiText("Create your accounts")}</strong>{uiText(" — one per place you keep money. This is where mistakes are most costly; read ")}<a href="#accounts" style={{ color: "var(--accent)" }}>{uiText("Accounts")}</a>{uiText(" first.")}</li>
+              <strong className="text-[var(--foreground)]">{uiText("Create your accounts")}</strong>{uiText(" — one per place you keep money. This is where mistakes are most costly; read ")}<a href="#accounts" style={{ color: "var(--accent-text)" }}>{uiText("Accounts")}</a>{uiText(" first.")}</li>
             <li>
               <strong className="text-[var(--foreground)]">{uiText("Connect the platforms that have an API")}</strong>{uiText(", under Investments → Connections. Saves updating balances by hand.")}</li>
             <li>
@@ -398,7 +398,7 @@ export default async function ManualPage() {
                 <tr>
                   <td>Trade Republic</td>
                   <td>{uiText("CSV import")}</td>
-                  <td>{uiText("No public API. See ")}<a href="#import" style={{ color: "var(--accent)" }}>{uiText("Importing statements")}</a>.</td>
+                  <td>{uiText("No public API. See ")}<a href="#import" style={{ color: "var(--accent-text)" }}>{uiText("Importing statements")}</a>.</td>
                 </tr>
               </tbody>
             </ResponsiveTable></div>
@@ -578,12 +578,12 @@ export default async function ManualPage() {
             href="https://www.gnu.org/licenses/agpl-3.0.html"
             target="_blank"
             rel="noreferrer"
-            style={{ color: "var(--accent)" }}
+            style={{ color: "var(--accent-text)" }}
           >{uiText("GNU AGPL-3.0")}</a>{uiText(". You may run, study and change it. If you modify it and offer it to other people over a network, you have to share your changes under the same licence.")}</p>
       </Section>
 
       <div className="text-xs text-[var(--muted)]">
-        <Link href="/" style={{ color: "var(--accent)" }}>{uiText("Back to the dashboard")}</Link>
+        <Link href="/" style={{ color: "var(--accent-text)" }}>{uiText("Back to the dashboard")}</Link>
       </div>
     </div>
   );

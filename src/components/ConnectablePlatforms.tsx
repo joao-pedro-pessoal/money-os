@@ -74,16 +74,16 @@ export default function ConnectablePlatforms({
             <li key={o.platform} className="flex items-baseline justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-xs">{uiText(o.label)}</div>
-                <div className="text-[10px] text-[var(--muted)]">
+                <div className="text-xs text-[var(--muted)]">
                   {o.connected ? uiText("Feeding {0}", { "0": o.connectedTo.join(", ") }) : uiText(o.requirement)}
                 </div>
               </div>
               {o.connected ? (
-                <span className="text-[10px] text-[var(--green)] whitespace-nowrap">{uiText("Connected")}</span>
+                <span className="text-xs text-[var(--green)] whitespace-nowrap">{uiText("Connected")}</span>
               ) : (
                 <Link
                   href="/connections"
-                  className="text-[10px] text-[var(--accent)] whitespace-nowrap"
+                  className="text-xs text-[var(--accent-text)] whitespace-nowrap"
                 >{uiText("Connect →")}</Link>
               )}
             </li>
@@ -91,7 +91,7 @@ export default function ConnectablePlatforms({
         </ul>
 
         {unconnected.length === 0 && (
-          <p className="text-[10px] text-[var(--muted)] mt-3">{uiText("Everything supported is connected. Anything else — a bank, or a broker without an API — belongs in the form above.")}</p>
+          <p className="text-xs text-[var(--muted)] mt-3">{uiText("Everything supported is connected. Anything else — a bank, or a broker without an API — belongs in the form above.")}</p>
         )}
       </div>
     </div>

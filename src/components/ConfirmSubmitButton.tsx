@@ -7,6 +7,7 @@ export default function ConfirmSubmitButton({
   variant = "danger",
 }: {
   label: string;
+  /** In English: translated here, so a caller cannot forget to. Already translated text passes through. */
   confirmMessage: string;
   variant?: "danger" | "default";
 }) {
@@ -15,9 +16,9 @@ export default function ConfirmSubmitButton({
     <button
       type="submit"
       onClick={(e) => {
-        if (!window.confirm(confirmMessage)) e.preventDefault();
+        if (!window.confirm(uiText(confirmMessage))) e.preventDefault();
       }}
-      className={variant === "danger" ? "min-h-11 md:min-h-0 px-2 text-xs text-[var(--red)] hover:underline" : "min-h-11 md:min-h-0 px-2 text-xs text-[var(--accent)] hover:underline"}
+      className={variant === "danger" ? "min-h-11 md:min-h-0 px-2 text-xs text-[var(--red)] hover:underline" : "min-h-11 md:min-h-0 px-2 text-xs text-[var(--accent-text)] hover:underline"}
     >
       {uiText(label ?? "")}
     </button>

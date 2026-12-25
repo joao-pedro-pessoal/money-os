@@ -32,7 +32,7 @@ export default function QuickEntry({ accounts, categories, defaultAccountId }: Q
   const { m, language } = useLanguage();
   const w = m.quickEntry;
   const [type, setType] = useState<Kind>("expense");
-  // On a phone the category is a row of buttons (F30) and this holds the choice.
+  // The category is a set of buttons, on a phone (F30) and on a computer; this holds the choice.
   const [categoryId, setCategoryId] = useState("");
   const { phone } = useMobileMode();
   // Starts each transfer afresh, from the account it was opened on.
@@ -79,6 +79,21 @@ export default function QuickEntry({ accounts, categories, defaultAccountId }: Q
     return () => window.removeEventListener("money-os:quick-entry", handle);
     // Runs once: `open` reads refs and resets state, so the first one is enough.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // N opens the form from anywhere, except while something is being typed or
+  // another dialog is up. With a modifier it is the browser's or the system's.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "n" || event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.defaultPrevented) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select"))) return;
+      if (document.querySelector("dialog[open], [role=dialog]")) return;
+      event.preventDefault();
+      window.dispatchEvent(new CustomEvent("money-os:quick-entry", { detail: "expense" }));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   function open(kind: Kind = "expense", account?: string) {
@@ -171,7 +186,7 @@ export default function QuickEntry({ accounts, categories, defaultAccountId }: Q
 
   return (
     <>
-      <button translate="no" lang={language} dir={directionOf(language)} type="button" className="icon-btn quick-entry-trigger" aria-label={w.open} title={w.openTitle} onClick={() => open()}>
+      <button translate="no" lang={language} dir={directionOf(language)} type="button" className="icon-btn quick-entry-trigger" aria-label={w.open} title={`${w.openTitle} (N)`} aria-keyshortcuts="N" onClick={() => open()}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" /></svg>
         <span className="quick-entry-label"><span className="complex-visible">{w.button}</span><span className="simple-only">{w.button}</span></span>
       </button>
@@ -192,8 +207,8 @@ export default function QuickEntry({ accounts, categories, defaultAccountId }: Q
             <p role="status">{undone ? w.undone : w.saved}</p>
             {error && <p role="alert" className="text-sm text-[var(--red)]">{uiText(error ?? "")}</p>}
             <div className="flex gap-3 flex-wrap">
-              {savedId && <Link href="/savings" className="btn" onClick={close}>{w.savingsLink}</Link>}
-              {savedId && <button type="button" className="btn" disabled={pending} onClick={undo}>{pending ? w.undoing : w.undo}</button>}
+              {savedId && <Link href="/savings" className="btn-secondary" onClick={close}>{w.savingsLink}</Link>}
+              {savedId && <button type="button" className="btn-secondary" disabled={pending} onClick={undo}>{pending ? w.undoing : w.undo}</button>}
               <button type="button" className="btn" disabled={pending} onClick={close}>{w.done}</button>
             </div>
           </div>
@@ -271,15 +286,20 @@ export default function QuickEntry({ accounts, categories, defaultAccountId }: Q
                   {accounts.map(account => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}
                 </select>
               </div>
-              <details>
-                <summary className="cursor-pointer text-sm text-[var(--muted)] py-2">{w.details}</summary>
-                <div className="space-y-3 pt-2">
-                  <div className="text-sm"><label htmlFor="quick-category">{w.category}</label>
-                    <select key={type} id="quick-category" name="categoryId" className="input mt-1" defaultValue="">
-                      <option value="">{w.noCategory}</option>
-                      {categories.filter(category => category.kind === type).map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
-                    </select>
+              <input type="hidden" name="categoryId" value={categoryId} />
+              {categories.some(category => category.kind === type) && (
+                <div role="group" aria-labelledby="quick-category-label" className="text-sm">
+                  <span id="quick-category-label">{w.category}</span>
+                  <div className="quick-categories">
+                    {categories.filter(category => category.kind === type).map(category => (
+                      <button key={category.id} type="button" translate="no" aria-pressed={categoryId === category.id} onClick={() => setCategoryId(id => id === category.id ? "" : category.id)}>{category.name}</button>
+                    ))}
                   </div>
+                </div>
+              )}
+              <details>
+                <summary className="cursor-pointer text-sm text-[var(--muted)] py-2">{w.description} · {w.date}</summary>
+                <div className="space-y-3 pt-2">
                   <label className="block text-sm" htmlFor="quick-description">{w.description}
                     <input id="quick-description" name="description" className="input mt-1" maxLength={500} placeholder={w.optional} />
                   </label>
@@ -291,6 +311,13 @@ export default function QuickEntry({ accounts, categories, defaultAccountId }: Q
               {error && <p role="alert" className="text-sm text-[var(--red)]">{uiText(error ?? "")}</p>}
               {type === 'expense' && <PurchaseSavingsFields />}
               <button type="submit" className="btn w-full">{pending ? w.saving : type === "expense" ? w.saveExpense : w.saveIncome}</button>
+              {/* What this form leaves out lives in the full one, on the movements page. */}
+              <Link href="/transactions?form=movement" className="inline-block text-xs text-[var(--accent-text)]" onClick={event => {
+                close();
+                if (window.location.pathname !== "/transactions") return;
+                event.preventDefault();
+                window.dispatchEvent(new CustomEvent("money-os:open-form", { detail: "movement" }));
+              }}>{uiText("Repeats every month, or goes to investments? Use the full form")}</Link>
             </fieldset>
           </form>
         )}

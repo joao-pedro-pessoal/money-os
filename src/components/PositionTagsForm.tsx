@@ -89,7 +89,7 @@ export default function PositionTagsForm({
             <span className="text-[var(--foreground)]">{uiText(tagLabel(assetType, "assetType") ?? assetType ?? "")}</span>
             {assetTypeAuto && (
               <span
-                className="text-[10px] text-[var(--muted)] ml-1"
+                className="text-xs text-[var(--muted)] ml-1"
                 title={uiText("Read from the platform. Change it and it stays changed.")}
               >{uiText("auto")}</span>
             )}
@@ -103,7 +103,7 @@ export default function PositionTagsForm({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="text-xs text-[var(--accent)] hover:underline mt-1"
+          className="text-xs text-[var(--accent-text)] hover:underline mt-1"
         >
           {hasTags ? uiText("Edit tags") : uiText("Add tags")}
         </button>
@@ -214,7 +214,7 @@ export default function PositionTagsForm({
             }
             className="input py-1 text-xs mt-1"
           />
-          <span className="text-[10px] text-[var(--muted)]">{uiText("In the currency the platform quotes it in. Empty uses theirs.")}</span>
+          <span className="text-xs text-[var(--muted)]">{uiText("In the currency the platform quotes it in. Empty uses theirs.")}</span>
         </label>
       )}
 
@@ -226,7 +226,7 @@ export default function PositionTagsForm({
           className="text-xs text-[var(--muted)] hover:underline"
         >{uiText("Cancel")}</button>
       </div>
-      <p className="text-[10px] text-[var(--muted)]">{uiText("Tags are kept when the position re-syncs.")}</p>
+      <p className="text-xs text-[var(--muted)]">{uiText("Tags are kept when the position re-syncs.")}</p>
     </form>
   );
 }

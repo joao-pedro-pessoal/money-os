@@ -25,7 +25,7 @@ export default async function SettingsDataPage() {
             <div className="text-sm font-medium">{uiText("Import a bank statement")}</div>
             <p className="text-xs text-[var(--muted)] mt-1 max-w-xl">{uiText("Bring transactions in from a CSV, with a preview of every row and an undo afterwards.")}</p>
           </div>
-          <span className="text-[var(--accent)] text-sm whitespace-nowrap">{uiText("Open →")}</span>
+          <span className="text-[var(--accent-text)] text-sm whitespace-nowrap">{uiText("Open →")}</span>
         </div>
       </Link>
     </>

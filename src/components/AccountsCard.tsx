@@ -79,7 +79,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
         <button
           type="button"
           onClick={() => setShowFilters(!showFilters)}
-          className="text-xs text-[var(--accent)] hover:underline"
+          className="text-xs text-[var(--accent-text)] hover:underline"
         >
           {showFilters ? uiText("Hide filters") : uiText("Filters")}
         </button>
@@ -151,7 +151,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
                   }
                   className="px-1.5 rounded"
                   style={{
-                    color: f.sort === o.key ? "var(--accent)" : "var(--muted)",
+                    color: f.sort === o.key ? "var(--accent-text)" : "var(--muted)",
                   }}
                 >
                   {uiText(o.label ?? "")}
@@ -161,7 +161,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
               <button
                 type="button"
                 onClick={() => setF(DEFAULT_FILTERS)}
-                className="text-[var(--accent)] hover:underline"
+                className="text-[var(--accent-text)] hover:underline"
               >{uiText("Reset")}</button>
             </div>
           </div>
@@ -189,7 +189,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-sm font-medium truncate"><span translate="no">{a.name}</span></div>
-                  <div className="text-[10px] text-[var(--muted)] truncate">
+                  <div className="text-xs text-[var(--muted)] truncate">
                     <span translate="no">{a.institution}</span>
                     {" · "}
                     {uiText(TYPE_LABELS[a.accountType] ?? a.accountType)}
@@ -203,7 +203,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
                   </div>
                   {a.unrealizedPnl !== 0 && (
                     <div
-                      className="text-[11px]"
+                      className="text-xs"
                       style={{ color: pnlUp ? "var(--green)" : "var(--red)" }}
                     >
                       {pnlUp ? "+" : "−"}
@@ -212,7 +212,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
                   )}
                   {/* One currency everywhere; the platform's own is a note. */}
                   {a.currency !== a.baseCurrency && (
-                    <div className="text-[10px] text-[var(--muted)]">
+                    <div className="text-xs text-[var(--muted)]">
                       <span translate="no">{fmt(a.displayValue, a.currency)}</span>
                     </div>
                   )}
@@ -232,14 +232,14 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
                       style={{ width: `${variableShare}%`, background: "var(--amber)" }}
                     />
                   </div>
-                  <div className="text-[10px] text-[var(--muted)] mt-1">
+                  <div className="text-xs text-[var(--muted)] mt-1">
                     <span translate="no">{fmt(a.floating, a.baseCurrency)}</span>{uiText(" can move with the market")}</div>
                 </div>
               )}
 
               <div className="mt-3 pt-2.5 border-t border-[var(--border)] flex items-baseline justify-between gap-3">
                 <div>
-                  <div className="text-[10px] text-[var(--muted)]">{uiText("Free")}</div>
+                  <div className="text-xs text-[var(--muted)]">{uiText("Free")}</div>
                   <div className="text-sm">
                     <Money value={a.freeInBase ?? a.free} currency={a.baseCurrency} />
                   </div>
@@ -247,7 +247,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
 
                 {a.inTrade !== undefined && a.inTrade > 0 && (
                   <div className="text-right">
-                    <div className="text-[10px] text-[var(--muted)]">{uiText("Committed to trades")}</div>
+                    <div className="text-xs text-[var(--muted)]">{uiText("Committed to trades")}</div>
                     <div className="text-sm"><span translate="no">{fmt(a.inTrade, a.baseCurrency)}</span></div>
                   </div>
                 )}
@@ -258,7 +258,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
               {(a.freeExplained ?? []).length > 0 && (
                 <ul className="mt-2 space-y-0.5">
                   {(a.freeExplained ?? []).map((line) => (
-                    <li key={line} className="text-[10px] text-[var(--muted)] leading-snug">
+                    <li key={line} className="text-xs text-[var(--muted)] leading-snug">
                       {line}
                     </li>
                   ))}
@@ -270,7 +270,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
       </div>
 
       {hidden > 0 && (
-        <div className="text-[10px] text-[var(--muted)] mt-2">
+        <div className="text-xs text-[var(--muted)] mt-2">
           {uiText(hidden === 1 ? "{count} account" : "{count} accounts", { count: hidden })}{uiText(" hidden by the filters")}</div>
       )}
     </div>

@@ -14,6 +14,7 @@ import { isCurrencyCode } from "@/lib/fx";
 import { sumInBase } from "@/lib/fx";
 import { getRates } from "./fx";
 import { getBaseCurrency } from "./settings";
+import { inSavedOrder } from "./orderStore";
 import {
   pendingRows,
   arrivingWithin,
@@ -130,11 +131,11 @@ export async function listExpected() {
 export async function listExpectedOptions() {
   await requireServerSession();
   const [accountRows, categoryRows] = await Promise.all([
-    db.select().from(accounts).where(eq(accounts.active, true)),
+    db.select().from(accounts).where(eq(accounts.active, true)).orderBy(accounts.createdAt, accounts.id),
     db.select().from(categories),
   ]);
   return {
-    accounts: accountRows.map((a) => ({ id: a.id, name: a.name, currency: a.currency })),
+    accounts: (await inSavedOrder("accounts", accountRows, (a) => a.id)).map((a) => ({ id: a.id, name: a.name, currency: a.currency })),
     categories: categoryRows
       .filter((c) => c.kind === "income")
       .map((c) => ({ id: c.id, name: c.name })),
@@ -196,9 +197,12 @@ async function assertLinks(store: Store, accountId: string | null, categoryId: s
 
 export async function createExpected(formData: FormData) {
   await requireServerSession();
+  const requestId = await manualRequestId(formData);
   const { name, amount, arrival, currency, anchor, accountId, categoryId, notes } = expectedFields(formData);
   const expectedAt = anchorFrom(arrival, anchor, new Date());
+  const details = JSON.stringify({ name, amount: amount.toFixed(2), arrival, currency, anchor, accountId, categoryId, notes });
   await db.transaction(async store => {
+    if (!(await claimManualRequest(store, requestId, "expected:create", requestId, details))) return;
     await assertLinks(store, accountId, categoryId);
     await store.insert(expectedMoney).values({
     name,
@@ -219,6 +223,10 @@ export async function createExpected(formData: FormData) {
 
   revalidatePath("/expected");
   revalidatePath("/");
+}
+
+export async function submitExpectedCreation(formData: FormData) {
+  return manualEntryResult(() => createExpected(formData));
 }
 
 /** The anchor as the form would ask for it, so saving an untouched form keeps it. */

@@ -70,6 +70,8 @@ export const BACKUP_TABLES = [
   "brokerEvents",
   "platformBalances",
   "syncLogs",
+  // What you wrote through Help and feedback.
+  "feedbackMessages",
   "auditLog",
 ] as const;
 

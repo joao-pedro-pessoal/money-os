@@ -1,3 +1,4 @@
+import { NO_TRANSACTION_FILTERS } from "@/lib/money/transactionFilter";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { transactionDescription, transactionTypeLabel, subscriptionCountText } from "../systemText";
@@ -28,11 +29,11 @@ describe("C5 system copy, separate from personal records", () => {
     expect(subscriptionCountText(count,false,t)).toBe(`${count} subscri${count===1?"ção cancelada":"ções canceladas"}`);
     expect(subscriptionCountText(count,true,t)).toBe(`${count} subscri${count===1?"ção ativa":"ções ativas"}`);
   });
-  it("renders translated system descriptions and currency copy, while keeping personal names and notes", () => {
-    const html=renderToStaticMarkup(<LanguageProvider language="pt" catalog={pt}><TransactionList currency="EUR" approximate unconverted={[]} deleteAction={async()=>{}} rows={[
+  it.each(["phone","computer"] as const)("renders translated system descriptions and currency copy on a %s, while keeping personal names and notes", layout => {
+    const html=renderToStaticMarkup(<LanguageProvider language="pt" catalog={pt}><TransactionList layout={layout} opening={NO_TRANSACTION_FILTERS} deleteAction={async()=>{}} history={{recorded:2,baseCurrency:"EUR",approximate:true,unconverted:[],options:{accounts:[],categories:[],types:[]},totals:{inflow:30,outflow:20,net:10,count:2,transfers:0},rows:[
       {id:"one",date:"2026-10-01",type:"expense",amount:-20,currency:"USD",accountName:"Income",categoryName:"Interest",description:"Expense (reconciliation)",merchant:null},
       {id:"two",date:"2026-10-01",type:"income",amount:30,currency:"EUR",accountName:"Income",categoryName:null,description:"My Income",merchant:null},
-    ]}/></LanguageProvider>);
+    ].map(row=>({...row,tagNames:[]}))}}/></LanguageProvider>);
     expect(html).toContain("Despesa (reconciliação)");expect(html).not.toContain("Expense (reconciliation)");
     expect(html).toContain("Os montantes registados noutra moeda");expect(html).not.toContain("Amounts recorded in another currency");
     expect(html).toContain("My Income");expect(html).toContain('translate="no">Income');expect(html).toContain('translate="no">Interest');

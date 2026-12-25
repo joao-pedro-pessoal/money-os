@@ -137,7 +137,7 @@ function InterestAttempt({
               <span className="text-[var(--foreground)]">{computed.net.toFixed(2)}</span>
             </div>
           )}
-          <div className="text-[10px] text-[var(--muted)] pt-1">{uiText("Simple accrual on the current balance. If your balance moved during the period, the real figure differs — record shorter periods to follow it closely.")}</div>
+          <div className="text-xs text-[var(--muted)] pt-1">{uiText("Simple accrual on the current balance. If your balance moved during the period, the real figure differs — record shorter periods to follow it closely.")}</div>
         </div>
       )}
 

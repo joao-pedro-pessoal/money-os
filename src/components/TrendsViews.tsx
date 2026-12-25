@@ -11,7 +11,7 @@ export default function TrendsViews({ progress, scenarios }: { progress: ReactNo
     <div className="grid grid-cols-2 gap-2" role="group" aria-label={uiText("Trends view")}>
       {([['progress', 'Your progress'], ['scenarios', 'Future scenarios']] as const).map(([key, label]) =>
         <button key={key} type="button" className="btn text-sm" aria-pressed={view === key} aria-controls={`${id}-${key}`}
-          style={{ background: "var(--surface)", border: `1px solid ${view === key ? "var(--accent)" : "var(--border)"}`, color: view === key ? "var(--accent)" : "var(--muted)" }}
+          style={{ background: "var(--surface)", border: `1px solid ${view === key ? "var(--accent)" : "var(--border)"}`, color: view === key ? "var(--accent-text)" : "var(--muted)" }}
           onClick={() => setView(key)}>{uiText(label ?? "")}</button>
       )}
     </div>

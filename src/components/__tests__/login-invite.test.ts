@@ -10,7 +10,7 @@ describe("invitation configuration sent to the login screen", () => {
     vi.stubEnv("REGISTRATION_INVITE_CODE", "private-invite-code".repeat(3));
     vi.stubEnv("MAX_ACCOUNTS", "40");
     const page = await LoginPage({ searchParams: Promise.resolve({}) });
-    expect(page.props.children.props).toEqual({ signUps: true, inviteRequired: true, destination: "/", googleEnabled: false, googleFailed: false });
+    expect(page.props.children.props).toEqual({ signUps: true, inviteRequired: true, destination: "/", startWithAccount: false, googleEnabled: false, googleFailed: false });
     expect(JSON.stringify(page)).not.toContain("private-invite-code");
   });
   it("exposes only Google availability, never its server credentials", async () => {

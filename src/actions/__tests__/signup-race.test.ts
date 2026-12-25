@@ -12,7 +12,8 @@ const fake = vi.hoisted(() => ({
 function select(fields: Record<string, unknown>) {
   return { from: () => {
     const result = Promise.resolve("total" in fields ? [{ ...fake.counts }] : [{ n: 1 }]);
-    return Object.assign(result, { where: async () => [] });
+    // The counts leave out the two people of the examples; every other lookup finds nobody.
+    return Object.assign(result, { where: async () => "total" in fields ? result : [] });
   } };
 }
 function insert(table: unknown) {

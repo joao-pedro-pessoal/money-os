@@ -130,7 +130,7 @@ export default async function PortfolioAnalysisPage({
   const filtered = Object.values(filters).some((v) => v && v.length > 0);
   const groupLabel = GROUP_BY_OPTIONS.find((o) => o.value === groupBy)!.label;
   const best = [...grouped].filter((g) => g.cost > 0).sort((x, y) => y.pnlPercent - x.pnlPercent)[0];
-  const displayGroup = (axis: GroupByKey, key: string) => ['account', 'playlist', 'symbol'].includes(axis) ? groupValueLabel(axis, key) : uiText(groupValueLabel(axis, key));
+  const displayGroup = (axis: GroupByKey, key: string) => key !== "Unset" && ['account', 'playlist', 'symbol'].includes(axis) ? groupValueLabel(axis, key) : uiText(groupValueLabel(axis, key));
   const label = (k: string) => displayGroup(groupBy, k);
   const subLabel = (k: string) => (thenBy ? displayGroup(thenBy, k) : k);
   /**
@@ -204,7 +204,7 @@ export default async function PortfolioAnalysisPage({
         <div className="card p-8 text-center text-sm text-[var(--muted)]">
           {includeSynced ? (
             <>{uiText("Nothing to analyse yet —")}{" "}
-              <Link href="/investments" className="text-[var(--accent)]">{uiText("add a position")}</Link>{" "}{uiText("first.")}</>
+              <Link href="/investments" className="text-[var(--accent-text)]">{uiText("add a position")}</Link>{" "}{uiText("first.")}</>
           ) : (
             <>{uiText("No positions match this view. Turn cash and stablecoins back on above to include them.")}</>
           )}
@@ -227,7 +227,7 @@ export default async function PortfolioAnalysisPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
             {a.coverage.map((c) => (
               <div key={c.axis}>
-                <div className="text-[10px] text-[var(--muted)] uppercase tracking-wide">
+                <div className="text-xs text-[var(--muted)] uppercase tracking-wide">
                   {uiText(c.label ?? "")}
                 </div>
                 <div
@@ -247,7 +247,7 @@ export default async function PortfolioAnalysisPage({
                       question with no answer. */}
                   {c.coverage === null ? "—" : `${c.coverage.toFixed(0)}%`}
                 </div>
-                <div className="text-[10px] text-[var(--muted)]">
+                <div className="text-xs text-[var(--muted)]">
                   {c.untagged === 0
                     ? uiText("every position answered")
                     : uiText("{0} unanswered · {1} {2}", { "0": c.untagged, "1": c.untaggedValue.toFixed(2), "2": currency })}
@@ -279,7 +279,7 @@ export default async function PortfolioAnalysisPage({
                       {g.missing.map((m) => m.label).join(", ")}
                     </td>
                     <td className="text-right">
-                      <Link href="/positions" className="text-[var(--accent)]">{uiText("tag →")}</Link>
+                      <Link href="/positions" className="text-[var(--accent-text)]">{uiText("tag →")}</Link>
                     </td>
                   </tr>
                 ))}
@@ -318,7 +318,7 @@ export default async function PortfolioAnalysisPage({
         <div className="flex gap-2 items-center flex-wrap">
           <FilterLink
             href={qs({ synced: includeSynced ? "off" : "on" })}
-            className="btn whitespace-nowrap"
+            className="btn-secondary whitespace-nowrap"
             aria-describedby="cash-stablecoins-help"
           >
             {includeSynced ? uiText("Cash & stablecoins: ON") : uiText("Cash & stablecoins: OFF")}
@@ -397,7 +397,7 @@ export default async function PortfolioAnalysisPage({
         <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
           <div>
             <div className="text-sm font-medium">{uiText("Performance by ")}{uiText(groupLabel.toLowerCase() ?? "")}
-              {thenBy && `, then by ${GROUP_BY_OPTIONS.find((o) => o.value === thenBy)!.label.toLowerCase()}`}
+              {thenBy && uiText(", then by {0}", { 0: uiText(GROUP_BY_OPTIONS.find((o) => o.value === thenBy)!.label).toLowerCase() })}
             </div>
             {best && (
               <div className="text-xs text-[var(--muted)] mt-1">{uiText("Best: ")}<span className="text-[var(--green)]">{label(best.key)}</span>{uiText(" at")}{" "}
@@ -411,13 +411,13 @@ export default async function PortfolioAnalysisPage({
               `synced` — whose absence reads as on — and closed the open group. */}
           <div className="flex flex-wrap gap-2 text-xs">
             <FilterSelect label={uiText("Position status")} value={status}
-              options={PERFORMANCE_STATUS_OPTIONS.map(o => ({ value: o.value, label: o.label, href: qs({ status: o.value }) }))} />
+              options={PERFORMANCE_STATUS_OPTIONS.map(o => ({ value: o.value, label: uiText(o.label), href: qs({ status: o.value }) }))} />
             <FilterSelect
               label={uiText("Group by")}
               value={groupBy}
               options={GROUP_BY_OPTIONS.map((o) => ({
                 value: o.value,
-                label: `Group by: ${o.label}`,
+                label: uiText("Group by: {0}", { 0: uiText(o.label) }),
                 // Grouping by what was the second level leaves no second level.
                 href: qs({ groupBy: o.value, ...(o.value === thenBy ? { then: "" } : {}) }),
               }))}
@@ -428,10 +428,10 @@ export default async function PortfolioAnalysisPage({
               label={uiText("Then by")}
               value={thenBy ?? ""}
               options={[
-                { value: "", label: "Then by: nothing", href: qs({ then: "", sub: "" }) },
+                { value: "", label: uiText("Then by: nothing"), href: qs({ then: "", sub: "" }) },
                 ...GROUP_BY_OPTIONS.filter((o) => o.value !== groupBy).map((o) => ({
                   value: o.value,
-                  label: `Then by: ${o.label}`,
+                  label: uiText("Then by: {0}", { 0: uiText(o.label) }),
                   href: qs({ then: o.value, sub: "" }),
                 })),
               ]}
@@ -522,7 +522,7 @@ export default async function PortfolioAnalysisPage({
 
                     <tr style={{ background: "var(--surface-2)" }}>
                       <td colSpan={7}>
-                        <p className="text-[10px] text-[var(--muted)] leading-relaxed whitespace-normal max-w-prose">{uiText("Open positions and individual realised trades are grouped by their own tags. Value and unrealized P&L come from open positions; realised P&L comes from closed trades, including assets no longer held. Missing tags appear under Unset.")}</p>
+                        <p className="text-xs text-[var(--muted)] leading-relaxed whitespace-normal max-w-prose">{uiText("Open positions and individual realised trades are grouped by their own tags. Value and unrealized P&L come from open positions; realised P&L comes from closed trades, including assets no longer held. Missing tags appear under Unset.")}</p>
                       </td>
                     </tr>
                   </>
@@ -586,7 +586,7 @@ export default async function PortfolioAnalysisPage({
             </div>
             <div>
               <div className="text-xs text-[var(--muted)] mb-1">{uiText("Projected / year")}</div>
-              <div className="text-lg font-semibold text-[var(--accent)]">
+              <div className="text-lg font-semibold text-[var(--accent-text)]">
                 <Money value={a.staking.projectedAnnual} currency={currency} />
               </div>
             </div>
@@ -635,12 +635,12 @@ export default async function PortfolioAnalysisPage({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="card p-4">
           <div className="text-sm font-medium">{uiText("Biggest gains")}</div>
-          <div className="text-[10px] text-[var(--muted)] mb-3">{uiText("On paper — nothing here has been sold.")}</div>
+          <div className="text-xs text-[var(--muted)] mb-3">{uiText("On paper — nothing here has been sold.")}</div>
           <MoversTable currency={currency} rows={a.movers.winners} positive />
         </div>
         <div className="card p-4">
           <div className="text-sm font-medium">{uiText("Biggest losses")}</div>
-          <div className="text-[10px] text-[var(--muted)] mb-3">{uiText("On paper — a price move can take these back.")}</div>
+          <div className="text-xs text-[var(--muted)] mb-3">{uiText("On paper — a price move can take these back.")}</div>
           <MoversTable currency={currency} rows={a.movers.losers} />
         </div>
       </div>
@@ -716,7 +716,7 @@ async function Stat({ label, value, percent, note, className = "", currency }: {
   );
 }
 
-function BreakdownCard({
+async function BreakdownCard({
   title,
   rows,
   translate = false,
@@ -734,7 +734,8 @@ function BreakdownCard({
   donut?: boolean;
   colorByRisk?: boolean;
 }) {
-  const label = (key: string) => (translate ? tagLabel(key, axis) ?? key : key);
+  const uiText = await textForRequest();
+  const label = (key: string) => key === "unset" ? uiText(key) : (translate ? tagLabel(key, axis) ?? key : key);
 
   return (
     <div className="card p-4">
@@ -850,19 +851,19 @@ async function MemberRows({ members, currency, indent }: { members: GroupMember[
   return (
     <>
       <tr style={{ background: "var(--surface-2)" }}>
-        <th className={`text-[10px] uppercase tracking-wide ${indent}`}>{uiText("Position")}</th>
+        <th className={`text-xs uppercase tracking-wide ${indent}`}>{uiText("Position")}</th>
         {/*
           Wraps rather than widening the column. The heading is longer than any
           figure beneath it, and on one line it stretched the "Positions"
           column of every row in the table to fit a label only the open group
           shows.
         */}
-        <th className="text-[10px] uppercase tracking-wide text-right whitespace-normal">{uiText("Weight in group")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Value")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Cost")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Unrealized")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Unrealized %")}</th>
-        <th className="text-[10px] uppercase tracking-wide text-right">{uiText("Realized")}</th>
+        <th className="text-xs uppercase tracking-wide text-right whitespace-normal">{uiText("Weight in group")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Value")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Cost")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Unrealized")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Unrealized %")}</th>
+        <th className="text-xs uppercase tracking-wide text-right">{uiText("Realized")}</th>
       </tr>
 
       {members.map((m) => (

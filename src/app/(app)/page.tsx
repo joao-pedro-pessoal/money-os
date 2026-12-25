@@ -34,6 +34,7 @@ import { getFavouriteCurrencies, getDashboardCurrency } from "@/actions/settings
 import { resolveDisplayCurrency } from "@/lib/fx/favourites";
 import CurrencySwitch from "@/components/CurrencySwitch";
 import Explain from "@/components/Explain";
+import MonthCloseNotice from "@/components/MonthCloseNotice";
 import SimpleOverview from "@/components/SimpleOverview";
 import MobileFold from "@/components/MobileFold";
 import DueSubscriptionCharges from "@/components/DueSubscriptionCharges";
@@ -41,6 +42,19 @@ import { getDueSubscriptionCharges } from "@/actions/subscriptionCharges";
 import { getKeptForBudgets } from "@/actions/budgets";
 import { getMonthAhead } from "@/actions/monthAhead";
 import MonthAheadCard from "@/components/MonthAheadCard";
+import ComputerHome from "@/components/ComputerHome";
+import { listBudgets } from "@/actions/budgets";
+import { listExpected } from "@/actions/expected";
+import { listSubscriptions } from "@/actions/subscriptions";
+
+/** What each main figure counts, in a sentence or two; `Explain` translates them. */
+const EXPLAIN = {
+  worth: "Everything you own minus what you owe, each amount counted once: a broker's balance already contains its ETFs, so they are not added again.",
+  investments: "The part a market can reprice: ETFs, shares, crypto. It is a slice of your net worth, not money on top of it. Positions with no known cost are left out of the gain.",
+  available: "What you could spend today: without what goals and budgets keep, what a broker holds as margin, and the cash you marked as waiting to be invested.",
+  reserved: "What your goals hold and what your budgets still have to spend this period. Nothing has moved; the money is only spoken for.",
+  month: "What came in minus what went out since the 1st. Transfers between your accounts and money moved into investments are left out.",
+};
 
 export default async function DashboardPage({
   searchParams,
@@ -295,6 +309,12 @@ export default async function DashboardPage({
    */
   const subs = await getSubscriptionTotals();
 
+  const [budgets, subscriptions, expected] = await Promise.all([
+    listBudgets().then((listed) => inSavedOrder("budgets", listed.items, (b) => b.id)),
+    listSubscriptions(),
+    listExpected(),
+  ]);
+
   const blocks = await inSavedOrder("dashboard", [
     { id: "networth", label: uiText(RECORDED_VALUE_COPY.overTime), node: <>
       {/* Open by default: this is the shape of the whole thing at a glance. */}
@@ -302,7 +322,7 @@ export default async function DashboardPage({
         title={RECORDED_VALUE_COPY.overTime}
         persistKey="Net worth over time"
         defaultOpen
-        summary={<Link href="/analytics" className="text-xs text-[var(--accent)]">{uiText("More charts →")}</Link>}
+        summary={<Link href="/analytics" className="text-xs text-[var(--accent-text)]">{uiText("More charts →")}</Link>}
       >
         {/* The series is stored in the base currency, so every point converts
             with the same helper the cards use — a chart labelled in dollars
@@ -318,8 +338,8 @@ export default async function DashboardPage({
     { id: "month-goals", label: `${uiText("This month")} · ${uiText("Goals")}`, node: <>
       {/* This month, split into what's already decided and what isn't. A single
           expenses figure can't answer "how much of this month is settled?". */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Section title="This month" defaultOpen essential summary={<Link href="/transactions" className="text-xs text-[var(--accent)]">{uiText("Open →")}</Link>}>
+      <div className="space-y-6">
+        <Section title="This month" defaultOpen essential summary={<Link href="/transactions" className="text-xs text-[var(--accent-text)]">{uiText("Open →")}</Link>}>
           <FlowBars
             shape={{
               flows: {
@@ -354,19 +374,21 @@ export default async function DashboardPage({
           />
         </Section>
 
+        {/* On a computer they are in the columns above, with their bars. */}
+        <div className="phone-only">
         <Section
           title="Goals"
           defaultOpen
           summary={
             <>
               {topBuckets.length} · <Money value={inDisplay(bucketTotalValue)} currency={base} />{" · "}
-              <Link href="/buckets" className="text-[var(--accent)]">{uiText("Open →")}</Link>
+              <Link href="/buckets" className="text-[var(--accent-text)]">{uiText("Open →")}</Link>
             </>
           }
         >
           {topBuckets.length === 0 ? (
             <div className="text-xs text-[var(--muted)] py-4 text-center">{uiText("No buckets yet.")}{" "}
-              <Link href="/buckets" className="text-[var(--accent)]">{uiText("Create one")}</Link>
+              <Link href="/buckets" className="text-[var(--accent-text)]">{uiText("Create one")}</Link>
             </div>
           ) : (
             <div className="space-y-3">
@@ -404,10 +426,11 @@ export default async function DashboardPage({
                   )}
                 </div>
               ))}
-              <Link href="/buckets" className="text-xs text-[var(--accent)] block pt-1">{uiText("All buckets →")}</Link>
+              <Link href="/buckets" className="text-xs text-[var(--accent-text)] block pt-1">{uiText("All buckets →")}</Link>
             </div>
           )}
         </Section>
+        </div>
       </div>
     </> },
     { id: "where", label: uiText("Where the money is"), node: <>
@@ -424,7 +447,7 @@ export default async function DashboardPage({
               </>
             )}
             {" · "}
-            <Link href="/accounts" className="text-[var(--accent)]">{uiText("Open →")}</Link>
+            <Link href="/accounts" className="text-[var(--accent-text)]">{uiText("Open →")}</Link>
           </>
         }
       >
@@ -468,25 +491,86 @@ export default async function DashboardPage({
           </tbody>
         </ResponsiveTable></div>
         </div>
-        <Link href="/transactions" className="text-xs text-[var(--accent)] block pt-3">{uiText("All transactions →")}</Link>
+        <Link href="/transactions" className="text-xs text-[var(--accent-text)] block pt-3">{uiText("All transactions →")}</Link>
       </Section>
     </> }
   ], (block) => block.id);
+  const currencySwitch = (
+    <CurrencySwitch
+      favourites={favouriteCurrencies}
+      display={base}
+      base={storedBase}
+      hrefFor={(c) => `/?currency=${c}`}
+    />
+  );
+  const investmentsCard = (
+    <StatCard
+      label={uiText("Investments")}
+      simpleLabel="Investments"
+      href="/investments"
+      value={inDisplay(nw.portfolio)}
+      floating={inDisplay(nw.floating)}
+      pnl={{
+        value: inDisplay(totalPnl.value),
+        costUnknown: inDisplay(totalPnl.costUnknown),
+      }}
+      currency={base}
+      explain={EXPLAIN.investments}
+    />
+  );
+  const rateWarnings = <>
+      {budgetReserve.unconverted > 0 && <p role="status" className="card p-3 text-xs text-[var(--amber)]">{uiText("Budget spending is incomplete because an exchange rate is missing. Free cash is an estimate. Refresh rates in Settings.")}</p>}
+      {unconverted.length > 0 && (
+        <div className="card p-4 border-l-2" style={{ borderLeftColor: "var(--amber)" }}>
+          <div className="text-sm">{uiText("Some amounts could not be converted to EUR")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("No exchange rate for ")}{Array.from(new Set(unconverted.map((u) => u.currency))).join(", ")}{uiText(". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in")}{" "}
+            <Link href="/settings" className="text-[var(--accent-text)]">{uiText("Settings")}</Link>
+            .
+          </div>
+        </div>
+      )}
+  </>;
+
+  const nextSubscription = subscriptions.filter((sub) => sub.active && sub.nextChargeOn).sort((a, b) => a.nextChargeOn!.getTime() - b.nextChargeOn!.getTime())[0];
+  /** What the computer's main card splits the total into. Debts only when there are any. */
+  const figures = [
+    { id: "cash", label: "Cash", value: inDisplay(nw.cash), href: "/accounts" },
+    { id: "available", label: "Available", value: freeToSpend, href: "/accounts" },
+    { id: "reserved", label: "Reserved", value: inDisplay(totalAllocated) + keptForBudgets, href: "/buckets" },
+    ...(nw.owed > 0 ? [{ id: "owed", label: "What you owe", value: inDisplay(nw.owed), href: "/liabilities" }] : []),
+  ];
+  const computer = (
+    <ComputerHome
+      t={uiText} locale={numberLocale} currency={base} worth={inDisplay(nw.total)} figures={figures}
+      series={netWorthSeries} monthNet={income > 0 || expenses > 0 ? inDisplay(income - expenses) : null}
+      worthNote={<Explain title={uiText("Net Worth")} body={[EXPLAIN.worth, `${uiText("Available")}: ${uiText(EXPLAIN.available)}`, `${uiText("Reserved")}: ${uiText(EXPLAIN.reserved)}`]}><span className="text-xs underline">{uiText("what is this?")}</span></Explain>}
+      recent={recentTx.slice(0, 6)} recentCurrency={recentTxData.baseCurrency}
+      recentNote={recentTxData.unconverted.length > 0 && <p className="text-xs text-[var(--amber)]">{recentTxData.unconverted.length}{uiText(" transaction(s) omitted because an exchange rate is missing. See all transactions for details.")}</p>}
+      budgets={budgets.map((b) => ({ ...b, spent: inDisplay(b.spent), available: inDisplay(b.available), remaining: inDisplay(b.remaining) }))}
+      incomplete={budgets.some((b) => b.unconverted > 0)}
+      goals={topBuckets.map((b) => ({ id: b.id, name: b.name, total: inDisplay(b.totals.total), target: b.progress.target === null ? null : inDisplay(b.progress.target) }))}
+      nextCharge={nextSubscription ? { name: nextSubscription.name, on: nextSubscription.nextChargeOn!, amount: nextSubscription.amount, currency: nextSubscription.currency } : null}
+      late={expected.rows.filter((row) => row.overdue).slice(0, 2)}
+      canSend={accounts.length > 1} hasAccounts={accounts.length > 0}
+      headExtra={currencySwitch}
+      notices={<><MonthCloseNotice />{rateWarnings}<DueSubscriptionCharges charges={due.charges} accounts={due.accounts} compact titleId="computer-due-charges" /></>}
+      aside={investmentsCard}
+    />
+  );
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 page-wide">
+      <div className="desktop-only">{computer}</div>
+      <div className="phone-only space-y-8">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h1 className="text-lg font-semibold">{uiText("Dashboard")}</h1>
-        <CurrencySwitch
-          favourites={favouriteCurrencies}
-          display={base}
-          base={storedBase}
-          hrefFor={(c) => `/?currency=${c}`}
-        />
+        {currencySwitch}
       </div>
 
       {/* Only when a subscription has fallen due and nobody has answered it. */}
       <DueSubscriptionCharges charges={due.charges} accounts={due.accounts} compact />
 
+      <MonthCloseNotice />
       <SimpleOverview>
         <StatCard
           label={uiText("Net Worth")}
@@ -515,34 +599,10 @@ export default async function DashboardPage({
               </span>
             </>
           }
-          explain={[
-            "Everything you own, added once. Bank balances, broker accounts, crypto and manually recorded holdings.",
-            "Cash here means anything that holds its value: money in a bank, and also fiat and stablecoins sitting on a platform. Only assets a market can reprice count as investments.",
-            "The hard part is counting each euro exactly once: a broker's balance already contains its ETFs, so those are filed under investments rather than added again. That is why cash plus investments equals this figure instead of exceeding it.",
-            "The figure in parentheses is the unrealised gain or loss: what the market-exposed part is worth now against what it cost. Unrealised means nothing has been sold, so it is a position and not money in your hand.",
-            "The amber figure below it is how much of the total a market can move — the part that could be worth less tomorrow without you doing anything.",
-            "A position with no price yet, and a synced exchange balance with no record of what it cost, cannot produce a gain. Those are left out and counted rather than added as zero, and the card says so when there are any.",
-          ]}
+          explain={EXPLAIN.worth}
         />
         <div className="overview-secondary">
-        <StatCard
-          label={uiText("Investments")}
-          simpleLabel="Investments"
-          href="/investments"
-          value={inDisplay(nw.portfolio)}
-          floating={inDisplay(nw.floating)}
-          pnl={{
-            value: inDisplay(totalPnl.value),
-            costUnknown: inDisplay(totalPnl.costUnknown),
-          }}
-          currency={base}
-          explain={[
-            "Assets whose price can move: ETFs, shares, crypto, and any part of an account you've told the app is invested.",
-            "Euros, dollars and stablecoins are not counted here even when they sit in a broker or an exchange. They hold their value, so they belong with your cash — including collateral sitting free beside an open trade, which is money you still have.",
-            "It is not added on top of Net Worth; it is a slice of it. A broker's balance already contains its positions, so this reclassifies that money rather than counting it twice.",
-            "The figure in parentheses is the unrealised gain or loss against what these cost. The amber figure below is the part a market can move — for this card, usually all of it.",
-          ]}
-        />
+        {investmentsCard}
         </div>
         <StatCard
           label={uiText("Free Cash")}
@@ -550,11 +610,7 @@ export default async function DashboardPage({
           href="/accounts"
           value={freeToSpend}
           currency={base}
-          explain={[
-            "Money you could spend today without selling anything or breaking a promise to yourself.",
-            "Smaller than the cash in Net Worth, and deliberately so: this also takes out what buckets have claimed, what your budgets still have to spend this period, what a broker is holding as margin, and the share of each account you've marked as investing money waiting to be used.",
-            "If it looks low, the Accounts card below says why, account by account.",
-          ]}
+          explain={EXPLAIN.available}
           note={
             investingCash > 0 ? (
               <>
@@ -578,10 +634,7 @@ export default async function DashboardPage({
           href="/buckets"
           value={inDisplay(totalAllocated) + keptForBudgets}
           currency={base}
-          explain={[
-            "Cash you have promised to a bucket — an emergency fund, a trip, a deposit — and what your budgets still have to spend this period.",
-            "Nothing has moved. The money is still in the same account; this only records that it is spoken for, which is why it comes out of Free Cash. A budget counts from the day it starts, not from the day it is spent: 300 budgeted for food this month is spoken for already.",
-          ]}
+          explain={EXPLAIN.reserved}
         />
         </div>
         <StatCard
@@ -590,11 +643,7 @@ export default async function DashboardPage({
           href="/transactions"
           value={inDisplay(income - expenses)}
           currency={base}
-          explain={[
-            "Income minus expenses since the 1st, from every transaction recorded this month.",
-            "Transfers between your own accounts and money moved into investments are left out — neither makes you richer or poorer, and counting them would make a contribution look like a loss.",
-            "It does not include gains or losses on what you hold. That is a change in what things are worth, not money arriving.",
-          ]}
+          explain={EXPLAIN.month}
         />
       </SimpleOverview>
 
@@ -606,6 +655,7 @@ export default async function DashboardPage({
         <Link href="/expected">{uiText("Coming in")} <span aria-hidden="true">→</span></Link>
         <TryQuickEntry kind="transfer" label="Send money" className="simple-dashboard-action" />
       </nav>
+      </div>
 
       <MonthAheadCard ahead={aheadShown} currency={base} />
 
@@ -613,21 +663,11 @@ export default async function DashboardPage({
         <div className="card p-3 text-xs flex items-center justify-between gap-3 flex-wrap">
           <span className="text-[var(--muted)]">
             <span className="text-[var(--foreground)]"><Money value={inDisplay(subs.monthly)} currency={base} /></span>{uiText(" a month is already committed across ")}{subscriptionCountText(subs.activeCount, true, uiText)} — <Money value={inDisplay(subs.yearly)} currency={base} />{uiText(" a year. Not counted in the figures above; those charges arrive as normal transactions.")}</span>
-          <Link href="/subscriptions" className="text-[var(--accent)] whitespace-nowrap">{uiText("Review")}</Link>
+          <Link href="/subscriptions" className="text-[var(--accent-text)] whitespace-nowrap">{uiText("Review")}</Link>
         </div>
       )}
 
-      {budgetReserve.unconverted > 0 && <p role="status" className="card p-3 text-xs text-[var(--amber)]">{uiText("Budget spending is incomplete because an exchange rate is missing. Free cash is an estimate. Refresh rates in Settings.")}</p>}
-      {unconverted.length > 0 && (
-        <div className="card p-4 border-l-2" style={{ borderLeftColor: "var(--amber)" }}>
-          <div className="text-sm">{uiText("Some amounts could not be converted to EUR")}</div>
-          <div className="text-xs text-[var(--muted)] mt-1">{uiText("No exchange rate for ")}{Array.from(new Set(unconverted.map((u) => u.currency))).join(", ")}{uiText(". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in")}{" "}
-            <Link href="/settings" className="text-[var(--accent)]">{uiText("Settings")}</Link>
-            .
-          </div>
-        </div>
-      )}
-
+      {(budgetReserve.unconverted > 0 || unconverted.length > 0) && <div className="phone-only space-y-8">{rateWarnings}</div>}
       {warnings.length > 0 && (
         <div className="card p-4 space-y-2">
           <div className="text-sm font-medium">{uiText("Attention")}</div>
@@ -636,7 +676,7 @@ export default async function DashboardPage({
               <span>
                 {a.state === "OVERALLOCATED" ? "⚠️" : "🕒"} <span translate="no">{a.name}</span> — {a.state === "OVERALLOCATED" ? uiText("overallocated by €{0}", { "0": a.overallocatedBy.toFixed(2) }) : uiText("balance is stale")}
               </span>
-              <Link href={`/accounts/${a.id}`} className="text-[var(--accent)] text-xs">{uiText("Reconcile")}</Link>
+              <Link href={`/accounts/${a.id}`} className="text-[var(--accent-text)] text-xs">{uiText("Reconcile")}</Link>
             </div>
           ))}
         </div>
@@ -645,7 +685,8 @@ export default async function DashboardPage({
       <MobileFold simpleOnly title="Details, charts and goals" persistKey="simple-dashboard-details" className="space-y-8">
       {/* Blocks in the order the person arranged (Arrange), else this one. */}
       <div className="flex justify-end"><ArrangeOrder list="dashboard" title="Dashboard" items={blocks.map((block) => ({ id: block.id, label: block.label }))} /></div>
-      {blocks.map((block) => <div key={block.id}>{block.node}</div>)}
+      {/* A computer has the latest entries in the columns above. */}
+      {blocks.map((block) => <div key={block.id} className={block.id === "recent" ? "phone-only" : undefined}>{block.node}</div>)}
       </MobileFold>
     </div>
   );
@@ -716,7 +757,7 @@ async function StatCard({
         )}
       </div>
       {showPnl && (
-        <div className="text-[10px] text-[var(--muted)] mt-1">{uiText(up ? "in parentheses: unrealised gain" : "in parentheses: unrealised loss")}
+        <div className="text-xs text-[var(--muted)] mt-1">{uiText(up ? "in parentheses: unrealised gain" : "in parentheses: unrealised loss")}
           {pnl.costUnknown > 0 && (
             <span style={{ color: "var(--amber)" }}>
               {" "}{uiText("· partial, ")}<Money value={pnl.costUnknown} currency={currency} />{uiText(" of it has no recorded cost")}</span>
@@ -725,19 +766,19 @@ async function StatCard({
       )}
       {/* The founding distinction, kept: how much of this a market can move. */}
       {showFloating && (
-        <div className="text-[10px] text-[var(--muted)] mt-1">
+        <div className="text-xs text-[var(--muted)] mt-1">
           <span className="text-[var(--amber)]">
             <Money value={floating} currency={currency} />
           </span>{" "}{uiText("not guaranteed")}</div>
       )}
-      {note && <div className="text-[10px] text-[var(--muted)] mt-1">{note}</div>}
+      {note && <div className="text-xs text-[var(--muted)] mt-1">{note}</div>}
       {explain && !href && (
-        <div className="text-[10px] mt-1" style={{ color: "var(--accent)" }}>{uiText("what is this?")}</div>
+        <div className="text-xs mt-1" style={{ color: "var(--accent-text)" }}>{uiText("what is this?")}</div>
       )}
       {explain && href && (
         <div className="above-card-link mt-1">
           <Explain title={label} body={explain}>
-            <div className="text-[10px]" style={{ color: "var(--accent)" }}>{uiText("what is this?")}</div>
+            <div className="text-xs" style={{ color: "var(--accent-text)" }}>{uiText("what is this?")}</div>
           </Explain>
         </div>
       )}

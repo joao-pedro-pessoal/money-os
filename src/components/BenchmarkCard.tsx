@@ -59,7 +59,7 @@ export default async function BenchmarkCard() {
             className="rounded-lg border p-3 text-xs leading-relaxed"
             style={{ borderColor: "var(--amber)", color: "var(--amber)" }}
           >
-            {data.unavailable}
+            {uiText(data.unavailable ?? "")}
           </div>
           <form action={refresh} className="mt-3">
             <button type="submit" className="btn text-xs">{uiText("Fetch the ")}<span translate="no">{data.benchmark.name}</span>{uiText(" series")}</button>
@@ -84,7 +84,7 @@ export default async function BenchmarkCard() {
                 {data.comparison.portfolioReturn >= 0 ? "+" : ""}
                 {(data.comparison.portfolioReturn * 100).toFixed(2)}%
               </div>
-              <div className="text-[10px] text-[var(--muted)]">{uiText("deposits taken out")}</div>
+              <div className="text-xs text-[var(--muted)]">{uiText("deposits taken out")}</div>
             </div>
             <div>
               <div className="text-xs text-[var(--muted)] mb-1"><span translate="no">{data.benchmark.name}</span></div>
@@ -95,7 +95,7 @@ export default async function BenchmarkCard() {
                 {data.comparison.indexReturn >= 0 ? "+" : ""}
                 {(data.comparison.indexReturn * 100).toFixed(2)}%
               </div>
-              <div className="text-[10px] text-[var(--muted)]">{uiText("same window")}</div>
+              <div className="text-xs text-[var(--muted)]">{uiText("same window")}</div>
             </div>
             <div>
               <div className="text-xs text-[var(--muted)] mb-1">{uiText("Difference")}</div>
@@ -107,7 +107,7 @@ export default async function BenchmarkCard() {
               >
                 {data.comparison.differencePoints >= 0 ? "+" : ""}
                 {data.comparison.differencePoints.toFixed(2)}{uiText(" pp")}</div>
-              <div className="text-[10px] text-[var(--muted)]">{uiText("percentage points")}</div>
+              <div className="text-xs text-[var(--muted)]">{uiText("percentage points")}</div>
             </div>
           </div>
 

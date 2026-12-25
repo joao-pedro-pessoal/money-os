@@ -68,7 +68,7 @@ export default function AutoSync({
   return (
     <div className="text-xs text-[var(--muted)]">
       {isPending ? (
-        <span className="text-[var(--accent)]">{uiText("Syncing…")}</span>
+        <span className="text-[var(--accent-text)]">{uiText("Syncing…")}</span>
       ) : failure ? <span role="status">{failure}</span> : ranAt ? (
         <>{uiText("Auto-synced at ")}{ranAt.toLocaleTimeString(numberLocale)}{uiText(" · refreshes every ")}{intervalMinutes}{uiText(" min")}</>
       ) : (

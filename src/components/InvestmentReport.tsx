@@ -30,7 +30,7 @@ function Card({ label, children, note }: { label: string; children: React.ReactN
     <div className="card p-4">
       <div className="text-xs text-[var(--muted)]">{uiText(label ?? "")}</div>
       <div className="text-xl font-semibold mt-1">{children}</div>
-      {note && <div className="text-[11px] text-[var(--muted)] mt-1">{typeof note === "string" ? uiText(note) : note}</div>}
+      {note && <div className="text-xs text-[var(--muted)] mt-1">{typeof note === "string" ? uiText(note) : note}</div>}
     </div>
   );
 }
@@ -46,7 +46,7 @@ export default function InvestmentReportSection({ report, currency }: { report: 
   if (!report.hasAnything) {
     return (
       <div className="card p-6 text-center text-sm text-[var(--muted)]">{uiText("No investment was valued, bought, sold or paid anything in this period.")}{" "}
-        <Link href="/investments" className="text-[var(--accent)]">{uiText("Investments")}</Link>
+        <Link href="/investments" className="text-[var(--accent-text)]">{uiText("Investments")}</Link>
       </div>
     );
   }
@@ -142,7 +142,7 @@ export default function InvestmentReportSection({ report, currency }: { report: 
             <div className="text-xs text-[var(--muted)]">{uiText("Time-weighted · how the choices did")}</div>
             <div className={`text-lg font-semibold ${twr ? tone(twr.total) : ""}`}>{twr ? ownReturn(twr.total) : "—"}</div>
             {twr && (
-              <div className="text-[11px] text-[var(--muted)]">
+              <div className="text-xs text-[var(--muted)]">
                 {twr.from}{uiText(" to ")}{twr.to}
               </div>
             )}
@@ -159,7 +159,7 @@ export default function InvestmentReportSection({ report, currency }: { report: 
               <div className="text-lg font-semibold">{index ? indexPercent(index.indexReturn) : "—"}</div>
               {index && (
                 // Your return minus the index's, so it reveals yours: hidden like it.
-                <div className={`text-[11px] ${tone(index.differencePoints)}`}>
+                <div className={`text-xs ${tone(index.differencePoints)}`}>
                   <Percent value={index.differencePoints} digits={2} signed suffix={uiText(" points")} />{" "}
                   {index.differencePoints >= 0 ? uiText("ahead") : uiText("behind")}
                 </div>
@@ -168,10 +168,10 @@ export default function InvestmentReportSection({ report, currency }: { report: 
           )}
         </div>
         {[report.returns.timeWeightedWithheld, report.returns.moneyWeightedWithheld].map(
-          (reason, i) => reason && <p key={i} className="text-[11px] text-[var(--muted)]">{uiText(reason)}</p>
+          (reason, i) => reason && <p key={i} className="text-xs text-[var(--muted)]">{uiText(reason)}</p>
         )}
         {report.benchmark !== null && "unavailable" in report.benchmark && twr !== null && (
-          <p className="text-[11px] text-[var(--muted)]">{uiText(report.benchmark.unavailable)}</p>
+          <p className="text-xs text-[var(--muted)]">{uiText(report.benchmark.unavailable)}</p>
         )}
         {index && report.returns.curve.length >= 2 && (
           <ReportChart
@@ -297,14 +297,14 @@ export default function InvestmentReportSection({ report, currency }: { report: 
             </ResponsiveTable>
           </div>
           {report.composition.unrealised !== null && (
-            <p className="text-[11px] text-[var(--muted)]">{uiText("Unrealised today ")}<Signed value={report.composition.unrealised} currency={currency} />
+            <p className="text-xs text-[var(--muted)]">{uiText("Unrealised today ")}<Signed value={report.composition.unrealised} currency={currency} />
               {report.composition.costUnknown > 0 && (
                 <>{uiText(", leaving out ")}<Money value={report.composition.costUnknown} currency={currency} />{uiText(" whose cost nobody states")}</>
               )}
               .
             </p>
           )}
-          {report.compositionNote && <p className="text-[11px] text-[var(--muted)]">{uiText(report.compositionNote)}</p>}
+          {report.compositionNote && <p className="text-xs text-[var(--muted)]">{uiText(report.compositionNote)}</p>}
         </div>
       ) : (
         report.compositionNote && <p className="text-xs text-[var(--muted)]">{uiText(report.compositionNote)}</p>

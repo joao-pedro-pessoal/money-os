@@ -61,6 +61,11 @@ cliente. Um erro/aviso impede a conclusão; verifica versão, acesso direto e
 privilégios se a operação falhar. Ficheiros `.partial-*` são cifrados e não
 contam como cópias válidas.
 
+No fim, `create` deixa na base de origem um registo só com a data, para a página
+**Mais → Estado do Money OS** mostrar a última cópia e avisar quando passam 36
+horas. Se esse registo falhar, a cópia continua válida e o script di-lo. A página
+não sabe se o ficheiro ainda existe nem se um restauro foi ensaiado.
+
 Depois da transferência, executa `verify` sobre a cópia no destino, confirma
 que o processo terminou com código zero e conserva arquivo e checksum juntos.
 Esta verificação não liga a nenhuma base. O script termina com erro se faltar

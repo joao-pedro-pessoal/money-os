@@ -84,6 +84,7 @@ export default async function ReportPage({
 
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
+          {kind === "month" && current !== null && key < current && scope !== "investments" && <Link href={`/analytics/month?at=${key}`} className="ph-link">{uiText("What changed in this month")}</Link>}
           <h2 className="text-xl font-semibold">{uiText(REPORT_TITLE[kind])} · {translatedDate(loaded.label, uiText)}</h2>
           <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">
             {kind === "custom"
@@ -151,8 +152,8 @@ export default async function ReportPage({
 
       {report === null ? null : !hasAnything ? (
         <div className="card p-8 text-center text-sm text-[var(--muted)]">{uiText("Nothing recorded in ")}{translatedDate(report.label, uiText)}.{" "}
-          <Link href="/transactions" className="text-[var(--accent)]">{uiText("Record a movement")}</Link>{uiText(" or")}{" "}
-          <Link href="/import" className="text-[var(--accent)]">{uiText("import a statement")}</Link>.
+          <Link href="/transactions" className="text-[var(--accent-text)]">{uiText("Record a movement")}</Link>{uiText(" or")}{" "}
+          <Link href="/import" className="text-[var(--accent-text)]">{uiText("import a statement")}</Link>.
         </div>
       ) : (
         <>
@@ -160,18 +161,18 @@ export default async function ReportPage({
             <div className="card p-4 ph-metric-main">
               <div className="text-xs text-[var(--muted)]">{uiText("Income")}</div>
               <div className="text-xl font-semibold mt-1 text-[var(--green)]"><Money value={report.totals.income} currency={base} /></div>
-              <div className="text-[11px] text-[var(--muted)] mt-1">{report.previous ? uiText("vs {0}", { 0: translatedDate(report.previous.label, uiText) }) : periodCopy(kind, "versus", uiText)}{" "}
+              <div className="text-xs text-[var(--muted)] mt-1">{report.previous ? uiText("vs {0}", { 0: translatedDate(report.previous.label, uiText) }) : periodCopy(kind, "versus", uiText)}{" "}
                 {report.previous ? <Change now={report.totals.income} before={report.previous.totals.income} /> : "—"}
               </div>
             </div>
             <div className="card p-4">
               <div className="text-xs text-[var(--muted)]">{uiText("Spent")}</div>
               <div className="text-xl font-semibold mt-1 text-[var(--red)]"><Money value={report.totals.spent} currency={base} /></div>
-              <div className="text-[11px] text-[var(--muted)] mt-1">{periodCopy(kind, "versus", uiText)}{" "}
+              <div className="text-xs text-[var(--muted)] mt-1">{periodCopy(kind, "versus", uiText)}{" "}
                 {report.previous ? <Change now={report.totals.spent} before={report.previous.totals.spent} lowerIsBetter /> : "—"}
               </div>
               {report.averageSpent && (
-                <div className="text-[11px] text-[var(--muted)]">{periodCopy(kind, report.averageSpent.periods === 1 ? "averageOne" : "averageMany", uiText, { 0: report.averageSpent.periods })}{" "}
+                <div className="text-xs text-[var(--muted)]">{periodCopy(kind, report.averageSpent.periods === 1 ? "averageOne" : "averageMany", uiText, { 0: report.averageSpent.periods })}{" "}
                   <Money value={report.averageSpent.amount} currency={base} />
                 </div>
               )}
@@ -180,7 +181,7 @@ export default async function ReportPage({
               <div className="text-xs text-[var(--muted)]">{uiText("Net")}</div>
               <div className={`text-xl font-semibold mt-1 ${tone(report.totals.net)}`}><Money value={report.totals.net} currency={base} /></div>
               {report.invested > 0 && (
-                <div className="text-[11px] text-[var(--muted)] mt-1">
+                <div className="text-xs text-[var(--muted)] mt-1">
                   <Money value={report.invested} currency={base} />{uiText(" moved into investments")}</div>
               )}
             </div>
@@ -189,7 +190,7 @@ export default async function ReportPage({
               <div className={`text-xl font-semibold mt-1 ${report.savingsRate === null ? "" : tone(report.savingsRate)}`}>
                 {report.savingsRate === null ? "—" : `${report.savingsRate.toFixed(1)}%`}
               </div>
-              <div className="text-[11px] text-[var(--muted)] mt-1">
+              <div className="text-xs text-[var(--muted)] mt-1">
                 {report.savingsRate === null ? periodCopy(kind, "noIncome", uiText) : uiText("of income kept")}
               </div>
             </div>
@@ -208,7 +209,7 @@ export default async function ReportPage({
                     <Money value={report.netWorth.start} currency={base} /> →{" "}
                     <Money value={report.netWorth.end} currency={base} />
                   </div>
-                  <p className="text-[11px] text-[var(--muted)] mt-2">{uiText(RECORDED_VALUE_COPY.note)}</p>
+                  <p className="text-xs text-[var(--muted)] mt-2">{uiText(RECORDED_VALUE_COPY.note)}</p>
                 </>
               ) : (
                 <p className="text-xs text-[var(--muted)] mt-2">{uiText(RECORDED_VALUE_COPY.empty)}</p>
@@ -227,7 +228,7 @@ export default async function ReportPage({
                     <span>{uiText("Fixed ")}<Money value={report.split.fixed} currency={base} /> ({report.split.fixedShare.toFixed(0)}%)</span>
                     <span>{uiText("Variable ")}<Money value={report.split.variable} currency={base} /></span>
                   </div>
-                  <p className="text-[11px] text-[var(--muted)] mt-2">{uiText("Variable is what a decision could still have moved.")}</p>
+                  <p className="text-xs text-[var(--muted)] mt-2">{uiText("Variable is what a decision could still have moved.")}</p>
                 </>
               )}
             </div>
@@ -278,7 +279,7 @@ export default async function ReportPage({
                       <tr key={m.key}>
                         <td>
                           <FilterLink href={href({ period: "month", at: m.key })} className="hover:underline">{translatedDate(m.label, uiText)}</FilterLink>
-                          {m.partial && <span className="text-[10px] text-[var(--muted)]">{uiText(" · part of the month")}</span>}
+                          {m.partial && <span className="text-xs text-[var(--muted)]">{uiText(" · part of the month")}</span>}
                         </td>
                         {m.totals === null ? (
                           // Nothing recorded is not a month of nothing spent.
@@ -317,7 +318,7 @@ export default async function ReportPage({
                       <tr key={c.name}>
                         <td>
                           <span translate="no">{c.name}</span>
-                          <div className="text-[10px] text-[var(--muted)]">{c.count} {c.count === 1 ? uiText("payment") : uiText("payments")}</div>
+                          <div className="text-xs text-[var(--muted)]">{c.count} {c.count === 1 ? uiText("payment") : uiText("payments")}</div>
                         </td>
                         <td className="text-right"><Money value={c.spent} currency={base} /></td>
                         <td className="text-right">{c.share.toFixed(1)}%</td>
@@ -340,9 +341,9 @@ export default async function ReportPage({
                 </ResponsiveTable>
               </div>
               {report.totals.uncategorised > 0 && (
-                <p className="text-[11px] text-[var(--muted)] mt-2">
+                <p className="text-xs text-[var(--muted)] mt-2">
                   <Money value={report.totals.uncategorised} currency={base} />{uiText(" has no category —")}{" "}
-                  <Link href="/transactions" className="text-[var(--accent)]">{uiText("file it")}</Link>{uiText(" and this breakdown gets sharper.")}</p>
+                  <Link href="/transactions" className="text-[var(--accent-text)]">{uiText("file it")}</Link>{uiText(" and this breakdown gets sharper.")}</p>
               )}
             </div>
           )}
@@ -393,7 +394,7 @@ export default async function ReportPage({
                         <td>
                           <span translate="no">{e.name}</span>
                           {e.category && e.category !== e.name && (
-                            <div className="text-[10px] text-[var(--muted)]">{e.category}</div>
+                            <div className="text-xs text-[var(--muted)]">{e.category}</div>
                           )}
                         </td>
                         <td className="whitespace-nowrap">{e.date}</td>

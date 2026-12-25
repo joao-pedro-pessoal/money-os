@@ -5,7 +5,7 @@ import { requireInvestments } from "./releaseEdition";
 
 import { db } from "@/db/client";
 import { HoldingInputError, manualPositionQuantity, manualPositionPrice, manualPositionRate } from "@/lib/portfolio/manual";
-import { isQuickEntryId, manualAmount, manualBalance } from "@/lib/money/manualEntry";
+import { ManualEntryError, isQuickEntryId, manualAmount, manualBalance } from "@/lib/money/manualEntry";
 import { buildPortfolioSeries, positionsAt, trimLeadingZeros } from "@/lib/portfolio/series";
 import {
   holdings,
@@ -57,6 +57,7 @@ import {
 } from "@/lib/portfolio/returns";
 import { getRates } from "./fx";
 import { getBaseCurrency } from "./settings";
+import { claimManualRequest, manualEntryResult, manualRequestId } from "./manualRequest";
 // The same list the Investments page renders, so the two cannot disagree about
 // what the portfolio contains.
 import { getPortfolioItems } from "./dashboard";
@@ -182,6 +183,7 @@ export async function getHoldingSnapshots(holdingId: string) {
 
 export async function createHolding(formData: FormData) {
   await requireInvestments();
+  const requestId = await manualRequestId(formData);
   const symbol = String(formData.get("symbol") ?? "").trim().toUpperCase();
   const name = String(formData.get("name") ?? "").trim();
   const accountId = tagValue(formData, "accountId");
@@ -216,7 +218,12 @@ export async function createHolding(formData: FormData) {
     currentPrice,
   });
 
+  const details = JSON.stringify([
+    symbol, name, accountId, quantity, avgEntryPrice, currentPrice, currency, assetType, direction, playlistIds ?? null,
+    apr, rewardsEarned, riskLevel, expectedReturn, timeHorizon, liquidity,
+  ]);
   await db.transaction(async (tx) => {
+    if (!(await claimManualRequest(tx, requestId, "holding:create", requestId, details))) return;
     // RLS exposes only this person's accounts; a foreign key alone does not.
     const [account] = await tx.select({ id: accounts.id }).from(accounts).where(eq(accounts.id, accountId)).for("share");
     if (!account) throw new Error("Account not found");
@@ -260,6 +267,23 @@ export async function createHolding(formData: FormData) {
   });
 
   revalidatePath("/investments");
+}
+
+/** What the form shows: a reason it can act on, or that nothing was confirmed. */
+export async function submitHoldingCreation(formData: FormData) {
+  return manualEntryResult(async () => {
+    try {
+      await createHolding(formData);
+    } catch (error) {
+      if (isHoldingInputProblem(error)) throw new ManualEntryError(error.message);
+      throw error;
+    }
+  });
+}
+
+function isHoldingInputProblem(error: unknown): error is Error {
+  const safe = ["Symbol is required", "Pick the account that holds this position", "Account not found", "Holding not found"];
+  return error instanceof HoldingInputError || (error instanceof Error && safe.includes(error.message));
 }
 
 /**
@@ -381,8 +405,7 @@ export async function submitHoldingEdit(_previous: HoldingEditResult, formData: 
     await updateHolding(formData);
     return { saved: true };
   } catch (error) {
-    const safe = ["Symbol is required", "Pick the account that holds this position", "Account not found", "Holding not found"];
-    if (error instanceof HoldingInputError || (error instanceof Error && safe.includes(error.message))) {
+    if (isHoldingInputProblem(error)) {
       return { error: error.message };
     }
     return { error: "Could not confirm the save. Reload to check the position before retrying." };

@@ -3,6 +3,7 @@ import { Pool, type PoolClient, type QueryConfig } from "pg";
 import * as schema from "./schema";
 import { endedBy, readSession, SESSION_COOKIE_NAME } from "@/lib/auth";
 import { actingAs } from "./acting";
+import { changesDemo, DEMO_COOKIE_NAME, DemoReadOnlyError, demoUserFor } from "@/lib/demo/identity";
 import { cache } from "react";
 
 export { asUser } from "./acting";
@@ -70,23 +71,36 @@ function noteUsersWrite(text: string | undefined): void {
   memo.reads.clear();
 }
 
-/** Who the next query is for: `asUser`, else the signed-in session, else nobody (""). */
-async function actingUserId(client: PoolClient): Promise<string> {
+interface Acting { userId: string; readOnly: boolean }
+const as = (userId: string, readOnly = false): Acting => ({ userId, readOnly });
+
+/**
+ * Who the next query is for: `asUser`, else whoever's examples are being looked
+ * at, else the signed-in session, else nobody ("").
+ *
+ * The examples are shared by everyone who opens them, so a visitor only reads
+ * them: `readOnly` refuses the statement here, below every action, and one that
+ * forgot to check still changes nothing (lib/demo/identity.ts).
+ */
+async function actingUser(client: PoolClient): Promise<Acting> {
   const explicit = actingAs();
-  if (explicit !== undefined) return explicit;
+  if (explicit !== undefined) return as(explicit);
   let cookie: string | null;
   try {
     // Imported here, not at the top: scripts import this module outside Next.
     const { cookies } = await import("next/headers");
-    cookie = (await cookies()).get(SESSION_COOKIE_NAME)?.value ?? null;
+    const jar = await cookies();
+    const demo = demoUserFor(jar.get(DEMO_COOKIE_NAME)?.value);
+    if (demo) return as(demo, true);
+    cookie = jar.get(SESSION_COOKIE_NAME)?.value ?? null;
   } catch {
     // No request here (a script, a build step): nobody.
-    return "";
+    return as("");
   }
   const session = await readSession(cookie);
-  if (!session.valid) return "";
+  if (!session.valid) return as("");
   const user = await readCutoff(client, session.userId);
-  return user.found && !endedBy(user.notBefore, session.issuedAt) ? session.userId : "";
+  return as(user.found && !endedBy(user.notBefore, session.issuedAt) ? session.userId : "");
 }
 
 const connectionString = process.env.DATABASE_URL;
@@ -118,12 +132,17 @@ const setFor = new WeakMap<PoolClient, string>();
  * pool's own client object is never changed.
  */
 const watchedView = new WeakMap<PoolClient, PoolClient>();
+/** The same, for someone looking at the examples: a statement that would change them is refused. */
+const readOnlyView = new WeakMap<PoolClient, PoolClient>();
 
-function watchUsersWrites(client: PoolClient): PoolClient {
-  let view = watchedView.get(client);
+function watchStatements(client: PoolClient, readOnly: boolean): PoolClient {
+  const views = readOnly ? readOnlyView : watchedView;
+  let view = views.get(client);
   if (!view) {
     const query = (config: unknown, ...rest: unknown[]) => {
-      noteUsersWrite(typeof config === "string" ? config : (config as { text?: string } | null)?.text);
+      const text = typeof config === "string" ? config : (config as { text?: string } | null)?.text;
+      if (readOnly && text && changesDemo(text)) return Promise.reject(new DemoReadOnlyError());
+      noteUsersWrite(text);
       return (client.query as (...args: unknown[]) => unknown).call(client, config, ...rest);
     };
     view = new Proxy(client, {
@@ -133,7 +152,7 @@ function watchUsersWrites(client: PoolClient): PoolClient {
         return typeof value === "function" ? value.bind(target) : value;
       },
     });
-    watchedView.set(client, view);
+    views.set(client, view);
   }
   return view;
 }
@@ -153,9 +172,9 @@ async function checkRole(client: PoolClient): Promise<void> {
 }
 
 /**
- * The pool drizzle is given. Named so drizzle treats it as a pool — it checks
- * the class name — and giving out only connections already set to the right
- * person.
+ * The pool drizzle is given: it gives out only connections already set to the
+ * right person. drizzle takes one connection for a whole transaction only from
+ * something whose class name contains "Pool"; see the line below the class.
  */
 class ActingPool {
   async connect(): Promise<PoolClient> {
@@ -166,12 +185,12 @@ class ActingPool {
         throw e;
       });
       await roleChecked;
-      const userId = await actingUserId(client);
+      const { userId, readOnly } = await actingUser(client);
       if (setFor.get(client) !== userId) {
         await client.query("select set_config('app.user_id', $1, false)", [userId]);
         setFor.set(client, userId);
       }
-      return watchUsersWrites(client);
+      return watchStatements(client, readOnly);
     } catch (e) {
       client.release(e instanceof Error ? e : true);
       throw e;
@@ -191,5 +210,9 @@ class ActingPool {
     return pool.end();
   }
 }
+
+// A production build drops class names. Without this, `begin`, the statements and
+// `commit` of one transaction each went to whichever connection was free.
+Object.defineProperty(ActingPool, "name", { value: "ActingPool" });
 
 export const db = drizzle(new ActingPool() as unknown as Pool, { schema });

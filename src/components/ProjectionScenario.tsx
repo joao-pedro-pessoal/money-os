@@ -53,15 +53,15 @@ export default function ProjectionScenario({ current, monthlySaving, basis, curr
     {last ? <>
       <div className="rounded-lg border border-[var(--border)] p-4 mt-4" aria-live="polite">
         <div className="text-xs text-[var(--muted)]">{uiText("Illustrative value in ")}{years} {years === 1 ? uiText("year") : uiText("years")}</div>
-        <div className="text-2xl font-semibold text-[var(--accent)] my-1"><Money value={last.scenario} currency={currency} /></div>
+        <div className="text-2xl font-semibold text-[var(--accent-text)] my-1"><Money value={last.scenario} currency={currency} /></div>
         <p className="text-xs text-[var(--muted)]">{uiText("With the same monthly amount and no growth: ")}<Money value={last.baseline} currency={currency} />.</p>
       </div>
       {!hidden && <div className="h-56 w-full mt-4" role="img" aria-label={uiText("Scenario compared with the same monthly saving and no growth")}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 10, left: 0, bottom: 4 }}>
             <CartesianGrid stroke="var(--border)" vertical={false} />
-            <XAxis dataKey="year" tick={{ fontSize: 11 }} tickFormatter={(value) => value === 0 ? "Now" : `${value}y`} />
-            <YAxis width={55} tick={{ fontSize: 11 }} tickFormatter={(value) => formatNumeric(value, { notation: "compact" })} />
+            <XAxis dataKey="year" tick={{ fontSize: 12 }} tickFormatter={(value) => value === 0 ? "Now" : `${value}y`} />
+            <YAxis width={55} tick={{ fontSize: 12 }} tickFormatter={(value) => formatNumeric(value, { notation: "compact" })} />
             <Tooltip formatter={(value) => fmt(Number(value), currency)} labelFormatter={(value) => Number(value) === 0 ? "Now" : `After ${value} ${Number(value) === 1 ? "year" : "years"}`}
               contentStyle={{ background: "var(--surface)", borderColor: "var(--border)", color: "var(--foreground)", fontSize: 12 }} />
             <Line type="linear" dataKey="scenario" name={uiText("Scenario ({0}%)", {0: rate})} stroke="var(--accent)" strokeWidth={2} dot={false} isAnimationActive={false} />

@@ -8,7 +8,7 @@ import {
   listExpectedOptions,
   listExpectedArrivals,
   countExpectedArrived,
-  createExpected,
+  submitExpectedCreation,
   undoExpectedArrival,
 } from "@/actions/expected";
 import { Money } from "@/components/PrivacyContext";
@@ -17,6 +17,7 @@ import ArrivalFields from "@/components/ArrivalFields";
 import ExpectedSheet from "@/components/ExpectedSheet";
 import { localDay } from "@/lib/calendar/localDay";
 import Link from "next/link";
+import RetryableForm from "@/components/RetryableForm";
 import Section from "@/components/Section";
 
 /**
@@ -60,28 +61,28 @@ export default async function ExpectedPage({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 ph-metrics">
         <div className="card p-4">
-          <div className="text-[10px] text-[var(--muted)]">{uiText("Next 30 days")}</div>
+          <div className="text-xs text-[var(--muted)]">{uiText("Next 30 days")}</div>
           <div className="text-xl font-semibold">
             <Money value={data.within30} currency={data.baseCurrency} />
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("dated inside the window")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("dated inside the window")}</div>
         </div>
         <div className="card p-4 ph-metric-main">
-          <div className="text-[10px] text-[var(--muted)]">{uiText("Still coming, in total")}</div>
+          <div className="text-xs text-[var(--muted)]">{uiText("Still coming, in total")}</div>
           <div className="text-xl font-semibold">
             <Money value={data.total} currency={data.baseCurrency} />
           </div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("including anything with no date")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("including anything with no date")}</div>
         </div>
         <div className="card p-4">
-          <div className="text-[10px] text-[var(--muted)]">{uiText("Already arrived")}</div>
+          <div className="text-xs text-[var(--muted)]">{uiText("Already arrived")}</div>
           <div className="text-xl font-semibold">{arrivedCount}</div>
-          <div className="text-[10px] text-[var(--muted)] mt-1">{uiText("kept as evidence, counted nowhere")}</div>
+          <div className="text-xs text-[var(--muted)] mt-1">{uiText("kept as evidence, counted nowhere")}</div>
         </div>
       </div>
 
       {data.unconverted.length > 0 && (
-        <div className="text-[10px] text-[var(--amber)] max-w-prose leading-relaxed">
+        <div className="text-xs text-[var(--amber)] max-w-prose leading-relaxed">
           {data.unconverted.length}{uiText(" amount")}{data.unconverted.length === 1 ? uiText(" is") : uiText("s are")}{uiText(" missing from both totals above —")}{" "}
           {[...new Set(data.unconverted.map((u) => u.currency))].join(", ")}{uiText(" has no exchange rate, so it is left out and said rather than counted as nothing.")}</div>
       )}
@@ -109,7 +110,7 @@ export default async function ExpectedPage({
                 className="badge border text-xs"
                 style={{
                   borderColor: filling?.id === c.id ? "var(--accent)" : "var(--border)",
-                  color: filling?.id === c.id ? "var(--accent)" : "var(--muted)",
+                  color: filling?.id === c.id ? "var(--accent-text)" : "var(--muted)",
                 }}
               >{uiText("Schedule ")}<span translate="no">{c.name}</span>
               </Link>
@@ -143,7 +144,7 @@ export default async function ExpectedPage({
                     <td className="font-medium record-description" data-label={uiText("What")}>
                       <span translate="no">{r.name}</span>
                       {r.categoryName && (
-                        <div className="text-[10px] text-[var(--muted)]"><span translate="no">{r.categoryName}</span></div>
+                        <div className="text-xs text-[var(--muted)]"><span translate="no">{r.categoryName}</span></div>
                       )}
                     </td>
                     <td className="text-[var(--muted)]" data-label={uiText("How often")}>
@@ -159,7 +160,7 @@ export default async function ExpectedPage({
                         <>
                           {r.next.toLocaleDateString(numberLocale)}
                           {r.inDays !== null && (
-                            <div className="text-[10px]">
+                            <div className="text-xs">
                               {r.overdue
                                 ? uiText("{0} days late", { "0": Math.abs(r.inDays) })
                                 : r.inDays === 0
@@ -174,10 +175,10 @@ export default async function ExpectedPage({
                     <td className="text-right font-medium" data-label={uiText("Amount")}>
                       <Money value={r.remaining} currency={r.currency} />
                       {(r.received ?? 0) > 0 && (
-                        <div className="text-[10px] font-normal text-[var(--muted)]">{uiText("Already arrived")}: <Money value={r.received ?? 0} currency={r.currency} /></div>
+                        <div className="text-xs font-normal text-[var(--muted)]">{uiText("Already arrived")}: <Money value={r.received ?? 0} currency={r.currency} /></div>
                       )}
                       {(r.extra ?? 0) > 0 && (
-                        <div className="text-[10px] font-normal text-[var(--muted)]">{uiText("Added this time")}: <Money value={r.extra ?? 0} currency={r.currency} /></div>
+                        <div className="text-xs font-normal text-[var(--muted)]">{uiText("Added this time")}: <Money value={r.extra ?? 0} currency={r.currency} /></div>
                       )}
                     </td>
                     <td className="text-right record-actions">
@@ -221,7 +222,7 @@ export default async function ExpectedPage({
               <li key={a.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <div className="min-w-0">
                   <div className="truncate"><span translate="no">{a.name}</span></div>
-                  <div className="text-[10px] text-[var(--muted)]">
+                  <div className="text-xs text-[var(--muted)]">
                     {a.arrivedAt.toLocaleDateString(numberLocale)}{" · "}
                     {a.accountName ? <span translate="no">{a.accountName}</span> : uiText("no balance changed")}
                   </div>
@@ -231,7 +232,7 @@ export default async function ExpectedPage({
                   {a.undoable && (
                     <form action={undoExpectedArrival}>
                       <input type="hidden" name="id" value={a.id} />
-                      <button type="submit" className="text-xs text-[var(--accent)] min-h-11">{uiText("Undo")}</button>
+                      <button type="submit" className="text-xs text-[var(--accent-text)] min-h-11">{uiText("Undo")}</button>
                     </form>
                   )}
                 </div>
@@ -248,26 +249,24 @@ export default async function ExpectedPage({
         essential={Boolean(filling) || data.rows.length === 0}
         className="max-w-md"
       >
-        <form action={createExpected} className="space-y-3" key={filling?.id ?? "blank"}>
-          <input
-            name="name"
-            placeholder={uiText("What is it? (e.g. Salary, refund)")}
-            className="input"
-            defaultValue={filling?.name ?? ""}
-            required
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <RetryableForm action={submitExpectedCreation} key={filling?.id ?? "blank"}>
+          <label className="block text-sm">{uiText("What it is")}
             <input
-              name="amount"
-              type="number"
-              step="0.01"
-              min="0"
-              placeholder={uiText("Amount")}
-              className="input"
+              name="name"
+              placeholder={uiText("Salary, refund…")}
+              className="input mt-1"
+              defaultValue={filling?.name ?? ""}
               required
             />
-            <input name="currency" defaultValue="EUR" className="input" maxLength={3} />
+          </label>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label className="block text-sm">{uiText("Amount")}
+              <input name="amount" type="number" step="0.01" min="0" className="input mt-1" required />
+            </label>
+            <label className="block text-sm">{uiText("Currency")}
+              <input name="currency" defaultValue="EUR" className="input mt-1" maxLength={3} />
+            </label>
           </div>
 
           {/* Fixed income recurs by definition — that is what the label means
@@ -279,31 +278,37 @@ export default async function ExpectedPage({
           <ArrivalFields defaultArrival={filling ? "monthly" : "once"} />
 
           {options.accounts.length > 0 && (
-            <select name="accountId" className="input" defaultValue="">
-              <option value="">{uiText("Landing account — not decided")}</option>
-              {options.accounts.map((a) => (
-                <option translate="no" key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
+            <label className="block text-sm">{uiText("Account it lands in")}
+              <select name="accountId" className="input mt-1" defaultValue="">
+                <option value="">{uiText("Landing account — not decided")}</option>
+                {options.accounts.map((a) => (
+                  <option translate="no" key={a.id} value={a.id}>
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
 
           {options.categories.length > 0 && (
-            <select name="categoryId" className="input" defaultValue={filling?.id ?? ""}>
-              <option value="">{uiText("Category — none")}</option>
-              {options.categories.map((c) => (
-                <option translate="no" key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <label className="block text-sm">{uiText("Category")}
+              <select name="categoryId" className="input mt-1" defaultValue={filling?.id ?? ""}>
+                <option value="">{uiText("Category — none")}</option>
+                {options.categories.map((c) => (
+                  <option translate="no" key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
 
-          <input name="notes" placeholder={uiText("Notes")} className="input" />
+          <label className="block text-sm">{uiText("Notes")}
+            <input name="notes" className="input mt-1" />
+          </label>
 
           <button type="submit" className="btn">{uiText("Add")}</button>
-        </form>
+        </RetryableForm>
       </Section>
     </div>
   );
