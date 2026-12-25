@@ -19,7 +19,7 @@ export default function MonthAheadCard({ ahead, currency }: { ahead: MonthAhead;
   const { language } = useLanguage();
   const month = ahead.end.toLocaleDateString(localeOf(language), { month: "long" });
   const until = ahead.end.toLocaleDateString(localeOf(language), { day: "numeric", month: "short" });
-  const nothing = ahead.subscriptions.count + ahead.budgets.count + ahead.comingIn.count === 0;
+  const nothing = ahead.subscriptions.count + ahead.bills.count + ahead.budgets.count + ahead.comingIn.count === 0;
 
   return (
     <section className="card p-4 space-y-3" aria-label={uiText("Rest of {0}", { "0": month })}>
@@ -46,6 +46,14 @@ export default function MonthAheadCard({ ahead, currency }: { ahead: MonthAhead;
                 sign="−"
                 currency={currency}
               />
+              {ahead.bills.count > 0 && <Line
+                href="/subscriptions"
+                label={uiText("Bills to pay")}
+                detail={uiText(ahead.bills.count === 1 ? "{count} payment" : "{count} payments", { count: ahead.bills.count })}
+                amount={ahead.bills.total}
+                sign="−"
+                currency={currency}
+              />}
               <Line
                 href="/budgets"
                 label={uiText("Budgets left")}

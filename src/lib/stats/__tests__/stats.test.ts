@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  recentMonths,
   periodReturns, drawdown, monthlyFlows, averageSavingsRate,
   concentration, runway, project, monthsToGoal,
 } from "../index";
@@ -124,6 +125,18 @@ describe("monthlyFlows", () => {
 
   it("returns null when nothing can be averaged", () => {
     expect(averageSavingsRate([])).toBeNull();
+  });
+});
+
+describe("recentMonths", () => {
+  const months = (...names: string[]) => names.map((month) => ({ month, income: 0, expenses: 900, net: -900, savingsRate: null }));
+  it("averages the last three months that are over, not the one still running", () => {
+    const flows = months("2026-08", "2026-09", "2026-10", "2026-11", "2026-12");
+    expect(recentMonths(flows, "2026-12").map((f) => f.month)).toEqual(["2026-09", "2026-10", "2026-11"]);
+  });
+  it("uses the running month only when nothing else is recorded", () => {
+    expect(recentMonths(months("2026-12"), "2026-12")).toHaveLength(1);
+    expect(recentMonths(months("2027-01"), "2026-12")).toEqual([]);
   });
 });
 

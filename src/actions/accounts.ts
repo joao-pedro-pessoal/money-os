@@ -2,6 +2,8 @@
 import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
+import { newQuickEntryId } from "@/lib/money/quickEntryId";
+import { RECONCILED_INTEREST } from "./movementInterest";
 import {
   accounts,
   accountConnections,
@@ -415,21 +417,26 @@ async function recordBalance(store: Store, acc: typeof accounts.$inferSelect, ne
   if (diff !== 0) {
     const date = new Date();
     if (classification === "interest") {
-      await store.insert(interestPayments).values({ accountId, amount: String(Math.abs(diff)), date });
+      // Shared ID, as in createInterestPayment: deleting the movement removes both.
+      const id = newQuickEntryId();
+      await store.insert(interestPayments).values({ id, accountId, amount: String(Math.abs(diff)), date });
       const cat = await categoryByName("Interest");
       await store.insert(transactions).values({
+        id,
         accountId,
+        currency: acc.currency,
         type: "income",
         amount: String(diff),
         date,
         categoryId: cat?.id ?? null,
-        description: "Interest (reconciliation)",
+        description: RECONCILED_INTEREST,
         source: "manual",
       });
     } else if (classification === "income" || classification === "deposit") {
       const cat = await categoryByName("Other Income");
       await store.insert(transactions).values({
         accountId,
+        currency: acc.currency,
         type: "income",
         amount: String(Math.abs(diff)),
         date,
@@ -441,6 +448,7 @@ async function recordBalance(store: Store, acc: typeof accounts.$inferSelect, ne
       const cat = await categoryByName("Other");
       await store.insert(transactions).values({
         accountId,
+        currency: acc.currency,
         type: "expense",
         amount: String(-Math.abs(diff)),
         date,

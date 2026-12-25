@@ -1,9 +1,10 @@
 import PhoneIcon from "@/components/PhoneIcon";
 import { transactionTypeLabel } from "@/lib/i18n/systemText";
 import { textForRequest } from "@/actions/pageLanguage";
-import { getTransaction, updateTransaction, listCategories, getQuickEntryOptions } from "@/actions/transactions";
+import { getTransaction, submitMovementEdit, listCategories, getQuickEntryOptions } from "@/actions/transactions";
 import { getAccount } from "@/actions/accounts";
 import { notFound, redirect } from "next/navigation";
+import EditForm from "@/components/EditForm";
 import PurchaseSavingsFields from '@/components/PurchaseSavingsFields';
 import Link from 'next/link';
 
@@ -25,7 +26,7 @@ export default async function EditTransactionPage({ params }: { params: Promise<
       <h1 className="text-lg font-semibold ph-route-title"><span className="phone-only ph-icon-box"><PhoneIcon name="receipt" /></span>{uiText("Edit transaction")}</h1>
 
       <div className="card p-4">
-        <form action={updateTransaction} className="space-y-3 ph-edit-movement">
+        <EditForm action={submitMovementEdit} fieldsClassName="space-y-3 ph-edit-movement">
           <input type="hidden" name="id" value={tx.id} />
           <div className="text-xs text-[var(--muted)]">{uiText("Type: ")}{transactionTypeLabel(tx.type,uiText)}{uiText(" (can't be changed here)")}</div>
           {/* A bank-synced entry stays where the bank put it. */}
@@ -69,8 +70,7 @@ export default async function EditTransactionPage({ params }: { params: Promise<
           <input id="edit-movement-description" name="description" defaultValue={tx.description ?? ""} placeholder={uiText("Description")} className="input" />
           {tx.type === 'expense' && !tx.cashbackForId && <PurchaseSavingsFields discountAmount={tx.discountAmount} cashbackExpected={tx.cashbackExpected} />}
           <Link href={`/savings?purchase=${encodeURIComponent(tx.cashbackForId ?? tx.id)}`} className="text-sm underline">{uiText("View savings and cashback")}</Link>
-          <button type="submit" className="btn w-full">{uiText("Save")}</button>
-        </form>
+        </EditForm>
       </div>
     </div>
   );

@@ -17,9 +17,9 @@ export default async function StatisticsPage() {
   const uiText = await textForRequest();
   const s = await getStatistics();
   const c = s.baseCurrency;
-  const recent = s.flows.slice(-3);
-  const basis = recent.length === 1 ? uiText("recorded transactions in {0}", { 0: recent[0].month }) :
-    recent.length > 1 ? uiText("the last {0} recorded months ({1} to {2})", { 0: recent.length, 1: recent[0].month, 2: recent.at(-1)!.month }) : uiText("no recorded months");
+  const recent = s.averagedMonths;
+  const basis = recent.length === 1 ? uiText("recorded transactions in {0}", { 0: recent[0] }) :
+    recent.length > 1 ? uiText("the last {0} recorded months ({1} to {2})", { 0: recent.length, 1: recent[0], 2: recent.at(-1)! }) : uiText("no recorded months");
 
   return (
     <div className="space-y-6">
@@ -213,11 +213,11 @@ export default async function StatisticsPage() {
         </Section>
       </>} scenarios={<>
         <p className="text-sm text-[var(--muted)]">{uiText("Explore assumptions about the future. These examples are separate from your recorded progress.")}</p>
-        <ProjectionScenario current={s.netWorth.total} monthlySaving={s.flows.length > 0 ? s.avgMonthlySaving : null} basis={basis} currency={c} />
+        <ProjectionScenario current={s.netWorth.total} monthlySaving={recent.length > 0 ? s.avgMonthlySaving : null} basis={basis} currency={c} />
         <IndependencePlan
           current={s.netWorth.total}
-          monthlySaving={s.flows.length > 0 ? s.avgMonthlySaving : null}
-          monthlySpending={s.flows.length > 0 ? s.avgMonthlyExpenses : null}
+          monthlySaving={recent.length > 0 ? s.avgMonthlySaving : null}
+          monthlySpending={recent.length > 0 ? s.avgMonthlyExpenses : null}
           basis={basis}
           currency={c}
         />
