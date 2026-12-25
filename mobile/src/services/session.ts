@@ -8,8 +8,8 @@ import { type Credentials, saveCredentials, loadCredentials, deleteCredentials, 
 import { createDirectConnector, clearConnectorMemory, SyncError } from './connectors';
 import { addAccount, applyReading } from '../domain/operations';
 import { syncVault, type SyncOutcome } from '../domain/sync';
-import { generateSeed, seedEntropy, seedFromEntropy, SeedError } from '../../../src/lib/vault/seed';
-import { decryptVault, VaultError } from '../../../src/lib/vault/cipher';
+import { generateSeed, seedEntropy, seedFromEntropy, SeedError } from '../vault/seed';
+import { decryptVault, VaultError } from '../vault/cipher';
 import { phoneVaultClient } from './vault-http';
 import { VaultServerError, type VaultDevice } from './vault-client';
 
