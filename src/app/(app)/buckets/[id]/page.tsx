@@ -43,10 +43,11 @@ export default async function BucketDetailPage({ params }: { params: Promise<{ i
         <Section title="Edit bucket" defaultOpen>
           <EditForm action={submitBucketEdit} submitLabel="Save">
             <input type="hidden" name="id" value={bucket.id} />
-            <input name="name" defaultValue={bucket.name} className="input" required />
-            <textarea name="description" defaultValue={bucket.description ?? ""} className="input" rows={2} />
-            <input name="targetAmount" type="number" step="0.01" defaultValue={bucket.targetAmount ?? ""} placeholder={uiText("Target amount")} className="input" />
+            <input aria-label={uiText("Name")} name="name" defaultValue={bucket.name} className="input" required />
+            <textarea aria-label={uiText("Description")} name="description" defaultValue={bucket.description ?? ""} className="input" rows={2} />
+            <input aria-label={uiText("Target amount")} name="targetAmount" type="number" step="0.01" defaultValue={bucket.targetAmount ?? ""} placeholder={uiText("Target amount")} className="input" />
             <input
+              aria-label={uiText("Rank — lower is more important")}
               name="priority"
               type="number"
               min="0"
@@ -54,7 +55,7 @@ export default async function BucketDetailPage({ params }: { params: Promise<{ i
               placeholder={uiText("Rank — lower is more important")}
               className="input"
             />
-            <input name="color" type="color" defaultValue={bucket.color ?? "#6366f1"} className="input h-10" />
+            <input aria-label={uiText("Colour")} name="color" type="color" defaultValue={bucket.color ?? "#6366f1"} className="input h-10" />
           </EditForm>
         </Section>
 
@@ -79,14 +80,14 @@ export default async function BucketDetailPage({ params }: { params: Promise<{ i
           </ResponsiveTable></div>
           <EditForm action={submitExactAllocation} submitLabel="Set exact total">
             <input type="hidden" name="bucketId" value={bucket.id} />
-            <select name="accountId" className="input" required>
+            <select aria-label={uiText("Account")} name="accountId" className="input" required>
               {accounts.map((a) => (
                 <option translate="no" key={a.id} value={a.id}>
                   {a.name} ({a.currency})
                 </option>
               ))}
             </select>
-            <input name="amount" type="number" step="0.01" placeholder={uiText("Amount (0 removes it)")} className="input" required />
+            <input aria-label={uiText("Amount (0 removes it)")} name="amount" type="number" step="0.01" placeholder={uiText("Amount (0 removes it)")} className="input" required />
           </EditForm>
         </Section>
       </div>

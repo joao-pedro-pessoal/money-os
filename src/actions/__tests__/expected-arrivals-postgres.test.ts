@@ -13,7 +13,7 @@ vi.mock("@/actions/session", () => ({ hasSession: async () => isolated.signedIn 
 vi.mock("@/actions/fx", () => ({ getRates: async () => ({ EUR: 1, USD: 1.25 }) }));
 vi.mock("@/actions/settings", () => ({ getBaseCurrency: async () => "EUR", getDefaultAccountId: async () => null }));
 import { addToExpected, listExpected, listExpectedArrivals, recordExpectedArrival, stopExpected, submitExpectedAddition, submitExpectedArrival, submitExpectedEdit, undoExpectedArrival, updateExpected } from "../expected";
-import { deleteTransaction } from "../transactions";
+import { deleteTransaction, submitMovementBatch } from "../transactions";
 import { getNetWorth } from "../networth";
 
 let engine: PGlite;
@@ -309,14 +309,39 @@ describe("undoing an arrival", () => {
     expect(await balance()).toBe(1040);
   });
 
-  it("if the income was already deleted in Cash Flow, the balance is not reversed twice", async () => {
-    await recordExpectedArrival(arrival());
+  it("deleting the income in Cash Flow expects it again, and gives the balance back once", async () => {
+    await recordExpectedArrival(arrival({ amount: "100" }));
+    expect((await row()).settledAt).not.toBeNull();
     const [income] = await incomes();
     await deleteTransaction(form({ id: income.id }));
+    await deleteTransaction(form({ id: income.id }));
     expect(await balance()).toBe(1000);
-    await undo();
+    expect(await arrivals()).toHaveLength(0);
+    expect(await row()).toMatchObject({ received: "0.00", settledAt: null });
+    expect((await listExpected()).rows.find(r => r.id === "owed")?.remaining).toBe(100);
+  });
+
+  it("deleting several of its incomes at once takes them all back, a monthly one to its date", async () => {
+    const expected = async () => { const r = (await listExpected()).rows.find(r => r.id === "salary")!; return [r.remaining, r.next]; };
+    const before = await expected();
+    await recordExpectedArrival(arrival({ id: "salary", amount: "400" }));
+    await recordExpectedArrival(arrival({ id: "salary", amount: "600" }));
+    const batch = form({ operation: "delete" });
+    for (const income of await incomes()) batch.append("id", income.id);
+    expect(await submitMovementBatch(batch)).toEqual({ saved: true });
     expect(await balance()).toBe(1000);
-    expect(Number((await row()).received)).toBe(0);
+    expect(await arrivals()).toHaveLength(0);
+    expect(await expected()).toEqual(before);
+  });
+
+  it("deleting an income with a later arrival after it leaves both counted, and the balance right", async () => {
+    await recordExpectedArrival(arrival());
+    const [first] = await incomes();
+    await recordExpectedArrival(arrival({ amount: "10" }));
+    await deleteTransaction(form({ id: first.id }));
+    expect(await balance()).toBe(1010);
+    expect(await arrivals()).toHaveLength(2);
+    expect(Number((await row()).received)).toBe(40);
   });
 
   it("an old retry after undoing does not apply again", async () => {

@@ -53,7 +53,7 @@ async function CategoryColumn({
                     {c.fixed ? uiText("fixed") : uiText("variable")}
                   </button>
                 </form>
-                <form action={deleteCategory} className="opacity-0 group-hover:opacity-100 transition-opacity">
+                <form action={deleteCategory} className="md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity">
                   <input type="hidden" name="id" value={c.id} />
                   <ConfirmSubmitButton
                     label={uiText("Remove")}
@@ -69,8 +69,8 @@ async function CategoryColumn({
       <form action={createCategory} className="space-y-2">
         <input type="hidden" name="kind" value={kind} />
         <div className="flex gap-2">
-          <input name="name" placeholder={uiText(kind === "income" ? "New income category" : "New expense category")} className="input" required />
-          <button type="submit" className="btn whitespace-nowrap">{uiText("Add")}</button>
+          <input aria-label={uiText(kind === "income" ? "New income category" : "New expense category")} name="name" placeholder={uiText(kind === "income" ? "New income category" : "New expense category")} className="input" required />
+          <button type="submit" className="btn whitespace-nowrap shrink-0">{uiText("Add")}</button>
         </div>
         <label className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
           <input type="checkbox" name="fixed" />

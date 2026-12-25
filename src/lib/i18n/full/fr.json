@@ -5,7 +5,7 @@
   "Name": "Nom",
   "Balance": "Solde",
   "Allocated": "Alloué",
-  "Free": "Gratuit",
+  "Free": "Disponible",
   "Status": "Statut",
   " in positions + ": " en postes + ",
   "spot": "endroit",
@@ -1389,7 +1389,7 @@
   "converted from ": "converti de ",
   " at today's rate": " au tarif d'aujourd'hui",
   " Nothing moves until you apply it.": " Rien ne bouge tant que vous ne l'appliquez pas.",
-  "Amount to distribute ({0} free)": "Montant à distribuer ({0} gratuit)",
+  "Amount to distribute ({0} free)": "Montant à distribuer ({0} disponible)",
   "Working…": "Travailler…",
   "Plan it": "Planifiez-le",
   "That's more than the ": "C'est plus que le ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "Taux annuel invalide.",
   "Notes must be at most 10000 characters.": "Les notes doivent comporter au maximum 10 000 caractères.",
   "Trade tags": "Étiquettes commerciales",
-  " — free: ": " — gratuit : ",
+  " — free: ": " — disponible : ",
   "No account linked": "Aucun compte lié",
   "Yes, it's ": "Oui, c'est ",
   "'s balance — count it once, there": "le solde - comptez-le une fois, là",
@@ -3899,5 +3899,10 @@
   "Tap to open the app": "Touchez pour ouvrir l'app",
   "{0} charges today": "{0} est prélevé aujourd'hui",
   "{0} charges in 1 day": "{0} est prélevé demain",
-  "{0} charges in {1} days": "{0} est prélevé dans {1} jours"
+  "{0} charges in {1} days": "{0} est prélevé dans {1} jours",
+  "Manage account": "Gérer le compte",
+  "Colour": "Couleur",
+  "Region": "Région",
+  "Level": "Niveau",
+  "Unit": "Unité"
 }

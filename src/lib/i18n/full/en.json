@@ -3899,5 +3899,10 @@
   "Tap to open the app": "Tap to open the app",
   "{0} charges today": "{0} charges today",
   "{0} charges in 1 day": "{0} charges in 1 day",
-  "{0} charges in {1} days": "{0} charges in {1} days"
+  "{0} charges in {1} days": "{0} charges in {1} days",
+  "Manage account": "Manage account",
+  "Colour": "Colour",
+  "Region": "Region",
+  "Level": "Level",
+  "Unit": "Unit"
 }

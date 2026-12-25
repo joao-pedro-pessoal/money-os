@@ -24,6 +24,8 @@ const SRC = join(process.cwd(), "src");
 const OWNERS = [
   join("src", "actions", "expected.ts"),
   join("src", "lib", "accounting", "expected.ts"),
+  // Expects money again when the income it became is deleted; adds nothing up.
+  join("src", "actions", "movementOrigin.ts"),
   join("src", "app", "(app)", "expected", "page.tsx"),
   join("src", "db", "schema.ts"),
   join("src", "actions", "export.ts"),

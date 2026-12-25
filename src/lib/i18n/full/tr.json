@@ -5,7 +5,7 @@
   "Name": "İsim",
   "Balance": "Bakiye",
   "Allocated": "Tahsis Edildi",
-  "Free": "Ücretsiz",
+  "Free": "Kullanılabilir",
   "Status": "Durum",
   " in positions + ": " pozisyonlarda + ",
   "spot": "nokta",
@@ -1389,7 +1389,7 @@
   "converted from ": "dönüştürüldü ",
   " at today's rate": " bugünkü oranla",
   " Nothing moves until you apply it.": " Siz uygulayana kadar hiçbir şey hareket etmez.",
-  "Amount to distribute ({0} free)": "Dağıtılacak miktar ({0} ücretsiz)",
+  "Amount to distribute ({0} free)": "Dağıtılacak miktar ({0} kullanılabilir)",
   "Working…": "Çalışıyor…",
   "Plan it": "Planla",
   "That's more than the ": "Bu, bundan daha fazlası ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "Geçersiz yıllık ücret.",
   "Notes must be at most 10000 characters.": "Notlar en fazla 10000 karakter olmalıdır.",
   "Trade tags": "Ticaret etiketleri",
-  " — free: ": " — ücretsiz: ",
+  " — free: ": " — kullanılabilir: ",
   "No account linked": "Hiçbir hesap bağlı değil",
   "Yes, it's ": "Evet, öyle ",
   "'s balance — count it once, there": "bakiyesi - orada bir kez sayın",
@@ -3899,5 +3899,10 @@
   "Tap to open the app": "Uygulamayı açmak için dokun",
   "{0} charges today": "{0} bugün tahsil ediliyor",
   "{0} charges in 1 day": "{0} yarın tahsil ediliyor",
-  "{0} charges in {1} days": "{0} {1} gün içinde tahsil ediliyor"
+  "{0} charges in {1} days": "{0} {1} gün içinde tahsil ediliyor",
+  "Manage account": "Hesabı yönet",
+  "Colour": "Renk",
+  "Region": "Bölge",
+  "Level": "Seviye",
+  "Unit": "Birim"
 }

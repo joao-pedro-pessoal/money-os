@@ -5,7 +5,7 @@
   "Name": "नाम",
   "Balance": "संतुलन",
   "Allocated": "आवंटित",
-  "Free": "निःशुल्क",
+  "Free": "उपलब्ध",
   "Status": "स्थिति",
   " in positions + ": " पदों में + ",
   "spot": "स्थान",
@@ -1389,7 +1389,7 @@
   "converted from ": "से परिवर्तित ",
   " at today's rate": " आज की दर पर",
   " Nothing moves until you apply it.": " जब तक आप इसे लागू नहीं करते तब तक कुछ भी नहीं चलता।",
-  "Amount to distribute ({0} free)": "वितरित की जाने वाली राशि ({0} निःशुल्क)",
+  "Amount to distribute ({0} free)": "वितरित की जाने वाली राशि ({0} उपलब्ध)",
   "Working…": "काम कर रहा हूँ...",
   "Plan it": "इसकी योजना बनाएं",
   "That's more than the ": "यह उससे भी अधिक है ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "अमान्य वार्षिक दर.",
   "Notes must be at most 10000 characters.": "नोट अधिकतम 10000 अक्षर के होने चाहिए.",
   "Trade tags": "व्यापार टैग",
-  " — free: ": " - मुफ़्त: ",
+  " — free: ": " - उपलब्ध: ",
   "No account linked": "कोई खाता लिंक नहीं है",
   "Yes, it's ": "हाँ, यह है ",
   "'s balance — count it once, there": "का संतुलन - इसे एक बार गिनें, वहां",
@@ -3899,5 +3899,10 @@
   "Tap to open the app": "ऐप खोलने के लिए टैप करें",
   "{0} charges today": "{0} का शुल्क आज कटेगा",
   "{0} charges in 1 day": "{0} का शुल्क कल कटेगा",
-  "{0} charges in {1} days": "{0} का शुल्क {1} दिन में कटेगा"
+  "{0} charges in {1} days": "{0} का शुल्क {1} दिन में कटेगा",
+  "Manage account": "खाता प्रबंधित करें",
+  "Colour": "रंग",
+  "Region": "क्षेत्र",
+  "Level": "स्तर",
+  "Unit": "इकाई"
 }

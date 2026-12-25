@@ -136,6 +136,7 @@ export default async function HoldingDetailPage({ params }: { params: Promise<{ 
               </p>
             )}
             <input
+              aria-label={uiText("New current price")}
               name="currentPrice"
               type="number"
               step="0.0001"
@@ -190,8 +191,8 @@ export default async function HoldingDetailPage({ params }: { params: Promise<{ 
           <HoldingOperationForm kind="reinforce">
             <input type="hidden" name="id" value={holding.id} />
             <div className="flex gap-2">
-              <input name="quantity" type="number" step="0.00000001" placeholder={uiText("Quantity bought")} className="input" required />
-              <input name="price" type="number" step="0.0001" placeholder={uiText("Price paid")} className="input" required />
+              <input aria-label={uiText("Quantity bought")} name="quantity" type="number" step="0.00000001" placeholder={uiText("Quantity bought")} className="input" required />
+              <input aria-label={uiText("Price paid")} name="price" type="number" step="0.0001" placeholder={uiText("Price paid")} className="input" required />
             </div>
             <button type="submit" className="btn w-full">{uiText("Add to position")}</button>
             <p className="text-xs text-[var(--muted)]">{uiText("The average entry price is recalculated as a weighted average of what you already held and this new lot.")}</p>
@@ -203,6 +204,7 @@ export default async function HoldingDetailPage({ params }: { params: Promise<{ 
             <input type="hidden" name="id" value={holding.id} />
             <div className="flex gap-2">
               <input
+                aria-label={uiText("Quantity sold (holding {0})", { "0": holding.quantity })}
                 name="quantity"
                 type="number"
                 step="0.00000001"
@@ -210,7 +212,7 @@ export default async function HoldingDetailPage({ params }: { params: Promise<{ 
                 className="input"
                 required
               />
-              <input name="price" type="number" step="0.0001" placeholder={uiText("Price sold at")} className="input" required />
+              <input aria-label={uiText("Price sold at")} name="price" type="number" step="0.0001" placeholder={uiText("Price sold at")} className="input" required />
             </div>
             <button type="submit" className="btn w-full">{uiText("Sell")}</button>
             <p className="text-xs text-[var(--muted)]">{uiText("Realized so far:")}{" "}
@@ -247,6 +249,7 @@ export default async function HoldingDetailPage({ params }: { params: Promise<{ 
         <HoldingOperationForm kind="rewards" fieldsClassName="flex gap-2">
           <input type="hidden" name="id" value={holding.id} />
           <input
+            aria-label={uiText("Rewards received now")}
             name="amount"
             type="number"
             step="0.01"
@@ -262,9 +265,9 @@ export default async function HoldingDetailPage({ params }: { params: Promise<{ 
       <Section title="Edit position" defaultOpen persistKey="holding:edit" className="max-w-lg">
         <HoldingEditForm>
           <input type="hidden" name="id" value={holding.id} />
-          <input name="symbol" defaultValue={holding.symbol} className="input" required />
-          <input name="name" defaultValue={holding.name ?? ""} placeholder={uiText("Name")} className="input" />
-          <select name="accountId" defaultValue={holding.accountId ?? ""} className="input" required>
+          <input aria-label={uiText("Symbol")} name="symbol" defaultValue={holding.symbol} className="input" required />
+          <input aria-label={uiText("Name")} name="name" defaultValue={holding.name ?? ""} placeholder={uiText("Name")} className="input" />
+          <select aria-label={uiText("Account")} name="accountId" defaultValue={holding.accountId ?? ""} className="input" required>
             <option value="">{uiText("Account holding this position…")}</option>
             {accountList.map((a) => (
               <option translate="no" key={a.id} value={a.id}>
@@ -284,13 +287,14 @@ export default async function HoldingDetailPage({ params }: { params: Promise<{ 
             showPriceFields={false}
           />
           <div className="flex gap-2">
-            <input name="quantity" type="number" step="0.00000001" defaultValue={holding.quantity} className="input" required />
-            <select name="currency" defaultValue={holding.currency} className="input">
+            <input aria-label={uiText("Quantity")} name="quantity" type="number" step="0.00000001" defaultValue={holding.quantity} className="input" required />
+            <select aria-label={uiText("Currency")} name="currency" defaultValue={holding.currency} className="input">
               <option value="EUR">EUR</option>
               <option value="USD">USD</option>
             </select>
           </div>
           <input
+            aria-label={uiText("Avg entry price")}
             name="avgEntryPrice"
             type="number"
             step="0.0001"

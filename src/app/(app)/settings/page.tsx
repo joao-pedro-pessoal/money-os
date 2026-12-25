@@ -85,7 +85,7 @@ export default async function SettingsGeneralPage() {
           description={w.baseText}
         >
           <form action={setBaseCurrency} className="flex gap-2">
-            <select name="baseCurrency" className="input" defaultValue={baseCurrency}>
+            <select aria-label={w.baseTitle} name="baseCurrency" className="input" defaultValue={baseCurrency}>
               {SUPPORTED_CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
                   {uiText(c.label ?? "")}
@@ -137,6 +137,7 @@ export default async function SettingsGeneralPage() {
         >
           <form action={setDashboardCurrency} className="flex gap-2">
             <select
+              aria-label={w.dashboardCurrencyTitle}
               name="dashboardCurrency"
               className="input"
               defaultValue={dashboardCurrency ?? ""}
@@ -160,6 +161,7 @@ export default async function SettingsGeneralPage() {
         >
           <form action={setDefaultAccountId} className="flex gap-2">
             <select
+              aria-label={w.defaultAccountTitle}
               name="defaultAccountId"
               className="input"
               defaultValue={defaultAccountId ?? ""}
@@ -223,7 +225,7 @@ export default async function SettingsGeneralPage() {
           }
         >
           <form action={logOutOtherDevices}>
-            <button type="submit" className="btn-secondary whitespace-nowrap">
+            <button type="submit" className="btn-secondary md:whitespace-nowrap">
               {w.logOutOthers}
             </button>
           </form>

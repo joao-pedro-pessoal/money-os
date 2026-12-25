@@ -21,6 +21,7 @@ import { getBudgetsLeft, listBudgets, submitBudgetCreation } from "../budgets";
 import { commitImport, undoImport } from "../imports";
 import { getMonthAhead } from "../monthAhead";
 import { listPurposes } from "../purpose";
+import { answerSubscriptionCharge, getDueSubscriptionCharges, recordSubscriptionCharge } from "../subscriptionCharges";
 import { createInterestPayment, deleteCategory, deleteTransaction, submitMovementBatch, submitMovementEdit } from "../transactions";
 import { RECONCILED_INTEREST } from "../movementInterest";
 
@@ -193,5 +194,40 @@ describe("the rest of the month", () => {
     expect(await submitBillSkip(form({ billId: await id("Skipped"), dueOn: "2026-12-31" }))).toEqual({ saved: true });
     expect(await submitBillPayment(form({ billId: await id("Due"), dueOn: "2026-12-31", accountId: "a", amount: "150", date: today }))).toEqual({ saved: true });
     expect(await getMonthAhead()).toMatchObject({ bills: { total: 380, count: 3 }, subscriptions: { count: 0 }, net: -380 });
+  });
+});
+
+describe("the expense of a subscription charge is deleted", () => {
+  const due = async () => (await getDueSubscriptionCharges()).charges.map(c => c.dueOn);
+  const charge = { subscriptionId: "music", dueOn: "2026-12-05" };
+  beforeEach(async () => {
+    await isolated.db.insert(schema.subscriptions).values({ id: "music", name: "Music", amount: "9.99", currency: "EUR", cadence: "monthly", accountId: "a", nextChargeAt: new Date(2026, 11, 5), createdAt: new Date(2026, 11, 1) });
+  });
+
+  it("asks again about a charge it had recorded, which can be recorded anew", async () => {
+    expect(await due()).toEqual([charge.dueOn]);
+    expect(await recordSubscriptionCharge(form({ ...charge, amount: "9.99", accountId: "a" }))).toEqual({ ok: true });
+    expect(await due()).toEqual([]);
+    await deleteTransaction(form({ id: (await movements())[0].id }));
+    expect(await due()).toEqual([charge.dueOn]);
+    expect((await balances()).a).toBe(1000);
+    expect(await recordSubscriptionCharge(form({ ...charge, amount: "9.99", accountId: "a" }))).toEqual({ ok: true });
+    expect((await balances()).a).toBe(990.01);
+  });
+
+  it("asks again when the expense it was matched to leaves with its import", async () => {
+    const { importId } = await commitImport("a", "synthetic.csv", [{ ...row(-9.99, "Music"), date: "2026-12-05T00:00:00.000Z" }], "{}", true);
+    const [expense] = await movements();
+    expect(await answerSubscriptionCharge(form({ ...charge, answer: "matched", transactionId: expense.id }))).toEqual({ ok: true });
+    expect(await due()).toEqual([]);
+    await undoImport(form({ importId }));
+    expect(await due()).toEqual([charge.dueOn]);
+  });
+
+  it("leaves a charge that was said not to have happened answered", async () => {
+    await answerSubscriptionCharge(form({ ...charge, answer: "skipped" }));
+    await statement([row(-5, "other")], true);
+    await deleteTransaction(form({ id: (await movements())[0].id }));
+    expect(await due()).toEqual([]);
   });
 });

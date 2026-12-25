@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import { manualAmount, manualDate, ManualEntryError } from "@/lib/money/manualEntry";
 import { MANUAL_EDIT_RETRY_MESSAGE } from "@/lib/money/manualRequest";
 import { localDay } from "@/lib/calendar/localDay";
+import { forgetArrival, latestArrival } from "./movementOrigin";
 import { claimManualRequest, manualEntryResult, manualRequestId } from "./manualRequest";
 import { hasSession } from "./session";
 import { isCurrencyCode } from "@/lib/fx";
@@ -386,8 +387,8 @@ export async function undoExpectedArrival(formData: FormData) {
     const [arrival] = await store.select().from(expectedArrivals).where(eq(expectedArrivals.id, id));
     if (!arrival) return null;
     const [row] = await store.select().from(expectedMoney).where(eq(expectedMoney.id, arrival.expectedId)).for("update");
-    const [latest] = await store.select({ id: expectedArrivals.id }).from(expectedArrivals)
-      .where(eq(expectedArrivals.expectedId, arrival.expectedId)).orderBy(desc(expectedArrivals.createdAt), desc(expectedArrivals.id)).limit(1);
+    if (!row) return null;
+    const latest = await latestArrival(store, arrival.expectedId);
     if (latest?.id !== arrival.id) throw new ManualEntryError("Undo the most recent arrival first.");
 
     if (arrival.transactionId) {
@@ -398,12 +399,7 @@ export async function undoExpectedArrival(formData: FormData) {
         await store.update(accounts).set({ balance: sql`${accounts.balance} - ${income.amount}`, updatedAt: new Date() }).where(eq(accounts.id, income.accountId));
       }
     }
-    const before = arrival.closed ? (JSON.parse(arrival.closed) as { received: string; extra: string; nextAt: string | null; occurrencesRemaining?: number | null }) : null;
-    await store.update(expectedMoney).set(before
-      ? { received: before.received, extra: before.extra, nextAt: before.nextAt ? new Date(before.nextAt) : null, occurrencesRemaining: before.occurrencesRemaining, settledAt: null, updatedAt: new Date() }
-      : { received: (Number(row.received) - Number(arrival.amount)).toFixed(2), updatedAt: new Date() }
-    ).where(eq(expectedMoney.id, arrival.expectedId));
-    await store.delete(expectedArrivals).where(eq(expectedArrivals.id, id));
+    await forgetArrival(store, arrival);
     return arrival.accountId;
   });
   refresh(accountId);

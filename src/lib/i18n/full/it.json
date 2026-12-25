@@ -5,7 +5,7 @@
   "Name": "Nome",
   "Balance": "Equilibrio",
   "Allocated": "Assegnato",
-  "Free": "Gratuito",
+  "Free": "Disponibile",
   "Status": "Stato",
   " in positions + ": " nelle posizioni + ",
   "spot": "punto",
@@ -1389,7 +1389,7 @@
   "converted from ": "convertito da ",
   " at today's rate": " al ritmo di oggi",
   " Nothing moves until you apply it.": " Niente si muove finché non lo applichi.",
-  "Amount to distribute ({0} free)": "Importo da distribuire ({0} gratuito)",
+  "Amount to distribute ({0} free)": "Importo da distribuire ({0} disponibile)",
   "Working…": "Lavorando…",
   "Plan it": "Pianificalo",
   "That's more than the ": "Questo è più del ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "Tariffa annuale non valida.",
   "Notes must be at most 10000 characters.": "Le note devono contenere al massimo 10.000 caratteri.",
   "Trade tags": "Tag commerciali",
-  " — free: ": " — gratuito: ",
+  " — free: ": " — disponibile: ",
   "No account linked": "Nessun account collegato",
   "Yes, it's ": "Sì, lo è ",
   "'s balance — count it once, there": "il saldo... contalo una volta, ecco",
@@ -3899,5 +3899,10 @@
   "Tap to open the app": "Tocca per aprire l'app",
   "{0} charges today": "{0} viene addebitato oggi",
   "{0} charges in 1 day": "{0} viene addebitato domani",
-  "{0} charges in {1} days": "{0} viene addebitato tra {1} giorni"
+  "{0} charges in {1} days": "{0} viene addebitato tra {1} giorni",
+  "Manage account": "Gestisci conto",
+  "Colour": "Colore",
+  "Region": "Regione",
+  "Level": "Livello",
+  "Unit": "Unità"
 }

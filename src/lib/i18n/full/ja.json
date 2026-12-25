@@ -6,7 +6,7 @@
   "Name": "名前",
   "Balance": "バランス",
   "Allocated": "割り当て済み",
-  "Free": "無料",
+  "Free": "利用可能",
   "Status": "ステータス",
   " in positions + ": " ポジション + ",
   "spot": "スポット",
@@ -1390,7 +1390,7 @@
   "converted from ": "から変換された ",
   " at today's rate": " 今日のレートで",
   " Nothing moves until you apply it.": " 適用するまでは何も動きません。",
-  "Amount to distribute ({0} free)": "分配金額（{0}無料）",
+  "Amount to distribute ({0} free)": "分配金額（{0}利用可能）",
   "Working…": "働いています…",
   "Plan it": "計画を立てる",
   "That's more than the ": "それは以上です ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "無効な年率です。",
   "Notes must be at most 10000 characters.": "メモは最大 10,000 文字にする必要があります。",
   "Trade tags": "トレードタグ",
-  " — free: ": " — 無料: ",
+  " — free: ": " — 利用可能: ",
   "No account linked": "アカウントがリンクされていません",
   "Yes, it's ": "はい、それは ",
   "'s balance — count it once, there": "の残高 — 一度数えてください、そこで",
@@ -3899,5 +3899,10 @@
   "Tap to open the app": "タップしてアプリを開く",
   "{0} charges today": "{0}は今日引き落とされます",
   "{0} charges in 1 day": "{0}は明日引き落とされます",
-  "{0} charges in {1} days": "{0}は{1}日後に引き落とされます"
+  "{0} charges in {1} days": "{0}は{1}日後に引き落とされます",
+  "Manage account": "口座を管理",
+  "Colour": "色",
+  "Region": "地域",
+  "Level": "レベル",
+  "Unit": "単位"
 }

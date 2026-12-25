@@ -254,14 +254,14 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
           </ResponsiveTable></div>
           <EditForm action={submitExactAllocation} submitLabel="Set exact total">
             <input type="hidden" name="accountId" value={account.id} />
-            <select name="bucketId" className="input" required>
+            <select aria-label={uiText("Goal")} name="bucketId" className="input" required>
               {buckets.map((b) => (
                 <option translate="no" key={b.id} value={b.id}>
                   {b.name}
                 </option>
               ))}
             </select>
-            <input name="amount" type="number" step="0.01" placeholder={uiText("Amount (0 removes it)")} className="input" required />
+            <input aria-label={uiText("Amount (0 removes it)")} name="amount" type="number" step="0.01" placeholder={uiText("Amount (0 removes it)")} className="input" required />
           </EditForm>
         </Section>
       </div>

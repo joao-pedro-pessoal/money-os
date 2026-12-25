@@ -196,7 +196,7 @@ export default async function InterestPage() {
         <Section title="Set an account's rate" defaultOpen>
           <p className="text-xs text-[var(--muted)] mb-3">{uiText("With a rate set, the amount above fills itself in and you can tell whether what arrived matches what was owed.")}</p>
           <form action={setAccountRate} className="space-y-3">
-            <select name="accountId" className="input" required>
+            <select aria-label={uiText("Account")} name="accountId" className="input" required>
               {accountList.map((a) => (
                 <option translate="no" key={a.id} value={a.id}>
                   {a.name}
