@@ -5,7 +5,7 @@
   "Name": "Имя",
   "Balance": "Баланс",
   "Allocated": "Выделено",
-  "Free": "Бесплатно",
+  "Free": "Доступно",
   "Status": "Статус",
   " in positions + ": " на позициях + ",
   "spot": "пятно",
@@ -1389,7 +1389,7 @@
   "converted from ": "преобразован из ",
   " at today's rate": " по сегодняшнему курсу",
   " Nothing moves until you apply it.": " Ничто не движется, пока вы не примените это.",
-  "Amount to distribute ({0} free)": "Сумма для распределения ({0} бесплатно)",
+  "Amount to distribute ({0} free)": "Сумма для распределения (доступно {0})",
   "Working…": "Работаю…",
   "Plan it": "Планируй это",
   "That's more than the ": "Это больше, чем ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "Неверная годовая ставка.",
   "Notes must be at most 10000 characters.": "Примечания должны содержать не более 10 000 символов.",
   "Trade tags": "Торговые теги",
-  " — free: ": " — бесплатно: ",
+  " — free: ": " — доступно: ",
   "No account linked": "Нет привязанной учетной записи",
   "Yes, it's ": "Да, это ",
   "'s balance — count it once, there": "баланс — один раз посчитай, там",
@@ -3872,5 +3872,10 @@
   "as spread out as this many equal accounts": "распределено как столько равных счетов",
   "as spread out as this many equal positions": "распределено как столько равных позиций",
   "at the high": "на максимуме",
-  "{0}% below": "на {0}% ниже"
+  "{0}% below": "на {0}% ниже",
+  "Manage account": "Управлять счётом",
+  "Colour": "Цвет",
+  "Region": "Регион",
+  "Level": "Уровень",
+  "Unit": "Единица"
 }

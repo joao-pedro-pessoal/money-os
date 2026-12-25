@@ -159,18 +159,20 @@ export default async function AccountsPage() {
         <Section title="Add account by hand" defaultOpen essential={accounts.length === 0} className="max-w-md">
           <RetryableForm action={submitAccountCreation}>
             <input
+              aria-label={uiText("Institution (e.g. Trade Republic)")}
               name="institution"
               placeholder={uiText("Institution (e.g. Trade Republic)")}
               className="input"
               required
             />
             <input
+              aria-label={uiText("Name (e.g. TR Cash)")}
               name="name"
               placeholder={uiText("Name (e.g. TR Cash)")}
               className="input"
               required
             />
-            <select name="accountType" className="input">
+            <select aria-label={uiText("Type")} name="accountType" className="input">
               <option value="bank">{uiText("Bank")}</option>
               {(investmentsEnabled) && <option value="broker">{uiText("Broker")}</option>}
               {(investmentsEnabled) && <option value="exchange">{uiText("Exchange")}</option>}
@@ -178,12 +180,13 @@ export default async function AccountsPage() {
               <option value="other">{uiText("Other")}</option>
             </select>
             <div className="flex gap-2">
-              <select name="currency" className="input">
+              <select aria-label={uiText("Currency")} name="currency" className="input">
                 <option value="EUR">EUR</option>
                 <option value="USD">USD</option>
               </select>
               {/* Required: an empty balance is not a zero one (manualBalance). */}
               <input
+                aria-label={uiText("Balance today (0 if empty)")}
                 name="balance"
                 type="number"
                 step="0.01"

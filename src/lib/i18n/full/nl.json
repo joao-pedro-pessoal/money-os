@@ -5,7 +5,7 @@
   "Name": "Naam",
   "Balance": "Balans",
   "Allocated": "Toegewezen",
-  "Free": "Gratis",
+  "Free": "Beschikbaar",
   "Status": "Status",
   " in positions + ": " op posities + ",
   "spot": "plek",
@@ -1389,7 +1389,7 @@
   "converted from ": "omgezet van ",
   " at today's rate": " tegen het huidige tempo",
   " Nothing moves until you apply it.": " Niets beweegt totdat je het toepast.",
-  "Amount to distribute ({0} free)": "Te verdelen bedrag ({0} gratis)",
+  "Amount to distribute ({0} free)": "Te verdelen bedrag ({0} beschikbaar)",
   "Working…": "Werken…",
   "Plan it": "Plan het",
   "That's more than the ": "Dat is meer dan de ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "Ongeldig jaartarief.",
   "Notes must be at most 10000 characters.": "Notities mogen maximaal 10.000 tekens lang zijn.",
   "Trade tags": "Handelslabels",
-  " — free: ": " — gratis: ",
+  " — free: ": " — beschikbaar: ",
   "No account linked": "Geen account gekoppeld",
   "Yes, it's ": "Ja, dat is zo ",
   "'s balance — count it once, there": "'s saldo - tel het één keer, daar",
@@ -3872,5 +3872,10 @@
   "as spread out as this many equal accounts": "even gespreid als dit aantal gelijke rekeningen",
   "as spread out as this many equal positions": "even gespreid als dit aantal gelijke posities",
   "at the high": "op het hoogste punt",
-  "{0}% below": "{0}% eronder"
+  "{0}% below": "{0}% eronder",
+  "Manage account": "Rekening beheren",
+  "Colour": "Kleur",
+  "Region": "Regio",
+  "Level": "Niveau",
+  "Unit": "Eenheid"
 }

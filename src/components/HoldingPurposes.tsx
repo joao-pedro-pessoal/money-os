@@ -32,6 +32,7 @@ export default async function HoldingPurposes({ holdingId }: { holdingId: string
                 <input type="hidden" name="holdingId" value={holdingId} />
                 <input type="hidden" name="bucketId" value={a.bucketId} />
                 <input
+                  aria-label={uiText("Share")}
                   name="percent"
                   type="number"
                   min="0"
@@ -62,7 +63,7 @@ export default async function HoldingPurposes({ holdingId }: { holdingId: string
       {data.available.length > 0 ? (
         <form action={setHoldingAllocation} className="flex gap-2">
           <input type="hidden" name="holdingId" value={holdingId} />
-          <select name="bucketId" className="input text-xs" required>
+          <select aria-label={uiText("Goal")} name="bucketId" className="input text-xs" required>
             {data.available.map((b) => (
               <option translate="no" key={b.id} value={b.id}>
                 {b.name}
@@ -70,6 +71,7 @@ export default async function HoldingPurposes({ holdingId }: { holdingId: string
             ))}
           </select>
           <input
+            aria-label={uiText("Share")}
             name="percent"
             type="number"
             min="0"

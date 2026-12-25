@@ -1,4 +1,4 @@
-import { decryptVault, encryptVault } from '../../../src/lib/vault/cipher';
+import { decryptVault, encryptVault } from '../vault/cipher';
 import { canonical, mergeStates, type MergeConflict } from './merge';
 import { validateState, type LocalState } from './model';
 

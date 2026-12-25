@@ -5,7 +5,7 @@
   "Name": "الاسم",
   "Balance": "التوازن",
   "Allocated": "المخصصة",
-  "Free": "مجاني",
+  "Free": "متاح",
   "Status": "الحالة",
   " in positions + ": " في المواقف + ",
   "spot": "بقعة",
@@ -1389,7 +1389,7 @@
   "converted from ": "تم التحويل من ",
   " at today's rate": " بمعدل اليوم",
   " Nothing moves until you apply it.": " لا شيء يتحرك حتى تقوم بتطبيقه.",
-  "Amount to distribute ({0} free)": "المبلغ المراد توزيعه ({0} مجانًا)",
+  "Amount to distribute ({0} free)": "المبلغ المراد توزيعه ({0} متاح)",
   "Working…": "العمل…",
   "Plan it": "خطط لذلك",
   "That's more than the ": "وهذا أكثر من ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "المعدل السنوي غير صالح.",
   "Notes must be at most 10000 characters.": "يجب أن تكون الملاحظات بحد أقصى 10000 حرف.",
   "Trade tags": "العلامات التجارية",
-  " — free: ": " - مجاني: ",
+  " — free: ": " - متاح: ",
   "No account linked": "لا يوجد حساب مرتبط",
   "Yes, it's ": "نعم إنه كذلك ",
   "'s balance — count it once, there": "رصيد — احسبه مرة واحدة هناك",
@@ -3872,5 +3872,10 @@
   "as spread out as this many equal accounts": "موزع كما لو كان على هذا العدد من الحسابات المتساوية",
   "as spread out as this many equal positions": "موزع كما لو كان على هذا العدد من المراكز المتساوية",
   "at the high": "عند أعلى مستوى",
-  "{0}% below": "أدنى بـ {0}%"
+  "{0}% below": "أدنى بـ {0}%",
+  "Manage account": "إدارة الحساب",
+  "Colour": "اللون",
+  "Region": "المنطقة",
+  "Level": "المستوى",
+  "Unit": "الوحدة"
 }

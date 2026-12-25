@@ -108,7 +108,7 @@ export default function BackupPanel({ maxBytes, maxRows }: { maxBytes: number; m
         <div className="text-sm font-medium mb-1">{uiText("Restore from a backup")}</div>
         <p className="text-xs text-[var(--muted)] mb-3">{uiText("This ")}<span className="text-[var(--red)]">{uiText("replaces everything")}</span>{uiText(" currently in the app with the contents of the file. Take a fresh backup first if you're unsure.")}</p>
 
-        <input type="file" accept="application/json,.json" onChange={onFile} disabled={busy !== null} className="input text-xs" />
+        <input aria-label={uiText("Restore from a backup")} type="file" accept="application/json,.json" onChange={onFile} disabled={busy !== null} className="input text-xs" />
 
         <p className="text-xs text-[var(--muted)] mt-1">{text.limit(maxBytes, maxRows)}</p>
         {busy === "inspect" && <p role="status" className="text-xs">{text.processing}</p>}

@@ -172,10 +172,10 @@ export default async function PlaylistsPage() {
       <div className="card p-4 max-w-md">
         <div className="text-sm font-medium mb-3">{uiText("New playlist")}</div>
         <form action={createPlaylist} className="space-y-3">
-          <input name="name" placeholder={uiText("Name (e.g. Reforma)")} className="input" required />
-          <input name="description" placeholder={uiText("Description (optional)")} className="input" />
+          <input aria-label={uiText("Name (e.g. Reforma)")} name="name" placeholder={uiText("Name (e.g. Reforma)")} className="input" required />
+          <input aria-label={uiText("Description (optional)")} name="description" placeholder={uiText("Description (optional)")} className="input" />
           <div className="flex gap-2 items-center">
-            <input name="color" type="color" defaultValue="#c9a86a" className="input input-narrow h-10 w-16 p-1" />
+            <input aria-label={uiText("Colour")} name="color" type="color" defaultValue="#c9a86a" className="input input-narrow h-10 w-16 p-1" />
             <span className="text-xs text-[var(--muted)]">{uiText("Colour used in charts and lists")}</span>
           </div>
           <button type="submit" className="btn w-full">{uiText("Create playlist")}</button>

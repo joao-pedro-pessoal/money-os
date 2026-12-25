@@ -3872,5 +3872,10 @@
   "as spread out as this many equal accounts": "as spread out as this many equal accounts",
   "as spread out as this many equal positions": "as spread out as this many equal positions",
   "at the high": "at the high",
-  "{0}% below": "{0}% below"
+  "{0}% below": "{0}% below",
+  "Manage account": "Manage account",
+  "Colour": "Colour",
+  "Region": "Region",
+  "Level": "Level",
+  "Unit": "Unit"
 }

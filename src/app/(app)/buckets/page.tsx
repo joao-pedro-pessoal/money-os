@@ -118,6 +118,7 @@ export default async function BucketsPage() {
                   <form action={setPriority} className="bucket-priority-form flex items-center gap-1">
                     <input type="hidden" name="id" value={g.id} />
                     <input
+                      aria-label={uiText("Rank — lower is more important")}
                       name="priority"
                       type="number"
                       min="0"
@@ -235,21 +236,21 @@ export default async function BucketsPage() {
           </p>
         ) : (
           <RetryableForm action={submitAllocationAddition} fieldsClassName="space-y-3">
-            <select name="accountId" className="input" required>
+            <select aria-label={uiText("Account")} name="accountId" className="input" required>
               {accounts.map((a) => (
                 <option translate="no" key={a.id} value={a.id}>
                   {a.name}{uiText(" — free: ")}{a.free.toFixed(2)} {a.currency}
                 </option>
               ))}
             </select>
-            <select name="bucketId" className="input" required>
+            <select aria-label={uiText("Goal")} name="bucketId" className="input" required>
               {buckets.map((b) => (
                 <option translate="no" key={b.id} value={b.id}>
                   {b.name}
                 </option>
               ))}
             </select>
-            <input name="amount" type="number" step="0.01" placeholder={uiText("Amount")} className="input" required />
+            <input aria-label={uiText("Amount")} name="amount" type="number" step="0.01" placeholder={uiText("Amount")} className="input" required />
             <button type="submit" className="btn w-full">{uiText("Add to bucket")}</button>
 
           </RetryableForm>
@@ -322,9 +323,9 @@ export default async function BucketsPage() {
       <div id="create-bucket" className="scroll-mt-4">
       <Section title="Create bucket" defaultOpen essential={buckets.length === 0} className="max-w-md">
         <RetryableForm action={submitBucketCreation} fieldsClassName="space-y-3">
-          <input name="name" placeholder={uiText("Name (e.g. Emergency Fund)")} className="input" required />
-          <input name="description" placeholder={uiText("Description")} className="input" />
-          <input name="targetAmount" type="number" step="0.01" placeholder={uiText("Target amount (optional)")} className="input" />
+          <input aria-label={uiText("Name (e.g. Emergency Fund)")} name="name" placeholder={uiText("Name (e.g. Emergency Fund)")} className="input" required />
+          <input aria-label={uiText("Description")} name="description" placeholder={uiText("Description")} className="input" />
+          <input aria-label={uiText("Target amount (optional)")} name="targetAmount" type="number" step="0.01" placeholder={uiText("Target amount (optional)")} className="input" />
           <button type="submit" className="btn w-full">{uiText("Create")}</button>
           <p className="text-xs text-[var(--muted)]">{uiText("No percentage to set here. How much each goal gets comes from its rank above, and you can override the split when you distribute.")}</p>
         </RetryableForm>

@@ -271,7 +271,7 @@ export default async function InvestmentsPage() {
       <Section title="Add a position by hand" summary={uiText("for anything not synced")}>
         <RetryableForm action={submitHoldingCreation} className="max-w-2xl">
           <AssetSearch />
-          <select name="accountId" className="input" required defaultValue="">
+          <select aria-label={uiText("Account")} name="accountId" className="input" required defaultValue="">
             <option value="">{uiText("Account holding this position…")}</option>
             {accountList.map((a) => (
               <option translate="no" key={a.id} value={a.id}>
@@ -282,6 +282,7 @@ export default async function InvestmentsPage() {
 
           <div className="flex gap-2">
             <input
+              aria-label={uiText("Quantity")}
               name="quantity"
               type="number"
               step="0.00000001"
@@ -289,7 +290,7 @@ export default async function InvestmentsPage() {
               className="input"
               required
             />
-            <select name="currency" className="input">
+            <select aria-label={uiText("Currency")} name="currency" className="input">
               <option value="EUR">EUR</option>
               <option value="USD">USD</option>
             </select>

@@ -50,6 +50,7 @@ export default function QuoteProbe({ suggestions }: { suggestions: string[] }) {
 
       <div className="flex gap-2 flex-wrap items-center">
         <input
+          aria-label={uiText("ISIN, e.g. IE00B5BMR087")}
           value={isin}
           onChange={(e) => setIsin(e.target.value)}
           placeholder={uiText("ISIN, e.g. IE00B5BMR087")}
@@ -60,6 +61,7 @@ export default function QuoteProbe({ suggestions }: { suggestions: string[] }) {
         </button>
         {suggestions.length > 1 && (
           <select
+            aria-label={uiText("ISIN, e.g. IE00B5BMR087")}
             onChange={(e) => setIsin(e.target.value)}
             value={isin}
             className="input input-narrow text-xs py-1"

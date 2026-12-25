@@ -5,7 +5,7 @@
   "Name": "Name",
   "Balance": "Gleichgewicht",
   "Allocated": "Zugewiesen",
-  "Free": "Kostenlos",
+  "Free": "Verfügbar",
   "Status": "Status",
   " in positions + ": " in Positionen + ",
   "spot": "Stelle",
@@ -1389,7 +1389,7 @@
   "converted from ": "konvertiert von ",
   " at today's rate": " zum heutigen Kurs",
   " Nothing moves until you apply it.": " Nichts bewegt sich, bis Sie es anwenden.",
-  "Amount to distribute ({0} free)": "Zu verteilender Betrag ({0} kostenlos)",
+  "Amount to distribute ({0} free)": "Zu verteilender Betrag ({0} verfügbar)",
   "Working…": "Arbeiten…",
   "Plan it": "Planen Sie es",
   "That's more than the ": "Das ist mehr als das ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "Ungültiger Jahrespreis.",
   "Notes must be at most 10000 characters.": "Notizen dürfen höchstens 10.000 Zeichen lang sein.",
   "Trade tags": "Handelsmarken",
-  " — free: ": " — kostenlos: ",
+  " — free: ": " — verfügbar: ",
   "No account linked": "Kein Konto verknüpft",
   "Yes, it's ": "Ja, das ist es ",
   "'s balance — count it once, there": "'s Kontostand – zählen Sie ihn einmal",
@@ -3872,5 +3872,10 @@
   "as spread out as this many equal accounts": "so verteilt wie so viele gleich große Konten",
   "as spread out as this many equal positions": "so verteilt wie so viele gleich große Positionen",
   "at the high": "auf dem Höchststand",
-  "{0}% below": "{0} % darunter"
+  "{0}% below": "{0} % darunter",
+  "Manage account": "Konto verwalten",
+  "Colour": "Farbe",
+  "Region": "Region",
+  "Level": "Niveau",
+  "Unit": "Einheit"
 }

@@ -118,6 +118,7 @@ export default function PositionTagsForm({
       <input type="hidden" name="entryFor" value={entryFor} />
 
       <select
+        aria-label={uiText("Asset type")}
         name="assetType"
         className="input py-1 text-xs"
         value={type}
@@ -150,7 +151,7 @@ export default function PositionTagsForm({
         </label>
       )}
 
-      <select name="riskLevel" className="input py-1 text-xs" defaultValue={riskLevel ?? ""}>
+      <select aria-label={uiText("Risk")} name="riskLevel" className="input py-1 text-xs" defaultValue={riskLevel ?? ""}>
         <option value="">{uiText("Risk — unset")}</option>
         {RISK_LEVELS.map((r) => (
           <option key={r.value} value={r.value}>
@@ -158,7 +159,7 @@ export default function PositionTagsForm({
           </option>
         ))}
       </select>
-      <select name="timeHorizon" className="input py-1 text-xs" defaultValue={timeHorizon ?? ""}>
+      <select aria-label={uiText("Time horizon")} name="timeHorizon" className="input py-1 text-xs" defaultValue={timeHorizon ?? ""}>
         <option value="">{uiText("Time horizon — unset")}</option>
         {TIME_HORIZONS.map((t) => (
           <option key={t.value} value={t.value}>
@@ -166,7 +167,7 @@ export default function PositionTagsForm({
           </option>
         ))}
       </select>
-      <select name="expectedReturn" className="input py-1 text-xs" defaultValue={expectedReturn ?? ""}>
+      <select aria-label={uiText("Expected return")} name="expectedReturn" className="input py-1 text-xs" defaultValue={expectedReturn ?? ""}>
         <option value="">{uiText("Expected return — unset")}</option>
         {EXPECTED_RETURNS.map((r) => (
           <option key={r.value} value={r.value}>
@@ -174,7 +175,7 @@ export default function PositionTagsForm({
           </option>
         ))}
       </select>
-      <select name="liquidity" className="input py-1 text-xs" defaultValue={liquidity ?? ""}>
+      <select aria-label={uiText("Liquidity")} name="liquidity" className="input py-1 text-xs" defaultValue={liquidity ?? ""}>
         <option value="">{uiText("Liquidity — unset")}</option>
         {LIQUIDITY_LEVELS.map((l) => (
           <option key={l.value} value={l.value}>
@@ -184,6 +185,7 @@ export default function PositionTagsForm({
       </select>
       <PlaylistPicker playlists={playlists} selected={playlistIds} compact />
       <input
+        aria-label={uiText("Notes (e.g. strategy)")}
         name="notes"
         defaultValue={notes ?? ""}
         placeholder={uiText("Notes (e.g. strategy)")}

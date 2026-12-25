@@ -8,11 +8,12 @@ import { centsText, importCents, shortText, validateImportRows, validateIntegrit
 import { TransferInputError } from "@/lib/backup/limits";
 import { transferLimits } from "./transferConfig";
 import { importsInBalance } from "./importBalance";
+import { reopenCharges } from "./movementOrigin";
 import { withWork } from "./workGate";
 
 type Result = { importId: string; created: number; net: number; categorised: number; duplicated: number };
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
-const invalidate = () => { for (const path of ["/transactions", "/savings", "/accounts", "/", "/import"]) revalidatePath(path); };
+const invalidate = () => { for (const path of ["/transactions", "/savings", "/accounts", "/", "/import", "/subscriptions"]) revalidatePath(path); };
 
 export async function commitValidatedImport(accountId: string, fileName: string, input: ValidImportRow[], mapping: string, adjustBalance: boolean, supplied?: ValidIntegrity, requestId?: string) {
   const limit = transferLimits();
@@ -102,6 +103,7 @@ export async function undoBankImport(importId: string) {
         .orderBy(asc(accounts.id)).for("update");
       for (const row of totals) await store.update(accounts).set({ balance: sql`${accounts.balance} - ${row.net}`, updatedAt: new Date() }).where(eq(accounts.id, row.accountId));
     }
+    await reopenCharges(store, rows.map(row => row.id));
     await store.delete(transactions).where(eq(transactions.importId, importId));
     await store.delete(imports).where(eq(imports.id, importId));
     const net = totals.reduce((sum, row) => sum + importCents(Number(row.net)), BigInt(0));

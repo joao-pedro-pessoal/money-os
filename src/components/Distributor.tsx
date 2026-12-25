@@ -5,7 +5,7 @@ import { useText } from "@/components/useText";
 import ResponsiveTable from "@/components/ResponsiveTable";
 
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useActionState, useId, useRef, useState, useTransition } from "react";
 import { planDistribution } from "@/actions/distribute";
 import { STRATEGIES, type Strategy, type Share } from "@/lib/accounting/distribute";
 import { newQuickEntryId } from "@/lib/money/quickEntryId";
@@ -37,6 +37,7 @@ export default function Distributor({
 }) {
   const { fmt } = useFormat();
   const uiText = useText();
+  const amountId = useId();
   const request = useRef("");
   const [applied, apply, applying] = useActionState<{ saved?: boolean; error?: string }, FormData>(async (_, form) => {
     request.current ||= newQuickEntryId();
@@ -97,8 +98,12 @@ export default function Distributor({
       </div>
       <p className="text-xs text-[var(--muted)]">{uiText(active.help ?? "")}{uiText(" Nothing moves until you apply it.")}</p>
 
+      <label htmlFor={amountId} className="block text-xs text-[var(--muted)]">
+        {uiText("Amount to distribute ({0} free)", { "0": fmt(available, currency) })}
+      </label>
       <div className="flex gap-2">
         <input
+          id={amountId}
           type="number"
           step="0.01"
           min="0"
@@ -107,7 +112,7 @@ export default function Distributor({
             setAmount(e.target.value);
             setPlan(null);
           }}
-          placeholder={uiText("Amount to distribute ({0} free)", { "0": fmt(available, currency) })}
+          placeholder="0,00"
           className="input"
         />
         <button
@@ -148,6 +153,7 @@ export default function Distributor({
                 </span>
               )}
               <input
+                aria-label={s.name}
                 type="number"
                 step="0.01"
                 min="0"

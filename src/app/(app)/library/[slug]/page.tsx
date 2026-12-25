@@ -322,7 +322,7 @@ export default async function ResourceDetailPage({
               className="input input-narrow text-xs py-1 w-24 mt-1"
             />
           </label>
-          <select name="status" defaultValue={r.status} className="input input-narrow text-xs py-1">
+          <select aria-label={uiText("Status")} name="status" defaultValue={r.status} className="input input-narrow text-xs py-1">
             {STATUSES.map((s) => (
               <option key={s.value} value={s.value}>
                 {uiText(s.label ?? "")}
@@ -395,6 +395,7 @@ export default async function ResourceDetailPage({
           )}
 
           <textarea
+            aria-label={uiText("What you took from it")}
             name="notes"
             defaultValue={r.notes ?? ""}
             rows={5}
@@ -402,6 +403,7 @@ export default async function ResourceDetailPage({
             className="input"
           />
           <textarea
+            aria-label={uiText("Why it's worth learning from")}
             name="whyLearn"
             defaultValue={r.whyLearn ?? ""}
             rows={2}
@@ -409,6 +411,7 @@ export default async function ResourceDetailPage({
             className="input"
           />
           <textarea
+            aria-label={uiText("Main lessons")}
             name="lessons"
             defaultValue={r.lessons ?? ""}
             rows={3}
