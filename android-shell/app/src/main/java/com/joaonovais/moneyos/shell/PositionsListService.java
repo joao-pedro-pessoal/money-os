@@ -21,14 +21,18 @@ public class PositionsListService extends RemoteViewsService {
     private static final class Rows implements RemoteViewsFactory {
         private final Context context;
         private WidgetData data;
+        private boolean hidden;
 
         Rows(Context context) {
             this.context = context;
         }
 
-        @Override public void onCreate() { data = WidgetData.cached(context); }
+        @Override public void onCreate() { onDataSetChanged(); }
 
-        @Override public void onDataSetChanged() { data = WidgetData.cached(context); }
+        @Override public void onDataSetChanged() {
+            data = WidgetData.cached(context);
+            hidden = WidgetData.amountsHidden(context);
+        }
 
         @Override public void onDestroy() {}
 
@@ -42,7 +46,7 @@ public class PositionsListService extends RemoteViewsService {
             RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_position_row);
             if (data == null || position >= data.topNames.size()) return row;
             row.setTextViewText(R.id.row_name, data.topNames.get(position));
-            row.setTextViewText(R.id.row_value, WidgetData.money(data.topValues.get(position), data.currency));
+            row.setTextViewText(R.id.row_value, WidgetData.money(data.topValues.get(position), data.currency, hidden));
 
             double pnl = data.topPnl.get(position);
             double percent = data.topPercent.get(position);
@@ -50,15 +54,13 @@ public class PositionsListService extends RemoteViewsService {
                 row.setTextViewText(R.id.row_pnl, "—");
                 row.setTextColor(R.id.row_pnl, Charts.MUTED);
             } else {
-                String amount = WidgetData.money(Math.abs(pnl), data.currency);
-                row.setTextViewText(R.id.row_pnl, pnl > 0 ? "+" + amount : pnl < 0 ? "−" + amount : amount);
-                row.setTextColor(R.id.row_pnl, pnl > 0 ? Charts.GREEN : pnl < 0 ? Charts.RED : Charts.MUTED);
+                row.setTextViewText(R.id.row_pnl, MoneyWidgets.signed("", pnl, data.currency, hidden));
             }
             if (Double.isNaN(percent)) {
                 row.setTextViewText(R.id.row_percent, "—");
                 row.setTextColor(R.id.row_percent, Charts.MUTED);
             } else {
-                row.setTextViewText(R.id.row_percent, String.format(java.util.Locale.ROOT, "%+.2f%%", percent));
+                row.setTextViewText(R.id.row_percent, WidgetData.percent(percent, 2));
                 row.setTextColor(R.id.row_percent, percent > 0 ? Charts.GREEN : percent < 0 ? Charts.RED : Charts.MUTED);
             }
             // Filled into the widget's template: a tap on a row opens Investments.

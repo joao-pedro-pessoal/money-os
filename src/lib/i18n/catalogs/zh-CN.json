@@ -257,7 +257,7 @@
   "phone.nothingSaved": "在您按下表单中的“保存”之前，不会保存任何内容。",
   "phone.widgetsTitle": "3·小部件",
   "phone.widgetsText": "浏览器不能将小部件放在主屏幕上——Chrome、Safari 都不能，任何手机上都不能——而且这个应用程序是由浏览器安装的，所以它没有小部件。",
-  "phone.widgetsMore": "这些小部件（净值、现金流、投资等）属于 android-shell/ 中单独的 Android 应用程序，该应用程序通过文件安装，现在通过家庭 Wi-Fi 到达运行 Money OS 的计算机。在已安装的应用程序上，最接近的是上面的快捷方式：从主屏幕轻按一下即可进入表单。",
+  "phone.widgetsMore": "小组件（净资产、现金流、还能花多少等）属于 Android 应用。从 Google Play 安装时，它可在任何地方读取已发布的网站；从文件安装时，它通过家中的 Wi-Fi 连接运行 Money OS 的电脑。在这个由浏览器安装的应用中，最接近的是上面的快捷方式：从主屏幕轻点一下即可打开表单。",
   "labels.Dashboard": "总览",
   "labels.Analytics": "分析",
   "labels.Accounts": "账户",

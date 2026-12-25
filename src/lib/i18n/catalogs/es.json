@@ -257,7 +257,7 @@
   "phone.nothingSaved": "No se guarda nada hasta que presione Guardar en el formulario.",
   "phone.widgetsTitle": "3 · Aparatos",
   "phone.widgetsText": "Un navegador no puede poner widgets en la pantalla de inicio (ni Chrome, ni Safari, en ningún teléfono) y esta aplicación la instala el navegador, por lo que no tiene ninguno.",
-  "phone.widgetsMore": "Los widgets (patrimonio neto, flujo de caja, inversiones y otros) pertenecen a la aplicación de Android separada en android-shell/, que se instala desde un archivo y hoy llega a la computadora que ejecuta Money OS a través del Wi-Fi doméstico. En la aplicación instalada, lo más parecido es un acceso directo arriba: un toque desde la pantalla de inicio hasta el formulario.",
+  "phone.widgetsMore": "Los widgets (patrimonio, flujo de caja, cuánto puedes gastar todavía y otros) son de la app de Android. Instalada desde Google Play, lee el sitio publicado en cualquier lugar; instalada desde un archivo, llega al ordenador que ejecuta Money OS por el Wi-Fi de casa. En esta app, instalada por el navegador, lo más parecido es un acceso directo de arriba: un toque desde la pantalla de inicio hasta el formulario.",
   "labels.Dashboard": "Panel",
   "labels.Analytics": "Análisis",
   "labels.Accounts": "Cuentas",

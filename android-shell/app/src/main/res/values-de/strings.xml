@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Erfasster Wert</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Aktuelles Nettovermögen, monatlicher Cashflow und erfasste Werte ohne Abzug separat geführter Schulden</string>
     <string name="widget_recorded_value_description" formatted="false">Momentaufnahmen von Konten und Positionen im Zeitverlauf, ohne Abzug separat geführter Schulden</string>
+    <string name="ui_you_can_still_spend" formatted="false">Du kannst noch ausgeben</string>
+    <string name="ui_to_pay" formatted="false">Zu zahlen</string>
+    <string name="ui_alerts" formatted="false">Warnungen</string>
+    <string name="widget_still_to_spend_description" formatted="false">Was deine Monatsbudgets noch zulassen, und wie viel pro Tag</string>
+    <string name="widget_to_pay_description" formatted="false">Die nächsten Rechnungen und Abos mit Tag und Betrag</string>
+    <string name="widget_alerts_description" formatted="false">Was deine Aufmerksamkeit braucht: dieselben Hinweise wie in der App</string>
 </resources>

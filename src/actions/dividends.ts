@@ -234,7 +234,14 @@ export async function getDividendOverview() {
      * payment shared a currency.
      */
     currency: fx.base,
-    byYear: summariseByYear(distributions),
+    // Converted before the years are added up: a 100 USD payment beside a 10 EUR
+    // one used to read as 110 EUR, here and on the widget.
+    byYear: summariseByYear(distributions.flatMap((p) => {
+      const amount = fx.convert(p.amount, p.currency);
+      return amount === null ? [] : [{ ...p, amount, currency: fx.base }];
+    })),
+    /** Currencies of payments no rate could convert, which are in none of the totals. */
+    unconverted: [...new Set(payments.filter((p) => fx.convert(p.amount, p.currency) === null).map((p) => p.currency))].sort(),
     byTicker: byTicker.map((t) => ({
       ...t,
       currentValue: valueByTicker.get(t.ticker) ?? null,

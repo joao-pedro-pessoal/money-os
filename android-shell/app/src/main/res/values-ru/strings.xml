@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Зафиксированная стоимость</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Текущий чистый капитал, денежный поток за месяц и зафиксированные значения без вычета отдельно учтённых долгов</string>
     <string name="widget_recorded_value_description" formatted="false">История снимков счетов и позиций без вычета отдельно учтённых долгов</string>
+    <string name="ui_you_can_still_spend" formatted="false">Можно ещё потратить</string>
+    <string name="ui_to_pay" formatted="false">К оплате</string>
+    <string name="ui_alerts" formatted="false">Оповещения</string>
+    <string name="widget_still_to_spend_description" formatted="false">Сколько ещё позволяют потратить бюджеты месяца и сколько в день</string>
+    <string name="widget_to_pay_description" formatted="false">Ближайшие счета и подписки с датой и суммой</string>
+    <string name="widget_alerts_description" formatted="false">Что требует внимания: те же оповещения, что и в приложении</string>
 </resources>

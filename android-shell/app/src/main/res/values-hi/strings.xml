@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">दर्ज मूल्य</string>
     <string name="widget_dashboard_recorded_description" formatted="false">मौजूदा निवल संपत्ति, मासिक नकदी प्रवाह और अलग से दर्ज कर्ज़ घटाए बिना दर्ज मूल्य</string>
     <string name="widget_recorded_value_description" formatted="false">समय के साथ खातों और निवेश होल्डिंग के दर्ज मूल्य, अलग से दर्ज कर्ज़ घटाए बिना</string>
+    <string name="ui_you_can_still_spend" formatted="false">आप अभी भी खर्च कर सकते हैं</string>
+    <string name="ui_to_pay" formatted="false">भुगतान करना है</string>
+    <string name="ui_alerts" formatted="false">अलर्ट</string>
+    <string name="widget_still_to_spend_description" formatted="false">महीने के बजट में अभी कितना खर्च बचा है, और प्रतिदिन कितना</string>
+    <string name="widget_to_pay_description" formatted="false">अगले बिल और सदस्यताएँ, दिन और राशि के साथ</string>
+    <string name="widget_alerts_description" formatted="false">किस पर ध्यान देना है: ऐप वाले ही अलर्ट</string>
 </resources>

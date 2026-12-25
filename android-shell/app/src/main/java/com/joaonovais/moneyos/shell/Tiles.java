@@ -48,7 +48,7 @@ public final class Tiles {
         public void onStartListening() {
             show();
             new Thread(() -> {
-                WidgetData.refresh(this);
+                WidgetData.refreshIfOlder(this, WidgetData.TILE_MS);
                 show();
                 MoneyWidgets.drawAll(this);
             }, "money-os-tile").start();
@@ -64,7 +64,9 @@ public final class Tiles {
             String subtitle;
             if (isLocked()) subtitle = LocalText.text(this, "Unlock to see");
             else if (data == null) subtitle = LocalText.text(this, "Open the app");
-            else subtitle = WidgetData.money(data.netWorth, data.currency);
+            else subtitle = WidgetData.money(data.netWorth, data.currency, WidgetData.amountsHidden(this))
+                        // Short by a currency nobody has a rate for: said here too.
+                        + (data.unconverted.isEmpty() ? "" : " · " + LocalText.text(this, "Incomplete"));
             tile.setSubtitle(subtitle);
             tile.updateTile();
         }

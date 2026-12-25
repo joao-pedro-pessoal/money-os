@@ -16,6 +16,8 @@ export interface WidgetPoint {
 export interface WidgetSlice {
   name: string;
   value: number;
+  /** The slice that stands for everything past the largest, which is no account of anyone's. */
+  other?: true;
 }
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
@@ -41,13 +43,14 @@ export function downsample(points: WidgetPoint[], max: number): WidgetPoint[] {
  * The `count` largest positive slices, and everything else as one "Other".
  *
  * Empty and negative accounts are left out, as the dashboard's donut leaves
- * them out: a slice cannot be negative.
+ * them out: a slice cannot be negative. `otherName` is "Other" as the reader
+ * says it; the mark beside it tells the app which slice it is in any language.
  */
-export function topSlices(items: WidgetSlice[], count: number): WidgetSlice[] {
+export function topSlices(items: WidgetSlice[], count: number, otherName = "Other"): WidgetSlice[] {
   const positive = items.filter((i) => i.value > 0).sort((a, b) => b.value - a.value);
   const top = positive.slice(0, count).map((i) => ({ name: i.name, value: round2(i.value) }));
   const rest = positive.slice(count).reduce((s, i) => s + i.value, 0);
-  return rest > 0 ? [...top, { name: "Other", value: round2(rest) }] : top;
+  return rest > 0 ? [...top, { name: otherName, value: round2(rest), other: true }] : top;
 }
 
 export interface WidgetPosition {

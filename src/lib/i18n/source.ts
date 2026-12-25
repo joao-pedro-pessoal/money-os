@@ -336,7 +336,7 @@ export const en = {
     widgetsText:
       "A browser cannot put widgets on the home screen — not Chrome, not Safari, on any phone — and this app is installed by the browser, so it has none.",
     widgetsMore:
-      "The widgets (net worth, cash flow, investments and others) belong to the separate Android app in android-shell/, which is installed from a file and today reaches the computer that runs Money OS over the home Wi-Fi. On the installed app, the closest thing is a shortcut above: one tap from the home screen to the form.",
+      "The widgets (net worth, cash flow, what is left to spend and others) belong to the Android app. Installed from Google Play, it reads the published site from anywhere; installed from a file, it reaches the computer that runs Money OS over the home Wi-Fi. In this app, installed by the browser, the closest thing is a shortcut above: one tap from the home screen to the form.",
   },
 };
 
@@ -739,7 +739,7 @@ export const pt: Messages = {
     widgetsText:
       "Um navegador não consegue pôr widgets no ecrã principal — nem o Chrome, nem o Safari, em nenhum telemóvel — e esta app é instalada pelo navegador, por isso não tem.",
     widgetsMore:
-      "Os widgets (património, movimentos, investimentos e outros) são da app Android à parte, em android-shell/, que se instala a partir de um ficheiro e hoje chega ao computador que corre o Money OS pelo Wi-Fi de casa. Na app instalada, o mais parecido é um atalho acima: um toque do ecrã principal até ao formulário.",
+      "Os widgets (património, movimentos, quanto ainda podes gastar e outros) são da app Android. Instalada pela Google Play, lê o site publicado em qualquer lado; instalada a partir de um ficheiro, chega ao computador que corre o Money OS pelo Wi-Fi de casa. Nesta app, instalada pelo navegador, o mais parecido é um atalho acima: um toque do ecrã principal até ao formulário.",
   },
 };
 

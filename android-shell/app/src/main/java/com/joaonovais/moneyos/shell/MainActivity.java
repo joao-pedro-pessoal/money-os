@@ -310,6 +310,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean widgetAmountsHidden() {
+            return address.equals(pageOrigin) && WidgetData.amountsHidden(MainActivity.this);
+        }
+
+        /** Hides or shows the amounts in every widget and in the tile, at once and without asking the site. */
+        @JavascriptInterface
+        public void setWidgetAmountsHidden(boolean hidden) {
+            if (!address.equals(pageOrigin)) return;
+            WidgetData.setAmountsHidden(MainActivity.this, hidden);
+            MoneyWidgets.drawAll(MainActivity.this);
+        }
+
+        @JavascriptInterface
         public void themeColor(String value) {
             if (value == null || !address.equals(pageOrigin)) return;
             runOnUiThread(() -> applyColor(value));

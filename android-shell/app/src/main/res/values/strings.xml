@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Recorded value</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Net worth now, monthly cash flow and recorded values excluding separate debts</string>
     <string name="widget_recorded_value_description" formatted="false">Account and holding snapshots over time; separate debts are not deducted</string>
+    <string name="ui_you_can_still_spend" formatted="false">You can still spend</string>
+    <string name="ui_to_pay" formatted="false">To pay</string>
+    <string name="ui_alerts" formatted="false">Alerts</string>
+    <string name="widget_still_to_spend_description" formatted="false">What your monthly budgets still let you spend, and how much a day</string>
+    <string name="widget_to_pay_description" formatted="false">The next bills and subscriptions, with their day and amount</string>
+    <string name="widget_alerts_description" formatted="false">What needs your attention: the same alerts as in the app</string>
 </resources>

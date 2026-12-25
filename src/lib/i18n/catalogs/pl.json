@@ -257,7 +257,7 @@
   "phone.nothingSaved": "Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz w formularzu.",
   "phone.widgetsTitle": "3 · Widżety",
   "phone.widgetsText": "Przeglądarka nie może umieszczać widżetów na ekranie głównym – ani Chrome, ani Safari, na żadnym telefonie – a ta aplikacja jest instalowana przez przeglądarkę, więc nie ma żadnych.",
-  "phone.widgetsMore": "Widżety (wartość netto, przepływy pieniężne, inwestycje i inne) należą do osobnej aplikacji na Androida w android-shell/, która jest instalowana z pliku i dziś dociera do komputera, na którym działa Money OS przez domową sieć Wi-Fi. W zainstalowanej aplikacji najbliżej jest powyższy skrót: jedno dotknięcie z ekranu głównego do formularza.",
+  "phone.widgetsMore": "Widżety (majątek, przepływy pieniężne, ile jeszcze możesz wydać i inne) należą do aplikacji na Androida. Zainstalowana z Google Play odczytuje opublikowaną stronę z dowolnego miejsca; zainstalowana z pliku łączy się z komputerem z Money OS przez domowe Wi-Fi. W tej aplikacji, zainstalowanej przez przeglądarkę, najbliższy jest skrót powyżej: jedno dotknięcie z ekranu głównego do formularza.",
   "labels.Dashboard": "Pulpit",
   "labels.Analytics": "Analiza",
   "labels.Accounts": "Konta",
