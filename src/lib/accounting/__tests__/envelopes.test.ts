@@ -293,6 +293,12 @@ describe("keptForBudgets", () => {
     expect(keptForBudgets([over, other])).toBe(50);
   });
 
+  it("keeps nothing back for a budget whose last category was deleted", () => {
+    const empty = envelopeState(envelope({ limit: 200, categoryIds: [] }), spending, today);
+    expect(empty.watching).toBe(false);
+    expect(keptForBudgets([empty])).toBe(0);
+  });
+
   it("is nothing without budgets", () => {
     expect(keptForBudgets([])).toBe(0);
   });

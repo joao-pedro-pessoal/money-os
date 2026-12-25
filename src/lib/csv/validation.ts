@@ -95,9 +95,9 @@ export function bankFileRows(text: string, mappingText: string, maxBytes: number
   if (looksLikeBrokerStatement(fields)) return fail("Use the broker statement importer for this file.");
   if (!mapping.date || (!mapping.amount && !mapping.debit && !mapping.credit) || Object.values(mapping).some(value => value && !fields.includes(value))) return fail("Choose valid date and amount columns.");
   const category = fields.find(h => h.trim().toLowerCase() === "category");
-  const built = buildRows(parsed.data, mapping, new Set());
-  // Preserve preview semantics: unreadable/zero rows and in-file duplicates are
-  // excluded explicitly; every row that will be written is then validated.
-  const selected = built.filter(row => !row.problem && !row.duplicate).map(row => ({ date: row.date!.toISOString(), amount: row.amount!, description: row.description, merchant: row.merchant, category: category ? row.raw[category] : undefined }));
-  return { rows: validateImportRows(selected, maxRows), rowsInFile: parsed.data.length, invalid: built.filter(row => row.problem).length, duplicates: built.filter(row => row.duplicate && !row.problem).length, control: controlSums(built.map(row => row.amount ?? NaN)) };
+  const built = buildRows(parsed.data, mapping);
+  // Preserve preview semantics: unreadable/zero rows are excluded explicitly and
+  // every other row is validated. What the account already has is decided at commit.
+  const selected = built.filter(row => !row.problem).map(row => ({ date: row.date!.toISOString(), amount: row.amount!, description: row.description, merchant: row.merchant, category: category ? row.raw[category] : undefined }));
+  return { rows: validateImportRows(selected, maxRows), rowsInFile: parsed.data.length, invalid: built.filter(row => row.problem).length, control: controlSums(built.map(row => row.amount ?? NaN)) };
 }

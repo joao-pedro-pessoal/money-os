@@ -37,9 +37,9 @@ describe("bounded bank input before any database work", () => {
     expect(centsText(importCents(0.1) + importCents(0.2))).toBe("0.30");
     expect(centsText(importCents(-999999999999.99))).toBe("-999999999999.99");
   });
-  it("keeps the file's control sums before removing duplicate rows", () => {
+  it("keeps equal rows and the file's control sums", () => {
     const text = "Date,Amount,Description\n2026-11-01,-10,Synthetic\n2026-11-01,-10,Synthetic\n";
-    expect(bankFileRows(text, mapping, 1000, 10)).toMatchObject({ rowsInFile: 2, duplicates: 1, control: { debits: 20, credits: 0 } });
+    expect(bankFileRows(text, mapping, 1000, 10)).toMatchObject({ rowsInFile: 2, rows: [{ amount: -10 }, { amount: -10 }], control: { debits: 20, credits: 0 } });
   });
   it("validates the claimed fingerprint and counts as untrusted metadata", () => {
     expect(() => validateIntegrity({ fileHash: "x", rowsInFile: 1 }, 10)).toThrow();

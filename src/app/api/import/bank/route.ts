@@ -28,7 +28,7 @@ export async function POST(request: Request) {
         fileHash: createHash("sha256").update(data.text).digest("hex"), rowsInFile: file.rowsInFile,
         debitTotal: file.control.debits, creditTotal: file.control.credits,
       }, data.requestId);
-      return transferJson({ ...result, ignored: file.invalid, duplicated: result.duplicated + file.duplicates });
+      return transferJson({ ...result, ignored: file.invalid });
     });
   } catch (error) { return transferFailure(error); }
 }

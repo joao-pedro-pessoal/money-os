@@ -38,6 +38,7 @@ rather than because one of them is wrong.
 | Net worth | `lib/accounting/networth.ts` |
 | What a balance covers | `lib/accounting/balanceScope.ts` |
 | Free cash | `lib/accounting/unallocated.ts` — `accountFreeCash` |
+| Whether a movement is part of its account's balance (a statement imported as history is not) | `actions/importBalance.ts` — `movementsInBalance` |
 | Unrealised gain | `lib/portfolio/positionView.ts` — `portfolioSummary` |
 | Where a holding comes from | `lib/portfolio/holdingSource.ts` |
 | A rebuilt position | `lib/portfolio/reconstruct.ts` |

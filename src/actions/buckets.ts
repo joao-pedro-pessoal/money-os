@@ -20,12 +20,15 @@ export async function listBucketsWithTotals() {
   ]);
   const accountById = new Map(allAccounts.map(a => [a.id, a]));
   return allBuckets.map(b => {
-    const allocations = allAllocations.filter(a => a.bucketId === b.id).map(a => ({
+    const all = allAllocations.filter(a => a.bucketId === b.id).map(a => ({
       ...a, amount: Number(a.amount), accountName: accountById.get(a.accountId)?.name ?? "?",
       currency: accountById.get(a.accountId)?.currency ?? "Unknown",
     }));
+    // Net worth leaves archived accounts out, so a goal cannot be holding their money.
+    const allocations = all.filter(a => accountById.get(a.accountId)?.active);
+    const archived = all.filter(a => !accountById.get(a.accountId)?.active);
     const converted = sumInBase(allocations.map(a => ({ amount: a.amount, currency: a.currency })), rates, baseCurrency);
-    return { ...b, total: converted.total, baseCurrency, unconverted: converted.unconverted, allocations };
+    return { ...b, total: converted.total, baseCurrency, unconverted: converted.unconverted, allocations, archived };
   });
 }
 

@@ -32,7 +32,7 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
   const snapshots = await getAccountSnapshots(id);
   const buckets = await listBucketsWithTotals();
   const myAllocations = buckets.flatMap((b) =>
-    b.allocations.filter((a) => a.accountId === id).map((a) => ({ ...a, bucketName: b.name }))
+    [...b.allocations, ...b.archived].filter((a) => a.accountId === id).map((a) => ({ ...a, bucketName: b.name }))
   );
 
   // Both computable from what this page already loads, and both were missing

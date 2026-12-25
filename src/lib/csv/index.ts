@@ -169,15 +169,33 @@ export function dedupKey(date: Date, amount: number, description: string): strin
 }
 
 /**
+ * Says, row by row, whether the account already has it.
+ *
+ * Counted, not looked up: two equal coffees on one day are two purchases, and a
+ * plain set kept the first and threw the second away. Each movement already in
+ * the account accounts for one row of the file, so importing the same statement
+ * twice still adds nothing.
+ */
+export function alreadyImported(existingKeys: Iterable<string>): (key: string) => boolean {
+  const left = new Map<string, number>();
+  for (const key of existingKeys) left.set(key, (left.get(key) ?? 0) + 1);
+  return (key) => {
+    const count = left.get(key) ?? 0;
+    if (count > 0) left.set(key, count - 1);
+    return count > 0;
+  };
+}
+
+/**
  * Applies a mapping to raw CSV rows, flagging what can't be imported and what
  * looks like a duplicate. Nothing is written; this is what the preview shows.
  */
 export function buildRows(
   raw: Record<string, string>[],
   mapping: ColumnMapping,
-  existingKeys: Set<string> = new Set()
+  existingKeys: Iterable<string> = []
 ): ParsedRow[] {
-  const seen = new Set(existingKeys);
+  const isDuplicate = alreadyImported(existingKeys);
 
   return raw.map((row) => {
     const date = parseDate(row[mapping.date] ?? "");
@@ -203,9 +221,7 @@ export function buildRows(
 
     let duplicate = false;
     if (problem === null && date && amount !== null) {
-      const key = dedupKey(date, amount, description);
-      duplicate = seen.has(key);
-      seen.add(key);
+      duplicate = isDuplicate(dedupKey(date, amount, description));
     }
 
     return { date, amount, description, merchant, problem, duplicate, raw: row };

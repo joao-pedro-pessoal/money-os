@@ -40,7 +40,7 @@ export default function CsvImportForm({ accounts, maxBytes, maxRows }: { account
   const [headers, setHeaders] = useState<string[]>([]);
   const [raw, setRaw] = useState<Record<string, string>[]>([]);
   const [mapping, setMapping] = useState<ColumnMapping>({ date: "" });
-  const [existing, setExisting] = useState<Set<string>>(new Set());
+  const [existing, setExisting] = useState<string[]>([]);
   const [rowsInFile, setRowsInFile] = useState(0);
   const [adjustBalance, setAdjustBalance] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -63,7 +63,7 @@ export default function CsvImportForm({ accounts, maxBytes, maxRows }: { account
       setRowsInFile(parsed.data.length);
       setFileName(file.name); setFileText(text); setHeaders(cols); setRaw(parsed.data);
       setMapping(detectColumns(cols));
-      setExisting(new Set(await getExistingKeys(accountId)));
+      setExisting(await getExistingKeys(accountId));
       lastRequest.current = { payload: "", id: "" };
     } catch (error) { setProblem(error instanceof Error ? feedback.validation(error.message) : feedback.failed); }
     finally { pending.current = false; setBusy(false); }
@@ -142,7 +142,7 @@ export default function CsvImportForm({ accounts, maxBytes, maxRows }: { account
       {problem && <p role="alert" className="text-sm text-[var(--red)]">{problem}</p>}
       <select className="input" value={accountId} disabled={busy} onChange={async e => {
         const id = e.target.value; setAccountId(id); setProblem(""); setBusy(true); pending.current = true;
-        try { setExisting(new Set(await getExistingKeys(id))); } catch { setExisting(new Set()); setProblem(feedback.failed); }
+        try { setExisting(await getExistingKeys(id)); } catch { setExisting([]); setProblem(feedback.failed); }
         finally { setBusy(false); pending.current = false; }
       }}>
         {accounts.map((a) => (

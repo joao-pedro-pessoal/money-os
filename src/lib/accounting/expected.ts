@@ -125,7 +125,8 @@ export function isOverdue(e: Expected, today: Date): boolean {
   if (e.expectedAt === null || !isPending(e)) return false;
   if (e.occurrencesRemaining != null) return e.nextAt != null && e.nextAt < startOfDay(today);
   if (e.arrival !== "once") return isHeld(e) && e.nextAt! < startOfDay(today);
-  return e.expectedAt.getTime() < today.getTime();
+  // By the day: what is due today is stored at noon and is not late that afternoon.
+  return e.expectedAt < startOfDay(today);
 }
 
 export interface ExpectedRow extends Expected {
