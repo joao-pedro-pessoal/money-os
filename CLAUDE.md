@@ -757,6 +757,14 @@ specificity was inherited by the merged `display:none` rule and hid every
 phone fold button, even though the development CSS showed them. Verify phone
 controls in a production build as well as the development server.
 
+## The dictionary is a file, never a property
+
+The root layout passed the language's whole dictionary to a client component, and
+whatever a server component passes down is written into every page: 116 of the
+home page's 138 KB, sent again on every opening and refresh. `PageLanguage` loads
+it with `loadCatalog` as a file the browser keeps. Do not pass a catalog, or any
+other large constant, from a layout or page to a client component.
+
 ## A control that changes the view must not scroll it away
 
 Next resets scroll on every navigation. That is right when you are going
