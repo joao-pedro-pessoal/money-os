@@ -141,6 +141,14 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   movimento novo a entrar sozinho, que só se viu com a Enable Banking imitada; pede ao
   dono que carregue uma conta de teste com movimentos novos no painel da Enable Banking.
 
+  Junção ao `main` (25/12/2026, só no ramo local): PRs 1 a 6 incluídos e as duas migrações
+  do banco, nunca publicadas, refeitas numa só, a 0081. 4542 testes, TypeScript, ESLint de
+  `src` e `scripts`, compilações `money` e `full`, auditoria da base fictícia e segundo
+  generate sem alterações. Maquetes de seis ecrãs (ligar em três passos, conta nova,
+  categorias, página Bancos, Contas e Movimentos) à espera de aprovação do Jhonny. Por
+  fazer: levar a base de teste do PC da numeração antiga para a 0081; voltar à página do
+  banco no mesmo separador, depois de importar, mostra a escolha de conta e não a ligação.
+
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 
 - **Continuação do visual móvel F30 (30/11/2026):** Orçamentos, Subscrições, A receber, O que deves, detalhes de conta e objetivo, edição de movimento, Definições, Importar e Relatórios adaptados até 767 px. Verificação das dez páginas em navegador a 390 e 1280 px, claro e escuro, com PGlite e dados fictícios. Passaram 4162 testes, TypeScript e ESLint. Publicado em `08b4423` (30/11/2026).
