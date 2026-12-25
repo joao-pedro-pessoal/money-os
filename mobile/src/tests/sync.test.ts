@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { decryptVault, encryptVault } from '../../../src/lib/vault/cipher';
-import { generateSeed, seedEntropy } from '../../../src/lib/vault/seed';
+import { decryptVault, encryptVault } from '../vault/cipher';
+import { generateSeed, seedEntropy } from '../vault/seed';
 import { syncVault, type StoredVault, type SyncInput, type SyncOutcome, type SyncTransport } from '../domain/sync';
 import { recordCash, transfer } from '../domain/operations';
 import { emptyState, validateState, type LocalEvent, type LocalState } from '../domain/model';

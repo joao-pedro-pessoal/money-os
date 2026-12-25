@@ -3,8 +3,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { LocalVault, type SyncBaseRecord } from '../storage/repository';
 import { VaultServerError } from '../services/vault-client';
 import { account, stateWithAccounts } from './fixtures';
-import { generateSeed, seedEntropy } from '../../../src/lib/vault/seed';
-import { encryptVault } from '../../../src/lib/vault/cipher';
+import { generateSeed, seedEntropy } from '../vault/seed';
+import { encryptVault } from '../vault/cipher';
 
 const mocks = vi.hoisted(() => ({
   save: vi.fn(), load: vi.fn(), remove: vi.fn(), prune: vi.fn(), clear: vi.fn(), state: vi.fn(),
