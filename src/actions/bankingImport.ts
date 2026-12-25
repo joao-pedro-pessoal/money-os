@@ -209,7 +209,7 @@ async function write(store: Store, account: AccountRow, statement: Statement, { 
   const entries = create.map(m => ({
     id: createId(), accountId: account.id, currency: m.currency, amount: m.amount,
     type: decimalCents(m.amount)! > BigInt(0) ? "income" as const : "expense" as const,
-    date: new Date(`${m.day}T00:00:00Z`), description: m.description, categoryId: filed[m.id] ?? null, source: "bank" as const, importId: record.id,
+    date: new Date(`${m.day}T00:00:00Z`), description: m.description, categoryId: filed[m.id] || null, source: "bank" as const, importId: record.id,
   }));
   const written = new Map<string, string>();
   for (let i = 0; i < entries.length; i += 500)
@@ -374,7 +374,7 @@ export async function commitOpeningReading(connection: { id: string; consent: st
 export const ENTRY_USES = [transactionTags.transactionId, transfers.fromTransactionId, transfers.toTransactionId, subscriptionCharges.transactionId, billPayments.transactionId, expectedArrivals.transactionId, transactions.cashbackForId];
 
 /**
- * Takes back a bank import, inside the caller's transaction and lock.
+ * Takes back a bank import the caller holds locked, inside its transaction.
  *
  * Entries go only if nobody touched them since; the rest stay, as the person
  * left them. Entries that were here before the import are only let go of.

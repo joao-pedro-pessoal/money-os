@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db/client";
 import { accounts, auditLog, categories, imports, transactions } from "@/db/schema";
-import { dedupKey } from "@/lib/csv";
+import { alreadyImported, dedupKey } from "@/lib/csv";
 import { centsText, importCents, shortText, validateImportRows, validateIntegrity, validateMapping, type ValidImportRow, type ValidIntegrity } from "@/lib/csv/validation";
 import { TransferInputError } from "@/lib/backup/limits";
 import { transferLimits } from "./transferConfig";
 import { BANK_IMPORT, removeBankImport } from "./bankingImport";
+import { importsInBalance } from "./importBalance";
 import { withWork } from "./workGate";
 
 type Result = { importId: string; created: number; net: number; categorised: number; duplicated: number };
@@ -52,12 +53,8 @@ export async function commitValidatedImport(accountId: string, fileName: string,
       return receipt.result as Result;
     }
     const existing = await store.select().from(transactions).where(eq(transactions.accountId, accountId));
-    const seen = new Set(existing.map(t => dedupKey(new Date(t.date), Number(t.amount), t.description ?? "")));
-    const accepted = rows.filter(row => {
-      const key = dedupKey(new Date(row.date), row.amount, row.description);
-      if (seen.has(key)) return false;
-      seen.add(key); return true;
-    });
+    const isDuplicate = alreadyImported(existing.map(t => dedupKey(new Date(t.date), Number(t.amount), t.description ?? "")));
+    const accepted = rows.filter(row => !isDuplicate(dedupKey(new Date(row.date), row.amount, row.description)));
     const existingCategories = await store.select().from(categories);
     const categoryByName = new Map(existingCategories.map(c => [c.name.trim().toLowerCase(), c]));
     let net = BigInt(0), categorised = 0;
@@ -88,24 +85,30 @@ export async function commitValidatedImport(accountId: string, fileName: string,
 /** Undoes an import of either kind. Says what became of the entries of one read from a bank. */
 export async function undoBankImport(importId: string): Promise<{ removed: number; kept: number } | null> {
   const outcome = await db.transaction(async store => {
-    // Account first, matching the commit order; re-read the import under lock.
-    const [before] = await store.select().from(imports).where(eq(imports.id, importId));
-    if (!before) {
+    // The import first, so a second click waits here; then its movements and
+    // their accounts, in the same order as deleting or moving a movement.
+    const [record] = await store.select().from(imports).where(eq(imports.id, importId)).for("update");
+    if (!record) {
       const [undone] = await store.select().from(auditLog).where(and(eq(auditLog.entityId, importId), inArray(auditLog.action, ["csv_import_undone", "bank_import_undone"])));
       if (undone) return null;
       throw new Error("Import not found");
     }
-    if (before.accountId) await store.select().from(accounts).where(eq(accounts.id, before.accountId)).for("update");
-    const [record] = await store.select().from(imports).where(eq(imports.id, importId)).for("update");
-    if (!record) return null;
     if (record.columnMapping === BANK_IMPORT) return removeBankImport(store, record.id);
-    const [total] = await store.select({ net: sql<string>`coalesce(sum(${transactions.amount}), 0)::text`, count: sql<number>`count(*)::int` }).from(transactions).where(eq(transactions.importId, importId));
-    const logs = await store.select().from(auditLog).where(and(eq(auditLog.entityId, importId), eq(auditLog.action, "csv_imported")));
-    const adjusted = logs.some(log => { try { return JSON.parse(log.details ?? "{}").adjustBalance === true; } catch { return false; } });
+    const rows = await store.select({ id: transactions.id }).from(transactions)
+      .where(eq(transactions.importId, importId)).orderBy(asc(transactions.id)).for("update");
+    // A movement may have been moved since: each account gives back its own.
+    const totals = await store.select({ accountId: transactions.accountId, net: sql<string>`sum(${transactions.amount})::text` })
+      .from(transactions).where(eq(transactions.importId, importId)).groupBy(transactions.accountId);
+    const adjusted = (await importsInBalance(store, [importId])).has(importId);
+    if (adjusted && totals.length) {
+      await store.select({ id: accounts.id }).from(accounts).where(inArray(accounts.id, totals.map(row => row.accountId)))
+        .orderBy(asc(accounts.id)).for("update");
+      for (const row of totals) await store.update(accounts).set({ balance: sql`${accounts.balance} - ${row.net}`, updatedAt: new Date() }).where(eq(accounts.id, row.accountId));
+    }
     await store.delete(transactions).where(eq(transactions.importId, importId));
-    if (adjusted && record.accountId) await store.update(accounts).set({ balance: sql`${accounts.balance} - ${total.net}`, updatedAt: new Date() }).where(eq(accounts.id, record.accountId));
     await store.delete(imports).where(eq(imports.id, importId));
-    await store.insert(auditLog).values({ entityType: "import", entityId: importId, action: "csv_import_undone", details: JSON.stringify({ removed: total.count, net: total.net, balanceReverted: adjusted }) });
+    const net = totals.reduce((sum, row) => sum + importCents(Number(row.net)), BigInt(0));
+    await store.insert(auditLog).values({ entityType: "import", entityId: importId, action: "csv_import_undone", details: JSON.stringify({ removed: rows.length, net: centsText(net), balanceReverted: adjusted }) });
     return null;
   });
   invalidate();

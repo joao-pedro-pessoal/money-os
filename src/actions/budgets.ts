@@ -132,7 +132,7 @@ export async function getBudgetsLeft() {
     const start = e.rollover ? periodBounds(e.period, e.anchor, e.anchor).start : bounds.start;
     return row.categoryId && e.categoryIds.includes(row.categoryId) && row.date >= start && row.date < bounds.end;
   })).length;
-  return { total: keptForBudgets(states), count: states.filter(s => s.remaining > 0).length, unconverted };
+  return { total: keptForBudgets(states), count: states.filter(s => s.watching && s.remaining > 0).length, unconverted };
 }
 
 export async function createBudget(formData: FormData) {

@@ -3,7 +3,7 @@ import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
 import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney, expectedArrivals, imports, tags, transactionTags } from "@/db/schema";
-import { and, or, eq, desc, sql, inArray, asc, ne } from "drizzle-orm";
+import { or, eq, desc, sql, inArray, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { toBase } from "@/lib/fx";
 import { getRates } from "./fx";
@@ -14,6 +14,9 @@ import { manualAmount, manualDate, isQuickEntryId, ManualEntryError } from "@/li
 import { nextCharge } from "@/lib/accounting/subscriptions";
 import { localDay } from "@/lib/calendar/localDay";
 import { claimManualRequest, manualEntryResult, manualRequestId } from "./manualRequest";
+import { movementsInBalance } from "./importBalance";
+import { interestOf } from "./movementInterest";
+import { MANUAL_EDIT_RETRY_MESSAGE } from "@/lib/money/manualRequest";
 import { textForRequest } from "./pageLanguage";
 import { getDefaultAccountId } from "./settings";
 import { BANK_IMPORT } from "./bankingImport";
@@ -490,6 +493,11 @@ export async function isTransferLeg(transactionId: string) {
   return leg ?? null;
 }
 
+/** The edit form's answer: what to correct is said beside the fields, which keep what was typed. */
+export async function submitMovementEdit(formData: FormData) {
+  return manualEntryResult(() => updateTransaction(formData), MANUAL_EDIT_RETRY_MESSAGE);
+}
+
 /** Edit an income/expense/investment_contribution transaction. Transfers can't be edited here — delete + recreate. */
 export async function updateTransaction(formData: FormData) {
   await requireSession();
@@ -503,7 +511,7 @@ export async function updateTransaction(formData: FormData) {
 
   const [accountId, previousAccountId] = await db.transaction(async (store) => {
   const [tx] = await store.select().from(transactions).where(eq(transactions.id, id)).for("update");
-  if (!tx) throw new Error("Transaction not found");
+  if (!tx) throw new ManualEntryError("One of the selected movements is no longer available.");
   if (tx.type === "transfer") throw new Error("Transfers can't be edited — delete and recreate instead");
 
   const oldAmount = Number(tx.amount);
@@ -530,15 +538,17 @@ export async function updateTransaction(formData: FormData) {
   if (tx.cashbackForId && (Number(savings.discountAmount) || Number(savings.cashbackExpected))) throw new Error("A cashback movement cannot also carry purchase savings.");
   if (categoryId) {
     const [category] = await store.select().from(categories).where(eq(categories.id, categoryId));
-    if (!category || (tx.type !== "investment_contribution" && category.kind !== tx.type)) throw new Error("Choose a category for this transaction type.");
+    if (!category || (tx.type !== "investment_contribution" && category.kind !== tx.type)) throw new ManualEntryError("Choose a category for this transaction type.");
   }
 
+  const inBalance = (await movementsInBalance(store, [tx])).length > 0;
+  const interestIds = await interestOf(store, [tx]);
   await store
     .update(transactions)
     .set({ amount: String(signedAmount), date, categoryId, description, accountId: target, ...savings })
     .where(eq(transactions.id, id));
 
-  if (moving) {
+  if (moving && inBalance) {
     await store
       .update(accounts)
       .set({ balance: sql`${accounts.balance} - ${oldAmount}`, updatedAt: new Date() })
@@ -547,14 +557,16 @@ export async function updateTransaction(formData: FormData) {
       .update(accounts)
       .set({ balance: sql`${accounts.balance} + ${signedAmount}`, updatedAt: new Date() })
       .where(eq(accounts.id, target));
-    await store.update(expectedArrivals).set({ accountId: target }).where(eq(expectedArrivals.transactionId, id));
-    if (isQuickEntryId(id)) await store.update(interestPayments).set({ accountId: target }).where(eq(interestPayments.id, id));
-  } else if (delta !== 0 && tx.source !== "bank") { // An imported bank entry never moved the balance.
+  } else if (inBalance && delta !== 0) {
     await store
       .update(accounts)
       .set({ balance: sql`${accounts.balance} + ${delta}`, updatedAt: new Date() })
       .where(eq(accounts.id, tx.accountId));
   }
+  if (moving) await store.update(expectedArrivals).set({ accountId: target }).where(eq(expectedArrivals.transactionId, id));
+  // One payment seen from two pages: Interest keeps saying what the movement says.
+  if (interestIds.length) await store.update(interestPayments).set({ accountId: target, amount: String(Math.abs(signedAmount)), date })
+    .where(inArray(interestPayments.id, interestIds));
   return [target, tx.accountId];
   });
 
@@ -599,10 +611,11 @@ async function lockMovementAccounts(store: MovementStore, ids: string[]) {
     .orderBy(asc(accounts.id)).for("update");
 }
 
+/** Gives each account back what these movements put in it; the caller leaves out those that never moved a balance. */
 async function reverseMovements(store: MovementStore, ids: string[]) {
-  // A bank import never moved the balance, so removing its entry gives nothing back.
+  if (!ids.length) return;
   const sums = await store.select({ accountId: transactions.accountId, amount: sql<string>`sum(${transactions.amount})` })
-    .from(transactions).where(and(inArray(transactions.id, ids), ne(transactions.source, "bank"))).groupBy(transactions.accountId);
+    .from(transactions).where(inArray(transactions.id, ids)).groupBy(transactions.accountId);
   for (const row of sums) {
     await store.update(accounts).set({ balance: sql`${accounts.balance} - ${row.amount}`, updatedAt: new Date() })
       .where(eq(accounts.id, row.accountId));
@@ -613,8 +626,8 @@ async function deleteMovements(store: MovementStore, { rows, links }: Awaited<Re
   if (!rows.length) return;
   await lockMovementAccounts(store, rows.map(row => row.accountId));
   const ids = rows.map(row => row.id);
-  await reverseMovements(store, ids);
-  const interestIds = ids.filter(isQuickEntryId);
+  await reverseMovements(store, (await movementsInBalance(store, rows)).map(row => row.id));
+  const interestIds = await interestOf(store, rows);
   if (interestIds.length) await store.delete(interestPayments).where(inArray(interestPayments.id, interestIds));
   if (links.length) await store.delete(transfers).where(inArray(transfers.id, links.map(link => link.id)));
   await store.delete(transactions).where(inArray(transactions.id, ids));
@@ -666,13 +679,15 @@ export async function submitMovementBatch(form: FormData) {
           throw new ManualEntryError("Choose an account in the same currency.");
         }
 
-        const movedIds = rows.filter(row => row.accountId !== destination.id).map(row => row.id);
+        const moved = rows.filter(row => row.accountId !== destination.id);
+        const movedIds = moved.map(row => row.id);
         if (movedIds.length) {
           const accountId = destination.id;
-          const interestIds = movedIds.filter(isQuickEntryId);
-          await reverseMovements(store, movedIds);
-          await store.update(accounts).set({
-            balance: sql`${accounts.balance} + (select sum(${transactions.amount}) from ${transactions} where ${inArray(transactions.id, movedIds)})`,
+          const interestIds = await interestOf(store, moved);
+          const inBalance = (await movementsInBalance(store, moved)).map(row => row.id);
+          await reverseMovements(store, inBalance);
+          if (inBalance.length) await store.update(accounts).set({
+            balance: sql`${accounts.balance} + (select sum(${transactions.amount}) from ${transactions} where ${inArray(transactions.id, inBalance)})`,
             updatedAt: new Date(),
           }).where(eq(accounts.id, accountId));
           await store.update(transactions).set({ accountId }).where(inArray(transactions.id, movedIds));

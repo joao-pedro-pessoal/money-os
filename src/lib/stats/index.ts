@@ -177,6 +177,19 @@ export function monthlyFlows(
     .sort((a, b) => a.month.localeCompare(b.month));
 }
 
+/**
+ * The months an average is taken over: the last three that are over.
+ *
+ * Three rather than one, which any single large purchase would distort. The
+ * month still running is left out, because a few days of it counted as a whole
+ * month make spending look low and money look like it lasts longer. With
+ * nothing else recorded it is used, and the page names it.
+ */
+export function recentMonths(flows: MonthlyFlow[], currentMonth: string): MonthlyFlow[] {
+  const complete = flows.filter((f) => f.month < currentMonth);
+  return complete.length > 0 ? complete.slice(-3) : flows.filter((f) => f.month === currentMonth);
+}
+
 /** Average of the months that had income, ignoring months with none. */
 export function averageSavingsRate(flows: MonthlyFlow[]): number | null {
   const withIncome = flows.filter((f) => f.savingsRate !== null);

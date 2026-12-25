@@ -30,7 +30,7 @@ const folder = mkdtempSync(join(tmpdir(), "bank-open-")), keyPath = join(folder,
 const key = pem();
 
 let engine: PGlite;
-let rows: ReturnType<typeof tx>[], status: Record<string, string>, asked: string[], revoked: string[], sessions: number, up: number;
+let bookedBalance: string | null, rows: ReturnType<typeof tx>[], status: Record<string, string>, asked: string[], revoked: string[], sessions: number, up: number;
 /** Runs while the bank is answering with movements. */
 let meanwhile: (() => Promise<unknown>) | null;
 let refuse: ((path: string, url: URL) => Response | null) | null;
@@ -54,18 +54,21 @@ async function answer(method: string, url: URL): Promise<Response> {
   }
   if (method === "DELETE") { revoked.push(session); status[session] = "REVOKED"; return reply({}); }
   if (path.startsWith("/sessions/")) return reply({ status: status[session], access: { valid_until: "2027-03-20T00:00:00Z" } });
-  if (path.endsWith("/balances")) return reply({ balances: [{ balance_type: "ITBD", balance_amount: { amount: "500.00", currency: "EUR" } }] });
+  if (path.endsWith("/balances")) return reply({ balances: bookedBalance === null ? [] : [{ balance_type: "ITBD", balance_amount: { amount: bookedBalance, currency: "EUR" } }] });
   await meanwhile?.();
   const [from, to] = ["date_from", "date_to"].map(name => url.searchParams.get(name)!);
   return reply({ transactions: rows.filter(r => r.booking_date >= from && r.booking_date <= to), continuation_key: null });
 }
 
 const calls = (part: string) => asked.filter(a => a.includes(part)).length;
-const open = async (origin = ORIGIN) => { const response = await POST(new Request(`${ORIGIN}/api/banking/open`, { method: "POST", headers: { origin } })); return response.ok ? response.json() : response.status; };
+const open = async (origin = ORIGIN, body?: unknown) => { const response = await POST(new Request(`${ORIGIN}/api/banking/open`, { method: "POST", headers: { origin }, body: JSON.stringify(body) })); return response.ok ? response.json() : response.status; };
+/** "Read now", for one connection. */
+const readNow = async (connection?: string) => open(ORIGIN, { connection: connection ?? (await connections())[0].id });
 /** The program closed and opened again, this long afterwards. */
 const later = (minutes: number) => { vi.setSystemTime(Date.now() + minutes * 60_000); up = 0; };
 const openLater = async (minutes = 5) => { later(minutes); asked = []; return open(); };
 const entries = async () => (await isolated.db.select().from(transactions).where(eq(transactions.accountId, "mine")).orderBy(transactions.amount, transactions.id)).map(e => e.amount);
+const balance = async (id = "mine") => (await isolated.db.select().from(accounts).where(eq(accounts.id, id)))[0].balance;
 const connections = () => isolated.db.select().from(bankConnections);
 /** Written an hour ago, so no attempt can still be about to use them. */
 const ageSealed = () => { for (const file of sealed()) utimesSync(join(store, file), 0, Date.now() / 1000 - 3600); };
@@ -84,11 +87,11 @@ async function look(attemptId: string, bankAccountId: string, accountId = "mine"
   const read = await banking.readBankAccount(attemptId, bankAccountId, accountId);
   if (!read.ok || read.reading.comparison?.status !== "compared") throw new Error(JSON.stringify(read));
   const { comparison, period, booked } = read.reading;
-  return { comparison, period, booked, save: (choices = {}, from = comparison.startsOn ?? period.from, lasting = false, id = `quick-${randomUUID()}`) => banking.importBankMovements(attemptId, comparison.readingId, from, choices, id, lasting) };
+  return { comparison, period, booked, save: (choices = {}, from = comparison.startsOn ?? period.from, lasting = false, id = `quick-${randomUUID()}`, options = {}) => banking.importBankMovements(attemptId, comparison.readingId, from, choices, id, { lasting, ...options }) };
 }
-async function turnOn(from = "2026-12-01") {
+async function turnOn(from = "2026-12-01", options = {}) {
   const { attemptId, bankAccountId } = await connect();
-  expect(await (await look(attemptId, bankAccountId)).save({}, from, true)).toMatchObject({ ok: true, connected: true });
+  expect(await (await look(attemptId, bankAccountId)).save({}, from, true, undefined, options)).toMatchObject({ ok: true, connected: true });
   return attemptId;
 }
 
@@ -106,7 +109,7 @@ beforeEach(async () => {
   vi.unstubAllEnvs(); vi.restoreAllMocks();
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-21T09:00:00Z") });
   Object.assign(isolated, { actor: "owner", host: "localhost:3000" });
-  rows = [tx("a", "-12.50"), tx("b", "100.00")]; status = {}; asked = []; revoked = []; sessions = 0; up = 60; meanwhile = null; refuse = null; logged.length = 0;
+  bookedBalance = "500.00"; rows = [tx("a", "-12.50"), tx("b", "100.00")]; status = {}; asked = []; revoked = []; sessions = 0; up = 60; meanwhile = null; refuse = null; logged.length = 0;
   rmSync(store, { recursive: true, force: true }); writeFileSync(keyPath, key, { mode: 0o600 });
   delete (globalThis as { moneyosBankingQuietUntil?: number }).moneyosBankingQuietUntil;
   (globalThis as { moneyosBankingAttempts?: Map<string, unknown> }).moneyosBankingAttempts?.clear();
@@ -130,12 +133,13 @@ describe("turning it on", () => {
   it("keeps the authorisation sealed here, and only a name for it in the database", async () => {
     const attemptId = await turnOn();
     const [row] = await connections();
-    expect(row).toMatchObject({ institution: "Mock ASPSP", accountId: "mine", startsOn: "2026-12-01", readThrough: "2026-12-21", waiting: 0, problem: null });
+    expect(row).toMatchObject({ institution: "Mock ASPSP", accountId: "mine", startsOn: "2026-12-01", readThrough: "2026-12-21", waiting: 0, problem: null, ending: "1234", bankBalance: "500.00", keepBalance: false });
     const [file] = sealed();
     expect(sealed()).toEqual([`${row.consent}.sealed`]);
     expect(statSync(join(store, file)).mode & 0o777).toBe(0o600);
     const everything = [JSON.stringify(row), readFileSync(join(store, file), "latin1"), JSON.stringify(await banking.listBankConnections()), JSON.stringify(await isolated.db.select().from(schema.auditLog)), ...logged].join("\n");
-    expect(everything).not.toMatch(/bank-session|uid-1|steady|PT50|1234|PRIVATE KEY|one-time/);
+    // The last four digits are kept, to tell two accounts apart; never more of the number.
+    expect(everything).not.toMatch(/bank-session|uid-1|steady|PT50|\d1234|PRIVATE KEY|one-time/);
     // Closing the page no longer ends the access.
     expect(await banking.endBankConsent(attemptId)).toEqual({ revoked: true });
     expect(revoked).toEqual([]);
@@ -179,13 +183,13 @@ describe("turning it on", () => {
 describe("opening the app", () => {
   it("imports what is new, once, and leaves the balance alone", async () => {
     await turnOn(); rows.push(tx("c", "-7.00", "2026-12-21"));
-    expect(await openLater()).toEqual([{ id: (await connections())[0].id, institution: "Mock ASPSP", created: 1, waiting: 0, balances: { bank: "500.00", here: "1000.00", currency: "EUR" }, problem: null }]);
+    expect(await openLater()).toEqual([{ id: (await connections())[0].id, institution: "Mock ASPSP", importId: expect.any(String), created: 1, waiting: 0, balances: { bank: "500.00", here: "1000.00", currency: "EUR" }, problem: null, endsOn: null }]);
     expect(await entries()).toEqual(["-12.50", "-7.00", "100.00"]);
-    expect((await isolated.db.select().from(accounts).where(eq(accounts.id, "mine")))[0].balance).toBe("1000.00");
+    expect(await balance()).toBe("1000.00");
     asked = []; rows.push(tx("d", "-1.00", "2026-12-21"));
     expect(await open()).toEqual([]);
     expect(asked).toEqual([]);
-    await isolated.db.update(accounts).set({ balance: "500" }).where(eq(accounts.id, "mine"));
+    bookedBalance = null;
     expect(await openLater()).toMatchObject([{ created: 1, balances: null }]);
   });
   it("two windows at once make one reading", async () => {
@@ -261,6 +265,125 @@ describe("opening the app", () => {
     expect([revoked, sealed().length]).toEqual([[], 1]);
     expect(await banking.disconnectBank(two.id)).toEqual({ revoked: true });
     expect([revoked, sealed()]).toEqual([["bank-session-1"], []]);
+  });
+});
+
+describe("a balance that follows the bank", () => {
+  const points = async () => (await isolated.db.select().from(schema.accountSnapshots)).map(p => p.balance);
+  it("moves with every reading, the first included, and never by the movements", async () => {
+    await turnOn("2026-12-01", { balance: true });
+    expect([await balance(), (await connections())[0].keepBalance]).toEqual(["500.00", true]);
+    rows.push(tx("c", "-7.00", "2026-12-21")); bookedBalance = "493.00";
+    expect(await openLater()).toMatchObject([{ created: 1, balances: { bank: "493.00", here: "493.00" } }]);
+    expect([await balance(), (await points()).at(-1)]).toEqual(["493.00", "493.00"]);
+    // A reading with nothing new still says what the balance is.
+    bookedBalance = "480.00";
+    expect(await openLater()).toMatchObject([{ importId: null, created: 0 }]);
+    expect(await balance()).toBe("480.00");
+    // A bank that says nothing changes nothing.
+    bookedBalance = null;
+    expect(await openLater()).toMatchObject([{ balances: null, problem: null }]);
+    expect(await balance()).toBe("480.00");
+  });
+  it("is left alone by a reading that was not whole", async () => {
+    await turnOn("2026-12-01", { balance: true }); bookedBalance = "1.00";
+    refuse = path => (path.endsWith("/transactions") ? reply({ transactions: rows, continuation_key: "next" }) : null);
+    expect(await openLater()).toMatchObject([{ problem: "incomplete" }]);
+    expect(await balance()).toBe("500.00");
+  });
+  it("can be turned on and off afterwards, starting from what the bank last said", async () => {
+    await turnOn(); const [{ id }] = await connections();
+    await banking.followBankBalance(id, true);
+    expect([await balance(), await points()]).toEqual(["500.00", ["500.00"]]);
+    await banking.followBankBalance(id, false);
+    expect(await balance()).toBe("500.00");
+    bookedBalance = "400.00";
+    expect(await openLater()).toMatchObject([{ balances: { bank: "400.00", here: "500.00" } }]);
+    expect(await banking.listBankConnections()).toMatchObject([{ keepBalance: false, balance: "500.00", bankBalance: "400.00" }]);
+    for (const wrong of ["gone", 7 as never]) await expect(banking.followBankBalance(wrong, true)).rejects.toThrow("Connection not found");
+    await expect(banking.followBankBalance(id, "yes" as never)).rejects.toThrow("Connection not found");
+  });
+  it("is not turned on outside the test database", async () => {
+    await turnOn(); await engine.exec("SELECT set_config('test.database','moneyos',false)");
+    await expect(banking.followBankBalance((await connections())[0].id, true)).rejects.toThrow("Connection not found");
+    expect([await balance(), (await connections())[0].keepBalance]).toEqual(["1000.00", false]);
+  });
+  it("goes on as chosen when the person comes back to decide something", async () => {
+    await turnOn("2026-12-01", { balance: true }); bookedBalance = "450.00"; rows.push(tx("c", "-7.00"));
+    const saved = await banking.openBankConnection((await connections())[0].id);
+    if (!saved.ok) throw new Error(saved.reason);
+    expect(await (await look(saved.attemptId, saved.bankAccountId)).save()).toMatchObject({ ok: true, created: 1 });
+    expect([await balance(), (await connections())[0].keepBalance]).toEqual(["450.00", true]);
+  });
+});
+
+describe("a reading the person asked for", () => {
+  it("does not spend the day's own, and is made even once they are spent", async () => {
+    await turnOn(); // The first of the day.
+    for (let i = 0; i < 5; i++) { later(1); expect(await readNow(), String(i)).toMatchObject([{ problem: null }]); }
+    expect((await connections())[0].attempts).toBe(1);
+    for (let i = 0; i < 3; i++) expect(await openLater(), String(i)).toHaveLength(1);
+    expect(await openLater()).toEqual([]);
+    rows.push(tx("c", "-7.00"));
+    expect(await readNow()).toMatchObject([{ created: 1 }]);
+  });
+  it("asks nothing of a bank whose permission ended", async () => {
+    await turnOn(); await isolated.db.update(bankConnections).set({ problem: "authentication_required" }); asked = [];
+    expect(await readNow()).toMatchObject([{ created: 0, problem: "authentication_required" }]);
+    expect(asked).toEqual([]);
+  });
+  it("reads that connection and no other", async () => {
+    const { attemptId, bankAccountId, other } = await connect();
+    await (await look(attemptId, bankAccountId)).save({}, "2026-12-01", true);
+    rows = [];
+    await (await look(attemptId, other, "savings")).save({}, "2026-12-01", true);
+    later(5); asked = [];
+    const [, two] = await connections();
+    expect(await readNow(two.id)).toMatchObject([{ id: two.id }]);
+    expect(calls("/transactions")).toBe(1);
+    expect(await readNow("gone")).toEqual([]);
+  });
+  it("made twice at once is one reading", async () => {
+    await turnOn(); rows.push(tx("c", "-7.00")); later(5); asked = [];
+    expect((await Promise.all([readNow(), readNow()])).map(n => n.length).sort()).toEqual([0, 1]);
+    expect(await entries()).toHaveLength(3);
+  });
+});
+
+describe("what the page of banks says", () => {
+  it("counts what came in this month, and what the bank last said", async () => {
+    rows.push(tx("last", "-1.00", "2026-11-29"));
+    await isolated.db.insert(transactions).values({ id: "typed", accountId: "mine", amount: "-12.50", currency: "EUR", type: "expense", date: new Date("2026-12-18T12:00:00Z") });
+    const { attemptId, bankAccountId } = await connect(), reading = await look(attemptId, bankAccountId);
+    await reading.save({ [reading.booked.find(m => m.amount === "-12.50")!.id]: "typed" }, "2026-11-01", true);
+    expect(await banking.listBankConnections()).toMatchObject([{ institution: "Mock ASPSP", ending: "1234", account: "Mine", balance: "1000.00", bankBalance: "500.00", currency: "EUR", thisMonth: 1, resting: false, endsSoon: false, problem: null }]);
+  });
+  it("warns in the last week, there and on opening, and not after", async () => {
+    await turnOn(); // Until 20 March 2027.
+    vi.setSystemTime(new Date("2027-03-12T23:59:00Z"));
+    expect((await banking.listBankConnections())[0].endsSoon).toBe(false);
+    await isolated.db.update(bankConnections).set({ readThrough: "2027-03-12" });
+    vi.setSystemTime(new Date("2027-03-14T09:00:00Z")); up = 0;
+    expect((await banking.listBankConnections())[0].endsSoon).toBe(true);
+    expect(await open()).toMatchObject([{ problem: null, endsOn: "2027-03-20T00:00:00.000Z" }]);
+    vi.setSystemTime(new Date("2027-03-20T00:00:01Z")); up = 0;
+    expect(await banking.listBankConnections()).toMatchObject([{ endsSoon: false, problem: "expired" }]);
+    expect(await open()).toMatchObject([{ problem: "expired", endsOn: null }]);
+  });
+  it("knows which account a bank already feeds", async () => {
+    await turnOn("2026-12-01");
+    const { attemptId } = await connect();
+    expect(await banking.resumeBankConsent(attemptId)).toMatchObject({ accounts: [{ home: "mine" }, { home: null }] });
+    expect((await banking.listBankTargets()).accounts).toMatchObject([{ id: "mine", bank: "Mock ASPSP", taken: false }, { id: "savings", bank: null }]);
+  });
+  it("a category given once goes on by itself with the next one like it", async () => {
+    await isolated.db.insert(schema.categories).values({ id: "food", name: "Food", kind: "expense" });
+    rows = [{ ...tx("a", "-12.50"), remittance_information: ["CORNER SHOP"] }];
+    const { attemptId, bankAccountId } = await connect(), reading = await look(attemptId, bankAccountId);
+    await reading.save({}, "2026-12-01", true, undefined, { categories: { [reading.booked[0].id]: "food" } });
+    rows.push({ ...tx("b", "-3.00"), remittance_information: ["Corner  shop"] }, tx("c", "-4.00"));
+    await openLater();
+    expect((await isolated.db.select().from(transactions).orderBy(transactions.amount)).map(t => [t.amount, t.categoryId])).toEqual([["-12.50", "food"], ["-4.00", null], ["-3.00", "food"]]);
   });
 });
 
@@ -432,6 +555,6 @@ describe("who and where", () => {
     expect(await connections()).toEqual([]);
     await expect(isolated.db.insert(bankConnections).values({ userId: "owner", consent: "c", validUntil: new Date(), institution: "i", bankAccount: "b", accountId: "theirs", startsOn: "2026-12-01", readThrough: "2026-12-01" })).rejects.toThrow();
     isolated.actor = "other";
-    for (const work of [() => banking.listBankConnections(), () => banking.openBankConnection(id), () => banking.disconnectBank(id)]) await expect(work()).rejects.toThrow("Bank connections are not available.");
+    for (const work of [() => banking.listBankConnections(), () => banking.openBankConnection(id), () => banking.disconnectBank(id), () => banking.followBankBalance(id, true)]) await expect(work()).rejects.toThrow("Bank connections are not available.");
   });
 });

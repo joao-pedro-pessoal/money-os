@@ -14,6 +14,7 @@ export function greetingFor(hour: number): "Good morning" | "Good afternoon" | "
 
 export interface BudgetLike {
   period: string;
+  watching: boolean;
   available: number;
   spent: number;
   remaining: number;
@@ -26,7 +27,8 @@ export interface BudgetLike {
  * Only monthly budgets, so a weekly one does not add four weeks' worth to a
  * month or one week's worth to it. What is left counts only budgets still
  * under: an overspent one does not give its overspend back as free money, the
- * same rule as `keptForBudgets`. The days left run to the earliest reset among
+ * same rule as `keptForBudgets`, which also leaves out a budget with no category
+ * left to watch. The days left run to the earliest reset among
  * them, today included, so "5 days" on the 26th of a 30-day month.
  *
  * `perDay` is what is left spread over those days, rounded down so that
@@ -35,7 +37,7 @@ export interface BudgetLike {
  * weighed by its size, since they need not all start on the 1st.
  */
 export function monthBudgetLine(items: readonly BudgetLike[], today: Date) {
-  const monthly = items.filter(item => item.period === "monthly");
+  const monthly = items.filter(item => item.period === "monthly" && item.watching);
   if (monthly.length === 0) return null;
   const round = (n: number) => Math.round(n * 100) / 100;
   const spent = round(monthly.reduce((sum, item) => sum + item.spent, 0));

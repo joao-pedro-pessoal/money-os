@@ -355,3 +355,11 @@ describe("building the anchor from what was asked", () => {
     expect(anchorFrom("once", { date: "not a date" }, TODAY_SAT)).toBeNull();
   });
 });
+
+describe("due today", () => {
+  it("is not late on its own day, whatever the hour, and is the next", () => {
+    const due = item({ id: "a", expectedAt: new Date(2026, 8, 5, 12) });
+    expect(isOverdue(due, new Date(2026, 8, 5, 23, 59))).toBe(false);
+    expect(isOverdue(due, new Date(2026, 8, 6, 0, 1))).toBe(true);
+  });
+});

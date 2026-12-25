@@ -167,7 +167,7 @@ describe("buildRows", () => {
     expect(rows[0].duplicate).toBe(true);
   });
 
-  it("marks a repeat within the same file as duplicate too", () => {
+  it("keeps two equal purchases in one file, and skips both when the account has both", () => {
     const rows = buildRows(
       [
         { Data: "15/01/2026", Montante: "-12,50", "Descrição": "Café" },
@@ -175,8 +175,13 @@ describe("buildRows", () => {
       ],
       mapping
     );
-    expect(rows[0].duplicate).toBe(false);
-    expect(rows[1].duplicate).toBe(true);
+    expect(rows.map(r => r.duplicate)).toEqual([false, false]);
+
+    const key = dedupKey(new Date("2026-01-15"), -12.5, "Café");
+    const again = (existing: string[]) => buildRows(rows.map(r => r.raw), mapping, existing).map(r => r.duplicate);
+    expect(again([key, key])).toEqual([true, true]);
+    // Imported once by a version that dropped the second coffee.
+    expect(again([key])).toEqual([true, false]);
   });
 
   it("does not confuse two genuinely different transactions on the same day", () => {
@@ -200,7 +205,8 @@ describe("summarize", () => {
         { Data: "15/01/2026", Montante: "-12,50", "Descrição": "a" }, // duplicate
         { Data: "bad", Montante: "1", "Descrição": "c" }, // invalid
       ],
-      { date: "Data", amount: "Montante", description: "Descrição" }
+      { date: "Data", amount: "Montante", description: "Descrição" },
+      [dedupKey(new Date("2026-01-15"), -12.5, "a")]
     );
     const s = summarize(rows);
     expect(s.total).toBe(4);

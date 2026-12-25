@@ -11,8 +11,9 @@ import { getRates } from "./fx";
 import { getBaseCurrency } from "./settings";
 import { listBalances } from "./connections";
 import { toBase } from "@/lib/fx";
+import { localMonth } from "@/lib/calendar/localDay";
 import {
-  periodReturns, drawdown, monthlyFlows, averageSavingsRate,
+  periodReturns, drawdown, monthlyFlows, recentMonths, averageSavingsRate,
   concentration, runway, project, monthsToGoal,
 } from "@/lib/stats";
 
@@ -65,9 +66,7 @@ export async function getStatistics() {
   }
   const flows = monthlyFlows(convertible);
 
-  // The last three complete months are a fairer basis than one month, which
-  // any single large purchase would distort.
-  const recent = flows.slice(-3);
+  const recent = recentMonths(flows, localMonth());
   const avgMonthlyExpenses =
     recent.length > 0 ? round2(recent.reduce((s, f) => s + f.expenses, 0) / recent.length) : 0;
   const avgMonthlySaving =
@@ -122,7 +121,7 @@ export async function getStatistics() {
        * of showing a short bar with no explanation.
        */
       const current = allocations
-        .filter((a) => a.bucketId === b.id)
+        .filter((a) => a.bucketId === b.id && currencyOfAccount.has(a.accountId)) // active accounts only
         .reduce((s, a) => {
           const value = convert(Number(a.amount), currencyOfAccount.get(a.accountId) ?? base);
           return value === null ? s : s + value;
@@ -154,6 +153,8 @@ export async function getStatistics() {
     history: recordedHistory(points),
     flows,
     avgSavingsRate: averageSavingsRate(flows),
+    /** The months behind the two averages, for the page to name. */
+    averagedMonths: recent.map((f) => f.month),
     avgMonthlyExpenses,
     avgMonthlySaving,
     runwayMonths: runway(nw.cash, avgMonthlyExpenses),

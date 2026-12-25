@@ -41,14 +41,15 @@ describe("a subscription's charges until the month ends", () => {
 });
 
 describe("in minus out", () => {
-  it("takes subscriptions and what budgets have left from what comes in", () => {
+  it("takes subscriptions, bills and what budgets have left from what comes in", () => {
     const ahead = monthAhead({
       end: day(2026, 9, 30),
       subscriptions: { total: 45.5, count: 3 },
+      bills: { total: 400, count: 1 },
       budgets: { total: 300, count: 2 },
       comingIn: { total: 1200, count: 1 },
       unconverted: 0,
     });
-    expect(ahead.net).toBe(854.5);
+    expect(ahead.net).toBe(454.5);
   });
 });

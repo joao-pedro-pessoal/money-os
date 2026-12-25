@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAILY_READINGS, onOpening, periodToRead, restingToday, type ConnectionState } from "../automatic";
+import { DAILY_READINGS, endsSoon, onOpening, periodToRead, restingToday, type ConnectionState } from "../automatic";
 
 const today = "2026-12-21", now = new Date("2026-12-21T12:00:00Z"), openedAt = new Date("2026-12-21T11:59:00Z");
 const connection = (over: Partial<ConnectionState> = {}): ConnectionState => ({
@@ -29,6 +29,12 @@ describe("what opening the app does", () => {
     const open = new Date("2026-12-21T08:00:00Z");
     expect(onOpening(connection(at("11:01:00")), now, today, open)).toBe("nothing");
     expect(onOpening(connection(at("11:00:00")), now, today, open)).toBe("read");
+  });
+  it("warns in the last seven days, and not once it ended", () => {
+    const left = (days: number, over = {}) => endsSoon(connection({ validUntil: new Date(now.getTime() + days * 86_400_000), ...over }), now);
+    expect([left(7), left(6.99), left(0.01), left(0), left(-1)]).toEqual([false, true, true, false, false]);
+    expect(left(3, { problem: "authentication_required" })).toBe(false);
+    expect(left(3, { problem: "unavailable" })).toBe(true);
   });
   it("rests only for the day it was spent", () => {
     expect(restingToday(connection({ attemptDay: today, attempts: DAILY_READINGS }), today)).toBe(true);

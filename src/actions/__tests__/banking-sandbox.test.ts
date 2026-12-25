@@ -130,7 +130,7 @@ describe("the return address", () => {
     const { state } = await start();
     for (const query of ["", `state=${state}&code=secret-code`, `state=${state}&code=secret-code`, "state=wrong&code=secret-code", "error=access_denied"]) {
       const response = await back(query);
-      expect([response.status, response.headers.get("location"), response.headers.get("cache-control"), response.headers.get("referrer-policy")]).toEqual([303, `${ORIGIN}/import/bank`, "no-store", "no-referrer"]);
+      expect([response.status, response.headers.get("location"), response.headers.get("cache-control"), response.headers.get("referrer-policy")]).toEqual([303, `${ORIGIN}/import/bank/connect`, "no-store", "no-referrer"]);
     }
     expect(calls("POST /sessions")).toBe(1);
     expect(logged.join("\n")).not.toMatch(/secret-code|PRIVATE KEY/);

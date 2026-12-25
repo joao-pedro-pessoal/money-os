@@ -4,8 +4,8 @@ import { nextCharge, type Cadence } from "./subscriptions";
  * The rest of the month at a glance: what is due to leave and what is due to
  * arrive between today and its last day.
  *
- * A forecast, like everything it is built from — subscriptions, budgets and
- * money coming in — and never added to a balance or to Net Worth. The charges
+ * A forecast, like everything it is built from — subscriptions, bills, budgets
+ * and money coming in — and never added to a balance or to Net Worth. The charges
  * arrive later as ordinary transactions, and are counted there.
  */
 
@@ -55,6 +55,8 @@ export interface MonthAhead {
   /** The month's last day, for the heading. */
   end: Date;
   subscriptions: AheadLine;
+  /** Bills with something still to pay, late ones included. */
+  bills: AheadLine;
   /** What the budgets still have to spend in their current period. */
   budgets: AheadLine;
   comingIn: AheadLine;
@@ -67,6 +69,7 @@ export interface MonthAhead {
 export function monthAhead(input: {
   end: Date;
   subscriptions: AheadLine;
+  bills: AheadLine;
   budgets: AheadLine;
   comingIn: AheadLine;
   unconverted: number;
@@ -74,6 +77,6 @@ export function monthAhead(input: {
   const round2 = (n: number) => Math.round(n * 100) / 100;
   return {
     ...input,
-    net: round2(input.comingIn.total - input.subscriptions.total - input.budgets.total),
+    net: round2(input.comingIn.total - input.subscriptions.total - input.bills.total - input.budgets.total),
   };
 }

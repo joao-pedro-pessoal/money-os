@@ -14,7 +14,7 @@ vi.mock("@/actions/session", () => ({ currentUserId: async (required?: string) =
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "localhost:3000" }), cookies: async () => ({ get: () => undefined }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), unstable_cache: (work: unknown) => work }));
 import { fixtureProvider } from "@/lib/banking/fixture";
-import type { BankAccountRef, BankingProvider, ConsentRef, InstitutionRef, RawMovement } from "@/lib/banking/types";
+import type { BankAccountRef, BankingProvider, ConsentRef, InstitutionRef, RawBalance, RawMovement } from "@/lib/banking/types";
 import { localDay } from "@/lib/calendar/localDay";
 import * as banking from "../banking";
 import { answerAttempt, findAttempt, openAttempt } from "../bankingAttempts";
@@ -33,14 +33,15 @@ const asActor = (id: string) => engine.query("SELECT set_config('app.user_id',$1
 const request = () => `quick-${randomUUID()}`;
 
 /** A bank that answers with exactly these movements. */
-async function connect(movements: RawMovement[], { identity = "steady" as string | null, uid = randomUUID() as string, broken = false } = {}) {
+async function connect(movements: RawMovement[], { identity = "steady" as string | null, uid = randomUUID() as string, broken = false, balances = [{ type: "booked", amount: "500.25", currency: "EUR", referenceDate: day(0) }] as RawBalance[] } = {}) {
+  let asked = 0;
   const institution = { ref: "test-bank" as InstitutionRef, name: "Banco Exemplo", country: "PT", scenario: null };
   const provider: BankingProvider = {
     ...fixtureProvider(localDay()),
     completeConsent: async () => ({ ref: "c" as ConsentRef, validUntil: `${day(-1)}T00:00:00.000Z` }),
     listAccounts: async () => [{ ref: uid as BankAccountRef, name: "Current", ending: "0001", currency: "EUR", identity }],
-    balances: async () => [{ type: "booked", amount: "500.25", currency: "EUR", referenceDate: day(0) }],
-    movements: async () => ({ movements, next: broken ? "" : null }),
+    balances: async () => balances,
+    movements: async () => { asked++; return { movements, next: broken ? "" : null }; },
     revoke: async () => {},
   };
   const attemptId = openAttempt({ userId: "owner", institution, provider, state: "s", browser: null, request: "r" });
@@ -52,11 +53,10 @@ async function connect(movements: RawMovement[], { identity = "steady" as string
     const { comparison } = result.reading;
     return {
       ...result.reading, comparison,
-      save: (choices = {}, from = result.reading.period.from, id = request()) => banking.importBankMovements(attemptId, comparison.readingId, from, choices, id),
-      adopt: (seen: string) => banking.adoptBankBalance(attemptId, comparison.readingId, seen, request()),
+      save: (choices = {}, from = result.reading.period.from, id = request(), options = {}) => banking.importBankMovements(attemptId, comparison.readingId, from, choices, id, options),
     };
   };
-  return { attemptId, read };
+  return { attemptId, read, asked: () => asked };
 }
 const entries = () => isolated.db.select().from(transactions).where(eq(transactions.accountId, "mine")).orderBy(transactions.amount, transactions.id);
 const balance = async (id = "mine") => (await isolated.db.select().from(accounts).where(eq(accounts.id, id)))[0].balance;
@@ -235,7 +235,7 @@ describe("where it may write", () => {
     const reading = await (await connect([row("a", "-12.50")])).read();
     expect(reading.comparison.blocked).toBe("real_ledger");
     expect(await reading.save()).toEqual({ ok: false, reason: "real_ledger" });
-    expect(await reading.adopt("1000.00")).toHaveProperty("error");
+    expect(await reading.save({}, day(30), request(), { balance: true })).toEqual({ ok: false, reason: "real_ledger" });
     expect([await entries(), await balance()]).toEqual([[], "1000.00"]);
   });
   it.each([
@@ -257,7 +257,6 @@ describe("where it may write", () => {
     isolated.actor = "other"; await asActor("other");
     await expect(reading.save()).rejects.toThrow("not available");
     await expect(banking.undoBankMovements("x")).rejects.toThrow("not available");
-    await expect(reading.adopt("7")).rejects.toThrow("not available");
     await expect(bank.read("theirs")).rejects.toThrow();
     isolated.actor = "owner"; await asActor("owner");
     await expect(bank.read("theirs")).rejects.toThrow("Account not found");
@@ -309,15 +308,136 @@ describe("undoing", () => {
   });
 });
 
+/** What the account's history and its log say about a balance. */
+const points = async () => (await isolated.db.select().from(schema.accountSnapshots)).map(p => [p.accountId, p.balance]);
+const moves = async () => (await isolated.db.select().from(auditLog)).filter(l => l.action === "balance_updated").map(l => JSON.parse(l.details!));
+
 describe("the balance", () => {
-  it("changes only when asked, and only from the figure that was on screen", async () => {
+  it("becomes the bank's when asked, as a correction and not a movement", async () => {
     const reading = await (await connect([row("a", "-12.50")])).read();
-    await reading.save();
-    expect(await balance()).toBe("1000.00");
-    expect(await reading.adopt("999.00")).toHaveProperty("error");
-    expect(await balance()).toBe("1000.00");
-    expect(await reading.adopt("1000.00")).toEqual({ saved: true });
-    expect([await balance(), (await entries()).length]).toEqual(["500.25", 1]);
+    expect(await reading.save({}, day(30), request(), { balance: true })).toMatchObject({ ok: true, created: 1, connected: false });
+    expect([await balance(), (await entries()).length, await points()]).toEqual(["500.25", 1, [["mine", "500.25"]]]);
+    expect(await moves()).toEqual([{ oldBalance: 1000, newBalance: 500.25, classification: "bank" }]);
+    // The same answer again moves nothing, and undoing the movements leaves what the bank says.
+    const again = await (await connect([row("a", "-12.50"), row("b", "-1.00")])).read();
+    const done = await again.save({}, day(30), request(), { balance: true });
+    if (!done.ok) throw new Error(done.reason);
+    await banking.undoBankMovements(done.importId!);
+    expect([await balance(), (await moves()).length]).toEqual(["500.25", 1]);
+  });
+  it("stays when the bank gives no booked balance", async () => {
+    const reading = await (await connect([row("a", "-12.50")], { balances: [] })).read();
+    expect(reading.comparison.blocked).toBeNull();
+    expect(await reading.save({}, day(30), request(), { balance: true })).toMatchObject({ ok: true, created: 1 });
+    expect([await balance(), await points()]).toEqual(["1000.00", []]);
+  });
+  it("is not moved by deleting or changing what came from the bank, even after its import was undone", async () => {
+    const done = await (await (await connect([row("a", "-12.50"), row("b", "-3.00")])).read()).save({}, day(30), request(), { balance: true });
+    if (!done.ok) throw new Error(done.reason);
+    const kept = (await entries()).find(e => e.amount === "-3.00")!;
+    await updateTransaction(form({ id: kept.id, amount: "4.00", date: day(5), description: "Mine now" }));
+    expect(await banking.undoBankMovements(done.importId!)).toEqual({ removed: 1, kept: 1 });
+    await deleteTransaction(form({ id: kept.id }));
+    expect([await balance(), await entries()]).toEqual(["500.25", []]);
+  });
+});
+
+describe("an account that is not here yet", () => {
+  it("is made with the bank's name and balance, together with its movements", async () => {
+    const reading = await (await connect([row("a", "-12.50"), row("b", "40.00")])).read("new");
+    const id = request(), done = await reading.save({}, day(30), id);
+    if (!done.ok) throw new Error(done.reason);
+    const [made] = (await isolated.db.select().from(accounts)).filter(a => !["mine", "savings", "theirs"].includes(a.id));
+    expect(made).toMatchObject({ id: done.accountId, institution: "Banco Exemplo", name: "Current", accountType: "bank", balanceMeaning: "cash_only", currency: "EUR", balance: "500.25", active: true });
+    expect((await isolated.db.select().from(transactions)).map(t => t.accountId)).toEqual([made.id, made.id]);
+    expect(await points()).toEqual([[made.id, "500.25"]]);
+    // A lost answer asked for again does not make a second one.
+    expect(await reading.save({}, day(30), id)).toEqual(done);
+    expect(await isolated.db.select().from(accounts)).toHaveLength(3);
+  });
+  it("is offered back the next time, instead of another", async () => {
+    const done = await (await (await connect([row("a", "-12.50")])).read("new")).save();
+    if (!done.ok) throw new Error(done.reason);
+    const { attemptId } = await connect([row("a", "-12.50")]);
+    expect(await banking.resumeBankConsent(attemptId)).toMatchObject({ accounts: [{ home: done.accountId, blocked: null }] });
+    // Archived, it is no longer a home.
+    await isolated.db.update(accounts).set({ active: false }).where(eq(accounts.id, done.accountId));
+    expect(await banking.resumeBankConsent(attemptId)).toMatchObject({ accounts: [{ home: null }] });
+  });
+  it("is not made without a balance to start from, nor without anything to record", async () => {
+    const unknown = await (await connect([row("a", "-12.50")], { balances: [] })).read("new");
+    expect(unknown.comparison.blocked).toBe("no_balance");
+    expect(await unknown.save()).toEqual({ ok: false, reason: "no_balance" });
+    expect(await (await (await connect([])).read("new")).save()).toEqual({ ok: false, reason: "nothing" });
+    expect(await isolated.db.select().from(accounts)).toHaveLength(2);
+  });
+  it("still asks about what may be the other side of a transfer", async () => {
+    await record("arrived", "40.00");
+    const reading = await (await connect([row("a", "-40.00")])).read("new");
+    expect([reading.comparison.marks, reading.comparison.mirrors]).toEqual([{ m1: "transfer" }, { m1: ["arrived"] }]);
+  });
+});
+
+describe("categories", () => {
+  beforeEach(async () => { await isolated.db.insert(schema.categories).values([{ id: "food", name: "Food", kind: "expense" }, { id: "pay", name: "Pay", kind: "income" }]); });
+  it("repeats the last answer given to the same words, whatever their capitals and spaces", async () => {
+    await record("older", "-1.00", { description: "synthetic  shop", categoryId: null, date: new Date(`${day(60)}T12:00:00Z`) });
+    await record("newer", "-1.00", { description: " Synthetic Shop ", categoryId: "food", date: new Date(`${day(50)}T12:00:00Z`) });
+    const reading = await (await connect([row("a", "-12.50"), row("b", "9.00"), row("c", "-3.00", { description: "ELSEWHERE" })])).read();
+    // Money in, with the same words, is another matter.
+    expect(reading.comparison.categories).toEqual({ m1: "food" });
+    await reading.save({}, day(30), request(), { categories: { m1: "food" } });
+    expect((await entries()).filter(e => e.source === "bank").map(e => [e.amount, e.categoryId])).toEqual([["-12.50", "food"], ["-3.00", null], ["9.00", null]].sort((x, y) => Number(x[0]) - Number(y[0])));
+  });
+  it("takes only one that exists and fits the direction of the money", async () => {
+    const reading = await (await connect([row("a", "-12.50")])).read();
+    for (const categoryId of ["pay", "gone"]) expect(await reading.save({}, day(30), request(), { categories: { m1: categoryId } })).toEqual({ ok: false, reason: "changed" });
+    for (const given of [[], "food", { m1: 7 }, { m1: { id: "food" } }]) await expect(reading.save({}, day(30), request(), { categories: given })).rejects.toThrow("Invalid import request");
+    // One for a movement that is not in the reading files nothing.
+    expect(await reading.save({}, day(30), request(), { categories: { m9: "food", m1: "" } })).toMatchObject({ ok: true, created: 1 });
+    expect((await entries())[0].categoryId).toBeNull();
+  });
+  it("is part of the request: the same one with another category is refused", async () => {
+    const reading = await (await connect([row("a", "-12.50")])).read(), id = request();
+    await reading.save({}, day(30), id, { categories: { m1: "food" } });
+    await expect(reading.save({}, day(30), id)).rejects.toThrow("different details");
+  });
+});
+
+describe("the page of banks", () => {
+  it("lists what came in, newest first, with what is still here", async () => {
+    await record("bought", "-12.50");
+    const first = await (await (await connect([row("a", "-12.50"), row("b", "-3.00"), row("c", "10.00")])).read()).save({ m1: "bought" });
+    const second = await (await (await connect([row("d", "-1.00")])).read()).save();
+    if (!first.ok || !second.ok) throw new Error();
+    // Both were written in the same moment here; a person's are minutes apart.
+    await isolated.db.update(imports).set({ createdAt: new Date(Date.now() - 60_000) }).where(eq(imports.id, first.importId!));
+    await isolated.db.insert(imports).values({ id: "file", accountId: "mine", fileName: "f.csv", columnMapping: "{}" });
+    await deleteTransaction(form({ id: (await entries()).find(e => e.amount === "-3.00")!.id }));
+    expect(await banking.listBankHistory()).toMatchObject([
+      { id: second.importId, institution: "Banco Exemplo", account: "Mine", entries: 1, net: "-1.00", currency: "EUR", matched: 0 },
+      { id: first.importId, entries: 1, net: "10.00", matched: 1 }]);
+  });
+  it("offers as targets only plain euro accounts at a bank, and says which are taken", async () => {
+    await isolated.db.insert(accounts).values([
+      { id: "dollars", institution: "S", name: "Dollars", accountType: "bank", currency: "USD", balance: "1" },
+      { id: "broker", institution: "S", name: "Broker", accountType: "broker", currency: "EUR", balance: "1" },
+      { id: "both", institution: "S", name: "Both", accountType: "bank", balanceMeaning: "bank_and_broker", currency: "EUR", balance: "1" },
+      { id: "old", institution: "S", name: "Old", accountType: "bank", currency: "EUR", balance: "1", active: false }]);
+    await engine.exec("INSERT INTO account_connections(id,account_id,platform,external_id) VALUES('k','savings','kraken','x')");
+    expect((await banking.listBankTargets()).accounts.map(a => [a.id, a.taken]).sort()).toEqual([["mine", false], ["savings", true]]);
+  });
+  it("asks the bank once when a reading already on screen is compared with another account", async () => {
+    const bank = await connect([row("a", "-12.50")]);
+    const [bankAccountId] = findAttempt(bank.attemptId, "owner")!.accounts.keys();
+    // Nothing held yet: asked for all the same.
+    const first = await banking.readBankAccount(bank.attemptId, bankAccountId, "mine", true);
+    const second = await banking.readBankAccount(bank.attemptId, bankAccountId, "savings", true);
+    if (!first.ok || !second.ok) throw new Error();
+    expect(bank.asked()).toBe(1);
+    expect(second.reading.readAt).toBe(first.reading.readAt);
+    await banking.readBankAccount(bank.attemptId, bankAccountId, "mine");
+    expect(bank.asked()).toBe(2);
   });
 });
 

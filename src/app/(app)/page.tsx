@@ -259,6 +259,7 @@ export default async function DashboardPage({
   const aheadShown = {
     ...ahead,
     subscriptions: { ...ahead.subscriptions, total: inDisplay(ahead.subscriptions.total) },
+    bills: { ...ahead.bills, total: inDisplay(ahead.bills.total) },
     budgets: { ...ahead.budgets, total: inDisplay(ahead.budgets.total) },
     comingIn: { ...ahead.comingIn, total: inDisplay(ahead.comingIn.total) },
     net: inDisplay(ahead.net),

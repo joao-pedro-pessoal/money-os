@@ -3,7 +3,7 @@ import { changeFromLastMonth, dayKey, greetingFor, monthBudgetLine, monthlySpend
 import { accountIcon, categoryIcon, PHONE_ICONS } from "../phoneIcons";
 
 const budget = (over: Partial<Parameters<typeof monthBudgetLine>[0][number]> = {}) => ({
-  period: "monthly", available: 100, spent: 40, remaining: 60,
+  period: "monthly", watching: true, available: 100, spent: 40, remaining: 60,
   bounds: { start: new Date(2026, 10, 1), end: new Date(2026, 11, 1) }, ...over,
 });
 

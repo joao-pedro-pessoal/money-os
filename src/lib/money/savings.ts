@@ -1,4 +1,4 @@
-import { manualAmount } from './manualEntry';
+import { ManualEntryError, manualAmount } from './manualEntry';
 
 export type SavingsFields = { discountAmount?: string | null; cashbackExpected?: string | null; cashbackForId?: string | null };
 export type SavingsTransaction = SavingsFields & {
@@ -19,9 +19,9 @@ export function purchaseSavings(type: string, paid: string, input: {
   const cashbackExpected = optionalAmount(input.expected ?? '');
   if (input.originalPrice?.trim()) {
     const difference = Math.round(Number(manualAmount(input.originalPrice)) * 100) - Math.round(Math.abs(Number(paid)) * 100);
-    if (difference < 0) throw new Error('Original price must be at least the amount paid.');
+    if (difference < 0) throw new ManualEntryError('Original price must be at least the amount paid.');
     if (input.discount?.trim() && Math.round(Number(discountAmount) * 100) !== difference)
-      throw new Error('Discount and original price describe different savings. Enter just one, or make them agree.');
+      throw new ManualEntryError('Discount and original price describe different savings. Enter just one, or make them agree.');
     discountAmount = (difference / 100).toFixed(2);
   }
   if (type.toLowerCase() !== 'expense' && (Number(discountAmount) || Number(cashbackExpected)))

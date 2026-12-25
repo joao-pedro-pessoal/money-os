@@ -39,11 +39,14 @@ async function loadAllocations() {
 
   const accountRows = await db.select().from(accounts);
   const currencyOf = new Map(accountRows.map((a) => [a.id, a.currency]));
+  const activeAccounts = new Set(accountRows.filter((a) => a.active).map((a) => a.id));
 
   const unconverted: { amount: number; currency: string }[] = [];
 
   const cash: CashAllocation[] = [];
   for (const a of cashRows) {
+    // Archived with the account, as in listBucketsWithTotals.
+    if (!activeAccounts.has(a.accountId)) continue;
     const amount = Number(a.amount);
     const currency = currencyOf.get(a.accountId) ?? base;
     const converted = toBase(amount, currency, rates, base);

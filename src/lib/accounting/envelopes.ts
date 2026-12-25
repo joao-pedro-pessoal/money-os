@@ -198,6 +198,8 @@ export interface EnvelopeState {
   id: string;
   name: string;
   period: Period;
+  /** False when its last category was deleted: nothing can be spent from it. */
+  watching: boolean;
   bounds: Bounds;
   limit: number;
   /** Unspent (or overspent) carried in from earlier periods. */
@@ -264,6 +266,7 @@ export function envelopeState(
     id: envelope.id,
     name: envelope.name,
     period: envelope.period,
+    watching: envelope.categoryIds.length > 0,
     bounds,
     limit: round2(envelope.limit),
     carried,
@@ -282,10 +285,11 @@ export function envelopeState(
  * 300 budgeted for food this month, 400 is what is free, whether or not the
  * shopping has happened yet. Only what is left counts — a budget already
  * overspent keeps nothing back, and does not give its overspend back as free
- * money either.
+ * money either. A budget watching no category keeps nothing back: no expense
+ * can ever use it, so its limit would stay out of reach for good.
  */
-export function keptForBudgets(states: { remaining: number }[]): number {
-  return round2(states.reduce((sum, s) => sum + Math.max(0, s.remaining), 0));
+export function keptForBudgets(states: { remaining: number; watching: boolean }[]): number {
+  return round2(states.reduce((sum, s) => sum + (s.watching ? Math.max(0, s.remaining) : 0), 0));
 }
 
 /** How far through the period we are, 0-1. */
