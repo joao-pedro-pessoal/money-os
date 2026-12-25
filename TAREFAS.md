@@ -138,6 +138,42 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   Entraram 10 movimentos e o saldo não mudou. Depois de fechar e reabrir, a aplicação leu
   o banco sozinha (14:08) sem pedir o `.pem` e sem repetir nada. As duas compras iguais de
   12,50 € esperaram por decisão: uma ligou-se à que já existia, a outra entrou como nova.
+
+  **Entrega E, os ecrãs definitivos, implementada localmente (25/12/2026), por aceitar;
+  sem push nem publicação.** O dono pediu "uma implementação do Open baking bacana" e
+  aprovou por cartão os seis ecrãs das maquetes, "Sim, tudo como na maquete". Continua a
+  existir só para o dono, no PC, com o banco de teste e a base `bank_demo`.
+  Ligar um banco faz-se em três passos (Banco, Conta, Revisão), com pesquisa por nome.
+  Os movimentos podem ir para uma conta que já existe ou para uma nova, criada com o nome
+  e o saldo do banco no momento em que se guarda. A revisão junta primeiro o que precisa
+  de resposta e mostra depois os novos, com a categoria que a pessoa deu da última vez a
+  um registo com a mesma descrição; nada é adivinhado. A página **Bancos** mostra cada
+  ligação, o saldo aqui e no banco, o fim do acesso (com aviso nos últimos 7 dias), "Ler
+  agora", desligar, e o que entrou de cada vez, com "Anular" e "Ver só estes". Contas diz
+  quais estão ligadas ao banco e Movimentos marca o que veio de lá.
+
+  **O saldo passou a poder seguir o banco**, ligado por omissão e com um interruptor em
+  cada ligação: fica igual ao saldo contabilístico que o banco diz, como acerto e nunca
+  pela soma dos movimentos. Um banco que não diz o saldo, ou uma leitura incompleta, não o
+  altera. `movementsInBalance` (`src/actions/importBalance.ts`) deixa de fora o que veio do
+  banco, por isso apagar ou editar um desses movimentos não mexe no saldo. "Ler agora"
+  não gasta as quatro leituras automáticas do dia. A migração 0081 foi refeita (`ending`,
+  `bank_balance` e `keep_balance` em `bank_connections`): nunca foi publicada, mas uma base
+  de teste anterior não a aceita, e `EXPERIMENTAR_BANCO_SANDBOX.cmd` põe-na de lado, sem a
+  apagar, e começa de novo.
+
+  Os textos estão nas 15 línguas. Corrigidas traduções antigas erradas de "Balance",
+  "Account", "Bank" e "Review" em algumas delas.
+
+  Validação de E: 4601 testes em 292 ficheiros, TypeScript, ESLint de `src` e `scripts`, compilações `money` e
+  `full`, segundo generate sem alterações e auditoria da base fictícia. No navegador, com
+  as versões compiladas e a Enable Banking **imitada**: o percurso completo em doze
+  combinações de tamanho (375, 390, 768 e 1280 px), língua (PT, EN, DE, RU, AR, JA) e tema,
+  nas duas edições, sem deslocação lateral, letra abaixo de 12 px, contraste abaixo de 4,5
+  ou toque abaixo de 44 px; e 27 verificações de recusa, regresso a meio, conta nova,
+  anulação, decisões adiadas, interruptor do saldo, acesso a acabar, acabado, banco sem
+  resposta, limite de pedidos e desligar. Com os bancos desligados nada disto aparece e os
+  endereços respondem 404. Falta o ensaio no Windows com o banco de teste verdadeiro.
   No fim, 12 movimentos e totais iguais aos do banco. Por confirmar com esse banco: um
   movimento novo a entrar sozinho, que só se viu com a Enable Banking imitada; pede ao
   dono que carregue uma conta de teste com movimentos novos no painel da Enable Banking.
@@ -602,9 +638,9 @@ existem em `main`. Verificar o ramo no PC antes de recuperar trabalho antigo.
   credenciais de login. Ver a decisão técnica de referência.
 - **Bybit EU e sessão IBKR:** limitações documentadas dos fornecedores; confirmar
   as condições atuais antes de propor integrações ou alternativas.
-- **Bancos/Open Banking (F38).** Existem a simulação (A), o ambiente de testes (B) e a
+- **Bancos/Open Banking (F38).** Existem a simulação (A), o ambiente de testes (B), a
   importação de movimentos de teste para uma base de dados à parte (C), também
-  sozinha ao abrir (D).
+  sozinha ao abrir (D), e os ecrãs definitivos (E).
   Antes de ligar contas reais, verificar elegibilidade, cobertura e termos do
   fornecedor. Uma oferta a terceiros, mesmo gratuita ou por convite, exige
   avaliação contratual, jurídica, económica e de segurança própria.

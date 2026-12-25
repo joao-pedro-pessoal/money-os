@@ -992,7 +992,7 @@
   " a month is already committed across ": " एक महीना पहले ही पूरा हो चुका है ",
   " subscription": " सदस्यता",
   " a year. Not counted in the figures above; those charges arrive as normal transactions.": " एक वर्ष. उपरोक्त आंकड़ों में नहीं गिना गया; वे शुल्क सामान्य लेनदेन के रूप में आते हैं।",
-  "Review": "समीक्षा",
+  "Review": "जाँच",
   "Some amounts could not be converted to EUR": "कुछ राशियाँ EUR में परिवर्तित नहीं की जा सकीं",
   "No exchange rate for ": "के लिए कोई विनिमय दर नहीं ",
   ". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in": ". वे शेष राशि - और एक ही मुद्रा में कोई भी ऋण, जो अन्यथा निवल मूल्य को इससे अधिक दिखाएगा - को ऊपर दिए गए कुल योग में से छोड़ दिया जाता है, न कि इस तरह गिना जाता है जैसे कि वे यूरो थे। इसमें एक दर जोड़ें",
@@ -4057,5 +4057,6 @@
   "1 connected": "1 कनेक्टेड",
   "1 matched": "1 मिलाया गया",
   "Undo what came in ({date})? Entries you changed since then stay.": "जो आया ({date}) उसे पूर्ववत करें? उसके बाद बदली गई प्रविष्टियाँ रहेंगी।",
-  "Undo what came in ({date})": "जो आया ({date}) उसे पूर्ववत करें"
+  "Undo what came in ({date})": "जो आया ({date}) उसे पूर्ववत करें",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "बैंक में साइन-इन पूरा नहीं हुआ, इसलिए कुछ भी नहीं जुड़ा। फिर से शुरू करने के लिए बैंक चुनें।"
 }

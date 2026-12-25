@@ -4057,5 +4057,6 @@
   "1 connected": "1 connected",
   "1 matched": "1 matched",
   "Undo what came in ({date})? Entries you changed since then stay.": "Undo what came in ({date})? Entries you changed since then stay.",
-  "Undo what came in ({date})": "Undo what came in ({date})"
+  "Undo what came in ({date})": "Undo what came in ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again."
 }

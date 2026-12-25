@@ -4057,5 +4057,6 @@
   "1 connected": "1 bağlı",
   "1 matched": "1 eşleşti",
   "Undo what came in ({date})? Entries you changed since then stay.": "Gelenler geri alınsın mı ({date})? Sonradan değiştirdiğin kayıtlar kalır.",
-  "Undo what came in ({date})": "Gelenleri geri al ({date})"
+  "Undo what came in ({date})": "Gelenleri geri al ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "Bankadaki giriş tamamlanmadı, bu yüzden hiçbir şey bağlanmadı. Yeniden başlamak için bankayı seç."
 }

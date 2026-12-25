@@ -992,7 +992,7 @@
   " a month is already committed across ": " un mois est déjà engagé à travers ",
   " subscription": " abonnement",
   " a year. Not counted in the figures above; those charges arrive as normal transactions.": " un an. Non pris en compte dans les chiffres ci-dessus ; ces frais arrivent sous forme de transactions normales.",
-  "Review": "Examen",
+  "Review": "Vérifier",
   "Some amounts could not be converted to EUR": "Certains montants n'ont pas pu être convertis en EUR",
   "No exchange rate for ": "Pas de taux de change pour ",
   ". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in": ". Ces soldes – ainsi que toute dette dans la même devise, qui autrement donnerait l’impression que la valeur nette est plus élevée qu’elle ne l’est – sont exclus des totaux ci-dessus plutôt que comptés comme s’il s’agissait d’euros. Ajouter un tarif dans",
@@ -4057,5 +4057,6 @@
   "1 connected": "1 connectée",
   "1 matched": "1 associée",
   "Undo what came in ({date})? Entries you changed since then stay.": "Annuler ce qui est arrivé ({date}) ? Les entrées modifiées depuis restent.",
-  "Undo what came in ({date})": "Annuler ce qui est arrivé ({date})"
+  "Undo what came in ({date})": "Annuler ce qui est arrivé ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "La connexion à la banque n'a pas été terminée, donc rien n'a été relié. Choisissez la banque pour recommencer."
 }

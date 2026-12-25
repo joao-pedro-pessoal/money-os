@@ -97,7 +97,7 @@
   "Largest expenses": "最大の出費",
   "What": "何",
   "Date": "日付",
-  "Account": "アカウント",
+  "Account": "口座",
   "Amount": "金額",
   "Investments": "投資",
   "Every figure here comes from transactions you recorded. Transfers between your own accounts are never counted as spending — moving money is not losing it.": "ここにあるすべての数字は、記録されたトランザクションに基づいています。自分のアカウント間の送金は決して支出としてカウントされません。お金を移動してもお金が失われるわけではありません。",
@@ -993,7 +993,7 @@
   " a month is already committed across ": " すでに 1 か月がコミットされています ",
   " subscription": " サブスクリプション",
   " a year. Not counted in the figures above; those charges arrive as normal transactions.": " 一年。上の数字には含まれていません。これらの料金は通常の取引として到着します。",
-  "Review": "レビュー",
+  "Review": "確認",
   "Some amounts could not be converted to EUR": "一部の金額をユーロに換算できませんでした",
   "No exchange rate for ": "為替レートなし ",
   ". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in": "。これらの残高と、純資産が実際よりも高く見える同じ通貨での負債は、ユーロとしてカウントされるのではなく、上記の合計から除外されます。にレートを追加します",
@@ -4057,5 +4057,6 @@
   "1 connected": "1 行を接続中",
   "1 matched": "1 件を対応付け",
   "Undo what came in ({date})? Entries you changed since then stay.": "取り込んだもの（{date}）を元に戻しますか？その後に変更した記録は残ります。",
-  "Undo what came in ({date})": "取り込んだもの（{date}）を元に戻す"
+  "Undo what came in ({date})": "取り込んだもの（{date}）を元に戻す",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "銀行でのサインインが完了しなかったため、何も接続されていません。もう一度始めるには銀行を選んでください。"
 }

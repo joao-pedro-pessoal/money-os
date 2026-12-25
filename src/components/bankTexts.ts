@@ -65,4 +65,6 @@ export const UNCLEAR: Record<ReviewReason, string> = {
 };
 
 export const NOT_REVOKED = "Disconnected here, but the bank did not confirm. Remove the access at your bank too.";
+/** Back from the bank with no answer: the sign-in was left halfway, or took too long. */
+export const NOT_FINISHED = "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.";
 export const UNREACHABLE = "Could not reach Money OS. Try again.";

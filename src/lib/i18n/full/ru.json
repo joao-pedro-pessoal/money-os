@@ -96,7 +96,7 @@
   "Largest expenses": "Крупнейшие расходы",
   "What": "Что",
   "Date": "Дата",
-  "Account": "Аккаунт",
+  "Account": "Счёт",
   "Amount": "Сумма",
   "Investments": "Инвестиции",
   "Every figure here comes from transactions you recorded. Transfers between your own accounts are never counted as spending — moving money is not losing it.": "Каждая цифра здесь взята из записанных вами транзакций. Переводы между своими счетами никогда не считаются расходами — перемещение денег не означает их потерю.",
@@ -992,7 +992,7 @@
   " a month is already committed across ": " месяц уже зафиксирован ",
   " subscription": " подписка",
   " a year. Not counted in the figures above; those charges arrive as normal transactions.": " в год. Не учтено в приведенных выше цифрах; эти сборы поступают как обычные транзакции.",
-  "Review": "Обзор",
+  "Review": "Проверка",
   "Some amounts could not be converted to EUR": "Некоторые суммы не удалось конвертировать в евро.",
   "No exchange rate for ": "Нет обменного курса для ",
   ". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in": ". Эти остатки — и любой долг в той же валюте, из-за которого в противном случае собственный капитал выглядел бы выше, чем он есть на самом деле — не учитываются в приведенных выше итоговых суммах, а не учитываются, как если бы они были в евро. Добавьте ставку в",
@@ -4057,5 +4057,6 @@
   "1 connected": "Подключён 1",
   "1 matched": "1 сопоставлена",
   "Undo what came in ({date})? Entries you changed since then stay.": "Отменить то, что пришло ({date})? Записи, изменённые после этого, останутся.",
-  "Undo what came in ({date})": "Отменить то, что пришло ({date})"
+  "Undo what came in ({date})": "Отменить то, что пришло ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "Вход в банк не был завершён, поэтому ничего не подключено. Выберите банк, чтобы начать заново."
 }

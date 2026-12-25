@@ -992,7 +992,7 @@
   " a month is already committed across ": " এক মাস ইতিমধ্যে জুড়ে প্রতিশ্রুতিবদ্ধ ",
   " subscription": " সদস্যতা",
   " a year. Not counted in the figures above; those charges arrive as normal transactions.": " একটি বছর উপরের পরিসংখ্যানে গণনা করা হয়নি; এই চার্জগুলি স্বাভাবিক লেনদেন হিসাবে আসে।",
-  "Review": "পর্যালোচনা",
+  "Review": "যাচাই",
   "Some amounts could not be converted to EUR": "কিছু পরিমাণ EUR এ রূপান্তর করা যায়নি",
   "No exchange rate for ": "জন্য কোন বিনিময় হার ",
   ". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in": ". সেই ভারসাম্যগুলি — এবং একই মুদ্রায় যে কোনও ঋণ, যা অন্যথায় নেট মূল্যকে এটির চেয়ে বেশি দেখাবে — সেগুলিকে ইউরোর মতো গণনা করার পরিবর্তে উপরের মোটের বাইরে রাখা হয়। একটি হার যোগ করুন",
@@ -4057,5 +4057,6 @@
   "1 connected": "১টি সংযুক্ত",
   "1 matched": "১টি মেলানো",
   "Undo what came in ({date})? Entries you changed since then stay.": "যা এসেছে ({date}) তা পূর্বাবস্থায় ফেরাবেন? এরপর বদলানো এন্ট্রি থাকবে।",
-  "Undo what came in ({date})": "যা এসেছে ({date}) তা পূর্বাবস্থায় ফেরান"
+  "Undo what came in ({date})": "যা এসেছে ({date}) তা পূর্বাবস্থায় ফেরান",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "ব্যাংকে সাইন-ইন শেষ হয়নি, তাই কিছুই সংযুক্ত হয়নি। আবার শুরু করতে ব্যাংকটি বেছে নিন।"
 }

@@ -96,7 +96,7 @@ export default async function AccountsPage() {
           debts={debts.items.filter(d => d.active && d.accountId === null).map(d => ({ id: d.id, name: d.name, balance: d.balance, currency: d.currency, monthlyPayment: d.monthlyPayment }))}
           debtTotal={worth.liabilities} />
       </div>
-      {(accounts.length > 1 || canConnectBank) && <div className="desktop-only"><div className="flex flex-wrap gap-2">
+      {(accounts.length > 1 || canConnectBank) && <div className="desktop-only"><div className="flex flex-wrap gap-2 mt-6">
         {accounts.length > 1 && <TryQuickEntry kind="transfer" label="Send money" />}
         {canConnectBank && <Link href="/import/bank/connect" className="btn-secondary">{uiText("Connect a bank")}</Link>}
       </div></div>}

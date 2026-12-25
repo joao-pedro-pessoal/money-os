@@ -993,7 +993,7 @@
   " a month is already committed across ": " 已经承诺了一个月的时间 ",
   " subscription": " 订阅",
   " a year. Not counted in the figures above; those charges arrive as normal transactions.": " 一年。未计入上述数字；这些费用作为正常交易产生。",
-  "Review": "评论",
+  "Review": "核对",
   "Some amounts could not be converted to EUR": "部分金额无法转换为欧元",
   "No exchange rate for ": "没有汇率 ",
   ". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in": "。这些余额——以及任何以相同货币计价的债务，否则会使净资产看起来比实际更高——被排除在上述总数之外，而不是像欧元一样计算。添加费率",
@@ -4057,5 +4057,6 @@
   "1 connected": "已连接 1 家",
   "1 matched": "1 笔已匹配",
   "Undo what came in ({date})? Entries you changed since then stay.": "撤消导入的内容（{date}）吗？之后您修改过的记录会保留。",
-  "Undo what came in ({date})": "撤消导入的内容（{date}）"
+  "Undo what came in ({date})": "撤消导入的内容（{date}）",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "银行登录未完成，因此没有连接任何内容。请选择银行重新开始。"
 }

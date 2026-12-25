@@ -15,7 +15,7 @@
   "Add account by hand": "Agregar cuenta manualmente",
   "Institution (e.g. Trade Republic)": "Institución (por ejemplo, Trade Republic)",
   "Name (e.g. TR Cash)": "Nombre (por ejemplo, TR Cash)",
-  "Bank": "banco",
+  "Bank": "Banco",
   "Broker": "corredor",
   "Exchange": "Intercambio",
   "Cash": "efectivo",
@@ -4057,5 +4057,6 @@
   "1 connected": "1 conectado",
   "1 matched": "1 asociado",
   "Undo what came in ({date})? Entries you changed since then stay.": "¿Deshacer lo que entró ({date})? Los registros que cambiaste después se quedan.",
-  "Undo what came in ({date})": "Deshacer lo que entró ({date})"
+  "Undo what came in ({date})": "Deshacer lo que entró ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "No terminaste de entrar en el banco, así que no se conectó nada. Elige el banco para empezar de nuevo."
 }

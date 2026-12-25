@@ -15,7 +15,7 @@
   "Add account by hand": "Dodaj konto ręcznie",
   "Institution (e.g. Trade Republic)": "Instytucja (np. Republika Handlowa)",
   "Name (e.g. TR Cash)": "Imię i nazwisko (np. TR Cash)",
-  "Bank": "Banku",
+  "Bank": "Bank",
   "Broker": "Broker",
   "Exchange": "Wymiana",
   "Cash": "Gotówka",
@@ -992,7 +992,7 @@
   " a month is already committed across ": " miesiąc został już zaciągnięty ",
   " subscription": " subskrypcja",
   " a year. Not counted in the figures above; those charges arrive as normal transactions.": " rok. Nieuwzględnione w powyższych liczbach; opłaty te przychodzą jako normalne transakcje.",
-  "Review": "Recenzja",
+  "Review": "Sprawdź",
   "Some amounts could not be converted to EUR": "Niektórych kwot nie można było przeliczyć na EUR",
   "No exchange rate for ": "Brak kursu wymiany dla ",
   ". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in": ". Salda te – oraz wszelkie zadłużenie w tej samej walucie, które w przeciwnym razie sprawiłoby, że wartość netto wyglądałaby na wyższą niż w rzeczywistości – są pomijane w powyższych sumach, a nie liczone tak, jakby były euro. Dodaj stawkę w",
@@ -4057,5 +4057,6 @@
   "1 connected": "1 połączony",
   "1 matched": "1 dopasowana",
   "Undo what came in ({date})? Entries you changed since then stay.": "Cofnąć to, co wpadło ({date})? Wpisy zmienione od tamtej pory zostaną.",
-  "Undo what came in ({date})": "Cofnij to, co wpadło ({date})"
+  "Undo what came in ({date})": "Cofnij to, co wpadło ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "Logowanie w banku nie zostało dokończone, więc nic nie połączono. Wybierz bank, aby zacząć od nowa."
 }

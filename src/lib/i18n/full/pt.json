@@ -4057,5 +4057,6 @@
   "1 connected": "1 ligado",
   "1 matched": "1 associado",
   "Undo what came in ({date})? Entries you changed since then stay.": "Anular o que entrou ({date})? Os registos que alteraste depois ficam.",
-  "Undo what came in ({date})": "Anular o que entrou ({date})"
+  "Undo what came in ({date})": "Anular o que entrou ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "A entrada no banco não chegou ao fim, por isso nada ficou ligado. Escolhe o banco para recomeçar."
 }

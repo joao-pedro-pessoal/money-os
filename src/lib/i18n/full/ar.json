@@ -4057,5 +4057,6 @@
   "1 connected": "بنك واحد مرتبط",
   "1 matched": "مطابَقة واحدة",
   "Undo what came in ({date})? Entries you changed since then stay.": "هل تريد التراجع عمّا دخل ({date})؟ تبقى القيود التي غيّرتها بعد ذلك.",
-  "Undo what came in ({date})": "تراجع عمّا دخل ({date})"
+  "Undo what came in ({date})": "تراجع عمّا دخل ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "لم يكتمل تسجيل الدخول في البنك، لذلك لم يتم ربط أي شيء. اختر البنك للبدء من جديد."
 }

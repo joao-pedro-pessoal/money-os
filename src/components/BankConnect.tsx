@@ -10,7 +10,7 @@ import type { BankingFailure, FixtureScenario } from "@/lib/banking/types";
 import { bankAccountName, bankInitials, findBanks } from "@/lib/banking/words";
 import { newQuickEntryId } from "@/lib/money/quickEntryId";
 import BankReview, { type ReviewAnswers } from "./BankReview";
-import { BLOCKED, FAILURES, NOT_REVOKED, REFUSED, UNREACHABLE } from "./bankTexts";
+import { BLOCKED, FAILURES, NOT_FINISHED, NOT_REVOKED, REFUSED, UNREACHABLE } from "./bankTexts";
 import { Money } from "./PrivacyContext";
 import Toggle from "./Toggle";
 import { useBankDates } from "./useBankDates";
@@ -135,7 +135,7 @@ export default function BankConnect({ institutions, targets, canKeep, canImport,
   }
 
   function connected(id: string, result: Awaited<ReturnType<typeof resumeBankConsent>>) {
-    if (!result.ok) return startOver(FAILURES[result.reason]);
+    if (!result.ok) return startOver(result.reason === "authentication_required" ? NOT_FINISHED : FAILURES[result.reason]);
     setAttemptId(id); setBank({ name: result.institution, validUntil: result.validUntil, accounts: result.accounts });
     setStage("account");
     const first = result.accounts.find(a => !a.blocked) ?? result.accounts[0];

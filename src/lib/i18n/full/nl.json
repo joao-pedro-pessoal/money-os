@@ -992,7 +992,7 @@
   " a month is already committed across ": " er is al een maand vastgelegd ",
   " subscription": " abonnement",
   " a year. Not counted in the figures above; those charges arrive as normal transactions.": " een jaar. Niet meegeteld in de bovenstaande cijfers; deze kosten komen binnen als normale transacties.",
-  "Review": "Beoordeling",
+  "Review": "Nakijken",
   "Some amounts could not be converted to EUR": "Sommige bedragen konden niet worden omgezet naar EUR",
   "No exchange rate for ": "Geen wisselkoers voor ",
   ". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in": ". Deze saldi – en eventuele schulden in dezelfde valuta, waardoor het nettovermogen er anders hoger uit zou zien dan het is – worden buiten de bovenstaande totalen gelaten en niet meegeteld alsof het om euro’s gaat. Voeg een tarief toe",
@@ -4057,5 +4057,6 @@
   "1 connected": "1 verbonden",
   "1 matched": "1 gekoppeld",
   "Undo what came in ({date})? Entries you changed since then stay.": "Ongedaan maken wat binnenkwam ({date})? Boekingen die je daarna wijzigde blijven.",
-  "Undo what came in ({date})": "Ongedaan maken wat binnenkwam ({date})"
+  "Undo what came in ({date})": "Ongedaan maken wat binnenkwam ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "Het inloggen bij de bank is niet afgerond, dus er is niets gekoppeld. Kies de bank om opnieuw te beginnen."
 }

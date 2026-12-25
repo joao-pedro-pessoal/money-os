@@ -992,7 +992,7 @@
   " a month is already committed across ": " ein Monat ist bereits quer zugesagt ",
   " subscription": " Abonnement",
   " a year. Not counted in the figures above; those charges arrive as normal transactions.": " ein Jahr. In den obigen Zahlen nicht berücksichtigt; Diese Gebühren fallen als normale Transaktionen an.",
-  "Review": "Rezension",
+  "Review": "Prüfen",
   "Some amounts could not be converted to EUR": "Einige Beträge konnten nicht in EUR umgerechnet werden",
   "No exchange rate for ": "Kein Wechselkurs für ",
   ". Those balances — and any debt in the same currency, which would otherwise make net worth look higher than it is — are left out of the totals above rather than counted as if they were euros. Add a rate in": ". Diese Guthaben – und alle Schulden in derselben Währung, die sonst dazu führen würden, dass das Nettovermögen höher erscheint als es ist – werden in den obigen Gesamtbeträgen nicht berücksichtigt und nicht so gezählt, als wären sie Euro. Fügen Sie einen Tarif hinzu",
@@ -4057,5 +4057,6 @@
   "1 connected": "1 verbunden",
   "1 matched": "1 zugeordnet",
   "Undo what came in ({date})? Entries you changed since then stay.": "Rückgängig machen, was hereinkam ({date})? Einträge, die Sie seitdem geändert haben, bleiben.",
-  "Undo what came in ({date})": "Rückgängig machen, was hereinkam ({date})"
+  "Undo what came in ({date})": "Rückgängig machen, was hereinkam ({date})",
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "Die Anmeldung bei der Bank wurde nicht abgeschlossen, deshalb wurde nichts verbunden. Wählen Sie die Bank, um neu zu beginnen."
 }
