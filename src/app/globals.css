@@ -1868,3 +1868,57 @@ main .grid > * { min-width: 0; }
   .home-blocks { columns: 2; column-gap: 16px; }
   .home-blocks > [data-block="networth"] { column-span: all; }
 }
+
+/* A switch: `components/Toggle.tsx`. The position says on or off, not only the colour. */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; cursor: pointer; }
+.toggle-row > input.toggle { appearance: none; position: relative; flex-shrink: 0; width: 44px; height: 26px; border: 1px solid var(--border-strong); border-radius: 13px; background: var(--surface-2); cursor: pointer; transition: background 150ms ease; }
+.toggle-row > input.toggle::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); transition: inset-inline-start 150ms ease; }
+.toggle-row > input.toggle:checked { border-color: var(--accent); background: var(--accent); }
+.toggle-row > input.toggle:checked::after { inset-inline-start: 21px; background: var(--accent-contrast); }
+.toggle-row:has(.toggle:disabled), .toggle:disabled { cursor: default; }
+.toggle:disabled { opacity: 0.6; }
+
+/* Connecting a bank and the page of the banks (F38). */
+.bank-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 13px; color: var(--muted); }
+.bank-steps > li { padding-top: 8px; border-top: 3px solid var(--border-strong); overflow-wrap: anywhere; }
+.bank-steps > li[data-done="true"], .bank-steps > li[aria-current] { border-color: var(--accent); }
+.bank-steps > li[aria-current] { font-weight: 600; color: var(--foreground); }
+.bank-mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-2); font-size: 13px; font-weight: 700; }
+.bank-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 4px; text-align: start; cursor: pointer; }
+.bank-option:hover:enabled { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.bank-option:disabled { cursor: default; }
+.bank-choice { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 10px; cursor: pointer; }
+.bank-choice:has(input:checked) { --muted: color-mix(in srgb, var(--foreground) 72%, var(--surface)); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.bank-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bank-choice[data-disabled="true"] { cursor: default; opacity: 0.65; }
+.bank-choice input { flex-shrink: 0; width: 18px; height: 18px; accent-color: var(--accent); }
+.bank-change { min-height: 24px; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bank-pill { flex-shrink: 0; padding: 3px 10px; border: 1px solid currentColor; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.bank-row { display: flex; align-items: center; gap: 8px 16px; padding: 10px 0; }
+.bank-row + .bank-row, .bank-question + .bank-question { border-top: 1px solid var(--border); }
+.bank-row > :first-child { flex: 1; }
+.bank-amount { display: flex; align-items: center; justify-content: flex-end; min-width: 6.5rem; }
+.bank-category { max-width: 12rem; min-height: 32px; padding: 4px 10px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); color: var(--foreground); font-size: 13px; cursor: pointer; }
+.bank-category[data-empty="true"] { border-style: dashed; color: var(--muted); }
+.bank-question { padding: 14px 0; }
+.bank-question:last-child { padding-bottom: 0; }
+.bank-question > .bank-category { margin-top: 10px; }
+.bank-question > p { margin-top: 6px; }
+.bank-answers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.bank-answers > button[aria-pressed="true"], .bank-category-place > button[aria-pressed="true"] { border-color: var(--accent); }
+.bank-category-place { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bank-aside > summary { display: flex; align-items: center; min-height: 44px; color: var(--muted); cursor: pointer; }
+.bank-aside > summary::before { content: "▸" / ""; margin-inline-end: 8px; }
+.bank-aside[open] > summary::before { content: "▾" / ""; }
+.bank-aside > summary::-webkit-details-marker { display: none; }
+.bank-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; font-size: 12px; }
+.bank-facts dt { color: var(--muted); }
+.bank-facts dt + dd { font-size: 20px; font-weight: 600; line-height: 1.4; }
+@media (max-width: 767px) {
+  .bank-row { display: grid; grid-template-columns: minmax(8rem, 1fr) auto; }
+  .bank-amount { grid-area: 1 / 2; flex-wrap: wrap; min-width: 0; }
+  .bank-row > :is(.bank-category, .bank-category-place) { grid-column: 1 / -1; justify-self: start; }
+  .bank-category { min-height: 44px; max-width: 100%; border-radius: 22px; }
+  .bank-change { min-height: 44px; }
+  .bank-facts dt + dd { font-size: 17px; }
+}

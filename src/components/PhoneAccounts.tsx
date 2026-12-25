@@ -15,14 +15,17 @@ const SHARE_COLOURS = ["var(--accent)", "var(--chart-1)", "var(--chart-2)", "var
  * that opens the same sheet as before (set its balance, add an entry, send).
  * What you owe sits below, as on the dashboard's main card.
  */
-export default function PhoneAccounts({ uiText, currency, cash, accounts, composition, debts, debtTotal }: {
+export default function PhoneAccounts({ uiText, currency, cash, accounts, composition, debts, debtTotal, connectBank }: {
   uiText: TextTranslator;
   currency: string;
   cash: number;
-  accounts: { id: string; name: string; institution: string | null; accountType: string; currency: string; balance: number }[];
+  accounts: { id: string; name: string; institution: string | null; accountType: string; currency: string; balance: number;
+    /** The bank it is read from, and how that is going. */
+    bank?: { ok: boolean; label: string; detail: string | null } }[];
   composition: { name: string; value: number }[];
   debts: { id: string; name: string; balance: number; currency: string; monthlyPayment: number | null }[];
   debtTotal: number;
+  connectBank: boolean;
 }) {
   const positive = composition.filter(part => part.value > 0).sort((a, b) => b.value - a.value);
   const whole = positive.reduce((sum, part) => sum + part.value, 0);
@@ -58,6 +61,8 @@ export default function PhoneAccounts({ uiText, currency, cash, accounts, compos
         <a href="#add-account" className="ph-secondary"><PhoneIcon name="plus" size={18} strokeWidth={2} />{uiText("Add account")}</a>
       </div>}
 
+      {connectBank && <Link href="/import/bank/connect" className="ph-secondary">{uiText("Connect a bank")}</Link>}
+
       {accounts.length > 0 && <>
         <ul className="ph-card ph-rows ph-rows-divided" aria-label={uiText("Accounts")}>
           {accounts.map(account => (
@@ -66,7 +71,9 @@ export default function PhoneAccounts({ uiText, currency, cash, accounts, compos
                 <span className="ph-icon-box"><PhoneIcon name={accountIcon(account.accountType, account.balance)} size={19} /></span>
                 <span className="ph-row-text">
                   <span translate="no" className="ph-row-title">{account.name}</span>
-                  {account.institution && <span translate="no" className="ph-row-sub">{account.institution}</span>}
+                  {account.bank
+                    ? <span className="ph-row-sub"><span className={account.bank.ok ? "text-[var(--green)]" : "text-[var(--amber)]"}>{account.bank.label}</span>{account.bank.detail && ` · ${account.bank.detail}`}</span>
+                    : account.institution && <span translate="no" className="ph-row-sub">{account.institution}</span>}
                 </span>
                 <span className={account.balance < 0 ? "ph-amount ph-over-text" : "ph-amount"}><Money value={account.balance} currency={account.currency} /></span>
               </AccountQuick>

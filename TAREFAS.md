@@ -23,6 +23,182 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
 - **F40 — revisão de UX, grupo B: base visual (22/12/2026, Claude):** transferências entre contas próprias deixam de contar em "Entradas" e "Saídas" de Movimentos, com a indicação de quantas ficaram de fora (igual à Análise). (7) No computador o menu acompanha a página. (8) Títulos de página maiores e botões secundários sem fundo dourado. (9) Texto da interface com 12 px no mínimo. (10) Registo rápido do computador com as categorias à vista; a tecla N abre-o. (11) Depois de guardar, confirmação no topo e campos limpos; criar uma conta também confirma e um pedido repetido não a duplica. (12) Um orçamento novo começa no dia 1 (semanal: segunda-feira). (13) "Movimentos" em vez de "transações" e "escolhe" em vez de "toca", nas 15 línguas. (14) No telemóvel, subscrições em duas linhas e orçamentos sem lista repetida. Regras em `docs/DESIGN.md`. Segunda ronda de testes (22/12): a conta sugerida em Contas a pagar, registo rápido e A receber mudava sozinha depois de cada registo, porque a lista vinha sem ordem fixa (já existia; corrigido, com teste); "Ignorar esta cobrança" sem fundo dourado; avisos que ainda diziam "Fluxo de caixa" dizem "Movimentos"; botões de Análise já não saem do ecrã a 320 px. "A receber", "O que deves" e posições à mão confirmam e já não gravam duas vezes com um duplo clique. 4211 testes. Já existiam e ficam por decidir: cerca de 30 frases em inglês na versão portuguesa (sobretudo Estatísticas e o painel no modo simples), contraste um pouco baixo nos temas verde escuro (botões) e índigo escuro (ligações), filtros do histórico de investimentos que saem do ecrã do telemóvel, e campos de A receber sem nome para leitores de ecrã. Aceite e publicado em `003c6de` (PR 3, 22/12/2026). As propostas 15 a 22 ainda não foram aprovadas.
 - **F39 — revisão de UX, grupo A: seis erros (21/12/2026, Claude):** (1) em Movimentos, filtros e totais passam a contar todo o histórico; antes só viam os 200 mais recentes e um período antigo dava 0,00 €. A lista desenha 200 de cada vez, com "Mostrar mais", e diz quantos movimentos somou. (2) Etiquetas "Valor de/até" e "Desde/Até" por cima dos campos no computador. (3) Em "Para onde foi", o gráfico e a tabela mostram a mesma percentagem (o gráfico junta o que passa da oitava categoria em "Outro"). (4) O mesmo orçamento tem a mesma cor em cima e em baixo. (5) As perguntas antes de apagar aparecem na língua escolhida (15 línguas), com teste que falha se faltar uma. (6) Páginas próprias para endereço inexistente (404) e base de dados sem resposta (503). 4203 testes, TypeScript, ESLint, compilação das duas edições e percurso em navegador a 375, 768, 1024 e 1280 px com dados fictícios. Aceite e publicado em `003c6de` (PR 3, 22/12/2026). As transferências entre contas próprias ficaram resolvidas em F40.
 
+- **F38 — Open Banking (21/12/2026).** Investigação e especificação em
+  [análise](docs/OPEN_BANKING.md) e [guia para o Claude Code](docs/OPEN_BANKING_CLAUDE_CODE.md).
+  Piloto exclusivo do dono no PC, com a Enable Banking como candidata e o CSV
+  disponível para todos. Sem decisão de oferta pública.
+
+  **Entrega A implementada localmente (21/12/2026), por rever; sem push nem publicação.**
+  Importar → Banco com cinco bancos inventados: consentimento simulado, escolha da
+  conta, saldos contabilístico e disponível, movimentos, pendentes, linhas por rever
+  e comparação com uma conta bancária do Money OS. Dois débitos iguais contam como
+  dois; um registo existente só pode ser associado a um deles, por escolha da pessoa.
+  Só leitura: sem gravações, chamadas externas, chaves, migrações ou agendamento.
+  Desligado por omissão; exige `BANKING_MODE=owner`, `BANKING_PROVIDER=fixture`,
+  `BANKING_ENV=test` e `BANKING_ORIGIN` igual ao endereço local aberto. Recusado na
+  Vercel e a outras contas, pedidos sem sessão, sessões revogadas, outros endereços
+  e trabalho interno, com verificação no servidor em cada operação. Independente da
+  edição e de `OWNER_FULL_EDITION`. Contrato de fornecedor em `src/lib/banking/types.ts`.
+  O ramo `wip/enable-banking` não existe no GitHub; por verificar no PC onde foi criado.
+
+  Validação: 4262 testes em 271 ficheiros (PostgreSQL em memória com RLS, duas pessoas
+  e um utilizador da base sem permissão de escrita), TypeScript, ESLint de `src` e
+  `scripts`, compilações `money` e `full` e segundo generate sem alterações. 90
+  verificações no navegador a 390 e 1280 px, PT e EN, nas duas edições, com base local
+  idêntica antes e depois, ação chamada diretamente por outra pessoa, sem sessão e com
+  sessão revogada, e CSV com o modo desligado. `npm run lint` completo mantém 8 erros
+  em `mobile/`, sem alterações nesta entrega. Os textos novos têm português e inglês;
+  as outras 13 línguas mostram inglês. A biblioteca `xlsx` foi instalada na versão
+  0.18.5 só no ambiente de ensaio, por o endereço da 0.20.3 estar bloqueado.
+  Para experimentar com dados fictícios: `EXPERIMENTAR_BANCO.cmd` (testado em Linux;
+  falta confirmar no Windows).
+
+  **Entrega B, só ambiente de testes, implementada localmente (21/12/2026), por rever;
+  sem push nem publicação.** Autorizada pelo dono apenas para sandbox. O mesmo ecrã
+  liga ao ambiente de testes da Enable Banking: lista de bancos, ida à página do banco,
+  regresso em `/api/banking/callback`, contas, saldos, movimentos paginados e desligar
+  com revogação. Sem gravações, migrações ou agendamento nesta entrega. Exige
+  `BANKING_PROVIDER=enable_banking`, `BANKING_ENV=sandbox`, `ENABLE_BANKING_APP_ID` e
+  `ENABLE_BANKING_PRIVATE_KEY_PATH` fora da pasta do projeto. `restricted` e `production`
+  não existem no código, e uma aplicação que não responda `SANDBOX` é recusada antes
+  de qualquer banco. O código de regresso é usado uma vez, só no navegador e na sessão
+  que começaram, e não aparece no endereço final nem no registo do servidor. O acesso
+  é pedido por um dia e devolvido ao desligar, cancelar ou ao fim de 15 minutos; se o
+  programa fechar antes, resta retirá-lo na Enable Banking ou esperar esse dia.
+
+  Validação de B: 4313 testes em 273 ficheiros, TypeScript, ESLint de `src` e `scripts`,
+  compilações `money` e `full`, segundo generate sem alterações, auditoria da base
+  fictícia e 114 verificações no navegador (390 e 1280 px, PT e EN, duas edições),
+  com a Enable Banking **imitada**. `EXPERIMENTAR_BANCO_SANDBOX.cmd` foi ensaiado em
+  Linux através do seu script e pelo dono em Windows. `npm run lint` mantém 8 erros em `mobile/`.
+
+  Ensaio do dono em Windows (21/12/2026) com uma aplicação Sandbox verdadeira: chave e
+  regresso `http://localhost:3100/api/banking/callback` aceites, três bancos de teste e,
+  no Mock ASPSP, conta fictícia com os 12 movimentos e os dois saldos esperados. Falta
+  confirmar nesse ensaio a comparação com uma conta e o botão de desligar. Os códigos de
+  erro vêm em parte de clientes de terceiros, porque essa secção oficial não foi lida.
+  Consultar uma conta real exige nova autorização, confirmar com a Enable Banking a adesão
+  de particulares, custos e limites, modo restrito, HTTPS e a revisão dos textos legais; estes não mudaram, porque o site publicado não tem esta função.
+
+  **Entrega C, só com bancos e base de dados de teste, implementada localmente
+  (21/12/2026), por rever; sem push nem publicação.** Autorizada pelo dono só para
+  movimentos de teste. O ecrã do banco passa a gravar os movimentos contabilizados numa
+  conta bancária em euros, com dia inicial, e a anular essa importação. O servidor só
+  grava se a base se chamar `bank_demo`, a temporária de `EXPERIMENTAR_BANCO*.cmd`;
+  noutra base não há botão e o pedido é recusado. Os valores vêm da leitura guardada no
+  servidor; o navegador envia só as escolhas. A tabela nova `bank_movement_links`
+  (migração 0081, com RLS e na cópia pessoal) reconhece cada movimento por resumos, sem
+  IBAN nem sessão. Repetidos não voltam a entrar; possíveis duplicados, transferências
+  entre contas próprias e registos retirados esperam decisão; um valor alterado no banco
+  nunca é escrito por cima. O saldo só muda por pedido explícito. Anular retira o que
+  ninguém alterou ou usou e mantém o resto. Apagar ou editar um movimento vindo do banco
+  não mexe no saldo, porque a importação também não mexeu.
+
+  Validação de C: 4351 testes em 274 ficheiros, TypeScript, ESLint de `src` e `scripts`,
+  compilações `money` e `full`, segundo generate sem alterações, auditoria da base
+  fictícia e 151 verificações no navegador (390 e 1280 px, PT e EN, duas edições), com
+  duas janelas a importar ao mesmo tempo em PostgreSQL verdadeiro e a Enable Banking
+  **imitada**. O dono ensaiou-a no Windows com o banco de teste verdadeiro (21/12/2026):
+  10 dos 12 movimentos entraram e as duas compras iguais ficaram à espera de decisão.
+  Antes de contas reais, substituir a regra `isTestLedger` em
+  `src/actions/bankingImport.ts` por uma decisão própria, com nova autorização.
+
+  **Entrega D, importar sozinho ao abrir, só com o banco de teste, implementada
+  localmente (21/12/2026), por rever; sem push nem publicação.** O dono escolheu
+  "Sempre que abro o Money OS"; não há leituras com o programa fechado. Na página
+  Banco, a caixa "Importar sozinho sempre que abro o Money OS" pede ao banco até 90
+  dias de consulta e "Importar e ativar" guarda a ligação. Ao abrir, entram sozinhos
+  só os movimentos sem dúvidas; os outros esperam e podem ficar de fora de vez. Um
+  aviso diz quantos entraram, quantos esperam, os dois saldos e se a ligação expirou.
+  O saldo da conta nunca muda sozinho. No máximo quatro leituras automáticas por dia
+  e por ligação, com uma hora entre elas; duas janelas fazem uma só leitura e a página
+  não espera pelo banco. Cada leitura recua 14 dias para apanhar movimentos tardios.
+
+  A autorização fica num ficheiro cifrado (AES-256-GCM, chave derivada do `.pem`) na
+  pasta `BANKING_STORE_PATH`, fora da base e da cópia pessoal; sem essa pasta não há
+  caixa nem ligação guardada. Trocar o `.pem` ou perder o ficheiro obriga a ligar outra
+  vez. "Desligar" retira a autorização no banco e apaga o ficheiro; os movimentos ficam.
+  A tabela nova é `bank_connections` (migração 0081, com RLS).
+  `EXPERIMENTAR_BANCO_SANDBOX.cmd` passou a manter a base fictícia, as palavras-passe
+  geradas e as ligações em `.local-checkpoints/bank-demo/guardado`, ignorada pelo Git;
+  apagar essa pasta recomeça do zero. A simulação continua temporária.
+
+  Validação de D: 4410 testes em 276 ficheiros, com os do banco e das línguas repetidos
+  após a última alteração do servidor; TypeScript, ESLint de `src` e `scripts`,
+  compilações `money` e `full`, segundo generate sem alterações, auditoria da base
+  fictícia e 240 verificações no navegador (390 e 1280 px, PT e EN, duas edições), além
+  das 151 de C repetidas. O arranque, o fecho e a recuperação de um fecho forçado foram
+  ensaiados em Linux com a Enable Banking **imitada**.
+
+  Ensaio no Windows do dono (22/12/2026): arranca em 43 s e reabre sem pedir o `.pem`,
+  com os dados guardados. Fechar a janela cortava a base de dados à força; passou a ser
+  o PostgreSQL a correr fora da consola da janela e a fechar primeiro. Uma segunda janela
+  aberta por engano também já não fecha a base da primeira. O fecho limpo confirmou-se no
+  mesmo Windows; a recusa da segunda janela só foi ensaiada em Linux.
+
+  Ensaio de D no Windows com o banco de teste verdadeiro (24/12/2026): o dono ligou o Mock
+  ASPSP no seu navegador, com acesso até 24/03/2027, e ativou a importação automática.
+  Entraram 10 movimentos e o saldo não mudou. Depois de fechar e reabrir, a aplicação leu
+  o banco sozinha (14:08) sem pedir o `.pem` e sem repetir nada. As duas compras iguais de
+  12,50 € esperaram por decisão: uma ligou-se à que já existia, a outra entrou como nova.
+
+  **Entrega E, os ecrãs definitivos, implementada localmente (25/12/2026), experimentada no PC do dono e aceite;
+  por publicar.** O dono pediu "uma implementação do Open baking bacana" e
+  aprovou por cartão os seis ecrãs das maquetes, "Sim, tudo como na maquete". Continua a
+  existir só para o dono, no PC, com o banco de teste e a base `bank_demo`.
+  Ligar um banco faz-se em três passos (Banco, Conta, Revisão), com pesquisa por nome.
+  Os movimentos podem ir para uma conta que já existe ou para uma nova, criada com o nome
+  e o saldo do banco no momento em que se guarda. A revisão junta primeiro o que precisa
+  de resposta e mostra depois os novos, com a categoria que a pessoa deu da última vez a
+  um registo com a mesma descrição; nada é adivinhado. A página **Bancos** mostra cada
+  ligação, o saldo aqui e no banco, o fim do acesso (com aviso nos últimos 7 dias), "Ler
+  agora", desligar, e o que entrou de cada vez, com "Anular" e "Ver só estes". Contas diz
+  quais estão ligadas ao banco e Movimentos marca o que veio de lá.
+
+  **O saldo passou a poder seguir o banco**, ligado por omissão e com um interruptor em
+  cada ligação: fica igual ao saldo contabilístico que o banco diz, como acerto e nunca
+  pela soma dos movimentos. Um banco que não diz o saldo, ou uma leitura incompleta, não o
+  altera. `movementsInBalance` (`src/actions/importBalance.ts`) deixa de fora o que veio do
+  banco, por isso apagar ou editar um desses movimentos não mexe no saldo. "Ler agora"
+  não gasta as quatro leituras automáticas do dia. A migração 0081 foi refeita (`ending`,
+  `bank_balance` e `keep_balance` em `bank_connections`): nunca foi publicada, mas uma base
+  de teste anterior não a aceita, e `EXPERIMENTAR_BANCO_SANDBOX.cmd` põe-na de lado, sem a
+  apagar, e começa de novo.
+
+  Os textos estão nas 15 línguas. Corrigidas traduções antigas erradas de "Balance",
+  "Account", "Bank" e "Review" em algumas delas.
+
+  Validação de E: 4601 testes em 292 ficheiros, TypeScript, ESLint de `src` e `scripts`, compilações `money` e
+  `full`, segundo generate sem alterações e auditoria da base fictícia. No navegador, com
+  as versões compiladas e a Enable Banking **imitada**: o percurso completo em doze
+  combinações de tamanho (375, 390, 768 e 1280 px), língua (PT, EN, DE, RU, AR, JA) e tema,
+  nas duas edições, sem deslocação lateral, letra abaixo de 12 px, contraste abaixo de 4,5
+  ou toque abaixo de 44 px; e 27 verificações de recusa, regresso a meio, conta nova,
+  anulação, decisões adiadas, interruptor do saldo, acesso a acabar, acabado, banco sem
+  resposta, limite de pedidos e desligar. Com os bancos desligados nada disto aparece e os
+  endereços respondem 404.
+
+  Ensaio no Windows com o banco de teste verdadeiro (25/12/2026), no PC do dono: instalada
+  por cima da entrega D, com a base anterior posta de lado; ligação pela página nova, 14
+  movimentos com a soma igual à do banco e saldo de 1107,16 €, igual ao do banco. Retirados
+  dois movimentos da base de teste, com o registo de onde vieram, e reaberto o Money OS: os
+  dois voltaram a entrar sozinhos em 28 segundos, sem repetidos e sem mexer no saldo.
+
+  **Aceite pelo Jhonny por cartão a 25/12/2026 às 13:06**, com o pedido de o juntar ao
+  Money OS desligado. Juntados os PRs 7 a 9 e aberto um PR; publicar espera por outro sim.
+  Verificado com a versão compilada e os bancos desligados, sobre uma base sem a 0081: as
+  páginas abrem como antes, sem palavra nem ligação de bancos, e os endereços respondem 404.
+  **Antes de publicar, aplicar a migração 0081** (só cria duas tabelas vazias): sem ela, a
+  cópia de segurança completa falha. 4617 testes em 295 ficheiros, TypeScript, ESLint,
+  compilações das duas edições e segundo generate sem alterações. Antes de ligar um banco
+  real ou de abrir a mais alguém, o aviso de privacidade tem de o dizer.
+
+  Junção ao `main` (25/12/2026, só no ramo local): PRs 1 a 6 incluídos e as duas migrações
+  do banco, nunca publicadas, refeitas numa só, a 0081. 4542 testes, TypeScript, ESLint de
+  `src` e `scripts`, compilações `money` e `full`, auditoria da base fictícia e segundo
+  generate sem alterações. Maquetes de seis ecrãs aprovadas pelo
+  Jhonny a 25/12/2026 às 06:39 e construídas na entrega E.
+
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 
 - **Continuação do visual móvel F30 (30/11/2026):** Orçamentos, Subscrições, A receber, O que deves, detalhes de conta e objetivo, edição de movimento, Definições, Importar e Relatórios adaptados até 767 px. Verificação das dez páginas em navegador a 390 e 1280 px, claro e escuro, com PGlite e dados fictícios. Passaram 4162 testes, TypeScript e ESLint. Publicado em `08b4423` (30/11/2026).
@@ -356,9 +532,8 @@ Investing Hub, Fight to FIRE).
 | F15 | Análise assistida por IA | Perguntas sobre a carteira e resumo de risco/custos. Exige uma chave de API paga e enviar dados para fora do PC: só com decisão explícita do utilizador; nunca recomendações de compra/venda (ver "What it deliberately won't do"). |
 | F16 | Comunidade e partilha | Partilhar uma vista da carteira (percentagens, sem valores) por link. Depende de E01 (acesso fora de casa) e de publicação; comunidade/fórum fica fora do âmbito de uma app pessoal. |
 
-Já coberto noutras tarefas: ligações a milhares de bancos e corretoras (F06/F07;
-bancos exigem Open Banking, que exige licença — decisão registada) e usar a app fora
-de casa (E01–E05).
+Os conectores de corretoras estão em F06/F07, a avaliação de ligações bancárias
+em F38 e o acesso fora de casa em E01–E05.
 
 ## 4. Acesso fora de casa e evolução independente do PC
 
@@ -466,8 +641,9 @@ resultados não certificam os fluxos futuros da secção 4.
 **Posto de parte (21/09/2026):** a ligação a bancos pela Enable Banking, começada
 noutra sessão a 18/09 e deixada a meio (conector e sincronização feitos; sem entrada
 no seletor de plataformas nem ecrãs de ligação; nunca testada com uma conta real),
-está no ramo local `wip/enable-banking`, intacta. Não está no `main` nem no GitHub.
-Ver também "Bancos/Open Banking" na secção 6 antes de a retomar.
+ficou então no ramo local `wip/enable-banking`. Na revisão de F38 esse ramo
+não apareceu na nuvem nem no remoto. A migração 0049 e os campos de preparação
+existem em `main`. Verificar o ramo no PC antes de recuperar trabalho antigo.
 
 ## 6. Limites e decisões que não são tarefas de implementação
 
@@ -475,8 +651,12 @@ Ver também "Bancos/Open Banking" na secção 6 antes de a retomar.
   credenciais de login. Ver a decisão técnica de referência.
 - **Bybit EU e sessão IBKR:** limitações documentadas dos fornecedores; confirmar
   as condições atuais antes de propor integrações ou alternativas.
-- **Bancos/Open Banking:** requer uma avaliação própria dos fornecedores e do
-  enquadramento aplicável; não está autorizado como integração nesta lista.
+- **Bancos/Open Banking (F38).** Existem a simulação (A), o ambiente de testes (B), a
+  importação de movimentos de teste para uma base de dados à parte (C), também
+  sozinha ao abrir (D), e os ecrãs definitivos (E).
+  Antes de ligar contas reais, verificar elegibilidade, cobertura e termos do
+  fornecedor. Uma oferta a terceiros, mesmo gratuita ou por convite, exige
+  avaliação contratual, jurídica, económica e de segurança própria.
 - **Não bloquear saldos negativos:** podem ser legítimos; um eventual aviso é
   diferente de proibir a operação.
 - **Metas de rendimento por fonte:** ficaram fora da direção anterior; só

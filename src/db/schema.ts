@@ -23,7 +23,7 @@ export const transactionTypeEnum = pgEnum("transaction_type", [
   "investment_contribution",
 ]);
 
-// "bank": read from a bank connection (Enable Banking), with the bank's id in externalId.
+// "bank": read from a bank connection. What identifies it at the bank is in bank_movement_links.
 export const importSourceEnum = pgEnum("import_source", ["manual", "csv", "bank"]);
 
 // ---------- Users ----------
@@ -956,6 +956,89 @@ export const billPayments = pgTable("bill_payments", {
   transactionId: text("transaction_id").primaryKey().references(() => transactions.id, { onDelete: "cascade" }),
 }, t => [
   index("bill_payments_charge_idx").on(t.chargeId),
+  pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
+]).enableRLS();
+
+/**
+ * Which bank movement each entry came from, so reading the bank again never
+ * records one twice (F38). Written only by an import a person confirmed.
+ *
+ * `bankAccount` and `reference` are digests: enough to recognise the same
+ * movement, and neither an account number nor anything that gives access.
+ *
+ * A link outlives its entry on purpose. With `transactionId` null it remembers
+ * that the entry was removed here, so the next import asks instead of quietly
+ * bringing it back.
+ */
+export const bankMovementLinks = pgTable("bank_movement_links", {
+  userId: ownedBy(),
+  id: text("id").primaryKey().$defaultFn(() => createId()),
+  /** Provider, institution and account at the bank, as one digest. */
+  bankAccount: text("bank_account").notNull(),
+  reference: text("reference").notNull(),
+  // What the bank said then: the same reference with another figure is a conflict.
+  amount: numeric("amount", { precision: 18, scale: 2 }).notNull(),
+  currency: text("currency").notNull(),
+  accountId: text("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  transactionId: text("transaction_id").references(() => transactions.id, { onDelete: "set null" }),
+  importId: text("import_id").references(() => imports.id, { onDelete: "set null" }),
+  /** Digest of the entry as the import wrote it; null when it was already here. */
+  writtenAs: text("written_as"),
+  /** The person said to leave this movement out. Without it, a missing entry means it was removed here. */
+  ignored: boolean("ignored").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, t => [
+  unique("bank_movement_links_reference").on(t.userId, t.bankAccount, t.reference),
+  unique("bank_movement_links_transaction").on(t.userId, t.transactionId),
+  index("bank_movement_links_import").on(t.importId),
+  pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
+]).enableRLS();
+
+/**
+ * One account at a bank that is read whenever the app is opened (F38).
+ *
+ * Not in the personal backup: this is access, not history. Restoring one leaves
+ * nobody connected, and the bank has to be asked again.
+ *
+ * `consent` only names a sealed file on the computer that connected
+ * (`actions/bankingVault.ts`). It is not the bank's own name for the session,
+ * and whoever has this table alone can read nothing at the bank.
+ */
+export const bankConnections = pgTable("bank_connections", {
+  userId: ownedBy(),
+  id: text("id").primaryKey().$defaultFn(() => createId()),
+  /** One authorisation can cover several accounts, so several rows can share it. */
+  consent: text("consent").notNull(),
+  validUntil: timestamp("valid_until", { withTimezone: true }).notNull(),
+  institution: text("institution").notNull(),
+  /** The same digest as in `bank_movement_links`. */
+  bankAccount: text("bank_account").notNull(),
+  /** Last characters of the account number, to tell two accounts apart on screen. */
+  ending: text("ending").notNull().default(""),
+  accountId: text("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  /** First day to record, chosen once. Days are text, YYYY-MM-DD, as the bank counts them. */
+  startsOn: text("starts_on").notNull(),
+  /** Last day of the last reading that arrived whole. A failure never moves it. */
+  readThrough: text("read_through").notNull(),
+  waiting: integer("waiting").notNull().default(0),
+  /** Day of the oldest movement still to decide, so later readings keep reaching it. */
+  waitingFrom: text("waiting_from"),
+  /** The person asked for the balance here to follow the bank's. */
+  keepBalance: boolean("keep_balance").notNull().default(false),
+  /** What the bank said it holds, in the last whole reading; null when it did not say. */
+  bankBalance: numeric("bank_balance", { precision: 18, scale: 2 }),
+  /** When it last worked, and when it was last tried. */
+  lastReadAt: timestamp("last_read_at", { withTimezone: true }),
+  lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+  /** Readings made alone on `attemptDay`; banks limit them. */
+  attemptDay: text("attempt_day"),
+  attempts: integer("attempts").notNull().default(0),
+  /** Why the last attempt gave nothing; null when it worked. */
+  problem: text("problem"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, t => [
+  unique("bank_connections_bank_account").on(t.userId, t.bankAccount),
+  unique("bank_connections_account").on(t.userId, t.accountId),
   pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
 ]).enableRLS();
 

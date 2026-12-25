@@ -20,6 +20,11 @@ describe("what opens without a session", () => {
     }
   });
 
+  it("opens only the bank's exact return address, so its code never reaches /login", () => {
+    expect(isPublicPath("/api/banking/callback")).toBe(true);
+    for (const path of ["/api/banking", "/api/banking/callback/x", "/api/banking/accounts", "/import/bank"]) expect(isPublicPath(path)).toBe(false);
+  });
+
   it("opens only the exact registration endpoint", () => {
     expect(isPublicPath("/api/register")).toBe(true);
     for (const path of ["/api/register/admin", "/api/register-extra", "/api/registers"]) expect(isPublicPath(path)).toBe(false);

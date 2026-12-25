@@ -16,9 +16,9 @@ A personal finance app you run yourself. It puts the money you have sitting
 still and the money you have invested on the same screen, and it refuses to
 show a number it cannot defend.
 
-Single user by design. There are no accounts, no sign-up and no hosted version:
-you run your own copy, on your own machine or your own server, against your own
-database. Nobody else — including the author — ever sees your figures.
+You can run a private copy or host accounts for several people. Each person has
+separate records. The [deployment guide](docs/FORA_DE_CASA.md) explains how
+a home installation and a hosted copy can share a database.
 
 ---
 
@@ -235,9 +235,10 @@ These are settled, and recorded so they are not re-argued from scratch.
 - **No Trade Republic login.** The only route is a reverse-engineered client
   using a phone number and PIN, which would make it the one connector holding
   credentials that can move money. The official CSV export covers it instead.
-- **No Open Banking.** It needs a licence.
-- **No multi-tenancy.** One instance, one person. This is what keeps your data
-  yours: there is no shared database and no operator with access to it.
+- **Bank statements are imported by file.** Live Open Banking is not enabled.
+  The [feasibility study](docs/OPEN_BANKING.md) and [implementation guide](docs/OPEN_BANKING_CLAUDE_CODE.md)
+  describe a proposed private pilot. Offering bank connections to other people
+  requires a separate regulatory, contractual and security review.
 
 <a name="bybit-eu"></a>
 **Bybit EU cannot be connected,** and no setting changes that. Its keys are

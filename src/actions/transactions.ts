@@ -2,7 +2,7 @@
 import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
-import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney, expectedArrivals, tags, transactionTags } from "@/db/schema";
+import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney, expectedArrivals, imports, tags, transactionTags } from "@/db/schema";
 import { or, eq, desc, sql, inArray, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { toBase } from "@/lib/fx";
@@ -20,6 +20,7 @@ import { expectAgain, reopenCharges } from "./movementOrigin";
 import { MANUAL_EDIT_RETRY_MESSAGE } from "@/lib/money/manualRequest";
 import { textForRequest } from "./pageLanguage";
 import { getDefaultAccountId } from "./settings";
+import { BANK_IMPORT } from "./bankingImport";
 import { assertCashbackLink, purchaseSavings } from "@/lib/money/savings";
 import { inSavedOrder } from "./orderStore";
 import { withWork, WorkLimitedError } from "./workGate";
@@ -92,9 +93,12 @@ export async function filterTransactionHistory(filters: TransactionFilters, limi
       accountId: transactions.accountId,
       accountName: accounts.name,
       categoryName: categories.name,
+      importId: transactions.importId,
+      fromBank: sql<boolean>`coalesce(${imports.columnMapping} = ${BANK_IMPORT}, false)`,
     }).from(transactions)
       .leftJoin(accounts, eq(transactions.accountId, accounts.id))
       .leftJoin(categories, eq(transactions.categoryId, categories.id))
+      .leftJoin(imports, eq(transactions.importId, imports.id))
       .orderBy(desc(transactions.date), desc(transactions.id)),
     getRates(),
     getBaseCurrency(),
@@ -171,6 +175,8 @@ function convertTransactionRows(
       description: row.description,
       merchant: row.merchant,
       tagNames: row.tagNames,
+      importId: row.importId,
+      fromBank: row.fromBank,
     });
   }
 

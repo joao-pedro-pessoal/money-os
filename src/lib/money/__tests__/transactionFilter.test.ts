@@ -273,3 +273,14 @@ describe("wholeMonth: naming the period on screen", () => {
     }
   });
 });
+
+describe("only what one import brought", () => {
+  const rows = [tx({ id: "1", importId: "bank-1", fromBank: true }), tx({ id: "2", importId: "file-1" }), tx({ id: "3", importId: null }), tx({ id: "4" })];
+  const only = (imports: string[]) => applyTransactionFilters(rows, { ...NO_TRANSACTION_FILTERS, imports }).map(r => r.id);
+  it("shows those entries and no others", () => {
+    expect([only([]), only(["bank-1"]), only(["bank-1", "file-1"]), only(["undone"])]).toEqual([["1", "2", "3", "4"], ["1"], ["1", "2"], []]);
+  });
+  it("counts as a filter, so it can be cleared", () => {
+    expect(hasActiveTransactionFilters({ ...NO_TRANSACTION_FILTERS, imports: ["bank-1"] })).toBe(true);
+  });
+});

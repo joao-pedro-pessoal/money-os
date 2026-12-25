@@ -568,6 +568,13 @@
       "when": 1798023657822,
       "tag": "0080_latest_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798181037163,
+      "tag": "0081_yielding_blob",
+      "breakpoints": true
     }
   ]
 }

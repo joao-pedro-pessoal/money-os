@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withBotId } from "botid/next/config";
+import { BANK_RETURN_PATH } from "./src/lib/banking/config";
 import { productEdition } from "./src/lib/release/edition";
 
 /**
@@ -33,9 +34,16 @@ export const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   // Expose only the activation boolean; server checks the trusted host marker independently.
   env: { NEXT_PUBLIC_PRODUCT_EDITION: productEdition(process.env.APP_EDITION), NEXT_PUBLIC_REGISTRATION_BOT_PROTECTION: process.env.VERCEL === "1" ? "1" : "0" },
+  // The development server prints every address it serves; a bank's return
+  // address carries a one-time code, so that one is never printed.
+  logging: { incomingRequests: { ignore: [/\/api\/banking\//] } },
   outputFileTracingIncludes: { "/api/report/pdf": ["./assets/fonts/**/*"] },
   async headers() {
-    return [{ source: "/:path*", headers: [...SECURITY_HEADERS, { key:"X-MoneyOS-Edition", value:productEdition(process.env.APP_EDITION) }] }];
+    return [
+      { source: "/:path*", headers: [...SECURITY_HEADERS, { key:"X-MoneyOS-Edition", value:productEdition(process.env.APP_EDITION) }] },
+      // These win over what a route sets itself, and this address has a code in it.
+      { source: BANK_RETURN_PATH, headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+    ];
   },
 };
 

@@ -117,22 +117,15 @@ Two traps, written down before they bite:
 
 ### 3. Open banking (Enable Banking), last — and for a different job
 
-Not for valuation. PSD2 covers payment accounts, so it yields cash and external
-transfers, and for an account that is nearly fully invested that is the least
-interesting number in it. It also needs re-consent roughly every 90 days, so
-"automatic" still means reauthorising quarterly.
+Where a payment account is supported, a cash movement can prompt a check that
+the securities statement is still up to date. A withdrawal, fee or transfer
+can also explain the movement. Never infer a trade or value a portfolio from
+the cash feed.
 
-Its real value is as a **staleness detector**: cash leaving the account means a
-purchase happened, which means the CSV is now out of date and the app can say so
-instead of quietly multiplying old quantities by new prices.
-
-Enable Banking is the one an individual can actually sign up for — self-serve,
-with a Restricted Production mode that whitelists your own accounts under their
-licence. GoCardless Bank Account Data (ex-Nordigen) was the free option and has
-closed to new registrations.
-
-**Check coverage before writing any code.** Their institution list is visible
-after registering; nothing here is worth building if Trade Republic isn't on it.
+The [Open Banking study](OPEN_BANKING.md) proposes testing a personal payment
+account first. Check the provider's current terms and coverage for the exact
+institution, country and product. Track consent expiry, session expiry and
+strong customer authentication separately. Do not assume a quarterly renewal.
 
 ### 4. Flanks — the only route to full automatic positions, and not available
 

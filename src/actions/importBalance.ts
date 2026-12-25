@@ -24,8 +24,13 @@ export async function importsInBalance(store: Store, importIds: readonly (string
   }).map(receipt => receipt.importId));
 }
 
-/** The rows whose amount is part of an account balance: everything except a statement imported without touching it. */
-export async function movementsInBalance<T extends { importId: string | null }>(store: Store, rows: readonly T[]): Promise<T[]> {
+/**
+ * The rows whose amount is part of an account balance: everything except a
+ * statement imported without touching it, and what came from a bank. That one
+ * goes by the bank's own balance or stays as it was, never by these amounts,
+ * and an entry kept after its import was undone says so only by its source.
+ */
+export async function movementsInBalance<T extends { importId: string | null; source: string }>(store: Store, rows: readonly T[]): Promise<T[]> {
   const adjusted = await importsInBalance(store, rows.map(row => row.importId));
-  return rows.filter(row => row.importId === null || adjusted.has(row.importId));
+  return rows.filter(row => row.source !== "bank" && (row.importId === null || adjusted.has(row.importId)));
 }

@@ -264,6 +264,10 @@ export default function TransactionList({
     }} onBlur={(event) => {
       if (openFilter !== "more" && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeFilter();
     }}>
+      {/* Only from a link that says "see only these", so it can be taken off and not chosen. */}
+      {filters.imports.length > 0 && <div className="phone-filter-chip" data-selected="true">
+        <button type="button" className="gap-1.5" aria-label={`${uiText("Clear")}: ${uiText("What came in from the bank")}`} onClick={() => set("imports", [])}><span>{uiText("What came in from the bank")}</span><span aria-hidden>×</span></button>
+      </div>}
       {chips.map(({ key, label, selected, value, clear }) => (
         <div key={key} className="phone-filter-chip" data-selected={selected}>
           <button type="button" aria-label={key === "more" ? uiText(label) : undefined}
@@ -448,7 +452,7 @@ export default function TransactionList({
                     <tr key={t.id}>
                       {selection && <td><input type="checkbox" className="size-4" checked={selection.has(t.id)} onChange={() => toggleSelection(t.id)} aria-label={uiText("Select movement: {0}", { "0": name })} /></td>}
                       <td className="whitespace-nowrap text-[var(--muted)]">{dayName(t.date)}</td>
-                      <td className="movement-name"><span translate="no">{name}</span>
+                      <td className="movement-name"><span translate="no">{name}</span>{t.fromBank && <span className="ms-2 text-xs font-normal text-[var(--muted)]">{uiText("Bank")}</span>}
                         {t.accountName && <div className="movement-account-below" translate="no">{t.accountName}</div>}
                         {!!t.tagNames?.length && <div className="text-xs font-normal text-[var(--muted)] truncate" translate="no">{t.tagNames.join(" · ")}</div>}
                       </td>
@@ -561,6 +565,7 @@ export default function TransactionList({
               <div><dt>{uiText("Category")}</dt><dd translate="no">{selectedRow.categoryName ?? uiText("No category")}</dd></div>
               <div><dt>{uiText("Account")}</dt><dd translate="no">{selectedRow.accountName ?? uiText("No account")}</dd></div>
               <div><dt>{uiText("Date")}</dt><dd>{new Date(selectedRow.date).toLocaleDateString(localeOf(language), { dateStyle: "medium", timeZone: "UTC" })}</dd></div>
+              {selectedRow.fromBank && <div><dt>{uiText("Came from")}</dt><dd>{uiText("Bank")}</dd></div>}
               {!!selectedRow.tagNames?.length && <div><dt>{uiText("Tags")}</dt><dd translate="no">{selectedRow.tagNames.join(" · ")}</dd></div>}
             </dl>
             {selectedRow.type !== "transfer" && <Link href={`/transactions/${selectedRow.id}/edit`} className="btn phone-filter-apply">{uiText("Edit transaction")}</Link>}
