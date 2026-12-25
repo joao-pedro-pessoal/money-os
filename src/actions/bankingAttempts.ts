@@ -2,6 +2,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { BankingProviderError, type BankAccount, type BankingFailure, type BankingProvider, type Consent, type Institution } from "@/lib/banking/types";
 import type { Statement } from "./bankingImport";
+import type { FoundReading } from "./bankingReading";
 
 /**
  * One authorisation, from "connect" to "disconnect".
@@ -26,6 +27,8 @@ export interface Attempt {
   failure: BankingFailure | null;
   /** The browser's name for each account, in place of the bank's own id. */
   accounts: Map<string, BankAccount>;
+  /** What the bank last answered for each account, so choosing where it goes asks nothing again. */
+  readings: Map<string, FoundReading & { readAt: string }>;
   /** The last reading compared with an account, which is the one that can be imported. */
   statement: Statement | null;
   /** The person asked for an authorisation long enough to be read again later. */
@@ -45,13 +48,13 @@ const attempts = (shared.moneyosBankingAttempts ??= new Map());
 export const randomHandle = () => randomBytes(24).toString("base64url");
 export const browserDigest = (sessionCookie: string) => createHash("sha256").update(sessionCookie).digest("base64url");
 
-type Opened = Omit<Attempt, "expiresAt" | "consent" | "failure" | "accounts" | "statement" | "lasting" | "kept"> & Partial<Attempt>;
+type Opened = Omit<Attempt, "expiresAt" | "consent" | "failure" | "accounts" | "readings" | "statement" | "lasting" | "kept"> & Partial<Attempt>;
 
 export function openAttempt(attempt: Opened, now = Date.now()): string {
   for (const [id, old] of attempts) if (old.expiresAt <= now) void endAttempt(id);
   while (attempts.size >= MAX_ATTEMPTS) void endAttempt(attempts.keys().next().value!);
   const id = randomHandle();
-  attempts.set(id, { consent: null, failure: null, accounts: new Map(), statement: null, lasting: false, kept: null, ...attempt, expiresAt: now + ATTEMPT_MS });
+  attempts.set(id, { consent: null, failure: null, accounts: new Map(), readings: new Map(), statement: null, lasting: false, kept: null, ...attempt, expiresAt: now + ATTEMPT_MS });
   // Forgetting is not enough once a bank has said yes: its side is ended too.
   setTimeout(() => void endAttempt(id), ATTEMPT_MS).unref();
   return id;

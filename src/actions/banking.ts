@@ -1,32 +1,31 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { and, eq } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, sum } from "drizzle-orm";
 import { db } from "@/db/client";
-import { accounts, bankConnections, imports } from "@/db/schema";
+import { accountConnections, accounts, bankConnections, bankMovementLinks, categories, imports, transactions } from "@/db/schema";
 import { localDay } from "@/lib/calendar/localDay";
 import { SESSION_COOKIE_NAME } from "@/lib/auth";
-import { endedBecause, KEEP_DAYS, restingToday, type ConnectionProblem } from "@/lib/banking/automatic";
+import { endedBecause, endsSoon, KEEP_DAYS, restingToday, type ConnectionProblem } from "@/lib/banking/automatic";
 import { keepsConnections, type KeepingConfig } from "@/lib/banking/config";
 import { FIXTURE_APPROVAL } from "@/lib/banking/fixture";
 import { calendarDay, periodEnding, READING_LIMITS, type Reading } from "@/lib/banking/reading";
 import type { Choices } from "@/lib/banking/reconcile";
 import { BankingProviderError, type BankingFailure, type FixtureScenario, type Period } from "@/lib/banking/types";
 import { isQuickEntryId } from "@/lib/money/manualEntry";
-import type { ManualEntryResult } from "@/lib/money/manualRequest";
-import { submitAccountBalance } from "./accounts";
 import { bankingHere, requireBanking } from "./bankingAccess";
 import { answerAttempt, browserDigest, endAttempt, findAttempt, openAttempt, randomHandle, type Attempt } from "./bankingAttempts";
-import { BANK_IMPORT, commitBankImport, compare, digest, importBlock, type Comparison, type ImportBlock, type ImportOutcome, type Statement } from "./bankingImport";
+import { BANK_IMPORT, commitBankImport, compare, digest, followBalance, importBlock, NEW_ACCOUNT, suggestCategories, type Comparison, type ImportBlock, type ImportOutcome, type Statement } from "./bankingImport";
 import { giveBackUnused, sweepKept } from "./bankingOpening";
 import { bankAccountDigest, bankProvider, PERIOD_DAYS, readPeriod, SHORT_PERIOD_DAYS, statementFrom } from "./bankingReading";
 import { keep, openKept, requireStore } from "./bankingVault";
 import { invalidate, undoBankImport } from "./importService";
+import { writeSnapshot } from "./snapshots";
 
 /**
  * Looking at a bank account, for the owner, on their own computer. Reading never
- * writes to the ledger. Importing, undoing and taking the bank's balance do, each
- * on its own explicit request, and only in the test database (`isTestLedger`).
+ * writes to the ledger. Importing, undoing and following the bank's balance do,
+ * each on its own explicit request, and only in the test database (`isTestLedger`).
  *
  * Every export checks who is asking before it reads its arguments, and answers
  * with handles of its own instead of the bank's identifiers.
@@ -34,15 +33,23 @@ import { invalidate, undoBankImport } from "./importService";
 
 type Failure = { ok: false; reason: BankingFailure };
 export type BankInstitutionView = { id: string; name: string; country: string; scenario: FixtureScenario | null };
-export type BankAccountView = { id: string; name: string; ending: string; currency: string };
+export type BankAccountView = {
+  id: string; name: string; ending: string; currency: string;
+  /** Your account that already receives from this one, so a new one is not made beside it. */
+  home: string | null;
+  /** Why nothing from it can be saved. */
+  blocked: Extract<ImportBlock, "not_euro" | "no_identity"> | null;
+};
+/** Asked for in place of one of the person's accounts: make one, when saving. */
+const NEW = "new";
 export type BankComparison =
   | (Comparison & {
       status: "compared";
       /** Names this reading to `importBankMovements`; the figures stay on the server. */
       readingId: string;
       blocked: ImportBlock | null;
-      /** What Money OS says the account holds. */
-      balance: string;
+      /** The category last given to an entry with the same description, by movement. */
+      categories: Record<string, string>;
       /** First day chosen for this account when it is already read on opening. */
       startsOn: string | null;
     })
@@ -98,16 +105,35 @@ type Connected = { ok: true; institution: string; validUntil: string; accounts: 
  * What came of an attempt. Asking twice gives the same answer; asking while it
  * still waits means the person came back without one, and closes it to a later one.
  */
-function outcome(attempt: Attempt | null): Connected | Failure {
-  if (attempt?.consent) return {
-    ok: true,
-    institution: attempt.institution.name,
-    validUntil: attempt.consent.validUntil,
-    lasting: attempt.lasting,
-    accounts: [...attempt.accounts].map(([id, { name, ending, currency }]) => ({ id, name, ending, currency })),
-  };
+async function outcome(attempt: Attempt | null): Promise<Connected | Failure> {
+  if (attempt?.consent) {
+    const { provider } = (await bankingHere())!;
+    const found = [...attempt.accounts].map(([id, account]) => ({ id, account, digest: bankAccountDigest(provider, attempt.institution, account) }));
+    const homes = await homesOf(found.flatMap(f => f.digest ?? []));
+    return {
+      ok: true,
+      institution: attempt.institution.name,
+      validUntil: attempt.consent.validUntil,
+      lasting: attempt.lasting,
+      accounts: found.map(({ id, account: { name, ending, currency }, digest }) => ({ id, name, ending, currency, home: homes.get(digest ?? "") ?? null, blocked: digest === null ? "no_identity" : currency !== "EUR" ? "not_euro" : null })),
+    };
+  }
   if (attempt) { attempt.request = null; attempt.failure ??= "authentication_required"; }
   return { ok: false, reason: attempt?.failure ?? "authentication_required" };
+}
+
+/** The account here that a bank account feeds: the one read on opening, else the last one it was imported into. */
+async function homesOf(digests: string[]): Promise<Map<string, string>> {
+  if (digests.length === 0) return new Map();
+  const [links, connections] = await Promise.all([
+    db.select({ bankAccount: bankMovementLinks.bankAccount, accountId: bankMovementLinks.accountId }).from(bankMovementLinks)
+      .innerJoin(accounts, and(eq(accounts.id, bankMovementLinks.accountId), eq(accounts.active, true)))
+      .where(and(inArray(bankMovementLinks.bankAccount, digests), isNotNull(bankMovementLinks.transactionId))).orderBy(bankMovementLinks.createdAt),
+    db.select({ bankAccount: bankConnections.bankAccount, accountId: bankConnections.accountId }).from(bankConnections)
+      .innerJoin(accounts, and(eq(accounts.id, bankConnections.accountId), eq(accounts.active, true)))
+      .where(inArray(bankConnections.bankAccount, digests)),
+  ]);
+  return new Map([...links, ...connections].map(({ bankAccount, accountId }) => [bankAccount, accountId]));
 }
 
 /** The answer given on the pretend bank page. Accepted once per attempt. */
@@ -126,39 +152,50 @@ export async function resumeBankConsent(attemptId: string): Promise<Connected | 
   return outcome(findAttempt(attemptId, userId));
 }
 
-/** Balances and movements of one authorised account, optionally beside one of yours. */
-export async function readBankAccount(attemptId: string, bankAccountId: string, compareWith?: string | null): Promise<{ ok: true; reading: BankReadingView } | Failure> {
+/**
+ * Balances and movements of one authorised account, optionally beside one of
+ * yours, or beside none yet ("new"). `held` takes what the bank last answered
+ * in this attempt, when there is such an answer, instead of asking it again.
+ */
+export async function readBankAccount(attemptId: string, bankAccountId: string, compareWith?: string | null, held = false): Promise<{ ok: true; reading: BankReadingView } | Failure> {
   const userId = await requireBanking();
   const attempt = findAttempt(attemptId, userId);
   const account = typeof bankAccountId === "string" ? attempt?.accounts.get(bankAccountId) : undefined;
   if (!attempt?.consent || !account) return { ok: false, reason: "authentication_required" };
   const { provider, consent } = attempt;
 
-  let read: NonNullable<Awaited<ReturnType<typeof readPeriod>>>;
-  try { read = (await readPeriod(provider, consent.ref, account, periodEnding(localDay(), PERIOD_DAYS), periodEnding(localDay(), SHORT_PERIOD_DAYS)))!; }
-  catch (error) { return failure(error); }
-  const { reading, period } = read;
+  let read = held === true ? attempt.readings.get(bankAccountId) : undefined;
+  if (!read) {
+    try { read = { ...(await readPeriod(provider, consent.ref, account, periodEnding(localDay(), PERIOD_DAYS), periodEnding(localDay(), SHORT_PERIOD_DAYS)))!, readAt: new Date().toISOString() }; }
+    catch (error) { return failure(error); }
+    attempt.readings.set(bankAccountId, read);
+  }
+  const { reading, period, readAt } = read;
 
   // One reading at a time can be imported: the last one shown.
   attempt.statement = null;
   let comparison: BankComparison | null = null;
   if (compareWith) {
     if (typeof compareWith !== "string") throw new Error("Account not found");
-    const [mine] = await db.select().from(accounts)
+    const [mine] = compareWith === NEW ? [] : await db.select().from(accounts)
       .where(and(eq(accounts.id, compareWith), eq(accounts.active, true), eq(accounts.accountType, "bank")));
-    if (!mine) throw new Error("Account not found");
-    if (mine.currency !== reading.currency) comparison = { status: "other_currency" };
+    if (!mine && compareWith !== NEW) throw new Error("Account not found");
+    if (mine && mine.currency !== reading.currency) comparison = { status: "other_currency" };
     else {
       const bankAccount = bankAccountDigest((await bankingHere())!.provider, attempt.institution, account);
-      const statement = statementFrom(randomHandle(), attempt.institution.name, bankAccount, mine.id, read);
-      const found = await compare(db, mine.id, statement);
+      const statement = statementFrom(randomHandle(), attempt.institution.name, bankAccount, account, mine?.id ?? null, read);
+      const found = await compare(db, statement.accountId, statement);
       statement.version = digest(found);
       attempt.statement = statement;
       const [connection] = bankAccount === null ? [] : await db.select({ startsOn: bankConnections.startsOn }).from(bankConnections).where(eq(bankConnections.bankAccount, bankAccount));
-      comparison = { status: "compared", ...found, readingId: statement.id, blocked: await importBlock(db, mine, statement), balance: mine.balance, startsOn: connection?.startsOn ?? null };
+      const blocked = await importBlock(db, mine ?? { ...NEW_ACCOUNT, currency: reading.currency }, statement);
+      comparison = {
+        status: "compared", ...found, readingId: statement.id, startsOn: connection?.startsOn ?? null, categories: await suggestCategories(db, reading.booked),
+        blocked: blocked ?? (!mine && statement.bookedBalance === null ? "no_balance" : null),
+      };
     }
   }
-  return { ok: true, reading: { ...reading, period, readAt: new Date().toISOString(), comparison } };
+  return { ok: true, reading: { ...reading, period, readAt, comparison } };
 }
 
 /**
@@ -180,16 +217,31 @@ function heldStatement(attemptId: string, readingId: string, userId: string): St
   return attempt?.consent && attempt.statement?.id === readingId ? attempt.statement : null;
 }
 
+export type ImportOptions = {
+  /** The category beside each movement on screen, by its id. */
+  categories?: Record<string, string>;
+  /** Read this account again whenever the app is opened. */
+  lasting?: boolean;
+  /** Keep the balance here at what the bank says. */
+  balance?: boolean;
+};
+
+/** Short texts by movement, copied out of what the browser sent, or null. */
+function byMovement(given: unknown): Record<string, string> | null {
+  if (!given || typeof given !== "object" || Array.isArray(given)) return null;
+  const pairs = Object.entries(given);
+  return pairs.length > READING_LIMITS.movements || pairs.some(([id, value]) => id.length > 20 || typeof value !== "string" || value.length > 200) ? null : Object.fromEntries(pairs);
+}
+
 /**
  * Records the reading on screen. The browser sends which movements and what was
  * decided about them; every figure comes from the reading kept here.
- * `lasting` also reads this account again whenever the app is opened.
  */
-export async function importBankMovements(attemptId: string, readingId: string, from: string, choices: Choices, requestId: string, lasting = false): Promise<ImportOutcome | Failure> {
+export async function importBankMovements(attemptId: string, readingId: string, from: string, choices: Choices, requestId: string, options: ImportOptions = {}): Promise<ImportOutcome | Failure> {
   const userId = await requireBanking();
-  const decided = choices && typeof choices === "object" && !Array.isArray(choices) ? Object.entries(choices) : null;
-  if (typeof readingId !== "string" || calendarDay(from) === null || typeof requestId !== "string" || !isQuickEntryId(requestId)
-    || !decided || decided.length > READING_LIMITS.movements || decided.some(([id, choice]) => id.length > 20 || typeof choice !== "string" || choice.length > 200)) throw new Error("Invalid import request.");
+  const decided = byMovement(choices), filed = byMovement(options?.categories ?? {});
+  const lasting = options?.lasting === true, balance = options?.balance === true;
+  if (typeof readingId !== "string" || calendarDay(from) === null || typeof requestId !== "string" || !isQuickEntryId(requestId) || !decided || !filed) throw new Error("Invalid import request.");
   const attempt = findAttempt(attemptId, userId);
   if (lasting && attempt?.consent) {
     if (!attempt.lasting) throw new Error("Invalid import request.");
@@ -200,33 +252,91 @@ export async function importBankMovements(attemptId: string, readingId: string, 
     catch (error) { return failure(error); }
   }
   const keeping = lasting && attempt?.consent && attempt.kept ? { consent: attempt.kept, validUntil: attempt.consent.validUntil } : null;
-  const outcome = await commitBankImport({ requestId, readingId, from, choices: Object.fromEntries(decided), lasting: lasting === true, keep: keeping }, () => heldStatement(attemptId, readingId, userId));
-  if (outcome.ok) {
+  const saved = await commitBankImport({ requestId, readingId, from, choices: decided, filed, balance, lasting, keep: keeping }, () => heldStatement(attemptId, readingId, userId));
+  if (saved.ok) {
     if (keeping) await sweepKept(await keepingHere());
     invalidate();
   }
-  return outcome;
+  return saved;
 }
 
 export type BankConnectionView = {
-  id: string; institution: string; account: string;
+  id: string; institution: string; ending: string; accountId: string; account: string;
   validUntil: string; startsOn: string; lastReadAt: string | null; waiting: number;
   problem: ConnectionProblem | null;
   /** Nothing more is read by itself today. */
   resting: boolean;
+  /** The bank's permission is about to run out. */
+  endsSoon: boolean;
+  currency: string; balance: string;
+  /** What the bank said in the last whole reading; null when it did not say. */
+  bankBalance: string | null;
+  keepBalance: boolean;
+  /** Movements of this month that came from this bank account. */
+  thisMonth: number;
 };
 
 /** The accounts read on opening, with nothing asked of any bank. */
 export async function listBankConnections(): Promise<BankConnectionView[]> {
   await requireBanking();
   const now = new Date(), today = localDay(now);
-  const rows = await db.select({ connection: bankConnections, account: accounts.name }).from(bankConnections)
-    .innerJoin(accounts, eq(accounts.id, bankConnections.accountId)).orderBy(bankConnections.createdAt, bankConnections.id);
+  const [rows, entered] = await Promise.all([
+    db.select({ connection: bankConnections, account: accounts }).from(bankConnections)
+      .innerJoin(accounts, eq(accounts.id, bankConnections.accountId)).orderBy(bankConnections.createdAt, bankConnections.id),
+    db.select({ bankAccount: bankMovementLinks.bankAccount, count: count() }).from(bankMovementLinks)
+      .innerJoin(transactions, eq(transactions.id, bankMovementLinks.transactionId))
+      .where(and(isNotNull(bankMovementLinks.writtenAs), gte(transactions.date, new Date(`${today.slice(0, 7)}-01T00:00:00Z`)))).groupBy(bankMovementLinks.bankAccount),
+  ]);
+  const thisMonth = new Map(entered.map(e => [e.bankAccount, e.count]));
   return rows.map(({ connection: c, account }) => ({
-    id: c.id, institution: c.institution, account, validUntil: c.validUntil.toISOString(), startsOn: c.startsOn,
-    lastReadAt: c.lastReadAt?.toISOString() ?? null, waiting: c.waiting, resting: restingToday(c, today),
+    id: c.id, institution: c.institution, ending: c.ending, accountId: account.id, account: account.name, validUntil: c.validUntil.toISOString(), startsOn: c.startsOn,
+    lastReadAt: c.lastReadAt?.toISOString() ?? null, waiting: c.waiting, resting: restingToday(c, today), endsSoon: endsSoon(c, now),
     problem: endedBecause(c, now) ?? c.problem as ConnectionProblem | null,
+    currency: account.currency, balance: account.balance, bankBalance: c.bankBalance, keepBalance: c.keepBalance, thisMonth: thisMonth.get(c.bankAccount) ?? 0,
   }));
+}
+
+export type BankImportView = {
+  id: string; institution: string; account: string | null; at: string;
+  /** What is still here from it. */
+  entries: number; net: string; currency: string;
+  /** Entries that were already here and were matched. */
+  matched: number;
+};
+
+/** What came in from banks, newest first. */
+export async function listBankHistory(): Promise<BankImportView[]> {
+  await requireBanking();
+  const rows = await db.select({ record: imports, account: accounts.name, currency: accounts.currency, entries: count(transactions.id), net: sum(transactions.amount) }).from(imports)
+    .leftJoin(accounts, eq(accounts.id, imports.accountId)).leftJoin(transactions, eq(transactions.importId, imports.id))
+    .where(eq(imports.columnMapping, BANK_IMPORT)).groupBy(imports.id, accounts.id).orderBy(desc(imports.createdAt)).limit(50);
+  return rows.map(({ record, account, currency, entries, net }) => ({
+    id: record.id, institution: record.fileName, account, at: record.createdAt.toISOString(), entries, net: net ?? "0.00", currency: currency ?? "EUR", matched: Number(record.rowsDuplicated),
+  }));
+}
+
+export type BankTargets = {
+  accounts: { id: string; name: string; institution: string; balance: string; currency: string;
+    /** Already fed by something else, so it cannot be chosen. */
+    taken: boolean;
+    /** The bank that feeds it now, when it is one read on opening. */
+    bank: string | null }[];
+  categories: { id: string; name: string; kind: string }[];
+};
+
+/** Where movements can go, and what they can be filed under. */
+export async function listBankTargets(): Promise<BankTargets> {
+  await requireBanking();
+  const [mine, synced, banks, filed] = await Promise.all([
+    db.select().from(accounts).where(and(eq(accounts.active, true), eq(accounts.accountType, "bank"), eq(accounts.balanceMeaning, "cash_only"), eq(accounts.currency, "EUR"))).orderBy(accounts.createdAt, accounts.id),
+    db.select({ accountId: accountConnections.accountId }).from(accountConnections),
+    db.select({ accountId: bankConnections.accountId, institution: bankConnections.institution }).from(bankConnections),
+    db.select({ id: categories.id, name: categories.name, kind: categories.kind }).from(categories).orderBy(categories.name),
+  ]);
+  return {
+    accounts: mine.map(({ id, name, institution, balance, currency }) => ({ id, name, institution, balance, currency, taken: synced.some(s => s.accountId === id), bank: banks.find(b => b.accountId === id)?.institution ?? null })),
+    categories: filed,
+  };
 }
 
 /** Takes up a saved connection to look at it now, as if the person had just come back from the bank. */
@@ -243,7 +353,7 @@ export async function openBankConnection(connectionId: string): Promise<(Connect
     const wanted = [...handles].find(([, account]) => bankAccountDigest(config.provider, kept.institution, account) === row.bankAccount);
     if (!wanted) throw new BankingProviderError("authentication_required");
     const attemptId = openAttempt({ userId, institution: kept.institution, provider, state: randomHandle(), browser: null, request: null, consent, accounts: handles, lasting: true, kept: row.consent });
-    const connected = outcome(findAttempt(attemptId, userId));
+    const connected = await outcome(findAttempt(attemptId, userId));
     return connected.ok ? { ...connected, attemptId, bankAccountId: wanted[0], accountId: row.accountId } : connected;
   } catch (error) {
     const failed = failure(error);
@@ -272,13 +382,19 @@ export async function undoBankMovements(importId: string): Promise<{ removed: nu
   return undoBankImport(importId);
 }
 
-/** Sets the account to the bank's booked balance, by the app's usual correction. `seen` is what the page showed. */
-export async function adoptBankBalance(attemptId: string, readingId: string, seen: string, requestId: string): Promise<ManualEntryResult> {
-  const userId = await requireBanking();
-  const statement = heldStatement(attemptId, readingId, userId);
-  const [account] = statement ? await db.select().from(accounts).where(and(eq(accounts.id, statement.accountId), eq(accounts.active, true))) : [];
-  if (!statement || statement.bookedBalance === null || !account || (await importBlock(db, account, statement)) !== null) return { error: "Read the account again before continuing." };
-  const form = new FormData();
-  for (const [name, value] of Object.entries({ requestId, accountId: account.id, newBalance: statement.bookedBalance, classification: "correction", expectedBalance: String(seen) })) form.set(name, value);
-  return submitAccountBalance(form);
+/** Whether the balance here follows the bank's. Turning it on starts from what the bank last said. */
+export async function followBankBalance(connectionId: string, follow: boolean): Promise<void> {
+  await requireBanking();
+  if (typeof connectionId !== "string" || typeof follow !== "boolean") throw new Error("Connection not found");
+  const moved = await db.transaction(async store => {
+    const [found] = await store.select().from(bankConnections).where(eq(bankConnections.id, connectionId));
+    // The account first, in the order an import takes them.
+    const [account] = found ? await store.select().from(accounts).where(and(eq(accounts.id, found.accountId), eq(accounts.active, true))).for("update") : [];
+    if (!account || (await importBlock(store, account, { complete: true, bankAccount: found.bankAccount })) !== null) throw new Error("Connection not found");
+    const [connection] = await store.update(bankConnections).set({ keepBalance: follow }).where(eq(bankConnections.id, connectionId)).returning();
+    if (!connection || !follow || !(await followBalance(store, account, connection.bankBalance))) return null;
+    return { id: account.id, balance: Number(connection.bankBalance), currency: account.currency };
+  });
+  if (moved) await writeSnapshot(moved.id, moved.balance, moved.currency);
+  invalidate();
 }

@@ -143,6 +143,16 @@ function check(raw: RawMovement, page: number): Checked | null {
   };
 }
 
+/** Exact sums of movements in one currency, both sides positive. */
+export function totalsOf(movements: Pick<Movement, "amount">[]): Omit<Totals, "count"> {
+  let debits = BigInt(0), credits = BigInt(0);
+  for (const { amount } of movements) {
+    const cents = decimalCents(amount)!;
+    if (cents < BigInt(0)) debits -= cents; else credits += cents;
+  }
+  return { debits: centsText(debits), credits: centsText(credits), net: centsText(credits - debits) };
+}
+
 /** Newest first; a movement without a day goes last. */
 const byDay = (a: Movement, b: Movement) => (b.day ?? "").localeCompare(a.day ?? "");
 
@@ -204,11 +214,6 @@ export function buildStatement(currency: string, balances: RawBalance[], collect
     keys[movement.id] = JSON.stringify([same, seen.get(same)]);
   });
 
-  let debits = BigInt(0), credits = BigInt(0);
-  for (const movement of booked) {
-    const cents = decimalCents(movement.amount)!;
-    if (cents < BigInt(0)) debits -= cents; else credits += cents;
-  }
 
   const read = (type: string) => {
     const { balance, unreadable } = balanceOf(Array.isArray(balances) ? balances : [], type, currency);
@@ -216,6 +221,7 @@ export function buildStatement(currency: string, balances: RawBalance[], collect
     return balance;
   };
   const bookedBalance = read("booked"), availableBalance = read("available"), openingBalance = read("opening");
+  const { debits, credits, net } = totalsOf(booked);
   const checkable = bookedBalance && openingBalance && incomplete.size === 0 && review.length === 0;
 
   return { keys, reading: {
@@ -223,12 +229,12 @@ export function buildStatement(currency: string, balances: RawBalance[], collect
     booked: booked.sort(byDay),
     pending: pending.sort(byDay),
     review: review.sort(byDay),
-    totals: { count: booked.length, debits: centsText(debits), credits: centsText(credits), net: centsText(credits - debits) },
+    totals: { count: booked.length, debits, credits, net },
     bookedBalance,
     availableBalance,
     openingBalance,
     unexplained: checkable
-      ? centsText(decimalCents(bookedBalance.amount)! - decimalCents(openingBalance.amount)! - (credits - debits))
+      ? centsText(decimalCents(bookedBalance.amount)! - decimalCents(openingBalance.amount)! - decimalCents(net)!)
       : null,
     incomplete: [...incomplete],
   } };

@@ -102,6 +102,20 @@ export function movementStates(movements: Movement[], candidates: Record<string,
   return states;
 }
 
+/**
+ * Where each movement stands before the person says anything. `ask` is what only
+ * they can answer; `aside` is what they already took out or left out here.
+ */
+export function sortMovements(movements: Movement[], states: Record<string, MovementState>) {
+  const sorted: Record<"fresh" | "ask" | "aside" | "here", Movement[]> = { fresh: [], ask: [], aside: [], here: [] };
+  for (const movement of movements) {
+    const s = states[movement.id];
+    sorted[s.state === "new" ? "fresh" : s.state === "imported" ? "here"
+      : s.state === "skipped" || s.state === "undecided" && s.why === "removed" ? "aside" : "ask"].push(movement);
+  }
+  return sorted;
+}
+
 export interface ImportPlan {
   create: Movement[];
   link: { movement: Movement; entryId: string }[];

@@ -13,6 +13,8 @@ export const DAILY_READINGS = 4;
 const AGAIN_MS = 60 * 60_000;
 /** Banks book some movements days late, dated in the past. */
 const OVERLAP_DAYS = 14;
+/** How long before the permission runs out to say so. */
+export const WARN_DAYS = 7;
 /** How long to ask a bank for when it is to be read more than once. It may give less. */
 export const KEEP_DAYS = 90;
 
@@ -43,6 +45,10 @@ export function endedBecause(c: Pick<ConnectionState, "validUntil" | "problem">,
   if (c.problem === "expired" || c.problem === "authentication_required") return c.problem;
   return c.validUntil <= now ? "expired" : null;
 }
+
+/** Whether to warn that the bank's permission is running out. One that ended is said as ended. */
+export const endsSoon = (c: Pick<ConnectionState, "validUntil" | "problem">, now: Date) =>
+  endedBecause(c, now) === null && c.validUntil.getTime() - now.getTime() < WARN_DAYS * 86_400_000;
 
 /** Whether today's readings are spent, by count or because the bank said so. */
 export const restingToday = (c: Pick<ConnectionState, "attemptDay" | "attempts" | "problem">, today: string) =>

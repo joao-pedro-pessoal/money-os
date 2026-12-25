@@ -30,12 +30,26 @@ import { getBaseCurrency } from "@/actions/settings";
 import { getNetWorth } from "@/actions/networth";
 import { listLiabilities } from "@/actions/liabilities";
 import PhoneAccounts from "@/components/PhoneAccounts";
+import { listBankConnections } from "@/actions/banking";
+import { bankingAllowed } from "@/actions/bankingAccess";
+import { currentLanguage } from "@/actions/language";
+import { bankDates } from "@/lib/banking/words";
+import { formatFor } from "@/lib/format";
 
 const STATE_COLOR: Record<string, string> = {
   RECONCILED: "text-[var(--green)]",
   STALE: "text-[var(--amber)]",
   OVERALLOCATED: "text-[var(--red)]",
 };
+
+/** In place of "up to date": the bank says so, and when. */
+async function BankState({ ok, label, detail }: { ok: boolean; label: string; detail: string | null }) {
+  const uiText = await textForRequest();
+  return <Link href="/import/bank" className="hover:underline">
+    <span className={ok ? "text-[var(--green)]" : "text-[var(--amber)]"}>{label}</span>
+    {detail && <span className="block text-xs text-[var(--muted)] first-letter:uppercase">{uiText("read {when}", { when: detail })}</span>}
+  </Link>;
+}
 
 export default async function AccountsPage() {
   const investmentsEnabled = await currentInvestments();
@@ -53,6 +67,14 @@ export default async function AccountsPage() {
       listLiabilities(),
     ]);
 
+  // The owner of a private copy, with banks turned on; nobody else sees any of it.
+  const canConnectBank = await bankingAllowed();
+  const { moment } = bankDates(uiText, formatFor(await currentLanguage()).locale);
+  const banks = new Map((canConnectBank ? await listBankConnections() : []).map(c => [c.accountId, {
+    ok: c.problem === null, label: c.problem === null ? uiText("Connected to the bank") : uiText("Needs attention"),
+    detail: c.lastReadAt && moment(c.lastReadAt),
+  }]));
+
   // What could be connected instead of typed in, and what already is.
   const options = platformOptions(
     connections.map((c) => ({
@@ -68,12 +90,16 @@ export default async function AccountsPage() {
       <PageTabs tabs={ACCOUNTS_TABS} />
       <div className="phone-only">
         <PhoneAccounts uiText={uiText} currency={baseCurrency} cash={worth.cash}
-          accounts={accounts.map(a => ({ id: a.id, name: a.name, institution: a.institution, accountType: a.accountType, currency: a.currency, balance: a.balance }))}
+          accounts={accounts.map(a => ({ id: a.id, name: a.name, institution: a.institution, accountType: a.accountType, currency: a.currency, balance: a.balance, bank: banks.get(a.id) }))}
+          connectBank={canConnectBank}
           composition={composition.map(row => ({ name: row.name, value: row.composition.total }))}
           debts={debts.items.filter(d => d.active && d.accountId === null).map(d => ({ id: d.id, name: d.name, balance: d.balance, currency: d.currency, monthlyPayment: d.monthlyPayment }))}
           debtTotal={worth.liabilities} />
       </div>
-      {accounts.length > 1 && <div className="desktop-only"><TryQuickEntry kind="transfer" label="Send money" /></div>}
+      {(accounts.length > 1 || canConnectBank) && <div className="desktop-only"><div className="flex flex-wrap gap-2">
+        {accounts.length > 1 && <TryQuickEntry kind="transfer" label="Send money" />}
+        {canConnectBank && <Link href="/import/bank/connect" className="btn-secondary">{uiText("Connect a bank")}</Link>}
+      </div></div>}
 
       <TidyEmptyAccounts
         removable={removable.map((a) => ({
@@ -147,7 +173,7 @@ export default async function AccountsPage() {
                 <td role="cell" data-label={uiText("Free")}>
                   <Money value={a.free} currency={a.currency} />
                 </td>
-                <td role="cell" data-label={uiText("Status")} className={STATE_COLOR[a.state]}>{a.state === "RECONCILED" ? uiText("Up to date") : a.state === "STALE" ? uiText("Needs review") : a.state === "OVERALLOCATED" ? uiText("Overallocated") : a.state}</td>
+                <td role="cell" data-label={uiText("Status")} className={STATE_COLOR[a.state]}>{banks.has(a.id) && a.state !== "OVERALLOCATED" ? <BankState {...banks.get(a.id)!} /> : a.state === "RECONCILED" ? uiText("Up to date") : a.state === "STALE" ? uiText("Needs review") : a.state === "OVERALLOCATED" ? uiText("Overallocated") : a.state}</td>
               </tr>
             ))}
           </tbody>

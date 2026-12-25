@@ -20,19 +20,25 @@ import RetryableForm from "@/components/RetryableForm";
 import TransactionRepeatFields from "@/components/TransactionRepeatFields";
 import OpenDialog from "@/components/OpenDialog";
 
-export default async function TransactionsPage({ searchParams }: { searchParams: Promise<{ direction?: string }> }) {
+export default async function TransactionsPage({ searchParams }: { searchParams: Promise<{ direction?: string; import?: string; account?: string }> }) {
   const uiText = await textForRequest();
-  const { direction: asked } = await searchParams;
+  const { direction: asked, import: brought, account: only } = await searchParams;
+  const accountsRead = listAccountsWithState();
   const direction = asked === "in" || asked === "out" ? asked : null;
   const today = localDay();
   const [year, monthNumber] = today.split("-").map(Number);
   /** A phone lists everything; a computer opens on this month, like the figures that lead here. */
-  const everything: TransactionFilters = { ...NO_TRANSACTION_FILTERS, direction };
-  const thisMonth: TransactionFilters = { ...everything, from: `${today.slice(0, 7)}-01`, to: new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10) };
+  const everything: TransactionFilters = {
+    ...NO_TRANSACTION_FILTERS, direction,
+    imports: typeof brought === "string" ? brought.split(",").filter(Boolean) : [],
+    accounts: only ? (await accountsRead).filter(account => account.id === only).map(account => account.name) : [],
+  };
+  // A link to certain movements shows all of them, whenever they were.
+  const thisMonth: TransactionFilters = everything.imports.length + everything.accounts.length > 0 ? everything : { ...everything, from: `${today.slice(0, 7)}-01`, to: new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10) };
   const [history, monthHistory, accounts, categories, defaultAccountId, spending, language] = await Promise.all([
     filterTransactionHistory(everything),
     filterTransactionHistory(thisMonth),
-    listAccountsWithState(),
+    accountsRead,
     listCategories(),
     getDefaultAccountId(),
     getMonthlySpending(6),
@@ -42,7 +48,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const empty = history.recorded === 0;
   const list = (layout: "phone" | "computer") => (
     <TransactionList
-      key={`${layout}-${direction ?? "all"}`}
+      key={[layout, direction, brought, only].join("-")}
       layout={layout}
       opening={layout === "phone" ? everything : thisMonth}
       history={layout === "phone" ? history : monthHistory}

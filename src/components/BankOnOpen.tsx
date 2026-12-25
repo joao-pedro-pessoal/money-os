@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { OpeningNews } from "@/actions/bankingOpening";
 import { PROBLEMS } from "./bankTexts";
 import { Money } from "./PrivacyContext";
+import { useBankDates } from "./useBankDates";
 import { useText } from "./useText";
 
 /** The server decides what is due; this only stops a tab from asking at every glance. */
@@ -14,8 +15,9 @@ const ASK_AGAIN_MS = 60 * 60_000;
 /** Has the saved bank connections read when the app is opened, and says what came of it. */
 export default function BankOnOpen() {
   const uiText = useText();
+  const { day, moment } = useBankDates();
   const router = useRouter();
-  const [news, setNews] = useState<OpeningNews[]>([]);
+  const [news, setNews] = useState<{ readAt: string; items: OpeningNews[] } | null>(null);
   const askedAt = useRef(0);
 
   useEffect(() => {
@@ -25,10 +27,12 @@ export default function BankOnOpen() {
       try {
         const answer = await fetch("/api/banking/open", { method: "POST", cache: "no-store" });
         if (!answer.ok) return;
-        const found = ((await answer.json()) as OpeningNews[]).filter(n => n.created > 0 || n.waiting > 0 || n.problem);
-        if (found.length > 0) setNews(found);
-        if (found.some(n => n.created > 0)) router.refresh();
-      } catch { /* The page itself says when Money OS cannot be reached; the bank page has the last reading. */ }
+        const read = (await answer.json()) as OpeningNews[];
+        const items = read.filter(n => n.created > 0 || n.waiting > 0 || n.problem || n.endsOn);
+        if (items.length > 0) setNews({ readAt: new Date().toISOString(), items });
+        // Even with nothing new, a balance or the time of the last reading can have changed.
+        if (read.length > 0) router.refresh();
+      } catch { /* The page itself says when Money OS cannot be reached; the page of the banks has the last reading. */ }
     }
     void ask();
     const again = () => void ask();
@@ -36,24 +40,30 @@ export default function BankOnOpen() {
     return () => document.removeEventListener("visibilitychange", again);
   }, [router]);
 
-  if (news.length === 0) return null;
+  if (!news) return null;
+  const { items, readAt } = news;
+  const brought = items.flatMap(n => (n.created > 0 && n.importId ? [n.importId] : []));
+  const deciding = items.filter(n => n.waiting > 0);
+  const close = () => setNews(null);
   return (
-    <div role="status" className="card p-4 mb-4 flex flex-wrap items-start justify-between gap-3 text-sm">
-      <ul className="space-y-2 min-w-0">
-        {news.map(n => (
-          <li key={n.id}>
-            <span className="font-medium" translate="no">{n.institution}</span>
-            {n.created > 0 && <span className="block text-xs">{uiText("New movements imported: {count}", { count: n.created })}</span>}
-            {n.created > 0 && n.balances && <span className="block text-xs text-[var(--muted)]">{uiText("Balance at the bank:")} <Money value={Number(n.balances.bank)} currency={n.balances.currency} />{" · "}{uiText("In Money OS")}: <Money value={Number(n.balances.here)} currency={n.balances.currency} /></span>}
-            {n.waiting > 0 && <span className="block text-xs text-[var(--amber)]">{uiText("Waiting for you to decide: {count}", { count: n.waiting })}</span>}
-            {n.problem && <span className="block text-xs text-[var(--amber)]">{uiText(PROBLEMS[n.problem])}</span>}
+    <div role="status" className="card p-4 mb-4 flex flex-wrap items-center justify-between gap-3 text-sm" style={brought.length > 0 ? { borderColor: "var(--green)" } : undefined}>
+      <ul className="space-y-3 min-w-0">
+        {items.map(n => (
+          <li key={n.id} className="space-y-0.5">
+            <p className="font-semibold">{n.created === 1 ? uiText("1 new movement from {bank}", { bank: n.institution }) : n.created > 1 ? uiText("{count} new movements from {bank}", { count: n.created, bank: n.institution }) : <span translate="no">{n.institution}</span>}</p>
+            {n.created > 0 && <p className="text-xs text-[var(--muted)] first-letter:uppercase">{uiText("read {when}", { when: moment(readAt) })}
+              {n.balances && <>{" · "}{uiText("Balance")} <Money value={Number(n.balances.here)} currency={n.balances.currency} />{" · "}{Number(n.balances.here) === Number(n.balances.bank) ? uiText("Same as the bank's") : <>{uiText("At the bank")}: <Money value={Number(n.balances.bank)} currency={n.balances.currency} /></>}</>}</p>}
+            {n.waiting > 0 && <p className="text-xs text-[var(--amber)]">{n.waiting === 1 ? uiText("1 movement waits for your answer.") : uiText("{count} movements wait for your answer.", { count: n.waiting })}</p>}
+            {n.problem && <p className="text-xs text-[var(--amber)]">{uiText(PROBLEMS[n.problem])}</p>}
+            {n.endsOn && <p className="text-xs text-[var(--amber)]">{uiText("Access ends on {date}. Connect again to keep it.", { date: day(n.endsOn) })}</p>}
           </li>
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
-        {news.some(n => n.created > 0) && <Link href="/transactions" className="btn-secondary">{uiText("See movements")}</Link>}
-        {news.some(n => n.waiting > 0 || n.problem || n.balances) && <Link href="/import/bank" className="btn-secondary" onClick={() => setNews([])}>{uiText("Open Bank")}</Link>}
-        <button type="button" className="btn-secondary" onClick={() => setNews([])}>{uiText("Close")}</button>
+        {brought.length > 0 && <Link href={`/transactions?import=${brought.join(",")}`} className="btn-secondary" onClick={close}>{uiText("See only these")}</Link>}
+        {deciding.length > 0 && <Link href={deciding.length === 1 ? `/import/bank/connect?review=${deciding[0].id}` : "/import/bank"} className="btn-secondary" onClick={close}>{uiText("Decide now")}</Link>}
+        {deciding.length === 0 && items.some(n => n.problem || n.endsOn) && <Link href="/import/bank" className="btn-secondary" onClick={close}>{uiText("Banks")}</Link>}
+        <button type="button" className="btn-secondary" onClick={close}>{uiText("Close")}</button>
       </div>
     </div>
   );

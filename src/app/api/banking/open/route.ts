@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /**
- * Asked once by the page when the app is opened (`components/BankOnOpen.tsx`).
+ * Asked by the page when the app is opened (`components/BankOnOpen.tsx`), and for
+ * one `connection` when the person presses "Read now" (`components/Banks.tsx`).
  *
  * An address and not a Server Action because a bank can take half a minute:
  * the browser sends actions one at a time, and an expense typed meanwhile would
@@ -18,7 +19,8 @@ export async function POST(request: Request) {
   const headers = { "Cache-Control": "no-store" };
   const config = await bankingHere();
   if (!keepsConnections(config) || request.headers.get("origin") !== config.origin || !(await bankingAllowed())) return new Response(null, { status: 404, headers });
-  const news = await readOnOpening(config);
-  if (news.some(n => n.created > 0)) invalidate();
+  const { connection } = await request.json().catch(() => ({})) ?? {};
+  const news = await readOnOpening(config, typeof connection === "string" ? connection : undefined);
+  if (news.length > 0) invalidate();
   return Response.json(news, { headers });
 }

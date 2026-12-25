@@ -1,5 +1,5 @@
 {
-  "id": "b297853c-ba36-45d2-9e25-72c6dcfe264f",
+  "id": "1c9a71f7-e565-4157-9c43-d385b2f25a3f",
   "prevId": "c65963fa-8338-4e49-b021-d8af46ad1a8a",
   "version": "7",
   "dialect": "postgresql",
@@ -911,6 +911,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "ending": {
+          "name": "ending",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "account_id": {
           "name": "account_id",
           "type": "text",
@@ -939,6 +946,19 @@
         "waiting_from": {
           "name": "waiting_from",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "keep_balance": {
+          "name": "keep_balance",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "bank_balance": {
+          "name": "bank_balance",
+          "type": "numeric(18, 2)",
           "primaryKey": false,
           "notNull": false
         },

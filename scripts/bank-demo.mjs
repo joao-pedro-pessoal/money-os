@@ -15,7 +15,7 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes, randomInt } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, join, relative, isAbsolute } from "node:path";
@@ -37,12 +37,15 @@ const SITE_LOG = join(HOME, "site.log"), DATABASE_LOG = join(HOME, "base.log");
 
 const sandboxAt = process.argv.indexOf("--sandbox");
 const KEPT = join(HOME, "guardado"), SETTINGS = join(KEPT, "definicoes.json");
+/** Raised when what an earlier version left can no longer be opened: its database had other migrations. */
+const VERSION = 2;
 /** Written once everything is in place, so a first run cut short starts over. */
-const kept = (() => { try { return sandboxAt < 0 ? null : JSON.parse(readFileSync(SETTINGS, "utf8")); } catch { return null; } })();
+const found = (() => { try { return sandboxAt < 0 ? null : JSON.parse(readFileSync(SETTINGS, "utf8")); } catch { return null; } })();
+const kept = found?.version === VERSION ? found : null;
 
 async function sandboxSettings() {
   if (sandboxAt < 0) return { BANKING_PROVIDER: "fixture", BANKING_ENV: "test", ENABLE_BANKING_APP_ID: "", ENABLE_BANKING_PRIVATE_KEY_PATH: "", BANKING_STORE_PATH: "" };
-  let given = process.argv[sandboxAt + 1] || (kept && existsSync(kept.keyPath) ? kept.keyPath : "");
+  let given = process.argv[sandboxAt + 1] || (found && existsSync(found.keyPath) ? found.keyPath : "");
   if (!given) {
     const ask = createInterface({ input: process.stdin, output: process.stdout });
     given = await ask.question("Arraste para aqui o ficheiro .pem e carregue em Enter: ");
@@ -129,6 +132,12 @@ try {
   console.log(kept ? "A abrir a base de dados de teste da ultima vez..." : "A preparar uma base de dados separada, com dados ficticios...");
   ours = true;
   closeDatabase();
+  if (found && !kept) {
+    // Set aside, not deleted: it may be the only copy of what was tried.
+    const aside = `${KEPT}-antes-${Date.now()}`;
+    renameSync(KEPT, aside);
+    console.log(`Esta versao comeca de novo. Os dados de teste anteriores ficaram em ${aside}`);
+  }
   if (!kept) {
     rmSync(databaseDir, { recursive: true, force: true });
     mkdirSync(folder, { recursive: true });
@@ -144,18 +153,24 @@ try {
   script("migrate.ts");
   script("app-role.ts");
   if (!kept) {
+    script("seed.ts");
     const client = new pg.Client({ connectionString: adminUrl });
     await client.connect();
-    const day = new Date(); day.setDate(day.getDate() - 5); day.setHours(12, 0, 0, 0);
+    const daysAgo = days => { const day = new Date(); day.setDate(day.getDate() - days); day.setHours(12, 0, 0, 0); return day; };
     await client.query("INSERT INTO users(id) VALUES('owner') ON CONFLICT DO NOTHING");
     await client.query(`INSERT INTO accounts(id,user_id,institution,name,account_type,currency,balance) VALUES
       ('demo-eur','owner','Banco Exemplo','Conta fictícia','bank','EUR','987.50'),
       ('demo-usd','owner','Banco Exemplo','Conta fictícia em dólares','bank','USD','50.00')`);
     await client.query(`INSERT INTO transactions(id,user_id,account_id,date,amount,currency,type,description)
-      VALUES('demo-shop','owner','demo-eur',$1,'-12.50','EUR','expense','Compras da semana')`, [day]);
+      VALUES('demo-shop','owner','demo-eur',$1,'-12.50','EUR','expense','Compras da semana')`, [daysAgo(8)]);
+    // Filed before, so the same names come in with their category already chosen.
+    for (const [description, amount, category] of [["CAFE FICTICIO", "-3.40", "Restaurants"], ["COMBUSTIVEL FICTICIO", "-38.00", "Fuel"], ["ORDENADO FICTICIO", "1200.00", "Salary"]]) {
+      await client.query(`INSERT INTO transactions(id,user_id,account_id,date,amount,currency,type,description,category_id)
+        SELECT $1,'owner','demo-eur',$2,$3::numeric,'EUR',kind::transaction_type,$4,id FROM categories WHERE name = $5`, [`demo-${category.toLowerCase()}`, daysAgo(45), amount, description, category]);
+    }
     await client.end();
   }
-  if (sandboxAt >= 0) writeFileSync(SETTINGS, JSON.stringify({ adminPassword, appPassword, appSecret, sitePassword, keyPath: banking.ENABLE_BANKING_PRIVATE_KEY_PATH }), { mode: 0o600 });
+  if (sandboxAt >= 0) writeFileSync(SETTINGS, JSON.stringify({ version: VERSION, adminPassword, appPassword, appSecret, sitePassword, keyPath: banking.ENABLE_BANKING_PRIVATE_KEY_PATH }), { mode: 0o600 });
 
   // The site writes to a file, not to this window: on Windows, selecting text in
   // a window holds up whatever is printing to it, and the site would stop answering.
@@ -172,7 +187,7 @@ try {
   console.log("A preparar o site. A primeira vez pode demorar alguns minutos; nao feche esta janela.");
   // Each page is built when first asked for, so ask here before inviting anyone.
   const started = Date.now();
-  for (const page of ["/login", "/import/bank"]) {
+  for (const page of ["/login", "/import/bank", "/import/bank/connect"]) {
     for (;;) {
       if (stopping) break;
       try {

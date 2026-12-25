@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const config = await bankingHere();
   if (!config || config.provider === "fixture") return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
-  const clean = new Response(null, { status: 303, headers: { Location: `${config.origin}/import/bank`, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+  const clean = new Response(null, { status: 303, headers: { Location: `${config.origin}/import/bank/connect`, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 
   const session = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (!session || !(await bankingAllowed())) return clean;

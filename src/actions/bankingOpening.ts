@@ -2,7 +2,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { accounts, bankConnections } from "@/db/schema";
-import { endedBecause, KEEP_DAYS, onOpening, periodToRead, type ConnectionProblem } from "@/lib/banking/automatic";
+import { endedBecause, endsSoon, KEEP_DAYS, onOpening, periodToRead, type ConnectionProblem } from "@/lib/banking/automatic";
 import { keepsConnections, type KeepingConfig } from "@/lib/banking/config";
 import { BankingProviderError } from "@/lib/banking/types";
 import { localDay } from "@/lib/calendar/localDay";
@@ -15,7 +15,11 @@ import { forget, listKept, openKept, type Kept } from "./bankingVault";
 type Connection = typeof bankConnections.$inferSelect;
 
 /** What one connection has to say after the app was opened. */
-export interface OpeningNews extends OpeningResult { id: string; institution: string; problem: ConnectionProblem | null }
+export interface OpeningNews extends OpeningResult {
+  id: string; institution: string; problem: ConnectionProblem | null;
+  /** The day the bank's permission ends, when that is near. */
+  endsOn: string | null;
+}
 
 /** When this copy started. */
 const openedAt = () => new Date(Date.now() - process.uptime() * 1000);
@@ -28,24 +32,30 @@ export async function hasOpeningWork(): Promise<boolean> {
   return connection !== undefined || (await listKept(config)).length > 0;
 }
 
-/** Reads what is due. Asking again, or from another window, starts nothing twice. */
-export async function readOnOpening(config: KeepingConfig): Promise<OpeningNews[]> {
+/**
+ * Reads what is due. Asking again, or from another window, starts nothing twice.
+ * With `only`, reads that one because the person pressed the button for it.
+ */
+export async function readOnOpening(config: KeepingConfig, only?: string): Promise<OpeningNews[]> {
   const news: OpeningNews[] = [];
-  for (const connection of await db.select().from(bankConnections).orderBy(bankConnections.id)) {
-    const found = await openOne(config, connection);
-    if (found) news.push({ id: connection.id, institution: connection.institution, ...found });
+  for (const connection of await db.select().from(bankConnections).where(only === undefined ? undefined : eq(bankConnections.id, only)).orderBy(bankConnections.id)) {
+    const found = await openOne(config, connection, only !== undefined);
+    if (found) news.push({ id: connection.id, institution: connection.institution, endsOn: endsSoon({ ...connection, problem: found.problem }, new Date()) ? connection.validUntil.toISOString() : null, ...found });
   }
   await sweepKept(config);
   return news;
 }
 
-async function openOne(config: KeepingConfig, connection: Connection): Promise<Omit<OpeningNews, "id" | "institution"> | null> {
-  const now = new Date(), today = localDay(now), what = onOpening(connection, now, today, openedAt());
+async function openOne(config: KeepingConfig, connection: Connection, pressed: boolean): Promise<Omit<OpeningNews, "id" | "institution" | "endsOn"> | null> {
+  const now = new Date(), today = localDay(now);
+  const what = pressed ? endedBecause(connection, now) ? "remind" : "read" : onOpening(connection, now, today, openedAt());
   if (what === "nothing") return null;
+  // The day's limit is on readings nobody asked for.
+  const counts = what === "read" && !pressed;
   // Only one window changes the time it was last looked at; the others find it changed.
   const { id, lastAttemptAt } = connection;
   const [mine] = await db.update(bankConnections)
-    .set({ lastAttemptAt: now, ...(what === "read" ? { attemptDay: today, attempts: connection.attemptDay === today ? connection.attempts + 1 : 1 } : {}) })
+    .set({ lastAttemptAt: now, ...(counts ? { attemptDay: today, attempts: connection.attemptDay === today ? connection.attempts + 1 : 1 } : {}) })
     .where(and(eq(bankConnections.id, id), eq(bankConnections.consent, connection.consent), lastAttemptAt ? eq(bankConnections.lastAttemptAt, lastAttemptAt) : isNull(bankConnections.lastAttemptAt)))
     .returning();
   if (!mine) return null;
@@ -56,8 +66,8 @@ async function openOne(config: KeepingConfig, connection: Connection): Promise<O
   // Stopped by something here, no bank was asked: it does not use up the day.
   const unasked = outcome.startsWith("setup_") || outcome === "account";
   // A connection made again meanwhile keeps its own state.
-  await db.update(bankConnections).set({ problem: outcome, ...(unasked ? { attempts: mine.attempts - 1 } : {}) }).where(and(eq(bankConnections.id, id), eq(bankConnections.consent, connection.consent)));
-  return { created: 0, waiting: connection.waiting, balances: null, problem: outcome };
+  await db.update(bankConnections).set({ problem: outcome, ...(unasked && counts ? { attempts: mine.attempts - 1 } : {}) }).where(and(eq(bankConnections.id, id), eq(bankConnections.consent, connection.consent)));
+  return { importId: null, created: 0, waiting: connection.waiting, balances: null, problem: outcome };
 }
 
 function reasonOf(error: unknown): ConnectionProblem {
@@ -79,7 +89,7 @@ async function read(config: KeepingConfig, connection: Connection, today: string
   const { ref, validUntil } = await provider.resumeConsent(kept.consent, kept.accounts);
   const found = await readPeriod(provider, ref, there, period, periodToRead(connection, today, SHORT_PERIOD_DAYS));
   if (!found) return "gap";
-  const statement = statementFrom("", connection.institution, connection.bankAccount, account.id, found);
+  const statement = statementFrom("", connection.institution, connection.bankAccount, there, account.id, found);
   return statement.complete ? commitOpeningReading(connection, statement, validUntil) : "incomplete";
 }
 

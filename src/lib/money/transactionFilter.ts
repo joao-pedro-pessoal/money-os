@@ -33,6 +33,9 @@ export interface TransactionRow {
   /** The account it sits in and the amount as recorded there, in `currency`. */
   accountId?: string;
   recorded?: number;
+  /** The import that brought it in, and whether that was a bank read by the app. */
+  importId?: string | null;
+  fromBank?: boolean;
 }
 
 /** Which way the money went, from the sign rather than from the label. */
@@ -70,6 +73,8 @@ export interface TransactionFilters {
   /** ISO day, inclusive. */
   from: string | null;
   to: string | null;
+  /** Ids of the imports they came in with: "see only these", from a bank reading. */
+  imports: string[];
 }
 
 export const NO_TRANSACTION_FILTERS: TransactionFilters = {
@@ -82,6 +87,7 @@ export const NO_TRANSACTION_FILTERS: TransactionFilters = {
   maxAmount: null,
   from: null,
   to: null,
+  imports: [],
 };
 
 /**
@@ -103,6 +109,7 @@ export function applyTransactionFilters<T extends TransactionRow>(
     if (!matchesAny(row.categoryName, filters.categories)) return false;
     if (filters.direction !== null && directionOf(row) !== filters.direction) return false;
     if (!matchesAny(row.type, filters.types)) return false;
+    if (!matchesAny(row.importId, filters.imports)) return false;
     const size = Math.abs(row.amount);
     if (filters.minAmount !== null && size < filters.minAmount) return false;
     if (filters.maxAmount !== null && size > filters.maxAmount) return false;
@@ -168,7 +175,8 @@ export function hasActiveTransactionFilters(filters: TransactionFilters): boolea
     filters.minAmount !== null ||
     filters.maxAmount !== null ||
     filters.from !== null ||
-    filters.to !== null
+    filters.to !== null ||
+    filters.imports.length > 0
   );
 }
 
@@ -203,6 +211,7 @@ export function cleanTransactionFilters(raw: unknown, options?: TransactionFilte
     maxAmount: amount(value.maxAmount),
     from: day(value.from),
     to: day(value.to),
+    imports: cleanChoices(value.imports),
   };
 }
 

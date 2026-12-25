@@ -1013,6 +1013,8 @@ export const bankConnections = pgTable("bank_connections", {
   institution: text("institution").notNull(),
   /** The same digest as in `bank_movement_links`. */
   bankAccount: text("bank_account").notNull(),
+  /** Last characters of the account number, to tell two accounts apart on screen. */
+  ending: text("ending").notNull().default(""),
   accountId: text("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
   /** First day to record, chosen once. Days are text, YYYY-MM-DD, as the bank counts them. */
   startsOn: text("starts_on").notNull(),
@@ -1021,6 +1023,10 @@ export const bankConnections = pgTable("bank_connections", {
   waiting: integer("waiting").notNull().default(0),
   /** Day of the oldest movement still to decide, so later readings keep reaching it. */
   waitingFrom: text("waiting_from"),
+  /** The person asked for the balance here to follow the bank's. */
+  keepBalance: boolean("keep_balance").notNull().default(false),
+  /** What the bank said it holds, in the last whole reading; null when it did not say. */
+  bankBalance: numeric("bank_balance", { precision: 18, scale: 2 }),
   /** When it last worked, and when it was last tried. */
   lastReadAt: timestamp("last_read_at", { withTimezone: true }),
   lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
