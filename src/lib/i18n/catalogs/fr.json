@@ -257,7 +257,7 @@
   "phone.nothingSaved": "Rien n'est enregistré jusqu'à ce que vous appuyiez sur Enregistrer dans le formulaire.",
   "phone.widgetsTitle": "3 · Widgets",
   "phone.widgetsText": "Un navigateur ne peut pas placer de widgets sur l'écran d'accueil - ni Chrome, ni Safari, sur aucun téléphone - et cette application est installée par le navigateur, elle n'en a donc aucun.",
-  "phone.widgetsMore": "Les widgets (valeur nette, flux de trésorerie, investissements et autres) appartiennent à l'application Android distincte de android-shell/, qui est installée à partir d'un fichier et atteint aujourd'hui l'ordinateur qui exécute Money OS via le Wi-Fi domestique. Sur l'application installée, ce qui s'en rapproche le plus est un raccourci ci-dessus : un clic depuis l'écran d'accueil vers le formulaire.",
+  "phone.widgetsMore": "Les widgets (patrimoine, flux de trésorerie, ce qu'il reste à dépenser et d'autres) font partie de l'app Android. Installée depuis Google Play, elle lit le site publié où que vous soyez ; installée depuis un fichier, elle joint l'ordinateur qui exécute Money OS par le Wi-Fi de la maison. Dans cette app, installée par le navigateur, le plus proche est un raccourci ci-dessus : un toucher de l'écran d'accueil au formulaire.",
   "labels.Dashboard": "Tableau de bord",
   "labels.Analytics": "Analyse",
   "labels.Accounts": "Comptes",

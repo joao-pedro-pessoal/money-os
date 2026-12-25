@@ -257,7 +257,7 @@
   "phone.nothingSaved": "Er wordt niets opgeslagen totdat u op Opslaan in het formulier drukt.",
   "phone.widgetsTitle": "3 · Widgets",
   "phone.widgetsText": "Een browser kan geen widgets op het startscherm plaatsen (niet Chrome, niet Safari, op welke telefoon dan ook) en deze app wordt door de browser geïnstalleerd, dus die heeft er geen.",
-  "phone.widgetsMore": "De widgets (vermogen, cashflow, investeringen en andere) behoren tot de afzonderlijke Android-app in android-shell/, die vanuit een bestand wordt geïnstalleerd en vandaag de computer bereikt waarop Money OS draait via de Wi-Fi thuis. Op de geïnstalleerde app komt het dichtst in de buurt van een snelkoppeling hierboven: één tik vanaf het startscherm naar het formulier.",
+  "phone.widgetsMore": "De widgets (vermogen, cashflow, wat je nog kunt uitgeven en andere) horen bij de Android-app. Geïnstalleerd via Google Play leest die de gepubliceerde site overal; geïnstalleerd vanuit een bestand bereikt die de computer met Money OS via de wifi thuis. In deze app, geïnstalleerd door de browser, komt een snelkoppeling hierboven het dichtst in de buurt: één tik van het startscherm naar het formulier.",
   "labels.Dashboard": "Overzicht",
   "labels.Analytics": "Analyse",
   "labels.Accounts": "Rekeningen",

@@ -10,11 +10,15 @@ cifrados só lá) continua no [PLANO_MOBILE.md](PLANO_MOBILE.md), e a app em `mo
 é a base dele. As duas apps têm identificadores diferentes e podem estar instaladas ao
 mesmo tempo.
 
-**Versão atual da app: 0.8.0** (6 de outubro de 2026). Resumo do que tem: o site
+**Versão atual da app: 0.11.0** (25 de dezembro de 2026). Resumo do que tem: o site
 completo, disposição própria no telemóvel com modos Simple e Complex, registo rápido
-a partir de widget, atalhos do ícone, definições rápidas e notificação, nove
+a partir de widget, atalhos do ícone, definições rápidas e notificação, doze
 widgets com valores e alertas como notificações. Detalhes nas secções abaixo.
 
+- **0.11.0:** três widgets novos (Ainda podes gastar, A pagar, Alertas), opção para
+  esconder os valores, e os widgets passam a dizer o que falta num total, a não cortar
+  linhas e a partilhar uma só leitura do site. Precisa do site atualizado: com um site
+  mais antigo os três novos dizem "Não disponível neste momento".
 - **0.8.0:** duas versões no mesmo código. **home** é a de sempre (pede o endereço do
   PC). **store** abre o site publicado, só por https, e é a que vai para a Play Store
   (ver [PLAY_STORE.md](PLAY_STORE.md)). Têm o mesmo identificador: um telemóvel tem uma
@@ -199,26 +203,37 @@ Settings (`PhoneQuickEntrySettings.tsx`) só aparece dentro da app e usa a ponte
 
 | Widget | Mostra | Ao tocar abre |
 | --- | --- | --- |
-| **Money OS** | Património, saldo deste mês e a linha do património | Dashboard |
-| **Net worth** | Património, variação desde o início do registo e o gráfico maior | Analytics |
-| **Where the money is** | Donut com os 4 sítios com mais dinheiro, o resto em "Other", e percentagens | Dashboard |
-| **Cash flow** | Saldo do mês, entradas e saídas, e as duas barras | Cash flow |
-| **Investments** (0.6.0) | Valor da carteira, P&L não realizado (€ e %) e **todas as posições** numa lista que desliza dentro do widget, cada uma com valor, P&L em euros e em % (retorno sobre o custo; "—" quando não há custo medido) | Investments |
-| **Allocation** (0.5.0) | Donut da carteira por tipo de ativo, com percentagens | Investment Analysis |
-| **Winners & losers** (0.5.0) | Melhores e piores posições pelo retorno sobre o custo, em % e em dinheiro; mais linhas quando o widget é mais alto | Investments |
-| **Dividends** (0.5.0) | Total recebido, este ano (valor e pagamentos) e o próximo pagamento estimado | Dividends |
-| **Open trades** (0.5.0) | P&L não realizado das posições alavancadas, número e margem usada, e cada trade com lado, alavancagem e P&L | Open positions |
+| **Money OS** | Património, saldo deste mês e a linha do património (com o dia até onde vai, e que não desconta dívidas) | Início |
+| **Valor registado** | Último valor registado de contas e posições, variação desde o início e o gráfico maior | Análises |
+| **Onde está o dinheiro** | Anel com os 4 sítios com mais dinheiro, o resto em "Outros", e percentagens | Início |
+| **Movimentos** | Saldo do mês; Entradas e Saídas, cada uma na sua linha com a sua barra | Movimentos |
+| **Ainda podes gastar** (0.11.0) | O que resta dos orçamentos do mês, quanto dá por dia e a barra; o traço é o dia de hoje | Orçamentos |
+| **A pagar** (0.11.0) | As próximas contas e subscrições (31 dias), com o dia e o valor na moeda de cada uma; as atrasadas primeiro | Subscrições |
+| **Alertas** (0.11.0) | Quantos alertas há por ver e quais: os mesmos das notificações | Início |
+| **Investimentos** (0.6.0) | Valor da carteira, resultado não realizado (€ e %) e **todas as posições** numa lista que desliza ("—" quando não há custo medido) | Investimentos |
+| **Alocação** (0.5.0) | Anel da carteira por tipo de ativo, com percentagens | Análise dos investimentos |
+| **Melhores e piores** (0.5.0) | Melhores e piores posições face ao custo, em % e em dinheiro | Investimentos |
+| **Dividendos** (0.5.0) | Este ano (valor e pagamentos), total desde sempre, próximo pagamento e juros | Dividendos |
+| **Negociações abertas** (0.5.0) | Resultado não realizado das posições alavancadas, margem e cada negociação | Posições abertas |
 
+- **Um total a que falta alguma coisa diz o quê**, a amarelo: "Sem contar CHF: falta o
+  câmbio", "Sem contar 600,00 € sem custo registado". Num widget pequeno, sem espaço
+  para a frase, fica "Incompleto" em baixo.
+- **Nada aparece cortado:** o widget mede o espaço (e o tamanho de letra do telemóvel)
+  e mostra só as linhas que cabem inteiras. Mais alto, mostra mais.
+- **Esconder valores** (0.11.0): na app, **Definições → Valores nos widgets**. Todos os
+  widgets e o botão do património passam a mostrar "•••• €". Desligado à partida. As
+  percentagens, os nomes e os dias continuam à vista.
 - Atualizam sozinhos de 30 em 30 minutos (o mínimo que o Android deixa), ao sair da
-  app e ao tocar em **↻**.
-- Em baixo dizem de quando são os valores. Fora de casa mostram os últimos valores
-  lidos, com a hora ("Offline · figures from …"). Sem sessão: "Open the app and log in".
-- Os valores ficam visíveis no ecrã principal para quem desbloquear o telemóvel.
-- Na lista de widgets cada um aparece com uma imagem de exemplo e uma descrição. Sem
-  isso o launcher desenhava o próprio widget ainda sem valores — uma caixa escura
-  igual para todos. As imagens estão em `res/drawable-nodpi/widget_preview_*.png` e
-  são desenhadas com o Edge a partir de `android-shell/previews/previews.html`
-  (`render-previews.cmd`); ao mudar um widget, mudar também a imagem.
+  app e ao tocar em **↻**. Desde a 0.11.0 uma só leitura serve todos os widgets; antes
+  cada tipo fazia a sua e acordava a base de dados tantas vezes quantos os widgets.
+- Em baixo dizem de quando são os valores. Sem ligação mostram os últimos lidos, com a
+  hora. Sem sessão: "Abre a app e entra".
+- Na lista de widgets cada um aparece com uma imagem de exemplo e uma descrição. As
+  imagens estão em `res/drawable-nodpi/widget_preview_*.png` (inglês) e
+  `res/drawable-pt-nodpi/` (português) e são desenhadas a partir de
+  `android-shell/previews/previews.html` (`render-previews.cmd`); ao mudar um widget,
+  mudar também a imagem.
 
 **Definições rápidas** (onde estão a lanterna e o Wi-Fi): puxa o painel até ao fim,
 toca no lápis ✏️ e arrasta para cima:
@@ -228,13 +243,13 @@ toca no lápis ✏️ e arrasta para cima:
   mostra "Unlock to see". Ao tocar abre o dashboard.
 
 Como funciona: o site tem a rota `GET /api/widget` (atrás da sessão, como as páginas)
-com património, a linha do património (até 60 pontos), os sítios com mais dinheiro e
-entradas/saídas do mês, todos na moeda base e calculados pelas mesmas funções do
-dashboard (`src/lib/widgets/summary.ts`, com testes). A app pede-a com o cookie da
+com os mesmos valores das páginas, calculados pelas mesmas funções
+(`src/actions/widgetData.ts`; as partes puras em `src/lib/widgets/`, com testes). A app pede-a com o cookie da
 WebView (`WidgetData.java`), guarda a última resposta nas preferências da app e desenha
 os gráficos em `Charts.java`; `MoneyWidgets.java` tem os widgets, `PositionsListService.java` as linhas da lista do Investments e `Tiles.java`
-os dois botões. **Isto é a única coisa financeira guardada no telemóvel:** os últimos
-valores dos widgets.
+os dois botões. **Isto é a única coisa financeira guardada no telemóvel:** a última
+resposta, com os valores, os nomes das próximas contas e subscrições e os títulos dos
+alertas. Esconder os valores muda o que se vê, não o que fica guardado.
 
 ### Alertas como notificações (versão 0.7.0)
 

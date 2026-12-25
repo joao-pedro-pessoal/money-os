@@ -38,7 +38,7 @@ describe("topSlices", () => {
     ).toEqual([
       { name: "B", value: 50 },
       { name: "A", value: 10 },
-      { name: "Other", value: 6 },
+      { name: "Other", value: 6, other: true },
     ]);
   });
 

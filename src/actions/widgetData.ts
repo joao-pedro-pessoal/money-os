@@ -21,7 +21,27 @@ import { withWork } from "./workGate";
 import type { Language } from "@/lib/i18n/languages";
 import { recordedHistory } from "@/lib/accounting/recordedHistory";
 
+import { db } from "@/db/client";
+import { subscriptionCharges } from "@/db/schema";
+import { listBudgets } from "./budgets";
+import { listBillOccurrences } from "./bills";
+import { listSubscriptions } from "./subscriptions";
+import { pageAlerts } from "./alertData";
+import { shouldNotify } from "@/lib/alerts/rules";
+import { monthBudgetLine } from "@/lib/ui/phoneSummary";
+import { upcomingPayments } from "@/lib/widgets/upcoming";
+
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/** Bills and subscription charges of the next month, leaving out what was already answered. */
+async function nextPayments() {
+  const [bills, subs, charges] = await Promise.all([
+    listBillOccurrences(),
+    listSubscriptions(),
+    db.select({ id: subscriptionCharges.subscriptionId, dueOn: subscriptionCharges.dueOn }).from(subscriptionCharges),
+  ]);
+  return upcomingPayments(bills, subs, new Set(charges.map((c) => `${c.id}|${c.dueOn}`)), new Date());
+}
 
 /**
  * Figures for the Android app's home-screen widgets and quick settings tile.
@@ -32,36 +52,60 @@ const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
  * the base currency and comes from the same actions the pages render.
  */
 async function calculateWidget(investmentsEnabled: boolean, language: Language) {
-  if (!investmentsEnabled) {
-    const [nw, series, composition, month] = await Promise.all([getNetWorth(), getTotalNetWorthOverTime(), getAccountComposition(), getMonthShape()]);
-    const now = new Date();
-    const locale = localeOf(language);
-    const income = month.flows.income.total, expenses = month.flows.expenses.total;
-    const chart = downsample(series.map(p => ({ date: p.date, value: p.netWorth })), 60);
-    return {currency:nw.baseCurrency,updatedAt:now.toISOString(),netWorth:round2(nw.total),
-      series:chart, history:recordedHistory(chart),
-      where:topSlices(composition.map(c => ({name:c.name,value:c.composition.total})),4),
-      month:{label:now.toLocaleDateString(locale,{month:"long",year:"numeric"}),income:round2(income),expenses:round2(expenses),net:round2(income-expenses)},
-    };
-  }
   const uiText = await textForRequest();
-  const locale = localeOf(language);
-  const [nw, series, composition, month, portfolio, dividends, open, connections, rates] =
-    await Promise.all([
-      getNetWorth(),
-      getTotalNetWorthOverTime(),
-      getAccountComposition(),
-      getMonthShape(),
-      // The same list and summary the Investments page shows.
-      getPortfolioItems(),
-      getDividendOverview(),
-      // The same rows and totals as the Open positions page.
-      listAllPositions(),
-      listConnections(),
-      getRates(),
-    ]);
-  const names = await getSymbolNames();
+  const [nw, series, composition, month, budgets, due, attention] = await Promise.all([
+    getNetWorth(), getTotalNetWorthOverTime(), getAccountComposition(), getMonthShape(),
+    listBudgets(), nextPayments(), pageAlerts(),
+  ]);
+  const now = new Date();
+  const income = month.flows.income.total, expenses = month.flows.expenses.total;
+  const chart = downsample(series.map((p) => ({ date: p.date, value: p.netWorth })), 60);
+  const line = monthBudgetLine(budgets.items, now);
+  const monthly = budgets.items.filter((b) => b.period === "monthly" && b.watching);
+  const alerts = attention.alerts.filter(shouldNotify);
   const base = nw.baseCurrency;
+
+  const money = {
+    currency: base,
+    updatedAt: now.toISOString(),
+    netWorth: round2(nw.total),
+    /** Currencies with no exchange rate, whose balances are in neither the total nor `where`. */
+    unconverted: [...new Set(nw.unconverted.map((u) => u.currency))].sort(),
+    series: chart,
+    history: recordedHistory(chart),
+    where: topSlices(composition.map((c) => ({ name: c.name, value: c.composition.total })), 4, uiText("Other")),
+    month: {
+      label: now.toLocaleDateString(localeOf(language), { month: "long" }),
+      income: round2(income),
+      expenses: round2(expenses),
+      net: round2(income - expenses),
+      unconverted: month.unconverted,
+    },
+    /** "You can still spend", from the function the home screen reads. Null without a monthly budget. */
+    budget: line && {
+      ...line,
+      incomplete: monthly.some((b) => b.unconverted > 0),
+      others: budgets.items.some((b) => b.period !== "monthly"),
+    },
+    due: due.slice(0, 8),
+    dueCount: due.length,
+    /** What the phone's notifications would say. Null when it could not be read, which is not "nothing". */
+    alerts: attention.unavailable || attention.retryAfter
+      ? null
+      : { count: alerts.length, top: alerts.slice(0, 8).map((a) => ({ title: uiText(a.title), severity: a.severity })) },
+  };
+  if (!investmentsEnabled) return money;
+
+  const [portfolio, dividends, open, connections, rates, names] = await Promise.all([
+    // The same list and summary the Investments page shows.
+    getPortfolioItems(),
+    getDividendOverview(),
+    // The same rows and totals as the Open positions page.
+    listAllPositions(),
+    listConnections(),
+    getRates(),
+    getSymbolNames(),
+  ]);
   // The same totals as the Open positions page, from the same function.
   const trading = openTotals(open, connections, rates, base);
 
@@ -73,27 +117,17 @@ async function calculateWidget(investmentsEnabled: boolean, language: Language) 
     measured: hasPnl(i) && !i.costUnknown && !i.atCost,
   }));
 
-  const income = month.flows.income.total;
-  const expenses = month.flows.expenses.total;
-  const now = new Date();
   const thisYear = dividends.byYear.find((y) => y.year === now.getFullYear());
   const next = dividends.upcoming[0];
-  const chart = downsample(series.map(p => ({ date: p.date, value: p.netWorth })), 60);
 
   return {
-    currency: base,
-    updatedAt: now.toISOString(),
-    netWorth: round2(nw.total),
-    series: chart,
-    history: recordedHistory(chart),
-    where: topSlices(
-      composition.map((c) => ({ name: c.name, value: c.composition.total })),
-      4
-    ),
+    ...money,
     investments: {
       value: round2(invested.floating + invested.stable),
       pnl: invested.pnl,
       pnlPercent: invested.pnlPercent,
+      /** Value whose cost nobody states: in `value`, and in neither figure above. */
+      costUnknown: invested.costUnknown,
       count: portfolio.items.length,
       // Every position: the widget scrolls.
       top: topPositions(measuredItems),
@@ -102,13 +136,17 @@ async function calculateWidget(investmentsEnabled: boolean, language: Language) 
           name: uiText(g.key === "—" ? "Untagged" : tagLabel(g.key, "assetType") ?? g.key),
           value: g.value,
         })),
-        4
+        4,
+        uiText("Other")
       ),
       movers: movers(measuredItems, 5),
     },
     dividends: {
       any: dividends.hasAny,
       total: round2(dividends.totalAll),
+      distributions: dividends.totalDistributions,
+      interest: dividends.totalInterest,
+      unconverted: dividends.unconverted,
       thisYear: round2(thisYear?.total ?? 0),
       paymentsThisYear: thisYear?.payments ?? 0,
       next: next
@@ -128,12 +166,6 @@ async function calculateWidget(investmentsEnabled: boolean, language: Language) 
         .slice(0, 8)
         .map(({ p, pnl }) => ({ name: p.coin, side: p.side, leverage: p.leverage, pnl })),
     },
-    month: {
-      label: now.toLocaleDateString(locale, { month: "long", year: "numeric" }),
-      income: round2(income),
-      expenses: round2(expenses),
-      net: round2(income - expenses),
-    },
   };
 }
 
@@ -142,5 +174,5 @@ export async function widgetSnapshot() {
   await requireServerSession();
   const investments = await currentInvestments();
   const language = await currentLanguage();
-  return privateSnapshot(`widget:v2:${investments ? "full" : "money"}:${language.toLowerCase()}`, () => withWork("widget-work", () => calculateWidget(investments, language)));
+  return privateSnapshot(`widget:v3:${investments ? "full" : "money"}:${language.toLowerCase()}`, () => withWork("widget-work", () => calculateWidget(investments, language)));
 }

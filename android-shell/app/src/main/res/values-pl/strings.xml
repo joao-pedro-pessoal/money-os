@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Zapisana wartość</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Bieżący majątek netto, miesięczne przepływy pieniężne i zapisane wartości bez odliczania długów ujętych osobno</string>
     <string name="widget_recorded_value_description" formatted="false">Migawki stanu kont i pozycji w czasie, bez odliczania długów ujętych osobno</string>
+    <string name="ui_you_can_still_spend" formatted="false">Możesz jeszcze wydać</string>
+    <string name="ui_to_pay" formatted="false">Do zapłaty</string>
+    <string name="ui_alerts" formatted="false">Alerty</string>
+    <string name="widget_still_to_spend_description" formatted="false">Ile jeszcze możesz wydać z budżetów miesiąca i ile dziennie</string>
+    <string name="widget_to_pay_description" formatted="false">Najbliższe rachunki i subskrypcje z dniem i kwotą</string>
+    <string name="widget_alerts_description" formatted="false">Co wymaga uwagi: te same alerty co w aplikacji</string>
 </resources>

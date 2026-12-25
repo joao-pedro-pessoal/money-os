@@ -604,7 +604,12 @@ export async function getMonthShape() {
       .map((c) => ({ id: c.id, name: c.name, fixed: c.fixed, touched: c.fixed }))
   );
 
-  return { flows, unclassified, baseCurrency: base };
+  // Named, so whoever shows the month can say what is not in it.
+  const unconverted = [...new Set(
+    txRows.filter((t) => toBase(Number(t.amount), t.currency, rates, base) === null).map((t) => t.currency)
+  )].sort();
+
+  return { flows, unclassified, baseCurrency: base, unconverted };
 }
 
 /** Months of fixed costs the free cash covers. */

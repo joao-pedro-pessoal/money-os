@@ -49,6 +49,11 @@ export default async function DividendsPage() {
         <div className="card p-8 text-center text-sm text-[var(--muted)]">{uiText("No distributions on record yet. They arrive with the next sync of a platform that reports them — Trading 212 does. If you hold only accumulating ETFs, there may genuinely be none: those reinvest internally instead of paying you.")}</div>
       ) : (
         <>
+          {o.unconverted.length > 0 && (
+            <p role="status" className="card p-3 text-xs text-[var(--amber)]">
+              {uiText("Not counting {0}: no exchange rate", { "0": o.unconverted.join(", ") })}
+            </p>
+          )}
           {/* On a phone the four cards become one: the total first, what it is
               made of beneath it. Same figures as the cards. */}
           <div className="dividends-phone-only card dividends-hero">

@@ -537,7 +537,10 @@ export default async function ManualPage() {
           <p>{uiText("To record an expense without opening the app first: add the")}{" "}
             <strong className="text-[var(--foreground)]">{uiText("Money OS widget")}</strong>{uiText(" to the home screen (Expense / Income), touch and hold the app icon for the same two shortcuts, or switch on the quick entry notification in Settings. Each opens the app straight on the quick entry form; nothing is saved until you press Save there, so the form's undo and duplicate protection still apply.")}</p>
           <p>{uiText("More widgets show figures: ")}<strong className="text-[var(--foreground)]">Money OS</strong>{" "}{uiText("(net worth and this month), ")}<strong className="text-[var(--foreground)]">{uiText("Net worth")}</strong>{" "}{uiText("over time, ")}<strong className="text-[var(--foreground)]">{uiText("Where the money is")}</strong>,{" "}
-            <strong className="text-[var(--foreground)]">{uiText("Cash flow")}</strong>{uiText(" and")}{" "}
+            <strong className="text-[var(--foreground)]">{uiText("Cash flow")}</strong>,{" "}
+            <strong className="text-[var(--foreground)]">{uiText("You can still spend")}</strong>,{" "}
+            <strong className="text-[var(--foreground)]">{uiText("To pay")}</strong>,{" "}
+            <strong className="text-[var(--foreground)]">{uiText("Alerts")}</strong>{uiText(" and")}{" "}
             <strong className="text-[var(--foreground)]">{uiText("Investments")}</strong>{uiText(" (portfolio value, unrealized P&L, and every position in a list you can scroll, each with its P&L in euros and percent), and for investing")}{" "}
             <strong className="text-[var(--foreground)]">{uiText("Allocation")}</strong>,{" "}
             <strong className="text-[var(--foreground)]">{uiText("Winners & losers")}</strong>,{" "}

@@ -257,7 +257,7 @@
   "phone.nothingSaved": "Formda Kaydet'e basana kadar hiçbir şey kaydedilmez.",
   "phone.widgetsTitle": "3 · Widget'lar",
   "phone.widgetsText": "Bir tarayıcı ana ekrana widget yerleştiremez (Chrome'a veya Safari'ye veya herhangi bir telefona) ve bu uygulama tarayıcı tarafından yüklendiğinden hiçbir widget'ı yoktur.",
-  "phone.widgetsMore": "Widget'lar (net değer, nakit akışı, yatırımlar ve diğerleri), bir dosyadan yüklenen ve bugün evdeki Wi-Fi üzerinden Money OS'yi çalıştıran bilgisayara ulaşan android-shell/'deki ayrı Android uygulamasına aittir. Yüklü uygulamada en yakın şey yukarıdaki kısayoldur: ana ekrandan forma tek dokunuşla.",
+  "phone.widgetsMore": "Widget'lar (net değer, nakit akışı, daha ne kadar harcayabileceğin ve diğerleri) Android uygulamasına aittir. Google Play'den yüklenirse yayınlanan siteyi her yerden okur; dosyadan yüklenirse Money OS'nin çalıştığı bilgisayara evdeki Wi-Fi ile ulaşır. Tarayıcının yüklediği bu uygulamada en yakın şey yukarıdaki kısayoldur: ana ekrandan forma tek dokunuş.",
   "labels.Dashboard": "Genel bakış",
   "labels.Analytics": "Analiz",
   "labels.Accounts": "Hesaplar",

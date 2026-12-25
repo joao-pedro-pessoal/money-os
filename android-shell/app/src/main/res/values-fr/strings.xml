@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Valeur enregistrée</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Patrimoine net actuel, flux de trésorerie mensuel et valeurs enregistrées sans déduction des dettes suivies séparément</string>
     <string name="widget_recorded_value_description" formatted="false">Historique des comptes et des positions à partir de relevés ponctuels, sans déduction des dettes suivies séparément</string>
+    <string name="ui_you_can_still_spend" formatted="false">Vous pouvez encore dépenser</string>
+    <string name="ui_to_pay" formatted="false">À payer</string>
+    <string name="ui_alerts" formatted="false">Alertes</string>
+    <string name="widget_still_to_spend_description" formatted="false">Ce que vos budgets du mois laissent encore à dépenser, et combien par jour</string>
+    <string name="widget_to_pay_description" formatted="false">Les prochaines factures et abonnements, avec le jour et le montant</string>
+    <string name="widget_alerts_description" formatted="false">Ce qui demande votre attention : les mêmes alertes que dans l\'app</string>
 </resources>

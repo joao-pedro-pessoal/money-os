@@ -95,6 +95,42 @@
         </receiver>
 
         <receiver
+            android:name=".MoneyWidgets$StillToSpend"
+            android:exported="false"
+            android:label="@string/ui_you_can_still_spend">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_still_to_spend" />
+        </receiver>
+
+        <receiver
+            android:name=".MoneyWidgets$ToPay"
+            android:exported="false"
+            android:label="@string/ui_to_pay">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_to_pay" />
+        </receiver>
+
+        <receiver
+            android:name=".MoneyWidgets$AlertList"
+            android:exported="false"
+            android:label="@string/ui_alerts">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_alerts" />
+        </receiver>
+
+        <receiver
             android:name=".MoneyWidgets$Investments"
             android:exported="false"
             android:label="@string/ui_investments">

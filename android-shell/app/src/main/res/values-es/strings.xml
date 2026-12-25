@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Valor registrado</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Patrimonio neto actual, flujo de caja mensual y valores registrados sin descontar las deudas anotadas por separado</string>
     <string name="widget_recorded_value_description" formatted="false">Historial de cuentas y posiciones a partir de instantáneas, sin descontar las deudas anotadas por separado</string>
+    <string name="ui_you_can_still_spend" formatted="false">Aún puedes gastar</string>
+    <string name="ui_to_pay" formatted="false">Por pagar</string>
+    <string name="ui_alerts" formatted="false">Alertas</string>
+    <string name="widget_still_to_spend_description" formatted="false">Lo que tus presupuestos del mes aún te dejan gastar, y cuánto al día</string>
+    <string name="widget_to_pay_description" formatted="false">Los próximos recibos y suscripciones, con su día e importe</string>
+    <string name="widget_alerts_description" formatted="false">Lo que necesita tu atención: las mismas alertas de la app</string>
 </resources>
