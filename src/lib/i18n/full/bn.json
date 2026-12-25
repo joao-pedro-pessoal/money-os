@@ -5,7 +5,7 @@
   "Name": "নাম",
   "Balance": "ভারসাম্য",
   "Allocated": "বরাদ্দ",
-  "Free": "বিনামূল্যে",
+  "Free": "উপলব্ধ",
   "Status": "স্ট্যাটাস",
   " in positions + ": " অবস্থানে + ",
   "spot": "স্পট",
@@ -1389,7 +1389,7 @@
   "converted from ": "থেকে রূপান্তরিত ",
   " at today's rate": " আজকের হারে",
   " Nothing moves until you apply it.": " আপনি এটি প্রয়োগ না করা পর্যন্ত কিছুই নড়াচড়া করে।",
-  "Amount to distribute ({0} free)": "বিতরণের পরিমাণ ({0} বিনামূল্যে)",
+  "Amount to distribute ({0} free)": "বিতরণের পরিমাণ ({0} উপলব্ধ)",
   "Working…": "কাজ করছে...",
   "Plan it": "পরিকল্পনা করুন",
   "That's more than the ": "এর চেয়ে বেশি ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "অবৈধ বার্ষিক হার।",
   "Notes must be at most 10000 characters.": "নোটগুলি সর্বাধিক 10000 অক্ষরের হতে হবে৷",
   "Trade tags": "ট্রেড ট্যাগ",
-  " — free: ": " - বিনামূল্যে: ",
+  " — free: ": " - উপলব্ধ: ",
   "No account linked": "কোনো অ্যাকাউন্ট লিঙ্ক করা হয়নি",
   "Yes, it's ": "হ্যাঁ, এটা ",
   "'s balance — count it once, there": "এর ভারসাম্য - এটি একবার গণনা করুন, সেখানে",
@@ -3872,5 +3872,10 @@
   "as spread out as this many equal accounts": "এতগুলো সমান অ্যাকাউন্টের মতো ছড়ানো",
   "as spread out as this many equal positions": "এতগুলো সমান পজিশনের মতো ছড়ানো",
   "at the high": "সর্বোচ্চে",
-  "{0}% below": "{0}% নিচে"
+  "{0}% below": "{0}% নিচে",
+  "Manage account": "হিসাব পরিচালনা",
+  "Colour": "রং",
+  "Region": "অঞ্চল",
+  "Level": "স্তর",
+  "Unit": "একক"
 }

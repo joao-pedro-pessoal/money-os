@@ -33,6 +33,7 @@ export default async function BenchmarkCard() {
         <div className="text-sm font-medium">{uiText("Against the market")}</div>
         <form action={setBenchmarkChoice} className="flex items-center gap-2">
           <select
+            aria-label={uiText("Against the market")}
             name="benchmarkId"
             defaultValue={data.benchmark.id}
             className="input input-narrow text-xs"

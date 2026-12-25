@@ -91,7 +91,7 @@ export default async function WatchlistPage() {
         <form action={addWatchlistItem} className="space-y-3">
           <AssetSearch />
           <div className="flex gap-2">
-            <select name="assetType" className="input" defaultValue="">
+            <select aria-label={uiText("Asset type")} name="assetType" className="input" defaultValue="">
               <option value="">{uiText("Asset type — unset")}</option>
               {ASSET_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -102,14 +102,14 @@ export default async function WatchlistPage() {
             <PlaylistPicker playlists={playlistList} selected={[]} />
           </div>
           <div className="flex gap-2">
-            <input name="currentPrice" type="number" step="0.0001" placeholder={uiText("Current price")} className="input" />
-            <input name="targetPrice" type="number" step="0.0001" placeholder={uiText("Target price")} className="input" />
+            <input aria-label={uiText("Current price")} name="currentPrice" type="number" step="0.0001" placeholder={uiText("Current price")} className="input" />
+            <input aria-label={uiText("Target price")} name="targetPrice" type="number" step="0.0001" placeholder={uiText("Target price")} className="input" />
           </div>
-          <select name="currency" className="input">
+          <select aria-label={uiText("Currency")} name="currency" className="input">
             <option value="EUR">EUR</option>
             <option value="USD">USD</option>
           </select>
-          <textarea name="notes" placeholder={uiText("Why are you watching this?")} className="input" rows={2} />
+          <textarea aria-label={uiText("Why are you watching this?")} name="notes" placeholder={uiText("Why are you watching this?")} className="input" rows={2} />
           <button type="submit" className="btn w-full">{uiText("Add to watchlist")}</button>
         </form>
       </div>

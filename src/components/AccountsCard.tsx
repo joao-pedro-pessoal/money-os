@@ -88,6 +88,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
       {showFilters && (
         <div className="space-y-2 mb-3 pb-3 border-b border-[var(--border)]">
           <input
+            aria-label={uiText("Search name or institution")}
             value={f.query}
             onChange={(e) => set({ query: e.target.value })}
             placeholder={uiText("Search name or institution")}
@@ -95,6 +96,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select
+              aria-label={uiText("Type")}
               value={f.type}
               onChange={(e) => set({ type: e.target.value })}
               className="input text-xs"
@@ -107,6 +109,7 @@ export default function AccountsCard({ accounts }: { accounts: AccountRow[] }) {
               ))}
             </select>
             <select
+              aria-label={uiText("Currency")}
               value={f.currency}
               onChange={(e) => set({ currency: e.target.value })}
               className="input text-xs"

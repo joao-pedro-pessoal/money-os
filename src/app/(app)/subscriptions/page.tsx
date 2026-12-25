@@ -229,10 +229,11 @@ export default async function SubscriptionsPage() {
 
       <Section title="Add a subscription" defaultOpen essential={subs.length === 0} className="max-w-2xl">
         <RetryableForm action={submitSubscriptionCreation} fieldsClassName="space-y-3">
-          <input name="name" placeholder={uiText("Name (e.g. Netflix)")} className="input" required />
+          <input aria-label={uiText("Name (e.g. Netflix)")} name="name" placeholder={uiText("Name (e.g. Netflix)")} className="input" required />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
+              aria-label={uiText("Amount per charge")}
               name="amount"
               type="number"
               step="0.01"
@@ -241,14 +242,14 @@ export default async function SubscriptionsPage() {
               className="input"
               required
             />
-            <select name="currency" className="input" defaultValue={totals.baseCurrency}>
+            <select aria-label={uiText("Currency")} name="currency" className="input" defaultValue={totals.baseCurrency}>
               {SUPPORTED_CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.code}
                 </option>
               ))}
             </select>
-            <select name="cadence" className="input" defaultValue="monthly">
+            <select aria-label={uiText("How often")} name="cadence" className="input" defaultValue="monthly">
               {CADENCES.map((c) => (
                 <option key={c.value} value={c.value}>
                   {uiText(c.label ?? "")}
@@ -258,7 +259,7 @@ export default async function SubscriptionsPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <select name="accountId" className="input" defaultValue="">
+            <select aria-label={uiText("Account")} name="accountId" className="input" defaultValue="">
               <option value="">{uiText("Account — optional")}</option>
               {accounts.map((a) => (
                 <option translate="no" key={a.id} value={a.id}>
@@ -266,7 +267,7 @@ export default async function SubscriptionsPage() {
                 </option>
               ))}
             </select>
-            <select name="categoryId" className="input" defaultValue="">
+            <select aria-label={uiText("Category")} name="categoryId" className="input" defaultValue="">
               <option value="">{uiText("Category — optional")}</option>
               {expenseCategories.map((c) => (
                 <option translate="no" key={c.id} value={c.id}>
@@ -274,10 +275,10 @@ export default async function SubscriptionsPage() {
                 </option>
               ))}
             </select>
-            <input name="nextChargeAt" type="date" className="input" />
+            <input aria-label={uiText("Next charge")} name="nextChargeAt" type="date" className="input" />
           </div>
 
-          <input name="notes" placeholder={uiText("Notes — optional")} className="input" />
+          <input aria-label={uiText("Notes — optional")} name="notes" placeholder={uiText("Notes — optional")} className="input" />
 
           <button type="submit" className="btn w-full">{uiText("Add")}</button>
           <p className="text-xs text-[var(--muted)]">{uiText("The date is the next time you expect to be charged. It rolls forward on its own, so you set it once — leave it blank if you don't know and the cost still counts.")}</p>

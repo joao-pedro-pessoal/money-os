@@ -6,7 +6,7 @@
   "Name": "名称",
   "Balance": "平衡",
   "Allocated": "已分配",
-  "Free": "免费",
+  "Free": "可用",
   "Status": "状态",
   " in positions + ": " 职位 + ",
   "spot": "现货",
@@ -1390,7 +1390,7 @@
   "converted from ": "转换自 ",
   " at today's rate": " 按照今天的速度",
   " Nothing moves until you apply it.": " 在您应用它之前，什么都不会移动。",
-  "Amount to distribute ({0} free)": "分配金额（{0} 免费）",
+  "Amount to distribute ({0} free)": "分配金额（{0} 可用）",
   "Working…": "工作…",
   "Plan it": "计划一下",
   "That's more than the ": "这比 ",
@@ -2811,7 +2811,7 @@
   "Invalid annual rate.": "年利率无效。",
   "Notes must be at most 10000 characters.": "注释不得超过 10000 个字符。",
   "Trade tags": "贸易标签",
-  " — free: ": " — 免费： ",
+  " — free: ": " — 可用：",
   "No account linked": "没有关联账户",
   "Yes, it's ": "是的，它是 ",
   "'s balance — count it once, there": "的余额 - 数一下，那里",
@@ -3872,5 +3872,10 @@
   "as spread out as this many equal accounts": "相当于分散在这么多个等额账户",
   "as spread out as this many equal positions": "相当于分散在这么多个等额持仓",
   "at the high": "处于最高点",
-  "{0}% below": "低 {0}%"
+  "{0}% below": "低 {0}%",
+  "Manage account": "管理账户",
+  "Colour": "颜色",
+  "Region": "地区",
+  "Level": "级别",
+  "Unit": "单位"
 }

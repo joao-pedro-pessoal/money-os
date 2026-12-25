@@ -72,17 +72,19 @@ export default function ResourceForm({
         {RESOURCE_TYPES.find((t) => t.value === type)!.help}
       </p>
 
-      <input name="title" placeholder={uiText("Title")} className="input" required />
+      <input aria-label={uiText("Title")} name="title" placeholder={uiText("Title")} className="input" required />
       <input
+        aria-label={uiText("Author, channel, host, professor or institution")}
         name="creator"
         placeholder={uiText("Author, channel, host, professor or institution")}
         className="input"
         required
       />
-      <textarea name="description" placeholder={uiText("What it is")} rows={3} className="input" />
+      <textarea aria-label={uiText("What it is")} name="description" placeholder={uiText("What it is")} rows={3} className="input" />
 
       <div>
         <input
+          aria-label={requiresUrl(type) ? uiText("Official link (required)") : uiText("Official link (optional)")}
           name="externalUrl"
           type="url"
           placeholder={requiresUrl(type) ? uiText("Official link (required)") : uiText("Official link (optional)")}
@@ -95,18 +97,19 @@ export default function ResourceForm({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <select name="level" className="input" defaultValue="BEGINNER">
+        <select aria-label={uiText("Level")} name="level" className="input" defaultValue="BEGINNER">
           {LEVELS.map((l) => (
             <option key={l.value} value={l.value}>
               {uiText(l.label ?? "")}
             </option>
           ))}
         </select>
-        <input name="language" placeholder={uiText("Language (optional)")} className="input" />
+        <input aria-label={uiText("Language (optional)")} name="language" placeholder={uiText("Language (optional)")} className="input" />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <select
+          aria-label={uiText("Unit")}
           name="progressUnit"
           value={unit}
           onChange={(e) => setUnit(e.target.value as typeof unit)}
@@ -118,6 +121,7 @@ export default function ResourceForm({
           ))}
         </select>
         <input
+          aria-label={uiText("Total (pages, minutes, lessons)")}
           name="totalUnits"
           type="number"
           step="0.01"
@@ -131,23 +135,25 @@ export default function ResourceForm({
           irrelevant can be submitted. */}
       {shows("isbn13") && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input name="isbn13" placeholder={uiText("ISBN-13 (optional)")} className="input" />
+          <input aria-label={uiText("ISBN-13 (optional)")} name="isbn13" placeholder={uiText("ISBN-13 (optional)")} className="input" />
           <input
+            aria-label={uiText("Pages (optional)")}
             name="pageCount"
             type="number"
             min="0"
             placeholder={uiText("Pages (optional)")}
             className="input"
           />
-          <input name="coverUrl" type="url" placeholder={uiText("Cover image URL")} className="input" />
-          <input name="translator" placeholder={uiText("Translator (optional)")} className="input" />
+          <input aria-label={uiText("Cover image URL")} name="coverUrl" type="url" placeholder={uiText("Cover image URL")} className="input" />
+          <input aria-label={uiText("Translator (optional)")} name="translator" placeholder={uiText("Translator (optional)")} className="input" />
           {/* Your copy. Two editions of the same work differ in translation,
               publisher and page count without being different books. */}
-          <input name="translation" placeholder={uiText("Translation (optional)")} className="input" />
-          <input name="edition" placeholder={uiText("Edition (optional)")} className="input" />
-          <input name="publisher" placeholder={uiText("Publisher (optional)")} className="input" />
+          <input aria-label={uiText("Translation (optional)")} name="translation" placeholder={uiText("Translation (optional)")} className="input" />
+          <input aria-label={uiText("Edition (optional)")} name="edition" placeholder={uiText("Edition (optional)")} className="input" />
+          <input aria-label={uiText("Publisher (optional)")} name="publisher" placeholder={uiText("Publisher (optional)")} className="input" />
           <div className="sm:col-span-2">
             <input
+              aria-label={uiText("Affiliate link (optional)")}
               name="affiliateUrl"
               type="url"
               placeholder={uiText("Affiliate link (optional)")}
@@ -161,10 +167,11 @@ export default function ResourceForm({
       {(shows("platform") || shows("durationMinutes")) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {shows("platform") && (
-            <input name="platform" placeholder={uiText("Platform (YouTube, Spotify…)")} className="input" />
+            <input aria-label={uiText("Platform (YouTube, Spotify…)")} name="platform" placeholder={uiText("Platform (YouTube, Spotify…)")} className="input" />
           )}
           {shows("durationMinutes") && (
             <input
+              aria-label={uiText("Duration in minutes")}
               name="durationMinutes"
               type="number"
               min="0"
@@ -172,17 +179,18 @@ export default function ResourceForm({
               className="input"
             />
           )}
-          {shows("channelName") && <input name="channelName" placeholder={uiText("Channel")} className="input" />}
-          {shows("hostName") && <input name="hostName" placeholder={uiText("Host")} className="input" />}
-          {shows("guestName") && <input name="guestName" placeholder={uiText("Guest")} className="input" />}
+          {shows("channelName") && <input aria-label={uiText("Channel")} name="channelName" placeholder={uiText("Channel")} className="input" />}
+          {shows("hostName") && <input aria-label={uiText("Host")} name="hostName" placeholder={uiText("Host")} className="input" />}
+          {shows("guestName") && <input aria-label={uiText("Guest")} name="guestName" placeholder={uiText("Guest")} className="input" />}
         </div>
       )}
 
       {shows("institution") && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input name="institution" placeholder={uiText("University or institution")} className="input" />
-          <input name="instructor" placeholder={uiText("Instructor")} className="input" />
+          <input aria-label={uiText("University or institution")} name="institution" placeholder={uiText("University or institution")} className="input" />
+          <input aria-label={uiText("Instructor")} name="instructor" placeholder={uiText("Instructor")} className="input" />
           <input
+            aria-label={uiText("Lessons (optional)")}
             name="lessonCount"
             type="number"
             min="0"
@@ -190,6 +198,7 @@ export default function ResourceForm({
             className="input"
           />
           <input
+            aria-label={uiText("Estimated hours")}
             name="estimatedHours"
             type="number"
             step="0.5"
@@ -241,12 +250,13 @@ export default function ResourceForm({
       )}
 
       <textarea
+        aria-label={uiText("Why it's worth learning from (optional)")}
         name="whyLearn"
         rows={2}
         placeholder={uiText("Why it's worth learning from (optional)")}
         className="input"
       />
-      <textarea name="lessons" rows={3} placeholder={uiText("Main lessons (optional)")} className="input" />
+      <textarea aria-label={uiText("Main lessons (optional)")} name="lessons" rows={3} placeholder={uiText("Main lessons (optional)")} className="input" />
 
       <button type="submit" className="btn w-full">{uiText("Add to the library")}</button>
     </form>

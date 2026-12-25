@@ -1389,7 +1389,7 @@
   "converted from ": "convertido de ",
   " at today's rate": " na taxa de hoje",
   " Nothing moves until you apply it.": " Nada se mexe até aplicares.",
-  "Amount to distribute ({0} free)": "Valor a distribuir ({0} grátis)",
+  "Amount to distribute ({0} free)": "Valor a distribuir ({0} livres)",
   "Working…": "A trabalhar…",
   "Plan it": "Planear",
   "That's more than the ": "Isso é mais do que ",
@@ -3872,5 +3872,10 @@
   "as spread out as this many equal accounts": "tão repartido como este número de contas iguais",
   "as spread out as this many equal positions": "tão repartido como este número de posições iguais",
   "at the high": "no máximo",
-  "{0}% below": "{0}% abaixo"
+  "{0}% below": "{0}% abaixo",
+  "Manage account": "Gerir conta",
+  "Colour": "Cor",
+  "Region": "Região",
+  "Level": "Nível",
+  "Unit": "Unidade"
 }
