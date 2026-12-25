@@ -139,7 +139,7 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   o banco sozinha (14:08) sem pedir o `.pem` e sem repetir nada. As duas compras iguais de
   12,50 € esperaram por decisão: uma ligou-se à que já existia, a outra entrou como nova.
 
-  **Entrega E, os ecrãs definitivos, implementada localmente (25/12/2026), por aceitar;
+  **Entrega E, os ecrãs definitivos, implementada localmente (25/12/2026), experimentada no PC do dono, por aceitar;
   sem push nem publicação.** O dono pediu "uma implementação do Open baking bacana" e
   aprovou por cartão os seis ecrãs das maquetes, "Sim, tudo como na maquete". Continua a
   existir só para o dono, no PC, com o banco de teste e a base `bank_demo`.
@@ -173,18 +173,19 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   ou toque abaixo de 44 px; e 27 verificações de recusa, regresso a meio, conta nova,
   anulação, decisões adiadas, interruptor do saldo, acesso a acabar, acabado, banco sem
   resposta, limite de pedidos e desligar. Com os bancos desligados nada disto aparece e os
-  endereços respondem 404. Falta o ensaio no Windows com o banco de teste verdadeiro.
-  No fim, 12 movimentos e totais iguais aos do banco. Por confirmar com esse banco: um
-  movimento novo a entrar sozinho, que só se viu com a Enable Banking imitada; pede ao
-  dono que carregue uma conta de teste com movimentos novos no painel da Enable Banking.
+  endereços respondem 404.
+
+  Ensaio no Windows com o banco de teste verdadeiro (25/12/2026), no PC do dono: instalada
+  por cima da entrega D, com a base anterior posta de lado; ligação pela página nova, 14
+  movimentos com a soma igual à do banco e saldo de 1107,16 €, igual ao do banco. Retirados
+  dois movimentos da base de teste, com o registo de onde vieram, e reaberto o Money OS: os
+  dois voltaram a entrar sozinhos em 28 segundos, sem repetidos e sem mexer no saldo.
 
   Junção ao `main` (25/12/2026, só no ramo local): PRs 1 a 6 incluídos e as duas migrações
   do banco, nunca publicadas, refeitas numa só, a 0081. 4542 testes, TypeScript, ESLint de
   `src` e `scripts`, compilações `money` e `full`, auditoria da base fictícia e segundo
-  generate sem alterações. Maquetes de seis ecrãs (ligar em três passos, conta nova,
-  categorias, página Bancos, Contas e Movimentos) à espera de aprovação do Jhonny. Por
-  fazer: levar a base de teste do PC da numeração antiga para a 0081; voltar à página do
-  banco no mesmo separador, depois de importar, mostra a escolha de conta e não a ligação.
+  generate sem alterações. Maquetes de seis ecrãs aprovadas pelo
+  Jhonny a 25/12/2026 às 06:39 e construídas na entrega E.
 
 - **F30 — primeira visita, entrada, acessibilidade e rapidez (30/11/2026, Claude):** conta nova no telemóvel com cartão inicial em Contas e Movimentos (sem filtros nem gráfico vazio), Objetivos só com a criação, formulários de Orçamentos/Subscrições/A receber abertos quando não há nada, Importar pede primeiro uma conta, "Primeiros passos" no visual F30, contagem de subscrições e confirmação de apagar traduzidas. Entrada, registo e recuperação no telemóvel com cartão dourado e campos/botões de 52 px; `btn-secondary` (QR, Google, voltar) estava em uso sem estilo e passou a ter. Acessibilidade: controlos com pelo menos 44 px no telemóvel, caixas de seleção maiores, `prefers-reduced-motion`; contraste AA medido nas páginas principais em claro e escuro (sem falhas); botões só com ícone já tinham nome. Rapidez: a verificação de sessão da base de dados passa a ser lida uma vez por pedido (deixa de o ser se o próprio pedido escrever em `users`); Início 192 → 98 consultas, Mais 108 → 56, Contas 130 → 67, Movimentos 44 → 24 (PGlite local, dados fictícios). Português corrigido em 22 frases ("Grave", "declaração", "importe", "aluguel"). 4167 testes, TypeScript e ESLint. Alterações locais, por publicar.
 
