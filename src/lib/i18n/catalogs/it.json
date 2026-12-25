@@ -257,7 +257,7 @@
   "phone.nothingSaved": "Non viene salvato nulla finché non si preme Salva nel modulo.",
   "phone.widgetsTitle": "3 · Widget",
   "phone.widgetsText": "Un browser non può inserire widget nella schermata principale (né Chrome, né Safari, su nessun telefono) e questa app è installata dal browser, quindi non ne ha.",
-  "phone.widgetsMore": "I widget (patrimonio netto, flusso di cassa, investimenti e altro) appartengono all'app Android separata in android-shell/, che viene installata da un file e oggi raggiunge il computer che esegue Money OS tramite Wi-Fi domestico. Nell'app installata, la cosa più vicina è un collegamento sopra: un tocco dalla schermata principale al modulo.",
+  "phone.widgetsMore": "I widget (patrimonio, flusso di cassa, quanto puoi ancora spendere e altri) sono dell'app Android. Installata da Google Play, legge il sito pubblicato ovunque; installata da un file, raggiunge il computer che esegue Money OS tramite il Wi-Fi di casa. In questa app, installata dal browser, la cosa più simile è una scorciatoia qui sopra: un tocco dalla schermata Home al modulo.",
   "labels.Dashboard": "Panoramica",
   "labels.Analytics": "Analisi",
   "labels.Accounts": "Conti",

@@ -100,7 +100,7 @@ export default function ConnectionForm({
           silently rather than offered as a decision that isn't one. */}
       {platform === "bybit" && (
         bybitRegions.length > 1 ? (
-          <select name="region" className="input" defaultValue={bybitRegions[0]?.value}>
+          <select aria-label={uiText("Region")} name="region" className="input" defaultValue={bybitRegions[0]?.value}>
             {bybitRegions.map((r) => (
               <option key={r.value} value={r.value}>
                 {uiText(r.label ?? "")}
@@ -112,7 +112,7 @@ export default function ConnectionForm({
         )
       )}
 
-      <select name="accountId" className="input" required defaultValue={newAccountValue}>
+      <select aria-label={uiText("Account")} name="accountId" className="input" required defaultValue={newAccountValue}>
         <option value={newAccountValue}>{uiText("➕ Create a new account for this platform")}</option>
         {accounts.length > 0 && (
           <optgroup label={uiText("Or feed an existing account")}>
@@ -129,6 +129,11 @@ export default function ConnectionForm({
           there — and left blank it avoids the easy mistake of typing the
           gateway login username instead. */}
       <input
+          aria-label={
+          platform === "ibkr"
+            ? uiText("Account id — leave empty to detect it automatically")
+            : `${uiText(config.identifierLabel)} (${uiText(config.identifierHint)})`
+        }
         name="externalId"
         placeholder={
           platform === "ibkr"
@@ -142,6 +147,7 @@ export default function ConnectionForm({
 
       {config.needsSecret && (
         <input
+          aria-label={uiText("API secret")}
           name="apiSecret"
           type="password"
           placeholder={uiText("API secret")}
@@ -155,6 +161,7 @@ export default function ConnectionForm({
           the secret: encrypted before storage and never shown again. */}
       {config.needsPassphrase && (
         <input
+          aria-label={uiText("API passphrase")}
           name="apiPassphrase"
           type="password"
           placeholder={uiText("API passphrase")}
@@ -164,7 +171,7 @@ export default function ConnectionForm({
         />
       )}
 
-      <input name="label" placeholder={uiText("Label (optional)")} className="input" />
+      <input aria-label={uiText("Label (optional)")} name="label" placeholder={uiText("Label (optional)")} className="input" />
 
       {blocked && (
         <div

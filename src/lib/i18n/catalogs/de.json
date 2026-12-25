@@ -257,7 +257,7 @@
   "phone.nothingSaved": "Es wird nichts gespeichert, bis Sie im Formular auf Speichern klicken.",
   "phone.widgetsTitle": "3 · Widgets",
   "phone.widgetsText": "Ein Browser kann keine Widgets auf dem Startbildschirm platzieren – nicht Chrome, nicht Safari, auf keinem Telefon – und diese App wird vom Browser installiert, hat also keine.",
-  "phone.widgetsMore": "Die Widgets (Vermögen, Cashflow, Investitionen und andere) gehören zur separaten Android-App in android-shell/, die aus einer Datei installiert wird und heute über das heimische WLAN den Computer erreicht, auf dem Money OS läuft. In der installierten App ist die nächste Möglichkeit eine Verknüpfung oben: Tippen Sie einfach auf dem Startbildschirm auf das Formular.",
+  "phone.widgetsMore": "Die Widgets (Vermögen, Cashflow, was noch ausgegeben werden kann und andere) gehören zur Android-App. Über Google Play installiert, liest sie die veröffentlichte Website von überall; aus einer Datei installiert, erreicht sie den Computer mit Money OS über das WLAN zu Hause. In dieser vom Browser installierten App kommt eine Verknüpfung oben dem am nächsten: ein Tippen vom Startbildschirm zum Formular.",
   "labels.Dashboard": "Übersicht",
   "labels.Analytics": "Analyse",
   "labels.Accounts": "Konten",

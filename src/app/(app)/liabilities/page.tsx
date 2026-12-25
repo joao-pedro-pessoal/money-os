@@ -206,10 +206,10 @@ export default async function LiabilitiesPage() {
         <p className="text-xs text-[var(--muted)] mb-4">{uiText("The rate and monthly payment are optional, but without them the app cannot tell you what the debt costs or when it ends.")}</p>
 
         <RetryableForm action={submitLiabilityCreation}>
-          <input name="name" placeholder={uiText("Name, e.g. Mortgage")} className="input" required />
+          <input aria-label={uiText("Name, e.g. Mortgage")} name="name" placeholder={uiText("Name, e.g. Mortgage")} className="input" required />
 
           <div className="flex gap-2">
-            <select name="kind" className="input" defaultValue="other">
+            <select aria-label={uiText("Type")} name="kind" className="input" defaultValue="other">
               {data.kinds.map((k) => (
                 <option key={k.value} value={k.value}>
                   {uiText(k.label ?? "")}
@@ -217,6 +217,7 @@ export default async function LiabilitiesPage() {
               ))}
             </select>
             <input
+              aria-label={uiText("Currency")}
               name="currency"
               placeholder="EUR"
               defaultValue={base}
@@ -227,6 +228,7 @@ export default async function LiabilitiesPage() {
 
           <div className="flex gap-2">
             <input
+              aria-label={uiText("Still owed")}
               name="balance"
               type="number"
               step="0.01"
@@ -236,6 +238,7 @@ export default async function LiabilitiesPage() {
               required
             />
             <input
+              aria-label={uiText("Rate % a year")}
               name="apr"
               type="number"
               step="0.001"
@@ -246,6 +249,7 @@ export default async function LiabilitiesPage() {
           </div>
 
           <input
+            aria-label={uiText("Monthly payment")}
             name="monthlyPayment"
             type="number"
             step="0.01"
@@ -269,7 +273,7 @@ export default async function LiabilitiesPage() {
             </select>
           </label>
 
-          <input name="notes" placeholder={uiText("Notes (optional)")} className="input" />
+          <input aria-label={uiText("Notes (optional)")} name="notes" placeholder={uiText("Notes (optional)")} className="input" />
 
           <button type="submit" className="btn w-full">{uiText("Record it")}</button>
         </RetryableForm>

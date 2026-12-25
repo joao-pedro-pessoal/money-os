@@ -83,6 +83,7 @@ function InterestAttempt({
     <form action={submit} onReset={event => event.preventDefault()} className="space-y-3">
       <fieldset disabled={pending || result.saved} className="space-y-3">
       <select
+        aria-label={uiText("Account")}
         name="accountId"
         className="input"
         value={accountId}

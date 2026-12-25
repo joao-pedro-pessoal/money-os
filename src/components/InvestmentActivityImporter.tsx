@@ -218,6 +218,7 @@ export default function InvestmentActivityImporter({
 
             {mode === "file" ? (
               <input
+                aria-label={uiText("File")}
                 type="file"
                 accept=".csv,text/csv"
                 className="input text-xs"
@@ -226,6 +227,7 @@ export default function InvestmentActivityImporter({
             ) : (
               <div className="space-y-2">
                 <textarea
+                  aria-label={uiText("Paste or type")}
                   className="input font-mono text-xs w-full"
                   rows={8}
                   spellCheck={false}

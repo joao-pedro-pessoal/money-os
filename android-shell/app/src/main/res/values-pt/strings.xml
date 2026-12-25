@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Valor registado</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Património líquido atual, movimentos do mês e histórico sem descontar dívidas separadas</string>
     <string name="widget_recorded_value_description" formatted="false">Histórico de contas e posições; dívidas separadas não descontadas</string>
+    <string name="ui_you_can_still_spend" formatted="false">Ainda podes gastar</string>
+    <string name="ui_to_pay" formatted="false">A pagar</string>
+    <string name="ui_alerts" formatted="false">Alertas</string>
+    <string name="widget_still_to_spend_description" formatted="false">O que os orçamentos do mês ainda te deixam gastar, e quanto por dia</string>
+    <string name="widget_to_pay_description" formatted="false">As próximas contas e subscrições, com o dia e o valor</string>
+    <string name="widget_alerts_description" formatted="false">O que precisa da tua atenção: os mesmos alertas da app</string>
 </resources>

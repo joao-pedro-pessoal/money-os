@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Valore registrato</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Patrimonio netto attuale, flusso di cassa mensile e valori registrati senza detrarre i debiti tenuti separatamente</string>
     <string name="widget_recorded_value_description" formatted="false">Istantanee di conti e posizioni nel tempo, senza detrarre i debiti tenuti separatamente</string>
+    <string name="ui_you_can_still_spend" formatted="false">Puoi ancora spendere</string>
+    <string name="ui_to_pay" formatted="false">Da pagare</string>
+    <string name="ui_alerts" formatted="false">Avvisi</string>
+    <string name="widget_still_to_spend_description" formatted="false">Quanto ti lasciano ancora spendere i budget del mese, e quanto al giorno</string>
+    <string name="widget_to_pay_description" formatted="false">Le prossime bollette e gli abbonamenti, con giorno e importo</string>
+    <string name="widget_alerts_description" formatted="false">Cosa richiede la tua attenzione: gli stessi avvisi dell\'app</string>
 </resources>

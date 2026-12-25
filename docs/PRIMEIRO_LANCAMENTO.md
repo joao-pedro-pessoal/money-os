@@ -67,9 +67,10 @@ inscritos continuamente durante 14 dias, seguido do pedido de acesso e revisão.
 Preparar o site e a Play em paralelo não elimina estes passos. Ver
 [requisitos oficiais](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en).
 
-A versão Android preparada é **0.10.3, código 16** (06/12/2026). O flavor `store` fica só com
+A versão Android preparada é **0.11.0, código 17** (25/12/2026). O flavor `store` fica só com
 inglês e português, como o site; o `home` conserva as 15 línguas. O flavor `store` mantém os
-widgets Dashboard, Net worth, Where money is e Cash flow e desativa os cinco de
+widgets Money OS, Valor registado, Onde está o dinheiro, Movimentos, Ainda podes
+gastar, A pagar e Alertas, e desativa os cinco de
 investimentos/trades/dividendos no manifesto final. O flavor `home` mantém os
 widgets completos. Não foi alterado o identificador da aplicação.
 

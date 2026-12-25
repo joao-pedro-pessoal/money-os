@@ -14,8 +14,8 @@
  */
 
 import { randomBytes, randomUUID } from 'node:crypto';
-import { generateSeed, seedEntropy } from '../../src/lib/vault/seed';
-import { encryptVault } from '../../src/lib/vault/cipher';
+import { generateSeed, seedEntropy } from '../src/vault/seed';
+import { encryptVault } from '../src/vault/cipher';
 import { createVaultClient, VaultServerError, type VaultFetch } from '../src/services/vault-client';
 import { syncVault, type SyncOutcome } from '../src/domain/sync';
 import { recordCash } from '../src/domain/operations';

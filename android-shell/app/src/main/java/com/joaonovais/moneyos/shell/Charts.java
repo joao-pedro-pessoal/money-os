@@ -15,7 +15,7 @@ import java.util.List;
  * The widgets' charts, drawn to bitmaps.
  *
  * A widget cannot run the site's chart library, so the three shapes it needs —
- * a line, a donut, two bars — are drawn here in the colours of the site's
+ * a line, a donut, a bar — are drawn here in the colours of the site's
  * default dark theme.
  */
 final class Charts {
@@ -25,6 +25,8 @@ final class Charts {
     static final int ACCENT = Color.rgb(201, 168, 106);
     static final int GREEN = Color.rgb(52, 211, 153);
     static final int RED = Color.rgb(248, 113, 113);
+    /** Something to look at, that is not a loss. */
+    static final int AMBER = Color.rgb(245, 158, 11);
     static final int TRACK = Color.rgb(42, 36, 26);
     /** One colour per slice, the last reserved for "Other". */
     static final int[] SLICES = {
@@ -108,25 +110,29 @@ final class Charts {
         return bitmap;
     }
 
-    /** Income and expenses as two bars on one scale. */
-    static Bitmap flows(double income, double expenses, int width, int height, float density) {
+    /**
+     * A share of the whole as a bar, `share` from 0 to 1. `mark` draws a small
+     * upright line at that share, taller than the bar; negative draws none.
+     */
+    static Bitmap bar(double share, double mark, int color, int width, float density) {
+        float thickness = 6 * density;
+        int height = Math.round(mark >= 0 ? 12 * density : thickness);
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
-        double max = Math.max(Math.max(income, expenses), 1e-9);
-        float gap = 6 * density;
-        float bar = (height - gap) / 2;
-        float radius = bar / 2;
-        Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
-        track.setColor(TRACK);
-        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        canvas.drawRoundRect(new RectF(0, 0, width, bar), radius, radius, track);
-        fill.setColor(GREEN);
-        if (income > 0) canvas.drawRoundRect(new RectF(0, 0, (float) Math.max(bar, width * income / max), bar), radius, radius, fill);
-
-        canvas.drawRoundRect(new RectF(0, bar + gap, width, height), radius, radius, track);
-        fill.setColor(RED);
-        if (expenses > 0) canvas.drawRoundRect(new RectF(0, bar + gap, (float) Math.max(bar, width * expenses / max), height), radius, radius, fill);
+        float top = (height - thickness) / 2, radius = thickness / 2;
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(TRACK);
+        canvas.drawRoundRect(new RectF(0, top, width, top + thickness), radius, radius, paint);
+        double filled = Math.min(1, Math.max(0, share));
+        paint.setColor(color);
+        if (filled > 0) {
+            canvas.drawRoundRect(new RectF(0, top, (float) Math.max(thickness, width * filled), top + thickness), radius, radius, paint);
+        }
+        if (mark >= 0) {
+            float x = (float) (Math.min(1, mark) * (width - 2 * density));
+            paint.setColor(INK);
+            canvas.drawRect(x, 0, x + 2 * density, height, paint);
+        }
         return bitmap;
     }
 }

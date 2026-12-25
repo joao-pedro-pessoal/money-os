@@ -45,7 +45,7 @@ revisões da Google (até uma semana cada).
   - Até 0.10.2 o identificador era `com.joaonovais.moneyos.site`. Essa app da Play
     (aprovada para teste fechado a 05/12/2026, sem testadores) foi posta de lado para
     o nome pessoal não aparecer nos links; o nome fica reservado e não volta a servir.
-  - Versão local 0.10.3, código 16 (06/12/2026). Cada envio para a loja precisa de um código maior.
+  - Versão local 0.11.0, código 17 (25/12/2026). Cada envio para a loja precisa de um código maior.
 - **Páginas públicas**, que a Google exige e que abrem sem sessão, em inglês e
   português:
   - Política de privacidade: `/privacy`
@@ -136,7 +136,7 @@ Money OS e usa esse também como contacto de programador na Google.
    a nuvem. Se a perderes, a Google consegue trocar a chave, mas demora dias.
 4. O script pede a palavra-passe, compila e verifica o AAB contra a tua chave de
    envio. No fim mostra o SHA-256 e o caminho do ficheiro, por exemplo
-   `C:\Users\joao2\MoneyOS-PlayStore\money-os-0.10.3-16.aab`.
+   `C:\Users\joao2\MoneyOS-PlayStore\money-os-0.11.0-17.aab`.
 
 ### 4. Criar a app na Play Console
 
@@ -280,7 +280,5 @@ Para o teste fechado chega o que está acima. Antes do pedido de produção:
 - **Traduções** das páginas e dos textos da própria app Android (notificações,
   widgets): em curso (F18); falta a revisão de linguagem antes de as dar como
   completas.
-- A página **No telemóvel** ainda diz que os widgets são de uma app instalada por
-  ficheiro; muda quando a app estiver na loja.
 - **Revisão por um jurista** dos textos de privacidade e termos
   (`docs/LEGAL_SECURITY_CHECKLIST.md`).

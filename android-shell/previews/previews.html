@@ -5,7 +5,8 @@
   A widget's own layout has no figures until it has read them, so as a preview
   it drew an empty dark box and nothing said which widget was which. These are
   drawn with example figures and rendered to PNG by render-previews.cmd; the
-  build uses the PNGs in res/drawable-nodpi. Change a widget, change it here.
+  build uses the PNGs in res/drawable-nodpi, and those in res/drawable-pt-nodpi
+  on a phone in Portuguese. Change a widget, change it here.
 -->
 <html>
 <head>
@@ -14,16 +15,21 @@
   html, body { margin: 0; background: transparent; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
   .w { box-sizing: border-box; width: var(--w); height: var(--h); background: #1c1912; border: 1px solid #2a241a;
        border-radius: 22px; padding: 10px 14px; color: #f2ead9; display: flex; flex-direction: column; }
-  .head { display: flex; justify-content: space-between; color: #8a8375; font-size: 12px; }
+  .head { display: flex; justify-content: space-between; color: #a39b8b; font-size: 12px; }
   .value { font-size: 24px; font-weight: 700; margin-top: 2px; }
-  .sub { font-size: 12px; color: #8a8375; margin-top: 1px; }
-  .status { font-size: 10px; color: #8a8375; margin-top: 4px; }
+  .sub { font-size: 12px; color: #a39b8b; margin-top: 1px; }
+  .status { font-size: 12px; color: #a39b8b; margin-top: 4px; }
   .grow { flex: 1; min-height: 0; margin-top: 6px; }
-  .green { color: #34d399; } .red { color: #f87171; } .muted { color: #8a8375; }
+  .green { color: #34d399; } .red { color: #f87171; } .amber { color: #f59e0b; } .gold { color: #c9a86a; } .muted { color: #a39b8b; }
   .row { display: flex; gap: 12px; }
   .btn { flex: 1; border-radius: 14px; display: flex; align-items: center; justify-content: center;
          font-weight: 700; font-size: 15px; }
   .list { font-size: 12px; line-height: 1.6; }
+  .line { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; border-top: 1px solid #2a241a; }
+  .line:first-child, .bar + .line { border-top: 0; }
+  .bar { height: 6px; border-radius: 3px; background: #2a241a; margin: 2px 0 4px; position: relative; }
+  .bar i { display: block; height: 100%; border-radius: 3px; }
+  .bar b { position: absolute; top: -3px; width: 2px; height: 12px; background: #f2ead9; }
   svg { display: block; width: 100%; height: 100%; }
 </style>
 </head>
@@ -38,78 +44,71 @@
     <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399" stop-opacity=".35"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs>
     <path d="M2,52 L25,48 L45,50 L65,40 L85,42 L105,33 L125,35 L145,24 L165,27 L185,14 L198,9 L198,60 L2,60 Z" fill="url(#g)"/>
     <path d="M2,52 L25,48 L45,50 L65,40 L85,42 L105,33 L125,35 L145,24 L165,27 L185,14 L198,9" fill="none" stroke="#34d399" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  const pt = params.get("lang") === "pt";
+  // English, and the words the Portuguese app uses for the same thing.
+  const w = (en, inPortuguese) => pt ? inPortuguese : en;
   const head = (t) => `<div class="head"><span>${t}</span><span>↻</span></div>`;
+  const status = `<div class="status">${w("Updated", "Atualizado")} 18:05</div>`;
+  const row = (name, value, tone = "") => `<div class="line"><span>${name}</span><span class="${tone}">${value}</span></div>`;
+  const bar = (share, colour, mark) => `<div class="bar"><i style="width:${share}%;background:${colour}"></i>${mark ? `<b style="left:${mark}%"></b>` : ""}</div>`;
+  const chartNote = `<div class="sub">${w("Chart through Dec 19, not counting debts", "Gráfico até 19 dez., sem dívidas")}</div>`;
+  const donut = (slices) => {
+    let from = 25;
+    const arcs = slices.map(([, share, colour]) => {
+      const arc = `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${colour}" stroke-width="6" stroke-dasharray="${share - 1} ${101 - share}" stroke-dashoffset="${from}"/>`;
+      from -= share;
+      return arc;
+    }).join("");
+    const names = slices.map(([name, share, colour]) => `<span style="color:${colour}">●</span> ${name} <span class="muted">${share}%</span>`).join("<br>");
+    return `<div class="grow row" style="align-items:center"><svg viewBox="0 0 42 42" style="width:auto;height:100%;aspect-ratio:1">${arcs}</svg><div class="list">${names}</div></div>`;
+  };
+  const position = (name, value, pnl, percent, tone) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #2a241a">
+    <div><div style="font-size:13px">${name}</div><div class="muted" style="font-size:12px">${value}</div></div>
+    <div style="text-align:right"><div class="${tone}" style="font-size:13px;font-weight:700">${pnl}</div><div class="${tone}" style="font-size:12px">${percent}</div></div></div>`;
+  const dot = (tone, text) => `<div class="line"><span><span class="${tone}">●</span> ${text}</span></div>`;
+  const widget = (title, value, sub, body, size = 24) => `<div class="w">${head(title)}${value ? `<div class="value" style="font-size:${size}px">${value}</div>` : ""}${sub ? `<div class="sub">${sub}</div>` : ""}${body}${status}</div>`;
+  const list = (rows) => `<div class="grow" style="overflow:hidden">${rows}</div>`;
   const html = {
     quick: `<div class="w" style="padding:10px"><div class="head" style="margin:0 0 6px 4px">Money OS</div>
       <div class="row" style="flex:1;gap:12px">
-        <div class="btn red" style="background:rgba(248,113,113,.15)">− Despesa</div>
-        <div class="btn green" style="background:rgba(52,211,153,.15)">+ Receita</div></div></div>`,
-    dashboard: `<div class="w">${head("Money OS")}<div class="value">24 580,00 €</div>
-      <div class="sub">This month <span class="green">+412,30 €</span></div><div class="grow">${line}</div>
-      <div class="status">Updated 18:05</div></div>`,
-    networth: `<div class="w">${head("Net worth")}<div class="value">24 580,00 €</div>
-      <div class="sub">Since tracking began <span class="green">+3 120,00 €</span></div><div class="grow">${line}</div>
-      <div class="status">Updated 18:05</div></div>`,
-    where: `<div class="w">${head("Where the money is")}<div class="value" style="font-size:20px">24 580,00 €</div>
-      <div class="grow row" style="align-items:center">
-        <svg viewBox="0 0 42 42" style="width:auto;height:100%;aspect-ratio:1">
-          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#c9a86a" stroke-width="6" stroke-dasharray="44 56" stroke-dashoffset="25"/>
-          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#7aa2ff" stroke-width="6" stroke-dasharray="26 74" stroke-dashoffset="-20"/>
-          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#34d399" stroke-width="6" stroke-dasharray="17 83" stroke-dashoffset="-47"/>
-          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#8a8375" stroke-width="6" stroke-dasharray="11 89" stroke-dashoffset="-65"/></svg>
-        <div class="list"><span style="color:#c9a86a">●</span> Bank <span class="muted">45%</span><br>
-          <span style="color:#7aa2ff">●</span> Broker <span class="muted">27%</span><br>
-          <span style="color:#34d399">●</span> Exchange <span class="muted">17%</span><br>
-          <span class="muted">●</span> Other <span class="muted">11%</span></div></div>
-      <div class="status">Updated 18:05</div></div>`,
-    cashflow: `<div class="w">${head("Cash flow · September 2026")}<div class="value green">+412,30 €</div>
-      <div class="sub"><span class="green">In 1 850,00 €</span>  <span class="red">Out 1 437,70 €</span></div>
-      <div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:6px">
-        <div style="height:11px;border-radius:6px;background:#2a241a"><div style="width:100%;height:100%;border-radius:6px;background:#34d399"></div></div>
-        <div style="height:11px;border-radius:6px;background:#2a241a"><div style="width:78%;height:100%;border-radius:6px;background:#f87171"></div></div></div>
-      <div class="status">Updated 18:05</div></div>`,
-    investments: `<div class="w">${head("Investments")}<div class="value">9 740,00 €</div>
-      <div class="sub">Unrealized <span class="green">+865,20 €  +9.75%</span>  ·  12 positions</div>
-      <div class="grow" style="overflow:hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #2a241a">
-          <div><div style="font-size:13px">VWCE</div><div class="muted" style="font-size:11px">4 210,00 €</div></div>
-          <div style="text-align:right"><div class="green" style="font-size:13px;font-weight:700">+512,40 €</div><div class="green" style="font-size:11px">+13.86%</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #2a241a">
-          <div><div style="font-size:13px">BTC</div><div class="muted" style="font-size:11px">2 980,00 €</div></div>
-          <div style="text-align:right"><div class="green" style="font-size:13px;font-weight:700">+401,10 €</div><div class="green" style="font-size:11px">+15.55%</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #2a241a">
-          <div><div style="font-size:13px">AAPL</div><div class="muted" style="font-size:11px">1 150,00 €</div></div>
-          <div style="text-align:right"><div class="red" style="font-size:13px;font-weight:700">−48,30 €</div><div class="red" style="font-size:11px">−4.03%</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #2a241a">
-          <div><div style="font-size:13px">ETH</div><div class="muted" style="font-size:11px">820,00 €</div></div>
-          <div style="text-align:right"><div class="green" style="font-size:13px;font-weight:700">+12,60 €</div><div class="green" style="font-size:11px">+1.56%</div></div></div></div>
-      <div class="status">Updated 18:05</div></div>`,
-    allocation: `<div class="w">${head("Allocation")}<div class="value" style="font-size:20px">9 740,00 €</div>
-      <div class="grow row" style="align-items:center">
-        <svg viewBox="0 0 42 42" style="width:auto;height:100%;aspect-ratio:1">
-          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#c9a86a" stroke-width="6" stroke-dasharray="50 50" stroke-dashoffset="25"/>
-          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#7aa2ff" stroke-width="6" stroke-dasharray="30 70" stroke-dashoffset="-26"/>
-          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#34d399" stroke-width="6" stroke-dasharray="12 88" stroke-dashoffset="-57"/>
-          <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f59e0b" stroke-width="6" stroke-dasharray="6 94" stroke-dashoffset="-70"/></svg>
-        <div class="list"><span style="color:#c9a86a">●</span> ETF <span class="muted">51%</span><br>
-          <span style="color:#7aa2ff">●</span> Crypto <span class="muted">31%</span><br>
-          <span style="color:#34d399">●</span> Stock <span class="muted">12%</span><br>
-          <span style="color:#f59e0b">●</span> Cash <span class="muted">6%</span></div></div>
-      <div class="status">Updated 18:05</div></div>`,
-    movers: `<div class="w">${head("Winners & losers")}<div class="value">BTC  +15.6%</div>
-      <div class="sub">Best and worst on what they cost</div>
-      <div class="grow list">BTC  <span class="green">+15.6%</span>  <span class="muted">+401,10 €</span><br>
-        VWCE  <span class="green">+13.9%</span>  <span class="muted">+512,40 €</span><br>
-        AAPL  <span class="red">−4.0%</span>  <span class="muted">−48,30 €</span></div>
-      <div class="status">Updated 18:05</div></div>`,
-    dividends: `<div class="w">${head("Dividends")}<div class="value">312,45 €</div>
-      <div class="sub">Received, all time</div>
-      <div class="grow list">This year  <span class="green">148,20 €</span>  ·  9 payments<br>
-        Next  Vanguard High Dividend  <span style="color:#c9a86a">~ October 2026</span></div>
-      <div class="status">Updated 18:05</div></div>`,
-    opentrades: `<div class="w">${head("Open trades")}<div class="value green">+86,40 €</div>
-      <div class="sub">3 open · margin 540,00 €</div>
-      <div class="grow list">BTC <span class="green">LONG</span> <span class="muted">5x</span>  <span class="green">+120,10 €</span><br>
-        ETH <span class="red">SHORT</span> <span class="muted">3x</span>  <span class="red">−41,20 €</span><br>
-        SOL <span class="green">LONG</span> <span class="muted">2x</span>  <span class="green">+7,50 €</span></div>
-      <div class="status">Updated 18:05</div></div>`,
+        <div class="btn red" style="background:rgba(248,113,113,.15)">− ${w("Expense", "Despesa")}</div>
+        <div class="btn green" style="background:rgba(52,211,153,.15)">+ ${w("Income", "Receita")}</div></div></div>`,
+    dashboard: widget("Money OS", "24 580,00 €", `${w("This month", "Este mês")} <span class="green">+412,30 €</span>`,
+      `<div class="grow">${line}</div>${chartNote}`),
+    networth: widget(w("Recorded value", "Valor registado"), "24 580,00 €",
+      `${w("Since tracking began", "Desde o início do registo")} <span class="green">+3 120,00 €</span>`,
+      `<div class="grow">${line}</div>${chartNote}`),
+    where: widget(w("Where the money is", "Onde está o dinheiro"), "24 580,00 €", "", donut([
+      [w("Bank", "Banco"), 45, "#c9a86a"], [w("Broker", "Corretora"), 27, "#7aa2ff"],
+      [w("Savings", "Poupança"), 17, "#34d399"], [w("Other", "Outros"), 11, "#8a8375"]]), 20),
+    cashflow: widget(`${w("Cash flow · December", "Movimentos · dezembro")}`, `<span class="green">+412,30 €</span>`, "",
+      list(row(w("In", "Entradas"), "1 850,00 €", "green") + bar(100, "#34d399")
+        + row(w("Out", "Saídas"), "1 437,70 €", "red") + bar(78, "#f87171"))),
+    investments: widget(w("Investments", "Investimentos"), "9 740,00 €",
+      `${w("Unrealized", "Não realizado")} <span class="green">+865,20 €  +9,75%</span>`,
+      list(position("VWCE", "4 210,00 €", "+512,40 €", "+13,86%", "green") + position("BTC", "2 980,00 €", "+401,10 €", "+15,55%", "green")
+        + position("AAPL", "1 150,00 €", "−48,30 €", "−4,03%", "red"))),
+    allocation: widget(w("Allocation", "Alocação"), "9 740,00 €", "", donut([
+      ["ETF", 51, "#c9a86a"], [w("Crypto", "Cripto"), 31, "#7aa2ff"],
+      [w("Stock", "Ações"), 12, "#34d399"], [w("Cash", "Dinheiro"), 6, "#f59e0b"]]), 20),
+    movers: widget(w("Winners & losers", "Melhores e piores"), "BTC  +15,6%", w("Best and worst on what they cost", "Melhores e piores face ao custo"),
+      list(row("BTC", `<span class="green">+15,6%</span>  <span class="muted">+401,10 €</span>`)
+        + row("AAPL", `<span class="red">−4,0%</span>  <span class="muted">−48,30 €</span>`))),
+    dividends: widget(w("Dividends", "Dividendos"), "148,20 €", w("This year · 9 payments", "Este ano · 9 pagamentos"),
+      list(row(w("Dividends, all time", "Dividendos, desde sempre"), "312,45 €")
+        + row("Vanguard High Dividend", w("~ Jan 2027", "~ jan. 2027"), "gold"))),
+    opentrades: widget(w("Open trades", "Negociações abertas"), `<span class="green">+78,90 €</span>`, w("2 open · margin 540,00 €", "2 em aberto · margem 540,00 €"),
+      list(row(`BTC <span class="green">${w("Long", "Longo")}</span> <span class="muted">5x</span>`, "+120,10 €", "green")
+        + row(`ETH <span class="red">${w("Short", "Curto")}</span> <span class="muted">3x</span>`, "−41,20 €", "red"))),
+    stilltospend: widget(w("You can still spend", "Ainda podes gastar"), "312,40 €", w("about 44,62 € a day, for 7 days", "cerca de 44,62 € por dia, durante 7 dias"),
+      list(`<div style="height:4px"></div>` + bar(63, "#c9a86a", 78) + `<div class="muted" style="font-size:13px">${w("537,60 € of 850,00 €", "537,60 € de 850,00 €")}</div>`)),
+    topay: widget(w("To pay · 3", "A pagar · 3"), "", "",
+      list(row(w("Electricity", "Luz e gás"), `${w("tomorrow", "amanhã")} · 64,20 €`, "amber")
+        + row(w("Gym", "Ginásio"), `${w("Dec 28", "28 dez.")} · 29,90 €`)
+        + row(w("Rent", "Renda da casa"), `${w("Jan 1", "1 jan.")} · 650,00 €`))),
+    alerts: widget(w("Alerts", "Alertas"), w("2 to look at", "2 por ver"), "",
+      list(dot("amber", w("Restaurants is over budget", "Restaurantes está acima do orçamento"))
+        + dot("muted", w("Confirm the Gym charge", "Confirmar a cobrança de Ginásio"))), 20),
   };
   document.body.innerHTML = html[kind] ?? "";
 </script>

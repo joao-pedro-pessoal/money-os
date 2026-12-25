@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">已记录价值</string>
     <string name="widget_dashboard_recorded_description" formatted="false">当前净资产、本月现金流，以及未扣除单独记录债务的已记录价值</string>
     <string name="widget_recorded_value_description" formatted="false">账户和持仓的历史快照，未扣除单独记录的债务</string>
+    <string name="ui_you_can_still_spend" formatted="false">还能花</string>
+    <string name="ui_to_pay" formatted="false">待支付</string>
+    <string name="ui_alerts" formatted="false">警报</string>
+    <string name="widget_still_to_spend_description" formatted="false">本月预算还能花多少，以及每天多少</string>
+    <string name="widget_to_pay_description" formatted="false">接下来的账单和订阅，含日期和金额</string>
+    <string name="widget_alerts_description" formatted="false">需要关注的事项：与应用内的提醒相同</string>
 </resources>

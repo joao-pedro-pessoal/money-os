@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Vastgelegde waarde</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Huidig nettovermogen, maandelijkse kasstroom en vastgelegde waarden zonder aftrek van apart bijgehouden schulden</string>
     <string name="widget_recorded_value_description" formatted="false">Momentopnamen van rekeningen en posities door de tijd, zonder aftrek van apart bijgehouden schulden</string>
+    <string name="ui_you_can_still_spend" formatted="false">Je kunt nog uitgeven</string>
+    <string name="ui_to_pay" formatted="false">Te betalen</string>
+    <string name="ui_alerts" formatted="false">Waarschuwingen</string>
+    <string name="widget_still_to_spend_description" formatted="false">Wat je maandbudgetten nog toelaten, en hoeveel per dag</string>
+    <string name="widget_to_pay_description" formatted="false">De volgende rekeningen en abonnementen, met dag en bedrag</string>
+    <string name="widget_alerts_description" formatted="false">Wat je aandacht vraagt: dezelfde meldingen als in de app</string>
 </resources>

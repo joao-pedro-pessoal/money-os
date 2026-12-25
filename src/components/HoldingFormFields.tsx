@@ -59,6 +59,7 @@ export default function HoldingFormFields({
     <>
       <div className="flex flex-col sm:flex-row gap-2">
         <select
+          aria-label={uiText("Asset type")}
           name="assetType"
           className="input"
           value={assetType}
@@ -72,7 +73,7 @@ export default function HoldingFormFields({
           ))}
         </select>
         {!isStable && (
-          <select name="direction" className="input" defaultValue={defaultDirection}>
+          <select aria-label={uiText("Direction")} name="direction" className="input" defaultValue={defaultDirection}>
             {DIRECTIONS.map((d) => (
               <option key={d.value} value={d.value}>
                 {uiText(d.label ?? "")}
@@ -104,6 +105,7 @@ export default function HoldingFormFields({
             <>
             <div className="flex gap-2">
               <input
+                aria-label={handValued ? uiText("What you paid") : uiText("Avg entry price")}
                 name="avgEntryPrice"
                 type="number"
                 step="0.0001"
@@ -112,6 +114,7 @@ export default function HoldingFormFields({
                 required
               />
               <input
+                aria-label={handValued ? uiText("What it is worth now") : uiText("Current price")}
                 name="currentPrice"
                 type="number"
                 step="0.0001"
@@ -130,7 +133,7 @@ export default function HoldingFormFields({
 
           <div className="pt-1 text-xs text-[var(--muted)]">{uiText("Asset allocation tags (optional)")}</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select name="riskLevel" className="input" defaultValue={defaultRisk}>
+            <select aria-label={uiText("Risk")} name="riskLevel" className="input" defaultValue={defaultRisk}>
               <option value="">{uiText("Risk — unset")}</option>
               {RISK_LEVELS.map((r) => (
                 <option key={r.value} value={r.value}>
@@ -138,7 +141,7 @@ export default function HoldingFormFields({
                 </option>
               ))}
             </select>
-            <select name="timeHorizon" className="input" defaultValue={defaultTimeHorizon}>
+            <select aria-label={uiText("Time horizon")} name="timeHorizon" className="input" defaultValue={defaultTimeHorizon}>
               <option value="">{uiText("Time horizon — unset")}</option>
               {TIME_HORIZONS.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -146,7 +149,7 @@ export default function HoldingFormFields({
                 </option>
               ))}
             </select>
-            <select name="expectedReturn" className="input" defaultValue={defaultExpectedReturn}>
+            <select aria-label={uiText("Expected return")} name="expectedReturn" className="input" defaultValue={defaultExpectedReturn}>
               <option value="">{uiText("Expected return — unset")}</option>
               {EXPECTED_RETURNS.map((r) => (
                 <option key={r.value} value={r.value}>
@@ -154,7 +157,7 @@ export default function HoldingFormFields({
                 </option>
               ))}
             </select>
-            <select name="liquidity" className="input" defaultValue={defaultLiquidity}>
+            <select aria-label={uiText("Liquidity")} name="liquidity" className="input" defaultValue={defaultLiquidity}>
               <option value="">{uiText("Liquidity — unset")}</option>
               {LIQUIDITY_LEVELS.map((l) => (
                 <option key={l.value} value={l.value}>

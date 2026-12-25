@@ -581,14 +581,19 @@ in `actions/owner.ts` is the only test for that, and anyone else gets a 404.
 
 The Android app's home-screen widgets and quick settings tiles
 (`android-shell/.../MoneyWidgets.java`, `Tiles.java`) read one route,
-`GET /api/widget`. Three rules keep them honest.
+`GET /api/widget`. Four rules keep them honest.
 
 - **Same functions as the page.** Every figure there comes from the action the
   matching page renders — `getNetWorth`, `getPortfolioItems` +
-  `portfolioSummary`, `getDividendOverview`, `listAllPositions` — and is only
-  trimmed by `src/lib/widgets/summary.ts` (tested). Computing a total in the route
+  `portfolioSummary`, `getDividendOverview`, `listAllPositions`,
+  `monthBudgetLine`, `pageAlerts` — and is only trimmed by `src/lib/widgets/`
+  (tested). Computing a total in the route
   or in Java is a second definition; see above for why that is worse than a wrong
   one.
+- **A short total says so.** The JSON names what each figure leaves out
+  (`unconverted`, `costUnknown`), and `Card.warn` in `MoneyWidgets.java` shows it,
+  or "Incomplete" in the status when there is no room. Amounts go through
+  `card.money`, never `WidgetData.money`, or "Hide amounts in widgets" misses them.
 - **Unmeasured is null, on both ends.** A position with no measured cost has
   `pnl`/`percent` null in the JSON and shows "—" in the widget. `movers` ranks
   only positions with a positive measured cost.
@@ -599,7 +604,7 @@ The Android app's home-screen widgets and quick settings tiles
   site's form.
 
 A widget's picture in the launcher's list is a PNG in
-`res/drawable-nodpi/widget_preview_*.png`, drawn by
+`res/drawable-nodpi/widget_preview_*.png` (and `drawable-pt-nodpi`), drawn by
 `android-shell/previews/render-previews.cmd` from `previews.html`. The empty
 layout used as a preview drew the same dark box for every widget. Change a
 widget, redraw its picture. When adding a figure to the JSON, read it with

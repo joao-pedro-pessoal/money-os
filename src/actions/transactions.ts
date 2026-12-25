@@ -16,6 +16,7 @@ import { localDay } from "@/lib/calendar/localDay";
 import { claimManualRequest, manualEntryResult, manualRequestId } from "./manualRequest";
 import { movementsInBalance } from "./importBalance";
 import { interestOf } from "./movementInterest";
+import { expectAgain, reopenCharges } from "./movementOrigin";
 import { MANUAL_EDIT_RETRY_MESSAGE } from "@/lib/money/manualRequest";
 import { textForRequest } from "./pageLanguage";
 import { getDefaultAccountId } from "./settings";
@@ -588,6 +589,7 @@ export async function deleteTransaction(formData: FormData) {
   await requireSession();
   const id = String(formData.get("id"));
   await db.transaction(async store => {
+    await expectAgain(store, [id]);
     await deleteMovements(store, await lockMovements(store, [id], true));
   });
   refreshMovementPaths();
@@ -629,6 +631,7 @@ async function deleteMovements(store: MovementStore, { rows, links }: Awaited<Re
   await reverseMovements(store, (await movementsInBalance(store, rows)).map(row => row.id));
   const interestIds = await interestOf(store, rows);
   if (interestIds.length) await store.delete(interestPayments).where(inArray(interestPayments.id, interestIds));
+  await reopenCharges(store, ids);
   if (links.length) await store.delete(transfers).where(inArray(transfers.id, links.map(link => link.id)));
   await store.delete(transactions).where(inArray(transactions.id, ids));
 }
@@ -649,6 +652,7 @@ export async function submitMovementBatch(form: FormData) {
     const details = JSON.stringify({ ids, action, value });
     await db.transaction(async store => {
       if (!(await claimManualRequest(store, requestId, "transaction:batch", requestId, details))) return;
+      if (action === "delete") await expectAgain(store, ids);
       const selection = await lockMovements(store, ids, action === "delete");
       const { rows } = selection;
       const visibleIds = new Set(rows.map(row => row.id));

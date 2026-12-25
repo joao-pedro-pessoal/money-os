@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">القيمة المسجّلة</string>
     <string name="widget_dashboard_recorded_description" formatted="false">صافي الثروة الآن، والتدفق النقدي الشهري، والقيم المسجّلة دون خصم الديون المنفصلة</string>
     <string name="widget_recorded_value_description" formatted="false">لقطات لأرصدة الحسابات والمراكز على مرّ الوقت دون خصم الديون المنفصلة</string>
+    <string name="ui_you_can_still_spend" formatted="false">لا يزال بإمكانك إنفاق</string>
+    <string name="ui_to_pay" formatted="false">للدفع</string>
+    <string name="ui_alerts" formatted="false">التنبيهات</string>
+    <string name="widget_still_to_spend_description" formatted="false">ما تسمح به ميزانيات الشهر من إنفاق، وكم في اليوم</string>
+    <string name="widget_to_pay_description" formatted="false">الفواتير والاشتراكات القادمة مع اليوم والمبلغ</string>
+    <string name="widget_alerts_description" formatted="false">ما يحتاج إلى انتباهك: التنبيهات نفسها الموجودة في التطبيق</string>
 </resources>

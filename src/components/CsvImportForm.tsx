@@ -140,7 +140,8 @@ export default function CsvImportForm({ accounts, maxBytes, maxRows }: { account
   return (
     <div className="space-y-4" aria-busy={busy}>
       {problem && <p role="alert" className="text-sm text-[var(--red)]">{problem}</p>}
-      <select className="input" value={accountId} disabled={busy} onChange={async e => {
+      <select
+        aria-label={uiText("Account")} className="input" value={accountId} disabled={busy} onChange={async e => {
         const id = e.target.value; setAccountId(id); setProblem(""); setBusy(true); pending.current = true;
         try { setExisting(await getExistingKeys(id)); } catch { setExisting([]); setProblem(feedback.failed); }
         finally { setBusy(false); pending.current = false; }
@@ -152,7 +153,7 @@ export default function CsvImportForm({ accounts, maxBytes, maxRows }: { account
         ))}
       </select>
 
-      <input type="file" accept=".csv,text/csv" onChange={handleFile} disabled={busy} className="input text-xs" />
+      <input aria-label={uiText("File")} type="file" accept=".csv,text/csv" onChange={handleFile} disabled={busy} className="input text-xs" />
 
       <p className="text-xs text-[var(--muted)]">{feedback.limit(maxBytes, maxRows)}</p>
 

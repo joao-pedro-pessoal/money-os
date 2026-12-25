@@ -42,8 +42,8 @@ android {
         minSdk = 29
         targetSdk = 36
         // Google Play refuses an upload whose versionCode is not higher than the last.
-        versionCode = 16
-        versionName = '0.10.3'
+        versionCode = 17
+        versionName = '0.11.0'
     }
 
     buildFeatures {

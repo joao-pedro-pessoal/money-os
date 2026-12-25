@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">Kaydedilen değer</string>
     <string name="widget_dashboard_recorded_description" formatted="false">Güncel net varlık, aylık nakit akışı ve ayrı tutulan borçlar düşülmeden kaydedilen değerler</string>
     <string name="widget_recorded_value_description" formatted="false">Hesap ve pozisyonların zaman içindeki kayıtları, ayrı tutulan borçlar düşülmez</string>
+    <string name="ui_you_can_still_spend" formatted="false">Hâlâ harcayabileceğin</string>
+    <string name="ui_to_pay" formatted="false">Ödenecekler</string>
+    <string name="ui_alerts" formatted="false">Uyarılar</string>
+    <string name="widget_still_to_spend_description" formatted="false">Aylık bütçelerinle daha ne kadar harcayabileceğin ve günlük tutar</string>
+    <string name="widget_to_pay_description" formatted="false">Sıradaki faturalar ve abonelikler, günü ve tutarıyla</string>
+    <string name="widget_alerts_description" formatted="false">İlgilenmen gerekenler: uygulamadaki uyarıların aynısı</string>
 </resources>

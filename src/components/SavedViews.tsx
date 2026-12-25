@@ -74,6 +74,7 @@ export default function SavedViews({
           {/* The whole view, filters included, exactly as the chips compare it. */}
           <input type="hidden" name="query" value={currentQuery} />
           <input
+            aria-label={uiText("Name")}
             name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}

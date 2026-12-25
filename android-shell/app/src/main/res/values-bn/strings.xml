@@ -31,4 +31,10 @@
     <string name="ui_recorded_value" formatted="false">নথিভুক্ত মূল্য</string>
     <string name="widget_dashboard_recorded_description" formatted="false">বর্তমান নিট সম্পদ, মাসিক নগদ প্রবাহ এবং আলাদা ঋণ বাদ না দিয়ে নথিভুক্ত মূল্য</string>
     <string name="widget_recorded_value_description" formatted="false">সময়ের সঙ্গে হিসাব ও বিনিয়োগ অবস্থানের চিত্র, আলাদা ঋণ বাদ দেওয়া হয় না</string>
+    <string name="ui_you_can_still_spend" formatted="false">আপনি এখনও খরচ করতে পারেন</string>
+    <string name="ui_to_pay" formatted="false">পরিশোধ করতে হবে</string>
+    <string name="ui_alerts" formatted="false">সতর্কতা</string>
+    <string name="widget_still_to_spend_description" formatted="false">মাসের বাজেটে আর কত খরচ করা যায়, এবং দিনে কত</string>
+    <string name="widget_to_pay_description" formatted="false">পরবর্তী বিল ও সাবস্ক্রিপশন, দিন ও পরিমাণসহ</string>
+    <string name="widget_alerts_description" formatted="false">কীসে মনোযোগ দরকার: অ্যাপের একই সতর্কতা</string>
 </resources>

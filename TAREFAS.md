@@ -12,6 +12,9 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
 
 ## 1. Direção atual
 
+- **F47 — widgets do Android: 10 correções e quatro novidades (25/12/2026, Claude):** o Jhonny escolheu por cartão corrigir os 10 erros e fazer Ainda podes gastar, A pagar, Avisos (na app "Alertas") e Esconder valores; aceite pelo Jhonny a 25/12/2026 (PR 9). No site: os dividendos de cada ano passam a ser somados na mesma moeda, na página e no widget, e a página diz as moedas sem câmbio. Nos widgets: dizem o que falta num total (moedas sem câmbio, posições sem custo), não cortam linhas nem valores, mostram datas e percentagens como o site, e uma só leitura do site serve todos. Imagens de exemplo refeitas em inglês e português. Aviso de privacidade atualizado (nomes de contas e títulos de alertas também ficam no telemóvel). **Para chegar ao telemóvel** é preciso publicar o site e depois a versão 0.11.0 (código 17) da app, com `CRIAR_APP_PLAY_STORE.cmd`. Não experimentado num telemóvel real. Por aprovar: as propostas D a H do documento dos widgets.
+- **F46 — os 7 erros pequenos da auditoria (25/12/2026, Claude):** pedidos pelo Jhonny ("Sim avança"); maquetes aprovadas e aceite a 25/12/2026 (PR 8). (1) No telemóvel, "Remover" nas categorias está à vista e "Adicionar" cabe no botão. (2) A confirmação ao editar um movimento já vinha no F45. (3) "Gerir conta" traduzido nas 15 línguas. (4) "livres" em vez de "grátis" ao distribuir dinheiro, com o nome por cima do campo; nas outras línguas, "disponível" em vez de "gratuito" nas contas e nos objetivos. (5) As Definições já não passam da largura a 320 px. (6) Todos os campos têm nome para leitores de ecrã (`field-names.test.ts`). (7) Apagar a despesa de uma subscrição, ou a entrada de um "A receber", volta a pô-lo por responder (`actions/movementOrigin.ts`); uma entrada com outra mais recente depois dela fica como estava.
+- **Verificação `verify` do GitHub (25/12/2026, Claude):** falhava em todos os PRs desde 30/09/2026, porque o cofre saiu do site e a app em `mobile/` ainda usava dois ficheiros dele (as 12 palavras e a cifra). Voltaram, iguais, para `mobile/src/vault/`, com os seus testes; o site não muda. O servidor do cofre continua retirado, por isso a sincronização da app `mobile/` não tem a que se ligar.
 - **F45 — correções da auditoria (25/12/2026, Claude):** o Jhonny pediu uma auditoria e escolheu corrigir os erros graves e médios; aceite a 25/12/2026 (PR 7). (1) Um extrato importado sem mexer no saldo nunca mais mexe nele: editar, mudar de conta, apagar ou anular deixa os saldos iguais. (2) Anular uma importação devolve a cada conta o que é dela, mesmo que um movimento tenha mudado de conta. (3) Acertar o saldo regista o movimento na moeda da conta. (4) Duas compras iguais no mesmo ficheiro entram as duas; importar o mesmo ficheiro outra vez continua a não repetir nada. (5) Editar um movimento com um valor inválido diz o que corrigir, sem perder o que foi escrito. (6) O que se recebe hoje só fica atrasado amanhã. (7) Um orçamento sem categorias deixa de reservar dinheiro. (8) Os juros de um acerto de saldo acompanham o movimento, também nos acertos antigos. (9) O dinheiro de contas arquivadas deixa de contar nos objetivos. (10) Na Vercel, o dia passa a ser o de Portugal; `APP_TIME_ZONE` escolhe outro fuso. (11) As médias das Estatísticas usam os últimos três meses completos. (12) O cartão do resto do mês conta as Contas a pagar. Também: `papaparse`, `es-toolkit` e `semver` atualizados. As correções não refazem saldos nem moedas já gravados errados antes. Por fazer, sem aprovação: os erros pequenos da auditoria e a verificação `verify` do GitHub (`mobile/` importa `src/lib/vault`, que já não existe).
 - **F44 — revisão de UX, propostas 15 a 17: ecrãs do computador (23/12/2026, Claude):** aceite pelo Jhonny a 23/12/2026 (PR 6). (15) Movimentos abre no mês atual, com "Entrou", "Saiu" e "Ficou" somados sobre todos os movimentos à vista; procurar vê todo o histórico; filtros de Período, Conta, Categoria, Tipo e Valor; editar e eliminar num menu "···"; o formulário completo abre ao carregar em "Registar". (16) Início com o património, "Ainda podes gastar", últimos movimentos, o que vale a pena ver e objetivos, nas duas edições. (17) Orçamentos com o total que resta do mês, uma linha por orçamento com o ritmo, limite e saldo no menu "···", e "Novo orçamento" numa janela. No telemóvel os ecrãs ficam como estavam. Também corrigido: filtros do histórico de investimentos que saíam do ecrã, e frases que ainda apareciam em inglês, nas 15 línguas. Falta das propostas: 22 (adiada).
 - **F43 — gravações na base de dados sempre inteiras (23/12/2026, Claude):** aceite pelo Jhonny a 23/12/2026 (PR 6). Na versão compilada, uma gravação feita em várias partes podia ser enviada por mais do que uma ligação à base de dados, e com várias páginas abertas ao mesmo tempo as respostas ficavam presas. Agora cada gravação usa uma só ligação (`src/db/client.ts`), com teste. Medido na edição completa com 4 pedidos em simultâneo: antes 10 respostas em 25 s, com esperas de 5 a 15 s; agora 247 em 20 s, a mais lenta em 1,4 s.
@@ -139,8 +142,8 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   o banco sozinha (14:08) sem pedir o `.pem` e sem repetir nada. As duas compras iguais de
   12,50 € esperaram por decisão: uma ligou-se à que já existia, a outra entrou como nova.
 
-  **Entrega E, os ecrãs definitivos, implementada localmente (25/12/2026), experimentada no PC do dono, por aceitar;
-  sem push nem publicação.** O dono pediu "uma implementação do Open baking bacana" e
+  **Entrega E, os ecrãs definitivos, implementada localmente (25/12/2026), experimentada no PC do dono e aceite;
+  por publicar.** O dono pediu "uma implementação do Open baking bacana" e
   aprovou por cartão os seis ecrãs das maquetes, "Sim, tudo como na maquete". Continua a
   existir só para o dono, no PC, com o banco de teste e a base `bank_demo`.
   Ligar um banco faz-se em três passos (Banco, Conta, Revisão), com pesquisa por nome.
@@ -180,6 +183,15 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   movimentos com a soma igual à do banco e saldo de 1107,16 €, igual ao do banco. Retirados
   dois movimentos da base de teste, com o registo de onde vieram, e reaberto o Money OS: os
   dois voltaram a entrar sozinhos em 28 segundos, sem repetidos e sem mexer no saldo.
+
+  **Aceite pelo Jhonny por cartão a 25/12/2026 às 13:06**, com o pedido de o juntar ao
+  Money OS desligado. Juntados os PRs 7 a 9 e aberto um PR; publicar espera por outro sim.
+  Verificado com a versão compilada e os bancos desligados, sobre uma base sem a 0081: as
+  páginas abrem como antes, sem palavra nem ligação de bancos, e os endereços respondem 404.
+  **Antes de publicar, aplicar a migração 0081** (só cria duas tabelas vazias): sem ela, a
+  cópia de segurança completa falha. 4617 testes em 295 ficheiros, TypeScript, ESLint,
+  compilações das duas edições e segundo generate sem alterações. Antes de ligar um banco
+  real ou de abrir a mais alguém, o aviso de privacidade tem de o dizer.
 
   Junção ao `main` (25/12/2026, só no ramo local): PRs 1 a 6 incluídos e as duas migrações
   do banco, nunca publicadas, refeitas numa só, a 0081. 4542 testes, TypeScript, ESLint de
