@@ -765,6 +765,11 @@ home page's 138 KB, sent again on every opening and refresh. `PageLanguage` load
 it with `loadCatalog` as a file the browser keeps. Do not pass a catalog, or any
 other large constant, from a layout or page to a client component.
 
+`(app)/loading.tsx` answers a tap before the page arrives. By then the response
+has started, so `notFound()` in a page under `(app)` draws the right notice with
+status 200, not 404. Anything that must refuse by status belongs in `src/proxy.ts`
+or a route handler.
+
 ## A control that changes the view must not scroll it away
 
 Next resets scroll on every navigation. That is right when you are going
