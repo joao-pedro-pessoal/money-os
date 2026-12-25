@@ -1922,3 +1922,15 @@ main .grid > * { min-width: 0; }
   .bank-change { min-height: 44px; }
   .bank-facts dt + dd { font-size: 17px; }
 }
+
+/* The page's place while its figures are on their way. */
+.page-waiting { display: flex; flex-direction: column; gap: 22px; }
+.page-waiting i { display: block; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--foreground) 11%, transparent); animation: waiting 1.4s ease-in-out infinite; }
+.page-waiting .waiting-title { width: 42%; max-width: 260px; height: 26px; border-radius: 8px; }
+.page-waiting .waiting-main { height: 150px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+.waiting-list { padding: 4px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+.waiting-list > div { display: flex; align-items: center; gap: 12px; min-height: 58px; }
+.waiting-list > div + div { border-top: 1px solid var(--border); }
+.page-waiting .waiting-dot { flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; }
+.page-waiting .waiting-amount { width: 64px; margin-inline-start: auto; }
+@keyframes waiting { 50% { opacity: 0.5; } }

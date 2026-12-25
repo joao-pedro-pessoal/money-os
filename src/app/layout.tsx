@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { PAGE_BACKGROUND } from "@/lib/themeColors";
 import { currentLanguage } from "@/actions/language";
-import { LanguageProvider } from "@/components/LanguageContext";
-import { pageCatalog, textForRequest } from "@/actions/pageLanguage";
+import PageLanguage from "@/components/PageLanguage";
+import { textForRequest } from "@/actions/pageLanguage";
 import { siteAddress } from "@/actions/siteAddress";
 import { demoLanguage } from "@/lib/demo/identity";
 import { directionOf } from "@/lib/i18n/languages";
@@ -142,7 +142,6 @@ window.addEventListener("appinstalled", function () {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The language chosen, from its cookie: the server draws in it from the first byte.
   const language = await currentLanguage();
-  const catalog = await pageCatalog();
   return (
     /**
      * `suppressHydrationWarning` because the script above writes `data-accent`
@@ -158,7 +157,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: keepInstallPrompt }} />
       </head>
       <body className="min-h-full">
-        <LanguageProvider language={language} catalog={catalog}>{children}</LanguageProvider>
+        <PageLanguage language={language}>{children}</PageLanguage>
       </body>
     </html>
   );
