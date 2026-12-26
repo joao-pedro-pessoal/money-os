@@ -14,8 +14,8 @@ import type { Choices } from "@/lib/banking/reconcile";
 import { BankingProviderError, type BankingFailure, type FixtureScenario, type Period } from "@/lib/banking/types";
 import { isQuickEntryId } from "@/lib/money/manualEntry";
 import { bankingHere, requireBanking } from "./bankingAccess";
-import { answerAttempt, browserDigest, endAttempt, findAttempt, openAttempt, randomHandle, type Attempt } from "./bankingAttempts";
-import { BANK_IMPORT, commitBankImport, compare, digest, followBalance, importBlock, NEW_ACCOUNT, suggestCategories, type Comparison, type ImportBlock, type ImportOutcome, type Statement } from "./bankingImport";
+import { answerAttempt, browserDigest, endAttempt, findAttempt, openAttempt, randomHandle, saveAttempt, type Attempt } from "./bankingAttempts";
+import { BANK_IMPORT, commitBankImport, compare, digest, followBalance, importBlock, NEW_ACCOUNT, suggestCategories, type Comparison, type ImportBlock, type ImportOutcome, type Statement, type Store } from "./bankingImport";
 import { giveBackUnused, sweepKept } from "./bankingOpening";
 import { bankAccountDigest, bankProvider, PERIOD_DAYS, readPeriod, SHORT_PERIOD_DAYS, statementFrom } from "./bankingReading";
 import { keep, openKept, requireStore } from "./bankingVault";
@@ -23,9 +23,9 @@ import { invalidate, undoBankImport } from "./importService";
 import { writeSnapshot } from "./snapshots";
 
 /**
- * Looking at a bank account, for the owner, on their own computer. Reading never
- * writes to the ledger. Importing, undoing and following the bank's balance do,
- * each on its own explicit request, and only in the test database (`isTestLedger`).
+ * Looking at a bank account, for the owner. Reading never writes to the ledger.
+ * Importing, undoing and following the bank's balance do, each on its own
+ * explicit request, and only in the ledger those banks belong to (`ledgerAccepts`).
  *
  * Every export checks who is asking before it reads its arguments, and answers
  * with handles of its own instead of the bank's identifiers.
@@ -95,7 +95,7 @@ export async function startBankConsent(institutionId: string, lasting = false): 
     const { request, url } = await provider.startConsent(institution.ref, state, lasting ? KEEP_DAYS : 1);
     const session = url === null ? undefined : (await cookies()).get(SESSION_COOKIE_NAME)?.value;
     if (url !== null && !session) return { ok: false, reason: "authentication_required" };
-    return { ok: true, url, attemptId: openAttempt({ userId, institution, provider, state, browser: session ? browserDigest(session) : null, request, lasting: lasting === true }) };
+    return { ok: true, url, attemptId: await openAttempt({ userId, institution, provider, state, browser: session ? browserDigest(session) : null, request, lasting: lasting === true }) };
   } catch (error) { return failure(error); }
 }
 
@@ -105,7 +105,7 @@ type Connected = { ok: true; institution: string; validUntil: string; accounts: 
  * What came of an attempt. Asking twice gives the same answer; asking while it
  * still waits means the person came back without one, and closes it to a later one.
  */
-async function outcome(attempt: Attempt | null): Promise<Connected | Failure> {
+async function outcome(attemptId: string, attempt: Attempt | null): Promise<Connected | Failure> {
   if (attempt?.consent) {
     const { provider } = (await bankingHere())!;
     const found = [...attempt.accounts].map(([id, account]) => ({ id, account, digest: bankAccountDigest(provider, attempt.institution, account) }));
@@ -118,7 +118,7 @@ async function outcome(attempt: Attempt | null): Promise<Connected | Failure> {
       accounts: found.map(({ id, account: { name, ending, currency }, digest }) => ({ id, name, ending, currency, home: homes.get(digest ?? "") ?? null, blocked: digest === null ? "no_identity" : currency !== "EUR" ? "not_euro" : null })),
     };
   }
-  if (attempt) { attempt.request = null; attempt.failure ??= "authentication_required"; }
+  if (attempt && (attempt.request !== null || !attempt.failure)) { attempt.request = null; attempt.failure ??= "authentication_required"; await saveAttempt(attemptId, attempt); }
   return { ok: false, reason: attempt?.failure ?? "authentication_required" };
 }
 
@@ -139,17 +139,17 @@ async function homesOf(digests: string[]): Promise<Map<string, string>> {
 /** The answer given on the pretend bank page. Accepted once per attempt. */
 export async function completeBankConsent(attemptId: string, approved: boolean): Promise<Connected | Failure> {
   const userId = await requireBanking();
-  const attempt = findAttempt(attemptId, userId);
+  const attempt = await findAttempt(attemptId, userId);
   // A real bank answers at its return address, never from this page.
   if (!attempt?.request || attempt.browser !== null) return { ok: false, reason: "authentication_required" };
   await answerAttempt(attemptId, attempt, approved === true ? FIXTURE_APPROVAL : null);
-  return outcome(attempt);
+  return outcome(attemptId, attempt);
 }
 
 /** Asked by the page once the bank has sent the person back to it. */
 export async function resumeBankConsent(attemptId: string): Promise<Connected | Failure> {
   const userId = await requireBanking();
-  return outcome(findAttempt(attemptId, userId));
+  return outcome(attemptId, await findAttempt(attemptId, userId));
 }
 
 /**
@@ -159,7 +159,7 @@ export async function resumeBankConsent(attemptId: string): Promise<Connected | 
  */
 export async function readBankAccount(attemptId: string, bankAccountId: string, compareWith?: string | null, held = false): Promise<{ ok: true; reading: BankReadingView } | Failure> {
   const userId = await requireBanking();
-  const attempt = findAttempt(attemptId, userId);
+  const attempt = await findAttempt(attemptId, userId);
   const account = typeof bankAccountId === "string" ? attempt?.accounts.get(bankAccountId) : undefined;
   if (!attempt?.consent || !account) return { ok: false, reason: "authentication_required" };
   const { provider, consent } = attempt;
@@ -195,6 +195,7 @@ export async function readBankAccount(attemptId: string, bankAccountId: string, 
       };
     }
   }
+  await saveAttempt(attemptId, attempt);
   return { ok: true, reading: { ...reading, period, readAt, comparison } };
 }
 
@@ -205,15 +206,15 @@ export async function readBankAccount(attemptId: string, bankAccountId: string, 
  */
 export async function endBankConsent(attemptId: string): Promise<{ revoked: boolean }> {
   const userId = await requireBanking();
-  const attempt = findAttempt(attemptId, userId);
+  const attempt = await findAttempt(attemptId, userId);
   if (!attempt) return { revoked: true };
   const revoked = await endAttempt(attemptId);
   return { revoked: attempt.kept === null ? revoked : await giveBackUnused(await keepingHere(), attempt.kept) };
 }
 
 /** The reading a request names, while its authorisation is still held. */
-function heldStatement(attemptId: string, readingId: string, userId: string): Statement | null {
-  const attempt = findAttempt(attemptId, userId);
+async function heldStatement(attemptId: string, readingId: string, userId: string, store: Store): Promise<Statement | null> {
+  const attempt = await findAttempt(attemptId, userId, store);
   return attempt?.consent && attempt.statement?.id === readingId ? attempt.statement : null;
 }
 
@@ -242,17 +243,17 @@ export async function importBankMovements(attemptId: string, readingId: string, 
   const decided = byMovement(choices), filed = byMovement(options?.categories ?? {});
   const lasting = options?.lasting === true, balance = options?.balance === true;
   if (typeof readingId !== "string" || calendarDay(from) === null || typeof requestId !== "string" || !isQuickEntryId(requestId) || !decided || !filed) throw new Error("Invalid import request.");
-  const attempt = findAttempt(attemptId, userId);
+  const attempt = await findAttempt(attemptId, userId);
   if (lasting && attempt?.consent) {
     if (!attempt.lasting) throw new Error("Invalid import request.");
     // Sealed first: a connection whose authorisation could not be kept would be
     // one that never reads. If the import then fails, the sealed copy is used by
     // the next try, or given back by `sweepKept`.
-    try { attempt.kept ??= await keep(await keepingHere(), { consent: attempt.consent.ref, validUntil: attempt.consent.validUntil, institution: attempt.institution, accounts: [...attempt.accounts.values()] }); }
+    if (attempt.kept === null) try { attempt.kept = await keep(await keepingHere(), { consent: attempt.consent.ref, validUntil: attempt.consent.validUntil, institution: attempt.institution, accounts: [...attempt.accounts.values()] }); await saveAttempt(attemptId, attempt); }
     catch (error) { return failure(error); }
   }
   const keeping = lasting && attempt?.consent && attempt.kept ? { consent: attempt.kept, validUntil: attempt.consent.validUntil } : null;
-  const saved = await commitBankImport({ requestId, readingId, from, choices: decided, filed, balance, lasting, keep: keeping }, () => heldStatement(attemptId, readingId, userId));
+  const saved = await commitBankImport({ requestId, readingId, from, choices: decided, filed, balance, lasting, keep: keeping }, store => heldStatement(attemptId, readingId, userId, store));
   if (saved.ok) {
     if (keeping) await sweepKept(await keepingHere());
     invalidate();
@@ -352,8 +353,8 @@ export async function openBankConnection(connectionId: string): Promise<(Connect
     const handles = new Map(kept.accounts.map(account => [randomHandle(), account]));
     const wanted = [...handles].find(([, account]) => bankAccountDigest(config.provider, kept.institution, account) === row.bankAccount);
     if (!wanted) throw new BankingProviderError("authentication_required");
-    const attemptId = openAttempt({ userId, institution: kept.institution, provider, state: randomHandle(), browser: null, request: null, consent, accounts: handles, lasting: true, kept: row.consent });
-    const connected = await outcome(findAttempt(attemptId, userId));
+    const attemptId = await openAttempt({ userId, institution: kept.institution, provider, state: randomHandle(), browser: null, request: null, consent, accounts: handles, lasting: true, kept: row.consent });
+    const connected = await outcome(attemptId, await findAttempt(attemptId, userId));
     return connected.ok ? { ...connected, attemptId, bankAccountId: wanted[0], accountId: row.accountId } : connected;
   } catch (error) {
     const failed = failure(error);

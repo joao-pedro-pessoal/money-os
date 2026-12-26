@@ -84,7 +84,7 @@ export default async function ImportPage() {
         <Link href="/import/bank" className="card p-4 flex items-center justify-between gap-3">
           <span>
             <span className="block text-sm font-medium">{uiText("Banks")}</span>
-            <span className="block text-xs mt-1" style={{ color: "var(--amber)" }}>{bankPreview.provider === "fixture" ? uiText("Simulation · fictional data") : uiText("Test environment")}</span>
+            {bankPreview.environment !== "restricted" && <span className="block text-xs mt-1" style={{ color: "var(--amber)" }}>{bankPreview.provider === "fixture" ? uiText("Simulation · fictional data") : uiText("Test environment")}</span>}
           </span>
           <span aria-hidden className="text-[var(--muted)]">→</span>
         </Link>

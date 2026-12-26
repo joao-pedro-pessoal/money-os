@@ -44,9 +44,9 @@ async function connect(movements: RawMovement[], { identity = "steady" as string
     movements: async () => { asked++; return { movements, next: broken ? "" : null }; },
     revoke: async () => {},
   };
-  const attemptId = openAttempt({ userId: "owner", institution, provider, state: "s", browser: null, request: "r" });
-  await answerAttempt(attemptId, findAttempt(attemptId, "owner")!, "yes");
-  const [bankAccountId] = findAttempt(attemptId, "owner")!.accounts.keys();
+  const attemptId = await openAttempt({ userId: "owner", institution, provider, state: "s", browser: null, request: "r" });
+  await answerAttempt(attemptId, (await findAttempt(attemptId, "owner"))!, "yes");
+  const [bankAccountId] = (await findAttempt(attemptId, "owner"))!.accounts.keys();
   const read = async (accountId = "mine") => {
     const result = await banking.readBankAccount(attemptId, bankAccountId, accountId);
     if (!result.ok || result.reading.comparison?.status !== "compared") throw new Error(JSON.stringify(result));
@@ -429,7 +429,7 @@ describe("the page of banks", () => {
   });
   it("asks the bank once when a reading already on screen is compared with another account", async () => {
     const bank = await connect([row("a", "-12.50")]);
-    const [bankAccountId] = findAttempt(bank.attemptId, "owner")!.accounts.keys();
+    const [bankAccountId] = (await findAttempt(bank.attemptId, "owner"))!.accounts.keys();
     // Nothing held yet: asked for all the same.
     const first = await banking.readBankAccount(bank.attemptId, bankAccountId, "mine", true);
     const second = await banking.readBankAccount(bank.attemptId, bankAccountId, "savings", true);

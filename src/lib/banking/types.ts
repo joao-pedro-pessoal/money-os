@@ -109,7 +109,7 @@ export type BankingFailure =
   /** The answer to a one-time exchange was lost, so access may exist unseen. */
   | "uncertain"
   /** Something in this copy's own settings, each named so it can be put right. */
-  | "setup_key" | "setup_application" | "setup_environment" | "setup_redirect" | "setup_store";
+  | "setup_key" | "setup_secret" | "setup_application" | "setup_environment" | "setup_production" | "setup_redirect" | "setup_store";
 
 export class BankingProviderError extends Error {
   constructor(public readonly reason: BankingFailure) {

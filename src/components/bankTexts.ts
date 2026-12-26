@@ -13,8 +13,10 @@ export const FAILURES: Record<BankingFailure, string> = {
   period: "The bank does not give movements for this period.",
   uncertain: "The answer was lost on the way, so access may have been given. Check it at your bank or at Enable Banking, and remove it there.",
   setup_key: "The Enable Banking key file could not be used. Check its location, that it is outside the Money OS folder and that only you can read it.",
+  setup_secret: "The Enable Banking key in the site's settings could not be used. Paste the whole contents of the .pem file there again.",
   setup_application: "Enable Banking did not accept this application. Check the application ID and that it is active.",
   setup_environment: "This Enable Banking application is not a test one. Only the Sandbox environment is allowed here.",
+  setup_production: "This Enable Banking application is a test one. A real bank needs a Production application.",
   setup_redirect: "This return address is not registered in the Enable Banking application. Add it there exactly as shown:",
   setup_store: "This copy of Money OS has nowhere to keep the connection, so it cannot read by itself.",
 };
