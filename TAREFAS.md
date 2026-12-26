@@ -144,7 +144,7 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   12,50 € esperaram por decisão: uma ligou-se à que já existia, a outra entrou como nova.
 
   **Entrega E, os ecrãs definitivos, implementada localmente (25/12/2026), experimentada no PC do dono e aceite;
-  por publicar.** O dono pediu "uma implementação do Open baking bacana" e
+  publicada desligada a 25/12/2026 (PR 10).** O dono pediu "uma implementação do Open baking bacana" e
   aprovou por cartão os seis ecrãs das maquetes, "Sim, tudo como na maquete". Continua a
   existir só para o dono, no PC, com o banco de teste e a base `bank_demo`.
   Ligar um banco faz-se em três passos (Banco, Conta, Revisão), com pesquisa por nome.
@@ -186,13 +186,35 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   dois voltaram a entrar sozinhos em 28 segundos, sem repetidos e sem mexer no saldo.
 
   **Aceite pelo Jhonny por cartão a 25/12/2026 às 13:06**, com o pedido de o juntar ao
-  Money OS desligado. Juntados os PRs 7 a 9 e aberto um PR; publicar espera por outro sim.
+  Money OS desligado. Juntados os PRs 7 a 9 e aberto o PR 10, publicado com o "publica" das 13:23,
+  desligado para todos. A migração 0081 foi aplicada na base publicada (confirmado pelo Jhonny às 14:58).
   Verificado com a versão compilada e os bancos desligados, sobre uma base sem a 0081: as
   páginas abrem como antes, sem palavra nem ligação de bancos, e os endereços respondem 404.
   **Antes de publicar, aplicar a migração 0081** (só cria duas tabelas vazias): sem ela, a
   cópia de segurança completa falha. 4617 testes em 295 ficheiros, TypeScript, ESLint,
   compilações das duas edições e segundo generate sem alterações. Antes de ligar um banco
   real ou de abrir a mais alguém, o aviso de privacidade tem de o dizer.
+
+  **Entrega F, contas reais do dono no site publicado, preparada (26/12/2026), por aceitar;
+  por publicar e desligada.** O Jhonny pediu os bancos no telemóvel, primeiro só para si; outras
+  pessoas ficam para um modo Premium, que não faz parte disto. `BANKING_ENV=restricted` usa a
+  aplicação Production do dono na Enable Banking, que só dá acesso às contas que ele lá associou
+  ([modo restrito](https://enablebanking.com/docs/api/linked-accounts/)). Exige
+  `BANKING_ORIGIN` em https e a chave em `ENABLE_BANKING_PRIVATE_KEY`, nas definições da Vercel;
+  o acesso continua só para a conta do dono. O alojamento não tem disco nem memória entre
+  pedidos: ligações a meio e autorizações ficam cifradas na tabela `bank_sealed` (migração
+  0082), com chave derivada da `.pem`, fora da cópia pessoal. Os bancos de teste continuam só
+  em localhost e só escrevem em `bank_demo`; os reais nunca escrevem nessa base
+  (`ledgerAccepts`). O aviso de privacidade ganhou "Ligação a bancos" (PT e EN; as outras
+  línguas mostram inglês).
+
+  Validação de F: 4662 testes em 297 ficheiros, TypeScript, ESLint, compilações das duas edições,
+  segundo generate sem alterações e percurso no navegador nas duas edições, com a Enable Banking
+  **imitada** e cada pedido a alternar entre dois servidores: ligar no computador, leitura ao
+  abrir no telemóvel, desligar, e nada visível para outra conta. **Nenhum banco real foi
+  contactado.** Falta: sim para publicar, migração 0082, e os passos do dono (aplicação
+  Production, associar as contas, definições na Vercel). Ligar tem de ser feito num browser:
+  a app Android abre a página do banco noutro browser, onde não há sessão.
 
   Junção ao `main` (25/12/2026, só no ramo local): PRs 1 a 6 incluídos e as duas migrações
   do banco, nunca publicadas, refeitas numa só, a 0081. 4542 testes, TypeScript, ESLint de

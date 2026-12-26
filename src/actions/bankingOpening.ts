@@ -7,7 +7,7 @@ import { keepsConnections, type KeepingConfig } from "@/lib/banking/config";
 import { BankingProviderError } from "@/lib/banking/types";
 import { localDay } from "@/lib/calendar/localDay";
 import { bankingAllowed, bankingHere } from "./bankingAccess";
-import { ATTEMPT_MS } from "./bankingAttempts";
+import { ATTEMPT_MS, holdsAttempts, sweepAttempts } from "./bankingAttempts";
 import { commitOpeningReading, importBlock, type OpeningResult } from "./bankingImport";
 import { bankAccountDigest, bankProvider, PERIOD_DAYS, readPeriod, SHORT_PERIOD_DAYS, statementFrom } from "./bankingReading";
 import { forget, listKept, openKept, type Kept } from "./bankingVault";
@@ -21,15 +21,15 @@ export interface OpeningNews extends OpeningResult {
   endsOn: string | null;
 }
 
-/** When this copy started. */
-const openedAt = () => new Date(Date.now() - process.uptime() * 1000);
+/** When this copy started. A hosted one starts whenever it likes, so there only the hour between readings counts. */
+const openedAt = (config: KeepingConfig) => new Date(config.store === "database" ? 0 : Date.now() - process.uptime() * 1000);
 
 /** Whether there is anything to do on opening. Every page asks, so elsewhere than on a private copy it costs nothing. */
 export async function hasOpeningWork(): Promise<boolean> {
   const config = await bankingHere();
   if (!keepsConnections(config) || !(await bankingAllowed())) return false;
   const [connection] = await db.select({ id: bankConnections.id }).from(bankConnections).limit(1);
-  return connection !== undefined || (await listKept(config)).length > 0;
+  return connection !== undefined || (await listKept(config)).length > 0 || holdsAttempts(config);
 }
 
 /**
@@ -48,7 +48,7 @@ export async function readOnOpening(config: KeepingConfig, only?: string): Promi
 
 async function openOne(config: KeepingConfig, connection: Connection, pressed: boolean): Promise<Omit<OpeningNews, "id" | "institution" | "endsOn"> | null> {
   const now = new Date(), today = localDay(now);
-  const what = pressed ? endedBecause(connection, now) ? "remind" : "read" : onOpening(connection, now, today, openedAt());
+  const what = pressed ? endedBecause(connection, now) ? "remind" : "read" : onOpening(connection, now, today, openedAt(config));
   if (what === "nothing") return null;
   // The day's limit is on readings nobody asked for.
   const counts = what === "read" && !pressed;
@@ -118,6 +118,7 @@ export async function giveBackUnused(config: KeepingConfig, consent: string): Pr
  * end. Younger than an attempt, it may still be about to be used.
  */
 export async function sweepKept(config: KeepingConfig): Promise<void> {
+  await sweepAttempts();
   for (const { id, ageMs } of await listKept(config)) {
     if (ageMs < ATTEMPT_MS) continue;
     const settled = await giveBackUnused(config, id);

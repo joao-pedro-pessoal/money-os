@@ -4,6 +4,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { and, desc, eq, getTableColumns, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { accountConnections, accounts, auditLog, bankConnections, bankMovementLinks, billPayments, categories, expectedArrivals, imports, subscriptionCharges, transactions, transactionTags, transfers } from "@/db/schema";
+import { bankingConfig } from "@/lib/banking/config";
 import { kindOf, usualCategories } from "@/lib/banking/categories";
 import { decimalCents, type Movement } from "@/lib/banking/reading";
 import { findCandidates, markKnown, movementStates, NEARBY_DAYS, planImport, toDecide, type Choices, type ImportPlan, type Mark, type MovementState, type RecordedEntry } from "@/lib/banking/reconcile";
@@ -11,7 +12,7 @@ import { localDay } from "@/lib/calendar/localDay";
 import { centsText } from "@/lib/csv/validation";
 import { writeSnapshot } from "./snapshots";
 
-type Store = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type Store = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Transaction = typeof transactions.$inferSelect;
 
 /** The mark on an `imports` row that says how to undo it. */
@@ -20,16 +21,17 @@ export const BANK_IMPORT = JSON.stringify({ source: "bank" });
 export const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
 /**
- * Whether this is the test database of `scripts/bank-demo.mjs`.
+ * Whether this is the test database of `scripts/bank-demo.mjs`, or the real one,
+ * matches the banks this copy reads.
  *
- * Every bank this version can reach is a test one, so what it reads is
- * fictional and must never sit among real money. The database itself is asked,
- * not a setting: settings are what gets copied to the wrong place. When real
- * accounts are authorised, this is the rule to replace, not to remove.
+ * What a test bank says is fictional and must never sit among real money, and
+ * the other way round. The database itself is asked, not only a setting:
+ * settings are what gets copied to the wrong place.
  */
-export async function isTestLedger(store: Store = db): Promise<boolean> {
+export async function ledgerAccepts(store: Store = db): Promise<boolean> {
   const { rows } = await store.execute<{ name: string }>(sql`select current_database()::text as name`);
-  return rows[0]?.name === "bank_demo";
+  const testLedger = rows[0]?.name === "bank_demo", realBanks = bankingConfig(process.env)?.environment === "restricted";
+  return rows.length > 0 && testLedger !== realBanks;
 }
 
 /** What an import needs from a reading, kept on the server with the attempt. */
@@ -72,7 +74,7 @@ type AccountRow = typeof accounts.$inferSelect;
 export const NEW_ACCOUNT = { id: "", accountType: "bank", balanceMeaning: "cash_only" } as const;
 
 export async function importBlock(store: Store, account: Pick<AccountRow, "id" | "accountType" | "balanceMeaning" | "currency">, statement: Pick<Statement, "complete" | "bankAccount">): Promise<ImportBlock | null> {
-  if (!(await isTestLedger(store))) return "real_ledger";
+  if (!(await ledgerAccepts(store))) return "real_ledger";
   if (account.accountType !== "bank" || account.balanceMeaning !== "cash_only") return "account_kind";
   if (account.currency !== "EUR") return "not_euro";
   const [connection] = await store.select({ id: accountConnections.id }).from(accountConnections).where(eq(accountConnections.accountId, account.id)).limit(1);
@@ -274,7 +276,7 @@ function overtaken(error: unknown): boolean {
  * is asked again once the account is locked, so disconnecting while this waits
  * means nothing is written.
  */
-export async function commitBankImport(request: ImportRequest, current: () => Statement | null): Promise<ImportOutcome> {
+export async function commitBankImport(request: ImportRequest, current: (store: Store) => Promise<Statement | null>): Promise<ImportOutcome> {
   const { requestId, readingId, from, choices, filed, balance, lasting, keep } = request;
   const sorted = (given: Record<string, string>) => Object.entries(given).sort(([a], [b]) => a.localeCompare(b));
   const fingerprint = digest([readingId, from, lasting, balance, sorted(choices), sorted(filed)]);
@@ -282,7 +284,7 @@ export async function commitBankImport(request: ImportRequest, current: () => St
   // A repeat is answered even after the reading was forgotten.
   const earlier = await receiptOf(db, receiptId, fingerprint);
   if (earlier) return earlier;
-  const asked = current();
+  const asked = await current(db);
   if (!asked) return { ok: false, reason: "changed" };
   const { accountId } = asked;
 
@@ -293,7 +295,7 @@ export async function commitBankImport(request: ImportRequest, current: () => St
       const [existing] = accountId === null ? [] : await store.select().from(accounts).where(and(eq(accounts.id, accountId), eq(accounts.active, true))).for("update");
       const repeated = await receiptOf(store, receiptId, fingerprint);
       if (repeated) return repeated;
-      const statement = current();
+      const statement = await current(store);
       if (!statement || statement.accountId !== accountId || (accountId !== null && !existing)) throw new Refusal("changed");
       const block = await importBlock(store, existing ?? { ...NEW_ACCOUNT, currency: statement.currency }, statement);
       if (block) throw new Refusal(block);

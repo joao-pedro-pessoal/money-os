@@ -13,8 +13,9 @@ export const PERIOD_DAYS = 90;
 /** Some banks refuse ninety days. */
 export const SHORT_PERIOD_DAYS = 30;
 
-export function bankProvider(config: BankingConfig | null): BankingProvider {
-  if (config?.provider === "enable_banking") return enableBankingProvider(enableBankingCall(config.applicationId, config.keyPath), config.origin, COUNTRY);
+/** `known` are the accounts of an authorisation already given. */
+export function bankProvider(config: BankingConfig | null, known: BankAccount[] = []): BankingProvider {
+  if (config?.provider === "enable_banking") return enableBankingProvider(enableBankingCall(config.applicationId, config.key), config, COUNTRY, known);
   return fixtureProvider(localDay());
 }
 

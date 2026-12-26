@@ -35,17 +35,19 @@ type Stage = "bank" | "consent" | "leaving" | "account" | "review" | "saved";
 type Saved = Extract<ImportOutcome, { ok: true }>;
 
 /** Connecting a bank in three steps, or going back to one that is waiting for answers. */
-export default function BankConnect({ institutions, targets, canKeep, canImport, failed, returnAddress, reviewing }: {
+export default function BankConnect({ institutions, targets, canKeep, canImport, failed, returnAddress, realBanks, reviewing }: {
   institutions: BankInstitutionView[];
   targets: BankTargets;
   /** This copy can remember a connection after it closes. */
   canKeep: boolean;
-  /** This is the test database, so what is read can be saved. */
+  /** The banks here belong with this ledger, so what is read can be saved. */
   canImport: boolean;
   /** Why there are no banks to choose from. */
   failed: BankingFailure | null;
   /** Where the real provider sends people back to; null while the banks are invented. */
   returnAddress: string | null;
+  /** The banks are real ones, not a test. */
+  realBanks: boolean;
   /** A saved connection to look at, in place of connecting one. */
   reviewing: { id: string; account: string } | null;
 }) {
@@ -208,7 +210,7 @@ export default function BankConnect({ institutions, targets, canKeep, canImport,
   const matching = findBanks(institutions, typed);
   const listed = everyBank || typed.trim() ? matching : matching.slice(0, LISTED);
   const step = stage === "account" ? 1 : stage === "review" ? 2 : 0;
-  const testing = <p className="text-xs text-[var(--amber)] mt-1">{returnAddress ? uiText("Test environment") : uiText("Simulation · fictional data")}</p>;
+  const testing = !realBanks && <p className="text-xs text-[var(--amber)] mt-1">{returnAddress ? uiText("Test environment") : uiText("Simulation · fictional data")}</p>;
 
   return (
     <div className="space-y-4 max-w-3xl ph-route" aria-busy={busy}>
@@ -266,7 +268,7 @@ export default function BankConnect({ institutions, targets, canKeep, canImport,
               canKeep ? uiText("Disconnect whenever you like. Access ends by itself after 90 days.") : uiText("Access ends as soon as you finish."),
             ].map(promise => <li key={promise} className="flex gap-2"><span aria-hidden className="text-[var(--green)]">✓</span><span>{promise}</span></li>)}
           </ul>
-          {returnAddress && <p className="text-xs text-[var(--amber)] mt-3">{uiText("This is the test environment: use only the test sign-in, never the one of your real bank.")}</p>}
+          {returnAddress && !realBanks && <p className="text-xs text-[var(--amber)] mt-3">{uiText("This is the test environment: use only the test sign-in, never the one of your real bank.")}</p>}
           {!canImport && <p className="text-xs text-[var(--muted)] mt-3">{uiText("Nothing on this page is saved in Money OS.")}</p>}
         </div>
       </>}
@@ -288,7 +290,7 @@ export default function BankConnect({ institutions, targets, canKeep, canImport,
 
       {stage === "account" && (bank.accounts.length === 0 ? (
         <div className="card p-4 md:p-5 space-y-3">
-          <p className="text-sm">{uiText("The bank gave access but listed no accounts that can be read. Go back and choose another bank.")}</p>
+          <p className="text-sm">{realBanks ? uiText("Enable Banking gives only the accounts you linked to your application there, and none of these is. Link this account at Enable Banking and connect again.") : uiText("The bank gave access but listed no accounts that can be read. Go back and choose another bank.")}</p>
           <button type="button" className="btn-secondary" onClick={leave}>{uiText("Back")}</button>
         </div>
       ) : <>

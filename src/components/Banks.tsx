@@ -16,7 +16,7 @@ import { useBankDates } from "./useBankDates";
 import { useText } from "./useText";
 
 /** The connected banks, how each one is, and everything that came in from them. */
-export default function Banks({ connections, history, testing }: { connections: BankConnectionView[]; history: BankImportView[]; testing: string }) {
+export default function Banks({ connections, history, testing }: { connections: BankConnectionView[]; history: BankImportView[]; /** Said while the banks are not real ones. */ testing: string | null }) {
   const uiText = useText();
   const { day, moment } = useBankDates();
   const router = useRouter();
@@ -62,7 +62,7 @@ export default function Banks({ connections, history, testing }: { connections: 
       <div>
         <h1 className="text-lg font-semibold ph-route-title">{uiText("Banks")}</h1>
         {connections.length > 0 && <p className="text-sm text-[var(--muted)] mt-1">{connections.length === 1 ? uiText("1 connected") : uiText("{count} connected", { count: connections.length })}{latest && <>{" · "}{uiText("read {when}", { when: moment(latest) })}</>}</p>}
-        <p className="text-xs text-[var(--amber)] mt-1">{testing}</p>
+        {testing && <p className="text-xs text-[var(--amber)] mt-1">{testing}</p>}
       </div>
 
       {said && <div role={said.wrong ? "alert" : "status"} className={`card p-4 flex flex-wrap items-center justify-between gap-3 text-sm ${said.wrong ? "text-[var(--red)]" : ""}`}>

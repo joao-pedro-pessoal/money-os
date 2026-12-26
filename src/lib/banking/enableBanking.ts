@@ -13,7 +13,7 @@
  *    sessions are looking at the same account.
  *  - An account without `uid` was authorised but cannot be read.
  */
-import { BANK_RETURN_PATH } from "./config";
+import { BANK_RETURN_PATH, type BankingConfig } from "./config";
 import { BankingProviderError, type BankAccount, type BankAccountRef, type BankingFailure, type BankingProvider, type ConsentRef, type Institution, type InstitutionRef, type RawBalance, type RawMovement } from "./types";
 
 export interface ApiRequest {
@@ -106,16 +106,17 @@ function requireAuthorised(status: unknown): void {
   if (status !== "AUTHORIZED") throw new BankingProviderError("authentication_required");
 }
 
-export function enableBankingProvider(call: ApiCall, origin: string, country: string, now: () => number = Date.now): BankingProvider {
+/** `known` are the accounts of an authorisation already given, when taking it up in another request. */
+export function enableBankingProvider(call: ApiCall, { origin, environment }: Pick<Extract<BankingConfig, { provider: "enable_banking" }>, "origin" | "environment">, country: string, known: BankAccount[] = [], now: () => number = Date.now): BankingProvider {
   const redirectUrl = origin + BANK_RETURN_PATH;
   let checked = false;
-  let accounts: BankAccount[] = [];
+  let accounts = known;
 
-  /** Before anything else: this key belongs to a *test* application that knows this address. */
+  /** Before anything else: this key belongs to an application of the kind this copy is set to, which knows this address. */
   async function checkApplication(): Promise<void> {
     if (checked) return;
     const application = object(await call({ method: "GET", path: "/application" }));
-    if (application.environment !== "SANDBOX") throw new BankingProviderError("setup_environment");
+    if (application.environment !== (environment === "sandbox" ? "SANDBOX" : "PRODUCTION")) throw new BankingProviderError(environment === "sandbox" ? "setup_environment" : "setup_production");
     if (application.active !== true) throw new BankingProviderError("setup_application");
     if (!Array.isArray(application.redirect_urls) || !application.redirect_urls.includes(redirectUrl)) throw new BankingProviderError("setup_redirect");
     checked = true;
@@ -180,13 +181,13 @@ export function enableBankingProvider(call: ApiCall, origin: string, country: st
       }
     },
 
-    async resumeConsent(consent, known) {
+    async resumeConsent(consent, covered) {
       await checkApplication();
       const session = object(await call({ method: "GET", path: `/sessions/${encodeURIComponent(consent)}` }));
       requireAuthorised(session.status);
       const validUntil = text(object(session.access).valid_until);
       if (Number.isNaN(Date.parse(validUntil))) throw unavailable();
-      accounts = known;
+      accounts = covered;
       return { ref: consent, validUntil: new Date(validUntil).toISOString() };
     },
 

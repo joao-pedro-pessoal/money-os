@@ -3,6 +3,7 @@ import { createPrivateKey, type KeyObject } from "node:crypto";
 import { realpath, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { SignJWT } from "jose";
+import type { KeySource } from "@/lib/banking/config";
 import type { ApiCall, ApiRequest } from "@/lib/banking/enableBanking";
 import { failureFor } from "@/lib/banking/enableBanking";
 import { BankingProviderError } from "@/lib/banking/types";
@@ -22,10 +23,19 @@ const ALLOWED = [
 ];
 
 /**
- * The key is read when used and never kept. It has to live outside this folder:
- * what is in here gets committed, copied and backed up.
+ * The key is read when used and never kept. A file has to live outside this
+ * folder: what is in here gets committed, copied and backed up.
  */
-export async function privateKey(keyPath: string): Promise<KeyObject> {
+export async function privateKey(source: KeySource): Promise<KeyObject> {
+  if ("pem" in source) {
+    try {
+      // A settings form can turn the line breaks into the two characters "\\n".
+      const key = createPrivateKey(source.pem.replace(/\\n/g, "\n").trim());
+      if (key.asymmetricKeyType === "rsa") return key;
+    } catch { /* said below, without the reason: it can carry the key's text */ }
+    throw new BankingProviderError("setup_secret");
+  }
+  const keyPath = source.path;
   try {
     if (!path.isAbsolute(keyPath)) throw new Error("relative");
     const [file, project] = await Promise.all([realpath(/* turbopackIgnore: true */ keyPath), realpath(/* turbopackIgnore: true */ process.cwd())]);
@@ -66,18 +76,18 @@ function waitSeconds(header: string | null): number {
 // About the provider, not about anyone's data: when it may be asked again.
 const shared = globalThis as typeof globalThis & { moneyosBankingQuietUntil?: number };
 
-export function enableBankingCall(applicationId: string, keyPath: string): ApiCall {
+export function enableBankingCall(applicationId: string, source: KeySource): ApiCall {
   return async function call({ method, path: apiPath, query, body }: ApiRequest): Promise<unknown> {
     if (!ALLOWED.some(rule => rule.test(`${method} ${apiPath}`))) throw new Error("Not an allowed bank request.");
     // Giving access back is always worth trying, even while told to wait.
     if (method !== "DELETE" && Date.now() < (shared.moneyosBankingQuietUntil ?? 0)) throw new BankingProviderError("rate_limited");
-    const key = await privateKey(keyPath);
+    const key = await privateKey(source);
     const now = Math.floor(Date.now() / 1000);
     const token = await new SignJWT({}).setProtectedHeader({ typ: "JWT", alg: "RS256", kid: applicationId })
       .setIssuer("enablebanking.com").setAudience("api.enablebanking.com").setIssuedAt(now).setExpirationTime(now + TOKEN_SECONDS).sign(key);
 
-    // The person's address and browser are not passed on: this copy only ever
-    // sees "localhost", and sending that would be describing them falsely.
+    // The person's address and browser are not passed on. Without them a bank
+    // counts the reading as one nobody is present for, which DAILY_READINGS obeys.
     const url = new URL(ORIGIN + apiPath);
     for (const [name, value] of Object.entries(query ?? {})) url.searchParams.set(name, value);
     let response: Response, text: string;

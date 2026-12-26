@@ -6,6 +6,7 @@ import { SESSION_COOKIE_NAME } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 /**
  * Where a bank sends the owner back.
@@ -24,8 +25,8 @@ export async function GET(request: Request) {
   if (!session || !(await bankingAllowed())) return clean;
   const query = new URL(request.url).searchParams;
   const one = (name: string) => (query.getAll(name).length === 1 ? query.get(name)! : "");
-  const id = findReturning(one("state"), OWNER_USER_ID, browserDigest(session));
-  const attempt = findAttempt(id, OWNER_USER_ID);
+  const id = await findReturning(one("state"), OWNER_USER_ID, browserDigest(session));
+  const attempt = await findAttempt(id, OWNER_USER_ID);
   if (!id || !attempt) return clean;
   const code = one("code");
   await answerAttempt(id, attempt, !query.has("error") && code && code.length <= 4096 ? code : null);

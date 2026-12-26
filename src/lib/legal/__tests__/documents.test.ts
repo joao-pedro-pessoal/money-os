@@ -114,6 +114,13 @@ describe("what the pages claim", () => {
     }
   });
 
+  it("say who reads a bank, for whom, and that the password never comes here", () => {
+    for (const edition of ["money", "full"] as const) {
+      expect(all(legalDocument("privacy", "en", someone, edition))).toMatch(/Only the account of the person who runs the site can connect a bank[^]*Enable Banking Oy[^]*never receives the bank password/);
+      expect(all(legalDocument("privacy", "pt", someone, edition))).toMatch(/Só a conta da pessoa que gere o site pode ligar um banco[^]*Enable Banking Oy[^]*nunca recebe a palavra-passe/);
+    }
+  });
+
   it("describe the app lock as Android's own check, kept on the phone", () => {
     expect(all(legalDocument("privacy", "en", someone))).toMatch(/Money OS never receives your fingerprint, face or PIN/);
     expect(all(legalDocument("privacy", "pt", someone))).toMatch(/a Money OS nunca recebe a tua impressão digital, rosto ou PIN/);

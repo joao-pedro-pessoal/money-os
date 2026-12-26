@@ -995,13 +995,35 @@ export const bankMovementLinks = pgTable("bank_movement_links", {
 ]).enableRLS();
 
 /**
+ * What a hosted copy keeps for the banks, sealed: authorisations ("kept") and
+ * connections being made ("attempt"), which a server without a disk or a memory
+ * of its own cannot hold anywhere else (F38, `actions/bankingVault.ts`).
+ *
+ * The key that opens a row is derived from the provider's, which is never in
+ * the database, so a copy of the database reads no bank. Not in the personal
+ * backup, for the same reason as `bank_connections`.
+ */
+export const bankSealed = pgTable("bank_sealed", {
+  userId: ownedBy(),
+  id: text("id").primaryKey(),
+  kind: text("kind").notNull(),
+  /** Digest of what the bank must bring back; null once the answer was taken. */
+  state: text("state"),
+  sealed: text("sealed").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, t => [
+  index("bank_sealed_owner").on(t.userId, t.kind),
+  pgPolicy("own_rows", { for: "all", to: "public", using: sql`${t.userId} = current_setting('app.user_id', true)`, withCheck: sql`${t.userId} = current_setting('app.user_id', true)` }),
+]).enableRLS();
+
+/**
  * One account at a bank that is read whenever the app is opened (F38).
  *
  * Not in the personal backup: this is access, not history. Restoring one leaves
  * nobody connected, and the bank has to be asked again.
  *
- * `consent` only names a sealed file on the computer that connected
- * (`actions/bankingVault.ts`). It is not the bank's own name for the session,
+ * `consent` only names what is sealed: a file on the computer that connected,
+ * or a row of `bank_sealed` on a hosted copy (`actions/bankingVault.ts`). It is not the bank's own name for the session,
  * and whoever has this table alone can read nothing at the bank.
  */
 export const bankConnections = pgTable("bank_connections", {

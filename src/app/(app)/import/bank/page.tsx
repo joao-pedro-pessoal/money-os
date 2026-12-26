@@ -8,5 +8,5 @@ import Banks from "@/components/Banks";
 export default async function BanksPage() {
   if (!(await bankingAllowed())) notFound();
   const [uiText, config, connections, history] = await Promise.all([textForRequest(), bankingHere(), listBankConnections(), listBankHistory()]);
-  return <Banks connections={connections} history={history} testing={config?.provider === "fixture" ? uiText("Simulation · fictional data") : uiText("Test environment")} />;
+  return <Banks connections={connections} history={history} testing={config?.environment === "restricted" ? null : config?.provider === "fixture" ? uiText("Simulation · fictional data") : uiText("Test environment")} />;
 }

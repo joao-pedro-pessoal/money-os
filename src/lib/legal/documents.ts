@@ -25,7 +25,7 @@ export { LEGAL_KINDS, LEGAL_PATHS, type LegalKind } from "./paths";
 const BUILD_EDITION: ProductEdition = INVESTMENTS_ENABLED ? "full" : "money";
 
 /** The day the text last changed in substance. */
-export const LEGAL_UPDATED = "2026-12-25";
+export const LEGAL_UPDATED = "2026-12-26";
 
 /** Who runs this copy of Money OS, and how to reach them. Either may be unset. */
 export interface Operator {
@@ -114,10 +114,24 @@ export function legalDocument(kind: LegalKind, language: Language, operator: Ope
       ? "Para evitar repetir cálculos, os widgets e alertas podem reutilizar resultados durante 15 segundos. Estes resultados ficam temporariamente na mesma base de dados, separados por pessoa e acessíveis apenas à respetiva conta. São substituídos quando renovados e apagados ao restaurar os dados ou eliminar a conta; não fazem parte da cópia financeira individual. O navegador e serviços intermédios não recebem autorização para guardar estas respostas em cache."
       : "To avoid repeated calculations, widgets and alerts may reuse results for 15 seconds. These results are stored temporarily in the same database, separated by person and accessible only to that account. They are replaced on refresh and removed on financial restore or account deletion; they are excluded from the individual financial backup. Browsers and intermediary services are not instructed to cache these responses."],
   });
+  // Languages beyond en/pt read this in English until reviewed, like the Google text.
+  if (kind === "privacy") sections.push({ heading: portuguese ? "Ligação a bancos" : "Bank connections", paragraphs: portuguese ? BANKS_PT : BANKS_EN });
   const result = { ...document, sections };
   return edition === "money" && (language === "en" || language === "pt") ? moneyEdition(kind, language, result) : result;
 }
 
+const BANKS_EN = [
+  "**Only the account of the person who runs the site can connect a bank.** No other account has this option, and nothing here applies to yours.",
+  "The connection goes through Enable Banking Oy, a company in Finland that is authorised to read bank accounts with their holder's permission. The person signs in on the bank's own page: Money OS never receives the bank password or codes. Access is for reading only, never for payments, and lasts at most 90 days at a time.",
+  "What arrives is the accounts covered, their balances and up to 90 days of movements. The movements saved, the bank's name, the last four characters of the account number, the balance and one-way fingerprints used to recognise repeats are kept in the database. The permission itself, with the bank's identifiers for the accounts, is kept there encrypted, with a key that is not in the database. While a bank is being connected, what it answered is also kept encrypted and stops being usable after 15 minutes; if the connection was left halfway, it is erased the next time Money OS is opened after that. None of these encrypted records is in the personal backup.",
+  "Disconnecting asks Enable Banking to end the permission and erases it here. Movements already saved stay until they are deleted.",
+];
+const BANKS_PT = [
+  "**Só a conta da pessoa que gere o site pode ligar um banco.** Nenhuma outra conta tem esta opção, e nada disto se aplica à tua.",
+  "A ligação passa pela Enable Banking Oy, uma empresa da Finlândia autorizada a ler contas bancárias com a permissão do titular. A pessoa entra na página do próprio banco: a Money OS nunca recebe a palavra-passe nem os códigos do banco. O acesso é só de leitura, nunca para pagamentos, e dura no máximo 90 dias de cada vez.",
+  "O que chega são as contas abrangidas, os saldos e até 90 dias de movimentos. Ficam na base de dados os movimentos guardados, o nome do banco, os últimos quatro caracteres do número da conta, o saldo e impressões digitais irreversíveis que servem para reconhecer repetições. A própria permissão, com os identificadores que o banco dá às contas, fica lá cifrada, com uma chave que não está na base de dados. Enquanto um banco está a ser ligado, o que ele respondeu também fica cifrado e deixa de poder ser usado ao fim de 15 minutos; se a ligação ficou a meio, é apagado na vez seguinte em que a Money OS for aberta depois disso. Nenhum destes registos cifrados vai na cópia de segurança pessoal.",
+  "Desligar pede à Enable Banking que termine a permissão e apaga-a aqui. Os movimentos já guardados ficam até serem apagados.",
+];
 const APP_LOCK_EN = "**App lock on Android:** if you turn it on, the app asks for the phone's own screen lock — its PIN, pattern, password or fingerprint — before showing anything, and keeps its content out of screenshots and the recent-apps screen. Android does the check: Money OS never receives your fingerprint, face or PIN. Whether the lock is on is kept only on that phone.";
 const APP_LOCK_PT = "**Bloqueio da app no Android:** se o ligares, a app pede o bloqueio de ecrã do próprio telemóvel — o PIN, padrão, palavra-passe ou impressão digital — antes de mostrar o que quer que seja, e tira o conteúdo das capturas de ecrã e do ecrã de apps recentes. É o Android que faz a verificação: a Money OS nunca recebe a tua impressão digital, rosto ou PIN. Se o bloqueio está ligado fica guardado só nesse telemóvel.";
 
