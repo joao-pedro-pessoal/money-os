@@ -20,6 +20,7 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+import penny
 from anuncios import VIDEOS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -504,10 +505,9 @@ class Card:
         shine = (np.exp(-(xx / (w * 0.09)) ** 2) * 62)[..., None] * np.array(tone(255, 242, 214)) / 255
         self.shine = Image.fromarray(shine.astype(np.uint8), 'RGB')
 
-    def draw(self, im, t, phone):
+    def quad(self, t, phone):
+        """Its corners on the frame, clockwise from top left."""
         e = card_progress(self.i, self.n, t)
-        if e <= 0:
-            return
         since = t - START[self.i] - STAGGER * self.n
         b = self.box
         start = phone.quad(b['x'], b['y'] - scroll_at(self.i, t) + BAR, b['w'], b['h'])
@@ -521,6 +521,14 @@ class Card:
         quad[:, 1] -= 46 * math.sin(math.pi * e)  # rises a little on the way, instead of a straight line
 
         quad[:, 0] += self.side * 1250 * card_exit(self.i, t)
+        return quad
+
+    def draw(self, im, t, phone):
+        e = card_progress(self.i, self.n, t)
+        if e <= 0:
+            return
+        since = t - START[self.i] - STAGGER * self.n
+        quad = self.quad(t, phone)
 
         # Shadow, at an eighth of the size: it is only ever a blur.
         drop = quad + [0, 20 + 50 * e]
@@ -555,6 +563,36 @@ def scaled_rgb(im, a):
 
 
 CARDS = [[Card(i, n) for n in range(len(f['cards']))] for i, f in enumerate(FEATURES)]
+
+
+# ---------- the mascot ----------
+def takes_at(t):
+    """The takes on screen, each with its own time."""
+    for take in VIDEO.get('penny', []):
+        part = take['part']
+        start, end = (0, FIRST) if part == 'hook' else (END0, TOTAL) if part == 'end' else (START[part], START[part] + LENGTH[part])
+        if start <= t < end and penny.visible(take, t - start) and ('on' not in take or card_progress(part, take['on'][0], t) > 0.02):
+            yield take, t - start
+
+
+def draw_penny(im, t, phone, part, behind=False):
+    for take, u in takes_at(t):
+        if take.get('behind', False) != behind or ('card' if 'on' in take else take['part']) != part:
+            continue
+        unit, (dx, dy, _) = take['size'], penny.offset(take, u)
+        floor = None
+        if 'on' in take:
+            n, along = take['on']
+            card = CARDS[take['part']][n]
+            q = card.quad(t, phone)
+            x, y = q[0] + (q[1] - q[0]) * along
+            k = float(np.linalg.norm(q[1] - q[0])) / card.width        # small while the card is still leaving the screen
+            unit, dx, dy = unit * k, dx * k, (dy + take.get('sink', 0) * unit) * k
+            if behind:
+                floor = (q[:2, 1].max() + q[2:, 1].min()) / 2
+        else:
+            x, y = take['at']
+        penny.paste(im, penny.state(take, u, t), x + dx, y + dy, unit, floor)
 
 
 # ---------- the words ----------
@@ -617,7 +655,7 @@ class Words:
                 im.paste(sprite, (round(cx - sprite.width / 2), round(y - sprite.height / 2)), scaled(sprite.getchannel('A'), a))
 
 
-WORDS = [Words(HOOK['text'], HOOK['key'], HOOK['t0'], HOOK['t1'], sign=HOOK['sign'], size=124, top=250, width=880)]
+WORDS = [Words(HOOK['text'], HOOK['key'], HOOK['t0'], HOOK['t1'], sign=HOOK.get('sign', 'plus'), size=124, top=250, width=880)]
 for _i, _f in enumerate(FEATURES):
     _s = START[_i]
     WORDS.append(Words(_f['text'], _f['key'], _s + 0.1 * PACE, _s + LENGTH[_i] - 0.42 * PACE, label=_f['label'], sign=_f.get('sign', 'plus'), size=108 if FAST else 92))
@@ -679,8 +717,11 @@ def frame(t):
             soft = im.reduce(4).filter(ImageFilter.GaussianBlur(1.7)).resize((W, H), Image.BILINEAR)
             im = Image.blend(im, soft, clamp(near * 1.1))
             im = scaled_rgb(im, 1 - 0.4 * near)
+        draw_penny(im, t, phone, 'card', behind=True)
         for card in CARDS[i]:
             card.draw(im, t, phone)
+        draw_penny(im, t, phone, 'card')
+        draw_penny(im, t, phone, 'hook')
         if bare:
             im = Image.blend(im, bare, leaving)
 
@@ -711,6 +752,7 @@ def frame(t):
             m = Image.new('L', (520, 50), 0)
             ImageDraw.Draw(m).text((260, 25), NOTE, font=NOTE_FONT, fill=255, anchor='mm')
             im.paste(tone(150, 142, 126), (280, 1500), scaled(m, a))
+    draw_penny(im, t, None, 'end')
 
     # Fine grain, which also keeps the dark gradients from showing steps.
     im = ImageChops.add(im, GRAIN[round(t * FPS) // 2 % len(GRAIN)], 1, -4)
@@ -746,9 +788,11 @@ def sheet_times():
 
 def main():
     preview = os.environ.get('PREVIEW')
+    times = sheet_times() if preview == 'sheet' else [float(x) for x in preview.split(',')] if preview else [n / FPS for n in range(round(TOTAL * FPS))]
+    penny.render([penny.state(take, u, t) for t in times for take, u in takes_at(t)])
     with Pool(os.cpu_count()) as pool:
         if preview == 'sheet':
-            stills = pool.map(small, sheet_times(), chunksize=1)
+            stills = pool.map(small, times, chunksize=1)
             rows = math.ceil(len(stills) / 4)
             sheet = Image.new('RGB', (4 * 413 + 8, rows * 728 + 8), (60, 56, 48))
             for i, still in enumerate(stills):
@@ -757,7 +801,6 @@ def main():
             sheet.save(out, quality=90)
             return print(out)
         if preview:
-            times = [float(x) for x in preview.split(',')]
             for t, im in zip(times, pool.map(frame, times, chunksize=1)):
                 im.save(f"{os.environ.get('OUT', '/tmp/frame')}-{t:05.2f}.png")
             return

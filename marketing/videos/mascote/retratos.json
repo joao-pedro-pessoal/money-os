@@ -1,0 +1,104 @@
+{
+ "frames": [
+  {
+   "name": "penny-acena",
+   "state": {
+    "height": 1440,
+    "pose": "wave",
+    "face": "happy",
+    "t": 0.35,
+    "spin": 0
+   }
+  },
+  {
+   "name": "penny-festeja",
+   "state": {
+    "height": 1440,
+    "pose": "cheer",
+    "face": "happy",
+    "t": 0.35,
+    "spin": 0
+   }
+  },
+  {
+   "name": "penny-de-pe",
+   "state": {
+    "height": 1440,
+    "pose": "stand",
+    "face": "smile",
+    "t": 0.35,
+    "spin": 0
+   }
+  },
+  {
+   "name": "penny-de-lupa",
+   "state": {
+    "height": 1440,
+    "pose": "search",
+    "face": "smile",
+    "t": 0.35,
+    "spin": 0
+   }
+  },
+  {
+   "name": "penny-de-mala",
+   "state": {
+    "height": 1440,
+    "pose": "travel",
+    "face": "happy",
+    "t": 0.35,
+    "spin": 0
+   }
+  },
+  {
+   "name": "penny-assustada",
+   "state": {
+    "height": 1440,
+    "pose": "gasp",
+    "face": "wow",
+    "t": 0.35,
+    "spin": 0
+   }
+  },
+  {
+   "name": "penny-preocupada",
+   "state": {
+    "height": 1440,
+    "pose": "worry",
+    "face": "worried",
+    "t": 0.35,
+    "spin": 0
+   }
+  },
+  {
+   "name": "penny-sentada",
+   "state": {
+    "height": 1440,
+    "pose": "sit",
+    "face": "smile",
+    "t": 0.35,
+    "spin": 0
+   }
+  },
+  {
+   "name": "penny-tapa-os-olhos",
+   "state": {
+    "height": 1440,
+    "pose": "hide",
+    "face": "shy",
+    "t": 0.35,
+    "spin": 0
+   }
+  },
+  {
+   "name": "penny-costas",
+   "state": {
+    "height": 1440,
+    "pose": "stand",
+    "face": "smile",
+    "t": 0.35,
+    "spin": 3.1416
+   }
+  }
+ ]
+}

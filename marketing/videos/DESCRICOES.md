@@ -6,6 +6,38 @@ Estão em inglês, como os vídeos. Os mais recentes vêm primeiro.
 No Shorts, a primeira linha serve de título. Para mandar pessoas para a app, pôr a
 ligação no perfil e acrescentar "Link in bio." no fim da descrição.
 
+## A Penny apresenta a app (17 s, com a mascote)
+
+[2026-12-27-penny-apresenta-preto-branco-en-9x16.mp4](finais/2026-12-27-penny-apresenta-preto-branco-en-9x16.mp4)
+
+A mascote mostra a app: património, contas, gastos, limites, o que sobra, objetivos e valores escondidos.
+
+```
+Meet Penny. 🪙 A small coin with a very good memory.
+
+Accounts, spending, budgets, goals: Penny shows you around Money OS. And yes, it can keep a secret. 🤫
+
+What should Penny show you next?
+
+#moneytok #budgetapp #personalfinance #mascot #financeapp
+```
+
+## Os amigos da Penny (14 s, com a mascote)
+
+[2026-12-27-penny-amigos-en-9x16.mp4](finais/2026-12-27-penny-amigos-en-9x16.mp4)
+
+Uma história: as moedas amigas da Penny desaparecem e ela descobre para onde vão.
+
+```
+Every month, Penny's friends disappear. 🪙💨
+
+Some went to subscriptions. Some are saving up for Japan. 🇯🇵 With Money OS, Penny knows where each one is.
+
+Where do yours go?
+
+#moneytok #subscriptions #savingmoney #personalfinance #budgetapp
+```
+
 ## Seis perguntas (14 s, rápido)
 
 [2026-12-23-seis-perguntas-preto-branco-en-9x16.mp4](finais/2026-12-23-seis-perguntas-preto-branco-en-9x16.mp4)

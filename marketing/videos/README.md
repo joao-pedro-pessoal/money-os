@@ -9,6 +9,7 @@ Tudo o que serve para fazer os vídeos de publicidade do Money OS.
 | `finais/` | Vídeos prontos a publicar. |
 | `DESCRICOES.md` | O texto para publicar com cada vídeo, pronto a copiar. |
 | `cartoes-telemovel/` | Os scripts do vídeo em que os cartões saem do telemóvel, e como o voltar a gerar. |
+| `mascote/` | A Penny, a mascote: como se desenha e imagens dela com fundo transparente. |
 | `brutos/` | Gravações por editar. Criar no computador: o Git ignora esta pasta e não a envia para o GitHub. |
 
 ## Nomes dos ficheiros
