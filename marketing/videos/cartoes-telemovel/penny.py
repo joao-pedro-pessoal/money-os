@@ -10,7 +10,9 @@ video (`part`: 'hook', 'end' or the number of a feature) and its times count fro
   drop=(t, d, height)    falls in, landing at t + d, turning like a tossed coin
   jumps=[(t, d, height, turns)]
   leave=(t, d, x, y)     whisked off by that much
+  moves=[(t, d, x)]      walks that far to the side
   rise=(t, d, units)     comes up from behind, by that much
+  since, until           when it is there, if not all along
   sink                   units it stands below the edge; behind=True draws it before the cards
   friend=True            one of the other coins: eyes, and nothing else
 
@@ -24,6 +26,7 @@ import os
 import subprocess
 import tempfile
 
+import numpy as np
 from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -54,6 +57,9 @@ def offset(take, t):
         u = _unit(t, start, d)
         y -= height * 4 * u * (1 - u)
         spin += u * u * (3 - 2 * u) * turns * 2 * math.pi
+    for start, d, dx in take.get('moves', []):
+        u = _unit(t, start, d)
+        x += dx * u * u * u * (u * (6 * u - 15) + 10)
     if 'rise' in take:
         start, d, units = take['rise']
         y += units * take['size'] * (1 - _overshoot(_unit(t, start, d)))
@@ -65,11 +71,29 @@ def offset(take, t):
 
 
 def visible(take, t):
-    return t >= take.get('drop', (0,))[0] and ('leave' not in take or t < take['leave'][0] + take['leave'][1])
+    return take.get('since', 0) <= t < take.get('until', 999) and t >= take.get('drop', (0,))[0] and ('leave' not in take or t < take['leave'][0] + take['leave'][1])
 
 
-def state(take, t, clock):
-    """What draw() in penny.mjs needs. `clock` is the video's time, for what never stops moving."""
+def mouth(sound, rate):
+    """Sixty times a second, how open and how wide the mouth is: open with the loudness, wide with the brighter sounds."""
+    step, half = rate // 60, rate // 50
+    shapes = []
+    for i in range(0, len(sound), step):
+        piece = sound[max(0, i - half):i + half]
+        power = np.abs(np.fft.rfft(piece * np.hanning(len(piece)))) ** 2
+        f = np.fft.rfftfreq(len(piece), 1 / rate)
+        voiced = f < 4500                    # an s is loud and bright with the mouth nearly shut
+        centre = float((power * f)[voiced].sum() / (power[voiced].sum() + 1e-9))
+        shapes.append((math.sqrt(power[voiced].sum() / len(piece)), centre))
+    a = np.array(shapes)
+    loud = np.clip(a[:, 0] / (np.percentile(a[:, 0], 92) + 1e-9), 0, 1) ** 0.7
+    wide = np.clip((a[:, 1] - 450) / 1500, 0, 1)
+    soft = np.array([0.25, 0.5, 0.25])
+    return np.stack([np.convolve(v, soft, 'same') for v in (loud, wide)], -1).round(1).tolist()
+
+
+def state(take, t, clock, talk=None):
+    """What draw() in penny.mjs needs. `clock` is the video's time, for what never stops moving; `talk` the shape of the mouth."""
     height = round(take['size'] * TALL * 1.2 / 8) * 8
     spin = offset(take, t)[2] % (2 * math.pi)
     if take.get('friend'):
@@ -81,7 +105,8 @@ def state(take, t, clock):
     changes = [k[0] for i, k in enumerate(keys) if i and k[2] != keys[i - 1][2]]
     lid = max([1 - abs(t - c) / 0.07 for c in changes + [round(t / 2.3) * 2.3 + 0.9]] + [0])
     landed = [e[0] + e[1] for e in ([take['drop']] if 'drop' in take else []) + take.get('jumps', []) if t >= e[0] + e[1]]
-    return dict(height=height, pose=pose, before=keys[n - 1][1] if n else pose, mix=round(_overshoot(_unit(t, start, 0.26)), 3) if n else 1, face=face,
+    said = dict(talk=talk) if talk else {}
+    return dict(said, height=height, pose=pose, before=keys[n - 1][1] if n else pose, mix=round(_overshoot(_unit(t, start, 0.26)), 3) if n else 1, face=face,
                 lid=0 if face in CLOSED else round(max(0, lid), 2), spin=round(spin, 3), turn=take.get('turn', 0), t=round(clock, 3), kick=round(t - max(landed), 3) if landed else 9)
 
 

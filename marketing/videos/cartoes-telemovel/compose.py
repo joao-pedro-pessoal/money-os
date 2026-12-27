@@ -15,6 +15,8 @@ import math
 import os
 import subprocess
 import sys
+import tempfile
+import wave
 from multiprocessing import Pool
 
 import numpy as np
@@ -53,14 +55,14 @@ KEY = {'plus': (52, 211, 153), 'minus': (248, 113, 113)} if MONO else {'plus': (
 FAST = VIDEO.get('fast', False)
 PACE = 0.45 if FAST else 1.0
 FIRST = VIDEO.get('first', 2.6)      # when the hook ends and the first feature starts
-HOOK = dict(t0=-0.4 if FAST else 0.25, t1=FIRST - 0.15 * PACE if FAST else 2.45, **VIDEO['hook'])
+HOOK = VIDEO['hook'] and dict(t0=-0.4 if FAST else 0.25, t1=FIRST - 0.15 * PACE if FAST else 2.45, **VIDEO['hook'])
 FEATURES = VIDEO['features']
 LENGTH = [f.get('d', 4.3) for f in FEATURES]
 START = [FIRST + sum(LENGTH[:i]) for i in range(len(FEATURES))]
 SLOGAN = 'Your money. One place.'
 NOTE = 'Screens show sample data'
 END0 = START[-1] + LENGTH[-1]        # the phone leaves and the logo arrives
-TOTAL = END0 + (2.9 if FAST else 3.9)
+TOTAL = END0 + VIDEO.get('tail', 2.9 if FAST else 3.9)
 # Inside a feature, in seconds from its start.
 OUT0 = [f.get('out', 0.1 if FAST else 0.55) for f in FEATURES]
 OUT_D, BACK_D, STAGGER = (0.42, 0.2, 0.07) if FAST else (0.85, 0.65, 0.13)
@@ -373,6 +375,9 @@ class Phone:
         self.yaw, self.rot = yaw, rotation(yaw, pitch, roll)
         f = project(np.array([[u - SW / 2, v - SH / 2, 0.0]]), self.rot, self.scale, 0, 0)[0]
         self.cx, self.cy = fx - f[0], fy - f[1]
+        if 'arrive' in VIDEO:        # not there at first: it is brought in from the side
+            start, d, away = VIDEO['arrive']
+            self.cx += away * (1 - smooth((t - start) / d))
 
     def quad(self, x, y, w, h, z=0.0):
         """A rectangle of the screen, in CSS px, where it falls on the frame."""
@@ -404,7 +409,8 @@ class Phone:
 # ---------- the camera ----------
 def fast_keys(first):
     """At each cut the phone is swung to the other side; between cuts it settles and drifts in."""
-    keys = [(0.0, *first), (FIRST * 0.45, *(v * 0.4 for v in first[:3]), 1.42, 195, 422, 540, 1260), (FIRST - 0.22, *(v * 0.25 for v in first[:3]), 1.46, 195, 422, 540, 1260)]
+    x = VIDEO.get('beside', 540)
+    keys = [(0.0, *first), (FIRST * 0.45, *(v * 0.4 for v in first[:3]), 1.42, 195, 422, x, 1260), (FIRST - 0.22, *(v * 0.25 for v in first[:3]), 1.46, 195, 422, x, 1260)]
     for i, f in enumerate(FEATURES):
         s, d, side = START[i], LENGTH[i], 1 if i % 2 else -1
         if f['cards']:
@@ -565,6 +571,46 @@ def scaled_rgb(im, a):
 CARDS = [[Card(i, n) for n in range(len(f['cards']))] for i, f in enumerate(FEATURES)]
 
 
+# ---------- the voice ----------
+RATE = 48000
+
+
+def spoken():
+    """Each line voz.py made: when it starts in the video, its sound and the shapes of the mouth."""
+    lines = []
+    for part, (at, *_) in VIDEO.get('say', {}).items():
+        with wave.open(os.path.join(HERE, '..', 'vozes', os.environ['VIDEO'], f'{part}.wav')) as f:
+            sound = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(np.float32) / 32768
+        start, end = (END0, TOTAL) if part == 'end' else (START[part], START[part] + LENGTH[part]) if isinstance(part, int) else (0, FIRST)
+        if start + at + len(sound) / RATE > end:
+            sys.exit(f'"{part}" needs {at + len(sound) / RATE:.2f} s and has {end - start:.2f}')
+        lines.append((start + at, sound, penny.mouth(sound, RATE)))
+    return lines
+
+
+SPOKEN = spoken()
+
+
+def mouth_at(t):
+    for start, _, shapes in SPOKEN:
+        n = round((t - start) * 60)
+        if 0 <= n < len(shapes):
+            return shapes[n]
+    return None
+
+
+def sound_track(path):
+    track = np.zeros(round(TOTAL * RATE), np.float32)
+    for start, sound, _ in SPOKEN:
+        i = round(start * RATE)
+        track[i:i + len(sound)] += sound
+    with wave.open(path, 'wb') as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(RATE)
+        f.writeframes((track.clip(-1, 1) * 32767).astype(np.int16).tobytes())
+
+
 # ---------- the mascot ----------
 def takes_at(t):
     """The takes on screen, each with its own time."""
@@ -592,7 +638,7 @@ def draw_penny(im, t, phone, part, behind=False):
                 floor = (q[:2, 1].max() + q[2:, 1].min()) / 2
         else:
             x, y = take['at']
-        penny.paste(im, penny.state(take, u, t), x + dx, y + dy, unit, floor)
+        penny.paste(im, penny.state(take, u, t, mouth_at(t)), x + dx, y + dy, unit, floor)
 
 
 # ---------- the words ----------
@@ -655,7 +701,8 @@ class Words:
                 im.paste(sprite, (round(cx - sprite.width / 2), round(y - sprite.height / 2)), scaled(sprite.getchannel('A'), a))
 
 
-WORDS = [Words(HOOK['text'], HOOK['key'], HOOK['t0'], HOOK['t1'], sign=HOOK.get('sign', 'plus'), size=124, top=250, width=880)]
+WORDS = [Words(HOOK['text'], HOOK['key'], HOOK['t0'], HOOK['t1'], sign=HOOK.get('sign', 'plus'), size=124, top=250, width=880)] if HOOK else []
+WORDS += [Words(text, key, t0, t1, size=124, top=250, width=880) for t0, t1, text, key in VIDEO.get('intro', [])]     # an opening in several lines
 for _i, _f in enumerate(FEATURES):
     _s = START[_i]
     WORDS.append(Words(_f['text'], _f['key'], _s + 0.1 * PACE, _s + LENGTH[_i] - 0.42 * PACE, label=_f['label'], sign=_f.get('sign', 'plus'), size=108 if FAST else 92))
@@ -789,7 +836,7 @@ def sheet_times():
 def main():
     preview = os.environ.get('PREVIEW')
     times = sheet_times() if preview == 'sheet' else [float(x) for x in preview.split(',')] if preview else [n / FPS for n in range(round(TOTAL * FPS))]
-    penny.render([penny.state(take, u, t) for t in times for take, u in takes_at(t)])
+    penny.render([penny.state(take, u, t, mouth_at(t)) for t in times for take, u in takes_at(t)])
     with Pool(os.cpu_count()) as pool:
         if preview == 'sheet':
             stills = pool.map(small, times, chunksize=1)
@@ -805,11 +852,15 @@ def main():
                 im.save(f"{os.environ.get('OUT', '/tmp/frame')}-{t:05.2f}.png")
             return
         out = os.environ.get('OUT', os.path.join(FINAL, NAME + '.mp4'))
+        silence = ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo']
+        voice = os.path.join(tempfile.mkdtemp(), 'voice.wav')
+        if SPOKEN:
+            sound_track(voice)
         encoder = subprocess.Popen(
             ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-             '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-shortest',
+             *(['-i', voice] if SPOKEN else silence), '-shortest',
              '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-             '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out],
+             '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-movflags', '+faststart', out],
             stdin=subprocess.PIPE)
         count = round(TOTAL * FPS)
         for n, data in enumerate(pool.imap(raw, range(count), chunksize=4)):

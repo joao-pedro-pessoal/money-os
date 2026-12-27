@@ -6,6 +6,8 @@ feature with `steps` changes screen while it lasts: (second, screen), with `taps
 (second, screen, box) where a finger touches. Boxes are the ones capture.cjs
 measured, in ecras.json. `sign` is the colour of the key words in black and white:
 red (`minus`) for money that leaves, green for the rest.
+
+`say` is what Penny says out loud: for each part, (second it starts, text, and how fast if not as usual). voz.py makes the voice.
 """
 
 VIDEOS = {
@@ -176,3 +178,29 @@ VIDEOS = {
             dict(part='end', at=(540, 694), size=118, drop=(0.5, 0.34, 900), keys=[(0, 'tuck', 'smile'), (0.82, 'sit', 'smile'), (1.35, 'sitCheer', 'happy')]),
         ]),
 }
+
+
+def talking(base, first, lengths, say):
+    """The same video with Penny's voice: each part lasts as long as its line needs."""
+    v = VIDEOS[base]
+    return dict(v, name=v['name'] + '-voz', first=first, tail=3.3, say=say, features=[dict(f, d=d) for f, d in zip(v['features'], lengths, strict=True)])
+
+
+VIDEOS['penny-apresenta-voz'] = talking('penny-apresenta', 2.0, [1.6, 2.1, 1.6, 2.0, 1.8, 2.6, 2.6], {
+    'hook': (0.2, "Hi! I'm Penny. I track money."), 0: (0.2, 'This is all your money.'), 1: (0.3, 'Every account, in one place.'), 2: (0.2, 'I see where it goes.'),
+    3: (0.4, 'I keep an eye on limits.'), 4: (0.2, "And on what's left to spend."), 5: (0.2, "Japan? You're seventy-two percent there!"),
+    6: (0.9, 'And, I can keep secrets.'), 'end': (0.8, 'Money O.S. Your money. One place.')})
+VIDEOS['penny-amigos-voz'] = talking('penny-amigos', 2.5, [2.1, 1.7, 2.0, 1.8, 1.9], {
+    'hook': (0.5, 'My friends keep disappearing!'), 0: (0.2, 'Subscriptions took some of them.'), 1: (0.2, 'So, I went looking.'), 2: (0.4, 'I know how many are left.'),
+    3: (0.2, 'Some are going to Japan!'), 4: (0.2, 'Every one of us, counted.'), 'end': (0.8, 'Money O.S. Your money. One place.')})
+# Penny alone, so eager that it forgot the app: it runs off and pushes the phone in. Then the usual tour.
+VIDEOS['penny-espera-voz'] = dict(
+    VIDEOS['penny-apresenta-voz'], name='2026-12-27-penny-espera-voz', first=7.9, pose=(-30, 10, -6, 1.42, 195, 422, 390, 1260), beside=390, arrive=(5.5, 0.95, 1300), hook=None,
+    intro=[(-0.4, 1.35, "Hi, I'm Penny.", {'Penny.'}), (1.35, 3.05, 'And this is Money OS!', {'Money', 'OS!'}), (3.6, 5.3, 'Wait a second...', {'second...'}), (6.6, 7.75, 'Here it is!', {'Here'})],
+    penny=[
+        dict(part='hook', at=(420, 1610), size=226, moves=[(4.7, 0.6, 1100)],
+             keys=[(0, 'wave', 'happy'), (1.4, 'present', 'happy'), (2.95, 'lost', 'wow'), (3.4, 'gasp', 'worried'), (4.6, 'run', 'worried')], until=5.35),
+        dict(part='hook', at=(2146, 1690), size=170, since=5.5, moves=[(5.5, 0.95, -1300)], jumps=[(6.6, 0.42, 150, 1)],
+             keys=[(0, 'push', 'smile'), (6.55, 'tuck', 'happy'), (6.95, 'cheer', 'happy')]),
+    ] + [p for p in VIDEOS['penny-apresenta']['penny'] if p['part'] != 'hook'],
+    say=dict(VIDEOS['penny-apresenta-voz']['say'], hook=(0.15, "Hi! I'm Penny."), hook2=(1.35, 'And this is Money O.S!'), hook3=(3.35, 'Oh no. Wait a second!'), hook4=(6.7, 'Here it is!', 0.8)))

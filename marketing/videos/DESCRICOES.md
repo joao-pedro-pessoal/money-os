@@ -6,6 +6,22 @@ Estão em inglês, como os vídeos. Os mais recentes vêm primeiro.
 No Shorts, a primeira linha serve de título. Para mandar pessoas para a app, pôr a
 ligação no perfil e acrescentar "Link in bio." no fim da descrição.
 
+## Wait a second (25 s, a Penny fala)
+
+[2026-12-27-penny-espera-voz-preto-branco-en-9x16.mp4](finais/2026-12-27-penny-espera-voz-preto-branco-en-9x16.mp4)
+
+A Penny aparece sozinha, repara que se esqueceu da app, vai a correr buscá-la e apresenta-a.
+
+```
+Penny had one job. 🪙🏃
+
+Accounts, spending, budgets, goals: once Penny finds the app, you get the full tour of Money OS.
+
+What would you check first?
+
+#moneytok #budgetapp #personalfinance #mascot #financeapp
+```
+
 ## A Penny apresenta a app (17 s, com a mascote)
 
 [2026-12-27-penny-apresenta-preto-branco-en-9x16.mp4](finais/2026-12-27-penny-apresenta-preto-branco-en-9x16.mp4)

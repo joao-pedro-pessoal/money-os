@@ -137,7 +137,7 @@ const FACES = {
   plain: { eyes: 'open', mouth: null },
 };
 
-function drawFace(head, name, look, lid) {
+function drawFace(head, name, look, lid, talk) {
   const { canvas, texture } = head.userData, c = canvas.getContext('2d'), { eyes, mouth } = FACES[name];
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.fillStyle = '#000';
@@ -182,10 +182,16 @@ function drawFace(head, name, look, lid) {
   c.translate(0, 130);
   c.scale(1.15, 1.15);
   c.beginPath();
-  if (mouth === 'smile') { c.arc(0, -46, 66, Math.PI * 0.2, Math.PI * 0.8); c.stroke(); }
-  if (mouth === 'grin') { c.moveTo(-74, -22); c.quadraticCurveTo(0, -6, 74, -22); c.quadraticCurveTo(58, 72, 0, 72); c.quadraticCurveTo(-58, 72, -74, -22); c.fill(); }
-  if (mouth === 'o') { c.ellipse(0, 26, 30, 40, 0, 0, Math.PI * 2); c.fill(); }
-  if (mouth === 'frown') { c.arc(0, 66, 54, Math.PI * 1.22, Math.PI * 1.78); c.stroke(); }
+  if (talk && talk[0] > 0.04) {     // speaking: [how open, how wide]
+    const w = 34 + 52 * talk[1], h = 14 + 84 * talk[0];
+    c.moveTo(-w, -14); c.quadraticCurveTo(0, -14 - h * 0.12, w, -14); c.bezierCurveTo(w * 1.05, h * 0.85, w * 0.5, h, 0, h); c.bezierCurveTo(-w * 0.5, h, -w * 1.05, h * 0.85, -w, -14);
+    c.fill();
+    c.lineWidth = 12;
+    c.stroke();
+  } else if (mouth === 'smile') { c.arc(0, -46, 66, Math.PI * 0.2, Math.PI * 0.8); c.stroke(); }
+  else if (mouth === 'grin') { c.moveTo(-74, -22); c.quadraticCurveTo(0, -6, 74, -22); c.quadraticCurveTo(58, 72, 0, 72); c.quadraticCurveTo(-58, 72, -74, -22); c.fill(); }
+  else if (mouth === 'o') { c.ellipse(0, 26, 30, 40, 0, 0, Math.PI * 2); c.fill(); }
+  else if (mouth === 'frown') { c.arc(0, 66, 54, Math.PI * 1.22, Math.PI * 1.78); c.stroke(); }
   texture.needsUpdate = true;
 }
 
@@ -202,6 +208,10 @@ export const POSES = {
   worry: { ...STAND, lh: [-0.26, 0.92, 0.62], rh: [0.26, 0.92, 0.62], nod: 0.1 },
   search: { ...STAND, rh: [1.0, 1.05, 0.62], turn: 0.3, nod: 0.12, look: [0.4, -0.5], prop: 'glass' },
   travel: { ...STAND, lh: [-1.36, 2.3, 0.2], rh: [1.02, 0.78, 0.2], turn: 0.18, prop: 'case', move: 'bounce' },
+  present: { ...STAND, rh: [1.5, 1.35, 0.35], turn: 0.25, tilt: -0.06 },
+  lost: { ...STAND, lh: [-0.62, 0.62, 0.42], rh: [0.98, 1.0, 0.45], turn: 0.5, nod: 0.16, look: [0.7, -0.5] },
+  run: { ...STAND, lh: [-0.62, 0.8, 0.2], rh: [0.62, 0.8, 0.2], turn: 1.05, nod: 0.16, look: [0.3, 0], move: 'run', free: true },
+  push: { ...STAND, lh: [-0.4, 1.0, 0.95], rh: [0.4, 1.0, 0.95], turn: -1.0, nod: 0.12, move: 'run' },
   sit: { ...SEAT, move: 'legs' },
   sitWave: { ...SEAT, rh: [1.42, 1.7, 0.25], tilt: -0.08, move: 'wave' },
   sitPoint: { ...SEAT, rh: [0.98, -0.3, 0.6], tilt: -0.13, nod: 0.22, look: [0.5, -0.8], move: 'legs' },
@@ -319,20 +329,24 @@ export function makePenny() {
     p.rh[0] += on('wave') * 0.3 * Math.sin(t * 13);
     p.rh[1] -= on('wave') * 0.09 * Math.abs(Math.sin(t * 13));
     const hop = on('bounce') * Math.abs(Math.sin(t * 7.5));
+    const run = on('run'), step = Math.sin(t * 22);
+    p.lf[2] += run * 0.42 * step; p.lf[1] += run * 0.2 * Math.max(0, Math.cos(t * 22));
+    p.rf[2] -= run * 0.42 * step; p.rf[1] += run * 0.2 * Math.max(0, -Math.cos(t * 22));
+    if (to.free) { p.lh[2] -= run * 0.5 * step; p.rh[2] += run * 0.5 * step; }
     const swing = on('legs');
     p.lf[2] += swing * 0.12 * Math.sin(t * 6); p.lf[1] += swing * 0.07 * Math.sin(t * 6);
     p.rf[2] -= swing * 0.12 * Math.sin(t * 6); p.rf[1] -= swing * 0.07 * Math.sin(t * 6);
 
     const squash = 1 - 0.2 * jolt + 0.012 * breath;
     penny.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
-    penny.position.y = hop * 0.22;
+    penny.position.y = hop * 0.22 + run * 0.1 * Math.abs(step);
     penny.rotation.set(0, p.turn + (s.spin ?? 0), 0);
     torso.position.y = p.hip;
-    neck.rotation.set(p.nod + 0.02 * breath, 0.05 * Math.sin(t * 1.7), p.tilt + 0.03 * Math.sin(t * 2.3) + 0.1 * jolt);
+    neck.rotation.set(p.nod + 0.02 * breath - 0.07 * (s.talk?.[0] ?? 0), 0.05 * Math.sin(t * 1.7), p.tilt + 0.03 * Math.sin(t * 2.3) + 0.1 * jolt);
     sprout.rotation.z = 0.08 * Math.sin(t * 3.1) - 0.5 * jolt;
     leaves[0].rotation.set(0, Math.PI + 0.25, -0.62 - 0.4 * jolt);
     leaves[1].rotation.set(0, -0.25, 0.5 + 0.4 * jolt);
-    drawFace(head, s.face, s.look ?? to.look, s.lid ?? 0);
+    drawFace(head, s.face, s.look ?? to.look, s.lid ?? 0, s.talk);
 
     const shoulder = 1.02 + p.hip, seat = 0.6 + p.hip;
     for (const [i, side, hand, foot] of [[0, -1, p.lh, p.lf], [1, 1, p.rh, p.rf]]) {

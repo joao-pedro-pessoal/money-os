@@ -26,3 +26,5 @@ Nenhuma no vídeo. Pôr a ligação da app na descrição da publicação.
 
 Música com licença para publicidade. 
 Os ecrãs são da edição que o público recebe (sem investimentos), com dados inventados.
+
+Há também uma versão com voz, em que a Penny diz os textos do ecrã. Fica um pouco mais longa.
