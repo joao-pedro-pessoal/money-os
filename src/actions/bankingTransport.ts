@@ -6,6 +6,7 @@ import { SignJWT } from "jose";
 import type { KeySource } from "@/lib/banking/config";
 import type { ApiCall, ApiRequest } from "@/lib/banking/enableBanking";
 import { failureFor } from "@/lib/banking/enableBanking";
+import { restorePem } from "@/lib/banking/pem";
 import { BankingProviderError } from "@/lib/banking/types";
 
 const ORIGIN = "https://api.enablebanking.com";
@@ -29,8 +30,7 @@ const ALLOWED = [
 export async function privateKey(source: KeySource): Promise<KeyObject> {
   if ("pem" in source) {
     try {
-      // A settings form can turn the line breaks into the two characters "\\n".
-      const key = createPrivateKey(source.pem.replace(/\\n/g, "\n").trim());
+      const key = createPrivateKey(restorePem(source.pem));
       if (key.asymmetricKeyType === "rsa") return key;
     } catch { /* said below, without the reason: it can carry the key's text */ }
     throw new BankingProviderError("setup_secret");
