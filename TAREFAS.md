@@ -195,8 +195,10 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
   compilações das duas edições e segundo generate sem alterações. Antes de ligar um banco
   real ou de abrir a mais alguém, o aviso de privacidade tem de o dizer.
 
-  **Entrega F, contas reais do dono no site publicado, preparada (26/12/2026), por aceitar;
-  por publicar e desligada.** O Jhonny pediu os bancos no telemóvel, primeiro só para si; outras
+  **Entrega F, contas reais do dono no site publicado: publicada a 26/12/2026 (PR 12) e ligada
+  nas definições da Vercel a 30/12/2026, só para o dono.** Falta ligar o primeiro banco real: a
+  chave colada na Vercel foi recusada. O Money OS passou a aceitar a chave sem quebras de linha,
+  entre aspas ou sem a primeira e a última linha (`lib/banking/pem.ts`), por publicar. O Jhonny pediu os bancos no telemóvel, primeiro só para si; outras
   pessoas ficam para um modo Premium, que não faz parte disto. `BANKING_ENV=restricted` usa a
   aplicação Production do dono na Enable Banking, que só dá acesso às contas que ele lá associou
   ([modo restrito](https://enablebanking.com/docs/api/linked-accounts/)). Exige

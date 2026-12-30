@@ -188,8 +188,10 @@ describe("the owner's real accounts on a hosted copy", () => {
     expect(await openLater(61)).toMatchObject([{ problem: "authentication_required" }]);
     vi.stubEnv("ENABLE_BANKING_PRIVATE_KEY", "not a key");
     expect(await banking.listBankInstitutions()).toEqual({ ok: false, reason: "setup_secret" });
-    vi.stubEnv("ENABLE_BANKING_PRIVATE_KEY", key.replace(/\n/g, "\\n"));
-    expect(await banking.listBankInstitutions()).toMatchObject({ ok: true });
+    for (const pasted of [key.replace(/\n/g, "\\n"), key.replace(/\n/g, " ")]) {
+      vi.stubEnv("ENABLE_BANKING_PRIVATE_KEY", pasted);
+      expect(await banking.listBankInstitutions()).toMatchObject({ ok: true });
+    }
   });
   it("refuses a test application, and a test ledger", async () => {
     environment = "SANDBOX";
