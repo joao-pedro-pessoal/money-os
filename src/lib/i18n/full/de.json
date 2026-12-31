@@ -25,7 +25,6 @@
   "Archived accounts": "Archivierte Konten",
   "{0} archived": "{0} archiviert",
   "Scrollable data table": "Scrollbare Datentabelle",
-  "Unarchive": "Dearchivieren",
   "30d": "30d",
   "90d": "90d",
   "1y": "1 Jahr",
@@ -2823,8 +2822,7 @@
   "No description": "Keine Beschreibung",
   "Investment contribution": "Investitionsbeitrag",
   "% investing cash": "% investieren Bargeld",
-  "Archive account": "Archivkonto",
-  "Account archived": "Konto archiviert",
+  "Archive account": "Konto archivieren",
   "Current balance": "Aktueller Kontostand",
   " invested": " investiert",
   " invested (you told the app)": " investiert (du hast es der App gesagt)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "Kategorie „{0}“ entfernen? Vorhandene Buchungen behalten ihren Betrag, sie verlieren nur diese Kategorie.",
   "Remove the {0} transactions imported from \"{1}\"?": "Die {0} aus „{1}“ importierten Buchungen entfernen?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "Budget „{0}“ löschen? Ihre Buchungen bleiben unverändert.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "„{0}“ archivieren? Der Verlauf bleibt erhalten, es verschwindet nur aus den aktiven Listen.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "„{0}“ entfernen? Ihr Nettovermögen steigt um {1}, tun Sie das also nur, wenn die Schuld wirklich weg ist.",
   "Remove {0} events imported from “{1}”?": "{0} aus „{1}“ importierte Ereignisse entfernen?",
   "Delete {0}? This removes the position and its price history.": "{0} löschen? Die Position und ihr Kursverlauf werden entfernt.",
@@ -4093,5 +4090,11 @@
   "1 matched": "1 zugeordnet",
   "Undo what came in ({date})? Entries you changed since then stay.": "Rückgängig machen, was hereinkam ({date})? Einträge, die Sie seitdem geändert haben, bleiben.",
   "Undo what came in ({date})": "Rückgängig machen, was hereinkam ({date})",
-  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "Die Anmeldung bei der Bank wurde nicht abgeschlossen, deshalb wurde nichts verbunden. Wählen Sie die Bank, um neu zu beginnen."
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "Die Anmeldung bei der Bank wurde nicht abgeschlossen, deshalb wurde nichts verbunden. Wählen Sie die Bank, um neu zu beginnen.",
+  "“{name}” is no longer among your accounts": "„{name}“ gehört nicht mehr zu deinen Konten",
+  "Its history is kept, and it no longer counts in your totals.": "Der Verlauf bleibt erhalten und zählt nicht mehr zu deinen Summen.",
+  "You no longer use this account": "Du nutzt dieses Konto nicht mehr",
+  "It does not count in your totals. Its history is still here.": "Es zählt nicht zu deinen Summen. Der Verlauf ist weiterhin hier.",
+  "Use again": "Wieder nutzen",
+  "Could not bring the account back. Try again.": "Das Konto konnte nicht zurückgeholt werden. Versuche es erneut."
 }

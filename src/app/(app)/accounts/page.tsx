@@ -16,6 +16,7 @@ import ConnectablePlatforms from "@/components/ConnectablePlatforms";
 import { platformOptions } from "@/lib/connectors/catalogue";
 import { Money } from "@/components/PrivacyContext";
 import TidyEmptyAccounts from "@/components/TidyEmptyAccounts";
+import ArchivedNotice from "@/components/ArchivedNotice";
 import PageTabs from "@/components/PageTabs";
 import { ACCOUNTS_TABS } from "@/lib/navigation";
 import BalanceMeaningField from "@/components/BalanceMeaningField";
@@ -51,7 +52,8 @@ async function BankState({ ok, label, detail }: { ok: boolean; label: string; de
   </Link>;
 }
 
-export default async function AccountsPage() {
+export default async function AccountsPage({ searchParams }: { searchParams: Promise<{ archived?: string | string[] }> }) {
+  const { archived: archivedId } = await searchParams;
   const investmentsEnabled = await currentInvestments();
   const uiText = await textForRequest();
   const [accounts, archived, platformTotals, removable, connections, composition, baseCurrency, worth, debts] =
@@ -66,6 +68,9 @@ export default async function AccountsPage() {
       getNetWorth(),
       listLiabilities(),
     ]);
+
+  // Only while it is still archived: undoing it, here or on another device, ends the notice.
+  const justArchived = archived.find((a) => a.id === archivedId);
 
   // The owner of a private copy, with banks turned on; nobody else sees any of it.
   const canConnectBank = await bankingAllowed();
@@ -88,6 +93,7 @@ export default async function AccountsPage() {
       <h1 className="text-lg font-semibold">{uiText("Accounts")}</h1>
       <p className="simple-only text-sm text-[var(--muted)]">{uiText("Each account’s balance and available cash. Choose its name for details and reserved money.")}</p>
       <PageTabs tabs={ACCOUNTS_TABS} />
+      {justArchived && <ArchivedNotice key={justArchived.id} id={justArchived.id} name={justArchived.name} />}
       <div className="phone-only">
         <PhoneAccounts uiText={uiText} currency={baseCurrency} cash={worth.cash}
           accounts={accounts.map(a => ({ id: a.id, name: a.name, institution: a.institution, accountType: a.accountType, currency: a.currency, balance: a.balance, bank: banks.get(a.id) }))}
@@ -247,7 +253,7 @@ export default async function AccountsPage() {
               {archived.map((a) => (
                 <tr key={a.id}>
                   <td><span translate="no">{a.institution}</span></td>
-                  <td><span translate="no">{a.name}</span></td>
+                  <td><Link href={`/accounts/${a.id}`} className="hover:underline"><span translate="no">{a.name}</span></Link></td>
                   <td>
                     <Money value={Number(a.balance)} currency={a.currency} />
                   </td>
@@ -257,7 +263,7 @@ export default async function AccountsPage() {
                       <button
                         type="submit"
                         className="text-xs text-[var(--accent-text)] hover:underline"
-                      >{uiText("Unarchive")}</button>
+                      >{uiText("Use again")}</button>
                     </form>
                   </td>
                 </tr>

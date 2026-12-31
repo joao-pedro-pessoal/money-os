@@ -25,7 +25,6 @@
   "Archived accounts": "Archived accounts",
   "{0} archived": "{0} archived",
   "Scrollable data table": "Scrollable data table",
-  "Unarchive": "Unarchive",
   "30d": "30d",
   "90d": "90d",
   "1y": "1y",
@@ -2824,7 +2823,6 @@
   "Investment contribution": "Investment contribution",
   "% investing cash": "% investing cash",
   "Archive account": "Archive account",
-  "Account archived": "Account archived",
   "Current balance": "Current balance",
   " invested": " invested",
   " invested (you told the app)": " invested (you told the app)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.",
   "Remove the {0} transactions imported from \"{1}\"?": "Remove the {0} transactions imported from \"{1}\"?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "Delete the budget \"{0}\"? Your transactions are untouched.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.",
   "Remove {0} events imported from “{1}”?": "Remove {0} events imported from “{1}”?",
   "Delete {0}? This removes the position and its price history.": "Delete {0}? This removes the position and its price history.",
@@ -4093,5 +4090,11 @@
   "1 matched": "1 matched",
   "Undo what came in ({date})? Entries you changed since then stay.": "Undo what came in ({date})? Entries you changed since then stay.",
   "Undo what came in ({date})": "Undo what came in ({date})",
-  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again."
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.",
+  "“{name}” is no longer among your accounts": "“{name}” is no longer among your accounts",
+  "Its history is kept, and it no longer counts in your totals.": "Its history is kept, and it no longer counts in your totals.",
+  "You no longer use this account": "You no longer use this account",
+  "It does not count in your totals. Its history is still here.": "It does not count in your totals. Its history is still here.",
+  "Use again": "Use again",
+  "Could not bring the account back. Try again.": "Could not bring the account back. Try again."
 }

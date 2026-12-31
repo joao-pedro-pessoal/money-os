@@ -25,7 +25,6 @@
   "Archived accounts": "Conti archiviati",
   "{0} archived": "{0} archiviato",
   "Scrollable data table": "Tabella dati scorrevole",
-  "Unarchive": "Annulla l'archiviazione",
   "30d": "30 gg",
   "90d": "90d",
   "1y": "1 anno",
@@ -2823,8 +2822,7 @@
   "No description": "Nessuna descrizione",
   "Investment contribution": "Contributo agli investimenti",
   "% investing cash": "% di investimento in contanti",
-  "Archive account": "Conto di archivio",
-  "Account archived": "Conto archiviato",
+  "Archive account": "Archivia conto",
   "Current balance": "Saldo attuale",
   " invested": " investito",
   " invested (you told the app)": " investito (hai detto all'app)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "Rimuovere la categoria \"{0}\"? I movimenti esistenti mantengono l'importo, perdono solo questa categoria.",
   "Remove the {0} transactions imported from \"{1}\"?": "Rimuovere i {0} movimenti importati da \"{1}\"?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "Eliminare il budget \"{0}\"? I tuoi movimenti non cambiano.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "Archiviare \"{0}\"? La cronologia resta intatta, esce solo dalle liste attive.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "Rimuovere \"{0}\"? Il tuo patrimonio netto salirà di {1}, quindi fallo solo se il debito non esiste più.",
   "Remove {0} events imported from “{1}”?": "Rimuovere {0} eventi importati da “{1}”?",
   "Delete {0}? This removes the position and its price history.": "Eliminare {0}? Vengono rimossi la posizione e lo storico dei prezzi.",
@@ -4093,5 +4090,11 @@
   "1 matched": "1 associato",
   "Undo what came in ({date})? Entries you changed since then stay.": "Annullare ciò che è entrato ({date})? Le voci modificate dopo restano.",
   "Undo what came in ({date})": "Annulla ciò che è entrato ({date})",
-  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "L'accesso alla banca non è stato completato, quindi non è stato collegato nulla. Scegli la banca per ricominciare."
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "L'accesso alla banca non è stato completato, quindi non è stato collegato nulla. Scegli la banca per ricominciare.",
+  "“{name}” is no longer among your accounts": "«{name}» non è più tra i tuoi conti",
+  "Its history is kept, and it no longer counts in your totals.": "Lo storico resta salvato e non conta più nei tuoi totali.",
+  "You no longer use this account": "Non usi più questo conto",
+  "It does not count in your totals. Its history is still here.": "Non conta nei tuoi totali. Lo storico è ancora qui.",
+  "Use again": "Usa di nuovo",
+  "Could not bring the account back. Try again.": "Impossibile recuperare il conto. Riprova."
 }
