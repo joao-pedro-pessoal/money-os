@@ -3,6 +3,7 @@ import { filterTransactionHistory, submitTransactionCreation, listCategories, de
 import { listAccountsWithState } from "@/actions/accounts";
 import TransferForm from "@/components/TransferForm";
 import TransactionList from "@/components/TransactionList";
+import TidyNotice from "@/components/TidyNotice";
 import Link from "next/link";
 import { getDefaultAccountId } from "@/actions/settings";
 import PurchaseSavingsFields from '@/components/PurchaseSavingsFields';
@@ -53,6 +54,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       opening={layout === "phone" ? everything : thisMonth}
       history={layout === "phone" ? history : monthHistory}
       deleteAction={deleteTransaction}
+      notice={<TidyNotice />}
       batchAccounts={accounts.filter(account => account.active).map(({ id, name, currency, balance, connected }) => ({ id, name, currency, balance: connected ? null : balance }))}
       batchCategories={categories.map(({ id, name, kind }) => ({ id, name, kind }))}
     />

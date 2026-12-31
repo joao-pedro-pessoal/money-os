@@ -21,7 +21,10 @@ import * as banking from "../banking";
 import { hasOpeningWork } from "../bankingOpening";
 import { prepareBackup, replaceBackup } from "../backupService";
 import { TABLES } from "../backupTables";
-import { deleteTransaction } from "../transactions";
+import { deleteTransaction, filterTransactionHistory } from "../transactions";
+import { answerTidy, askAgain, getTidy, getTidySummary } from "../tidy";
+import { answerSubscriptionCharge, getDueSubscriptionCharges } from "../subscriptionCharges";
+import { NO_TRANSACTION_FILTERS } from "@/lib/money/transactionFilter";
 
 const { accounts, bankConnections, bankMovementLinks, transactions } = schema;
 const APP = "11111111-2222-4333-8444-555555555555", ORIGIN = "http://localhost:3000";
@@ -36,9 +39,9 @@ let meanwhile: (() => Promise<unknown>) | null;
 let refuse: ((path: string, url: URL) => Response | null) | null;
 const logged: string[] = [];
 
-const tx = (reference: string, amount: string, day = "2026-12-18") => ({
+const tx = (reference: string, amount: string, day = "2026-12-18", name = `SYNTHETIC ${reference}`) => ({
   entry_reference: reference, transaction_amount: { amount: amount.replace("-", ""), currency: "EUR" }, credit_debit_indicator: amount.startsWith("-") ? "DBIT" : "CRDT",
-  status: "BOOK", booking_date: day, value_date: day, remittance_information: [`SYNTHETIC ${reference}`],
+  status: "BOOK", booking_date: day, value_date: day, remittance_information: [name],
 });
 const reply = (body: unknown, code = 200, headers = {}) => new Response(JSON.stringify(body), { status: code, headers });
 async function answer(method: string, url: URL): Promise<Response> {
@@ -556,5 +559,109 @@ describe("who and where", () => {
     await expect(isolated.db.insert(bankConnections).values({ userId: "owner", consent: "c", validUntil: new Date(), institution: "i", bankAccount: "b", accountId: "theirs", startsOn: "2026-12-01", readThrough: "2026-12-01" })).rejects.toThrow();
     isolated.actor = "other";
     for (const work of [() => banking.listBankConnections(), () => banking.openBankConnection(id), () => banking.disconnectBank(id), () => banking.followBankBalance(id, true)]) await expect(work()).rejects.toThrow("Bank connections are not available.");
+  });
+});
+
+describe("sorting what came in", () => {
+  const all = () => isolated.db.select().from(transactions).where(eq(transactions.accountId, "mine"));
+  const named = async (name: string) => (await all()).filter(e => e.description === name).sort((a, b) => a.date.getTime() - b.date.getTime());
+  const group = async (name: string) => (await getTidy()).groups.find(g => g.description === name)!;
+  const ids = async (name: string) => (await group(name)).entries.map(e => e.id);
+  const totals = async () => (await filterTransactionHistory(NO_TRANSACTION_FILTERS)).totals;
+  const undo = async () => { const [latest] = await banking.listBankHistory(); return banking.undoBankMovements(latest.id); };
+  beforeEach(async () => {
+    await isolated.db.insert(schema.categories).values([{ id: "food", name: "Food", kind: "expense" }, { id: "subs", name: "Subscriptions", kind: "expense" }, { id: "pay", name: "Salary", kind: "income" }]);
+    rows = [
+      tx("f1", "40.00", "2026-12-10", "From Funds"), tx("f2", "30.00", "2026-12-12", "From Funds"), tx("s", "900.00", "2026-12-01", "Employer"),
+      tx("g1", "-29.90", "2026-11-15", "Gym"), tx("g2", "-29.90", "2026-12-15", "Gym"), tx("z", "0.00", "2026-12-14", "Card check"),
+      tx("m", "-9.99", "2026-12-20", "Music AB"),
+    ];
+    await isolated.db.insert(schema.subscriptions).values({ id: "music", name: "Music", amount: "9.99", categoryId: "subs", nextChargeAt: new Date("2026-12-20T12:00:00Z"), createdAt: new Date("2026-10-01T00:00:00Z") });
+  });
+
+  it("does not bring a card check of 0.00, nor show one brought before", async () => {
+    await turnOn("2026-11-01");
+    expect(await named("Card check")).toEqual([]);
+    await isolated.db.insert(transactions).values({ accountId: "mine", date: new Date("2026-12-14T00:00:00Z"), amount: "0", type: "expense", source: "bank", description: "Older check" });
+    expect((await filterTransactionHistory(NO_TRANSACTION_FILTERS)).rows.map(r => r.description)).not.toContain("Older check");
+    expect(await getTidySummary()).toMatchObject({ movements: 6, total: 4 });
+  });
+  it("own money stops being income, now and in what comes later, and can be asked again", async () => {
+    await turnOn("2026-11-01", { balance: true });
+    const kept = await balance();
+    expect((await totals()).inflow).toBe(970);
+    expect((await group("From Funds")).question.ask).toBe("own");
+    expect(await answerTidy(await ids("From Funds"), "own")).toEqual({ saved: true });
+    expect(await totals()).toMatchObject({ inflow: 900, transfers: 2 });
+    expect(await balance()).toBe(kept);
+
+    rows.push(tx("f3", "15.00", "2026-12-21", "FROM FUNDS"), tx("t1", "-15.00", "2026-12-21", "From Funds"));
+    await openLater();
+    expect((await all()).filter(e => e.amount === "15.00" || e.amount === "-15.00").map(e => [e.amount, e.type]).sort()).toEqual([["-15.00", "expense"], ["15.00", "transfer"]]);
+    const [own] = (await getTidy()).own;
+    expect(own.ids).toHaveLength(3);
+    expect(await askAgain(own.ids)).toEqual({ saved: true });
+    expect((await totals()).inflow).toBe(985);
+    expect((await getTidy()).own).toEqual([]);
+  });
+  it("ties payments to a subscription with its category, answers the charge, and repeats it", async () => {
+    await turnOn("2026-11-01");
+    expect((await getDueSubscriptionCharges()).charges).toHaveLength(1);
+    expect((await group("Music AB")).question).toEqual({ ask: "subscription", id: "music", name: "Music" });
+    expect(await answerTidy(await ids("Music AB"), "subscription", "music")).toEqual({ saved: true });
+    expect(await named("Music AB")).toMatchObject([{ categoryId: "subs", isRecurring: true }]);
+    expect((await getDueSubscriptionCharges()).charges).toEqual([]);
+    expect((await filterTransactionHistory(NO_TRANSACTION_FILTERS)).rows.find(r => r.description === "Music AB")!.subscriptionName).toBe("Music");
+
+    vi.setSystemTime(new Date("2027-01-21T09:00:00Z")); up = 0;
+    rows.push(tx("m2", "-10.49", "2027-01-20", "Music AB"), tx("m3", "-50.00", "2027-01-20", "Music AB"));
+    await open();
+    expect((await named("Music AB")).map(e => [e.amount, e.isRecurring, e.categoryId])).toEqual(expect.arrayContaining([["-10.49", true, "subs"]]));
+    expect((await isolated.db.select().from(schema.subscriptionCharges)).map(c => c.dueOn).sort()).toEqual(["2026-12-20", "2027-01-20"]);
+    // Undoing that reading takes the charge it answered with it; the person's own answer stays.
+    await undo();
+    expect((await named("Music AB")).map(e => e.amount)).toEqual(["-9.99"]);
+    expect((await isolated.db.select().from(schema.subscriptionCharges)).map(c => c.dueOn)).toEqual(["2026-12-20"]);
+  });
+  it("creates the subscription once, however many times it is asked", async () => {
+    await turnOn("2026-11-01");
+    const asked = await ids("Gym");
+    expect((await group("Gym")).question).toEqual({ ask: "create", cadence: "monthly" });
+    expect(await Promise.all([answerTidy(asked, "create"), answerTidy(asked, "create")])).toEqual(expect.arrayContaining([{ saved: true }, { error: "Something here changed. Reload the page and try again." }]));
+    const made = (await isolated.db.select().from(schema.subscriptions)).filter(s => s.name === "Gym");
+    expect(made).toMatchObject([{ amount: "29.90", cadence: "monthly", categoryId: "subs", accountId: "mine", currency: "EUR" }]);
+    expect((await isolated.db.select().from(schema.subscriptionCharges)).map(c => [c.dueOn, c.status]).sort()).toEqual([["2026-11-15", "matched"], ["2026-12-15", "matched"]]);
+    expect((await getDueSubscriptionCharges()).charges.map(c => c.name)).toEqual(["Music"]);
+  });
+  it("files a name under a category of the right kind, and refuses the rest", async () => {
+    await turnOn("2026-11-01");
+    const asked = await ids("Employer"), GONE = { error: "Something here changed. Reload the page and try again." };
+    expect(await answerTidy(asked, "category", "food")).toHaveProperty("error");
+    expect(await answerTidy(asked, "subscription", "music")).toEqual(GONE);
+    expect(await answerTidy([], "own")).toEqual(GONE);
+    expect(await answerTidy([...asked, ...(await ids("Gym"))], "own")).toEqual(GONE);
+    expect(await answerTidy(asked, "category", "pay")).toEqual({ saved: true });
+    expect(await answerTidy(asked, "own")).toEqual(GONE);
+    expect(await group("Employer")).toBeUndefined();
+  });
+  it("leaves a charge already answered as it was, and the payment sorted", async () => {
+    await turnOn("2026-11-01");
+    await isolated.db.insert(schema.subscriptionCharges).values({ subscriptionId: "music", dueOn: "2026-12-20", status: "recorded" });
+    await answerTidy(await ids("Music AB"), "subscription", "music");
+    expect(await isolated.db.select().from(schema.subscriptionCharges)).toMatchObject([{ status: "recorded", transactionId: null }]);
+    expect(await group("Music AB")).toBeUndefined();
+  });
+  it("confirming a due charge files the payment too", async () => {
+    await turnOn("2026-11-01");
+    const [{ match, dueOn }] = (await getDueSubscriptionCharges()).charges, form = new FormData();
+    for (const [key, value] of Object.entries({ subscriptionId: "music", dueOn, answer: "matched", transactionId: match!.id })) form.set(key, value);
+    expect(await answerSubscriptionCharge(form)).toEqual({ ok: true });
+    expect(await named("Music AB")).toMatchObject([{ categoryId: "subs", isRecurring: true }]);
+  });
+  it("shows and changes nothing of another person's", async () => {
+    await turnOn("2026-11-01"); const asked = await ids("Gym");
+    await engine.query("SELECT set_config('app.user_id','other',false)");
+    expect(await getTidy()).toEqual({ groups: [], own: [], categories: [] });
+    expect(await answerTidy(asked, "own")).toHaveProperty("error");
   });
 });
