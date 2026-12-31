@@ -25,7 +25,6 @@
   "Archived accounts": "সংরক্ষণাগারভুক্ত অ্যাকাউন্ট",
   "{0} archived": "{0} সংরক্ষণাগারভুক্ত",
   "Scrollable data table": "স্ক্রোলযোগ্য ডেটা টেবিল",
-  "Unarchive": "সংরক্ষণাগারমুক্ত করুন",
   "30d": "30d",
   "90d": "90d",
   "1y": "1y",
@@ -2823,8 +2822,7 @@
   "No description": "কোন বর্ণনা নেই",
   "Investment contribution": "বিনিয়োগের অবদান",
   "% investing cash": "% নগদ বিনিয়োগ",
-  "Archive account": "সংরক্ষণাগার অ্যাকাউন্ট",
-  "Account archived": "অ্যাকাউন্ট আর্কাইভ করা হয়েছে",
+  "Archive account": "অ্যাকাউন্ট সংরক্ষণাগারে রাখুন",
   "Current balance": "বর্তমান ব্যালেন্স",
   " invested": " বিনিয়োগ",
   " invested (you told the app)": " বিনিয়োগ করেছেন (আপনি অ্যাপটিকে বলেছেন)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "\"{0}\" বিভাগটি সরাবেন? বর্তমান লেনদেনের পরিমাণ থাকবে, শুধু এই বিভাগটি থাকবে না।",
   "Remove the {0} transactions imported from \"{1}\"?": "\"{1}\" থেকে আমদানি করা {0}টি লেনদেন সরাবেন?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "\"{0}\" বাজেটটি মুছবেন? আপনার লেনদেন অপরিবর্তিত থাকবে।",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "\"{0}\" আর্কাইভ করবেন? এর ইতিহাস অক্ষত থাকবে, শুধু সক্রিয় তালিকা থেকে সরে যাবে।",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "\"{0}\" সরাবেন? আপনার মোট মূল্য {1} বাড়বে, তাই ঋণ সত্যিই শেষ হলে তবেই এটি করুন।",
   "Remove {0} events imported from “{1}”?": "“{1}” থেকে আমদানি করা {0}টি ঘটনা সরাবেন?",
   "Delete {0}? This removes the position and its price history.": "{0} মুছবেন? পজিশন ও তার দামের ইতিহাস সরে যাবে।",
@@ -4093,5 +4090,11 @@
   "1 matched": "১টি মেলানো",
   "Undo what came in ({date})? Entries you changed since then stay.": "যা এসেছে ({date}) তা পূর্বাবস্থায় ফেরাবেন? এরপর বদলানো এন্ট্রি থাকবে।",
   "Undo what came in ({date})": "যা এসেছে ({date}) তা পূর্বাবস্থায় ফেরান",
-  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "ব্যাংকে সাইন-ইন শেষ হয়নি, তাই কিছুই সংযুক্ত হয়নি। আবার শুরু করতে ব্যাংকটি বেছে নিন।"
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "ব্যাংকে সাইন-ইন শেষ হয়নি, তাই কিছুই সংযুক্ত হয়নি। আবার শুরু করতে ব্যাংকটি বেছে নিন।",
+  "“{name}” is no longer among your accounts": "“{name}” আর আপনার অ্যাকাউন্টগুলোর মধ্যে নেই",
+  "Its history is kept, and it no longer counts in your totals.": "এর ইতিহাস সংরক্ষিত থাকে এবং আর আপনার মোটে গণনা হয় না।",
+  "You no longer use this account": "আপনি এই অ্যাকাউন্টটি আর ব্যবহার করেন না",
+  "It does not count in your totals. Its history is still here.": "এটি আপনার মোটে গণনা হয় না। এর ইতিহাস এখনও এখানে আছে।",
+  "Use again": "আবার ব্যবহার করুন",
+  "Could not bring the account back. Try again.": "অ্যাকাউন্টটি ফিরিয়ে আনা যায়নি। আবার চেষ্টা করুন।"
 }

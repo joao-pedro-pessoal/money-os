@@ -18,6 +18,7 @@ import {
 } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { reconciliationState, overallocatedAmount, allocatedCash } from "@/lib/accounting";
 import { accountFreeCash } from "@/lib/accounting/unallocated";
 import { getAccountPlatformTotals } from "./platformTotals";
@@ -243,6 +244,8 @@ export async function archiveAccount(formData: FormData) {
   await db.insert(auditLog).values({ entityType: "account", entityId: id, action: "account_archived" });
   revalidatePath("/accounts");
   revalidatePath("/");
+  // To the list it just left, which says so and offers the way back.
+  redirect(`/accounts?archived=${encodeURIComponent(id)}`);
 }
 
 export async function unarchiveAccount(formData: FormData) {
@@ -251,6 +254,7 @@ export async function unarchiveAccount(formData: FormData) {
   await db.update(accounts).set({ active: true, updatedAt: new Date() }).where(eq(accounts.id, id));
   await db.insert(auditLog).values({ entityType: "account", entityId: id, action: "account_unarchived" });
   revalidatePath("/accounts");
+  revalidatePath(`/accounts/${id}`);
   revalidatePath("/");
 }
 

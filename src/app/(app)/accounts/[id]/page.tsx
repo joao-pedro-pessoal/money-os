@@ -6,10 +6,9 @@ import { formatFor } from "@/lib/format";
 import EditForm from "@/components/EditForm";
 import { textForRequest } from "@/actions/pageLanguage";
 import ResponsiveTable from "@/components/ResponsiveTable";
-import { getAccount, getAccountSnapshots, updateAccount, archiveAccount } from "@/actions/accounts";
+import { getAccount, getAccountSnapshots, updateAccount, archiveAccount, unarchiveAccount } from "@/actions/accounts";
 import { listBucketsWithTotals, submitExactAllocation } from "@/actions/buckets";
 import { Money } from "@/components/PrivacyContext";
-import ConfirmSubmitButton from "@/components/ConfirmSubmitButton";
 import NetWorthChart from "@/components/NetWorthChart";
 import { growthOverDays, growth, type SeriesPoint } from "@/lib/accounting/composition";
 import { notFound } from "next/navigation";
@@ -120,14 +119,24 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
             )}
           </div>
         </div>
-        <form action={archiveAccount} className="ph-header-action">
+        {account.active && <form action={archiveAccount} className="ph-header-action">
           <input type="hidden" name="id" value={account.id} />
-          <ConfirmSubmitButton
-            label={account.active ? uiText("Archive account") : uiText("Account archived")}
-            confirmMessage={`Archive "${account.name}"? Its history stays intact, it just leaves the active lists.`}
-          />
-        </form>
+          <button type="submit" className="min-h-11 md:min-h-0 px-2 text-xs text-[var(--red)] hover:underline">{uiText("Archive account")}</button>
+        </form>}
       </div>
+
+      {!account.active && (
+        <div className="card p-4 flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex-[1_1_14rem]">
+            <h2 className="text-sm font-semibold">{uiText("You no longer use this account")}</h2>
+            <p className="text-[13px] text-[var(--muted)] mt-1">{uiText("It does not count in your totals. Its history is still here.")}</p>
+          </div>
+          <form action={unarchiveAccount}>
+            <input type="hidden" name="id" value={account.id} />
+            <button type="submit" className="btn-secondary min-h-11">{uiText("Use again")}</button>
+          </form>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 ph-metrics">
         <div className="card p-4 ph-metric-main">
@@ -217,16 +226,13 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
       </div>}
       manage={
         <div className="space-y-6">
-      <Section title="Account actions" summary={uiText("Archive this account")} defaultOpen>
+      {account.active && <Section title="Account actions" summary={uiText("Archive this account")} defaultOpen>
         <p className="text-xs text-[var(--muted)] mb-3">{uiText("Archiving keeps the history and transactions, but removes the account from active totals and lists.")}</p>
         <form action={archiveAccount}>
           <input type="hidden" name="id" value={account.id} />
-          <ConfirmSubmitButton
-            label={account.active ? uiText("Archive account") : uiText("Account archived")}
-            confirmMessage={`Archive "${account.name}"? Its history stays intact, it just leaves the active lists.`}
-          />
+          <button type="submit" className="min-h-11 md:min-h-0 px-2 text-xs text-[var(--red)] hover:underline">{uiText("Archive account")}</button>
         </form>
-      </Section>
+      </Section>}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Section title="Update balance (reconciliation)" defaultOpen>
           <AccountBalanceEditor account={{id:account.id,balance:Number(account.balance),currency:account.currency}} />

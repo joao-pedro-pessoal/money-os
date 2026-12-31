@@ -25,7 +25,6 @@
   "Archived accounts": "संग्रहीत खाते",
   "{0} archived": "{0} संग्रहीत",
   "Scrollable data table": "स्क्रॉल करने योग्य डेटा तालिका",
-  "Unarchive": "असंग्रहीत करें",
   "30d": "30डी",
   "90d": "90डी",
   "1y": "1 वर्ष",
@@ -2823,8 +2822,7 @@
   "No description": "कोई विवरण नहीं",
   "Investment contribution": "निवेश योगदान",
   "% investing cash": "% नकद निवेश",
-  "Archive account": "पुरालेख खाता",
-  "Account archived": "खाता संग्रहीत",
+  "Archive account": "खाता संग्रहीत करें",
   "Current balance": "वर्तमान संतुलन",
   " invested": " निवेश किया",
   " invested (you told the app)": " निवेशित (आपने ऐप को बताया)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "श्रेणी \"{0}\" हटाएँ? मौजूदा लेन-देन की राशि बनी रहेगी, केवल यह श्रेणी हटेगी।",
   "Remove the {0} transactions imported from \"{1}\"?": "\"{1}\" से आयात किए गए {0} लेन-देन हटाएँ?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "बजट \"{0}\" हटाएँ? आपके लेन-देन वैसे ही रहेंगे।",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "\"{0}\" को संग्रहित करें? इसका इतिहास बना रहेगा, यह केवल सक्रिय सूचियों से हटेगा।",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "\"{0}\" हटाएँ? आपका निवल मूल्य {1} बढ़ जाएगा, इसलिए ऐसा तभी करें जब कर्ज़ सचमुच ख़त्म हो गया हो।",
   "Remove {0} events imported from “{1}”?": "“{1}” से आयात की गई {0} घटनाएँ हटाएँ?",
   "Delete {0}? This removes the position and its price history.": "{0} हटाएँ? पोज़िशन और उसका मूल्य इतिहास हट जाएगा।",
@@ -4093,5 +4090,11 @@
   "1 matched": "1 मिलाया गया",
   "Undo what came in ({date})? Entries you changed since then stay.": "जो आया ({date}) उसे पूर्ववत करें? उसके बाद बदली गई प्रविष्टियाँ रहेंगी।",
   "Undo what came in ({date})": "जो आया ({date}) उसे पूर्ववत करें",
-  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "बैंक में साइन-इन पूरा नहीं हुआ, इसलिए कुछ भी नहीं जुड़ा। फिर से शुरू करने के लिए बैंक चुनें।"
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "बैंक में साइन-इन पूरा नहीं हुआ, इसलिए कुछ भी नहीं जुड़ा। फिर से शुरू करने के लिए बैंक चुनें।",
+  "“{name}” is no longer among your accounts": "“{name}” अब आपके खातों में नहीं है",
+  "Its history is kept, and it no longer counts in your totals.": "इसका इतिहास सुरक्षित रहता है और अब आपके कुल में नहीं गिना जाता।",
+  "You no longer use this account": "आप अब इस खाते का उपयोग नहीं करते",
+  "It does not count in your totals. Its history is still here.": "यह आपके कुल में नहीं गिना जाता। इसका इतिहास अब भी यहाँ है।",
+  "Use again": "फिर से उपयोग करें",
+  "Could not bring the account back. Try again.": "खाता वापस नहीं लाया जा सका। फिर से कोशिश करें।"
 }

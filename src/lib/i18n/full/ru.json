@@ -25,7 +25,6 @@
   "Archived accounts": "Архивированные аккаунты",
   "{0} archived": "{0} в архиве",
   "Scrollable data table": "Прокручиваемая таблица данных",
-  "Unarchive": "Разархивировать",
   "30d": "30 дней",
   "90d": "90д",
   "1y": "1 год",
@@ -2823,8 +2822,7 @@
   "No description": "Нет описания",
   "Investment contribution": "Инвестиционный вклад",
   "% investing cash": "% инвестирования денежных средств",
-  "Archive account": "Архив аккаунта",
-  "Account archived": "Аккаунт заархивирован",
+  "Archive account": "Архивировать счёт",
   "Current balance": "Текущий баланс",
   " invested": " вложено",
   " invested (you told the app)": " вложено (вы сообщили приложению)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "Удалить категорию «{0}»? Существующие операции сохранят сумму, но потеряют эту категорию.",
   "Remove the {0} transactions imported from \"{1}\"?": "Удалить операции ({0}), импортированные из «{1}»?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "Удалить бюджет «{0}»? Ваши операции не изменятся.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "Архивировать «{0}»? История сохранится, запись просто исчезнет из активных списков.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "Удалить «{0}»? Чистая стоимость вырастет на {1}, поэтому делайте это, только если долга действительно больше нет.",
   "Remove {0} events imported from “{1}”?": "Удалить события ({0}), импортированные из «{1}»?",
   "Delete {0}? This removes the position and its price history.": "Удалить {0}? Будут удалены позиция и история её цен.",
@@ -4093,5 +4090,11 @@
   "1 matched": "1 сопоставлена",
   "Undo what came in ({date})? Entries you changed since then stay.": "Отменить то, что пришло ({date})? Записи, изменённые после этого, останутся.",
   "Undo what came in ({date})": "Отменить то, что пришло ({date})",
-  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "Вход в банк не был завершён, поэтому ничего не подключено. Выберите банк, чтобы начать заново."
+  "The sign-in at the bank was not finished, so nothing was connected. Choose the bank to start again.": "Вход в банк не был завершён, поэтому ничего не подключено. Выберите банк, чтобы начать заново.",
+  "“{name}” is no longer among your accounts": "«{name}» больше нет среди ваших счетов",
+  "Its history is kept, and it no longer counts in your totals.": "История сохранена и больше не учитывается в итогах.",
+  "You no longer use this account": "Вы больше не используете этот счёт",
+  "It does not count in your totals. Its history is still here.": "Он не учитывается в итогах. История по-прежнему здесь.",
+  "Use again": "Использовать снова",
+  "Could not bring the account back. Try again.": "Не удалось вернуть счёт. Попробуйте ещё раз."
 }
