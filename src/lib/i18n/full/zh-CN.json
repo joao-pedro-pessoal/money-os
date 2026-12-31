@@ -26,7 +26,6 @@
   "Archived accounts": "存档帐户",
   "{0} archived": "{0} 已存档",
   "Scrollable data table": "可滚动的数据表",
-  "Unarchive": "取消归档",
   "30d": "30天",
   "90d": "90天",
   "1y": "1年",
@@ -2823,8 +2822,7 @@
   "No description": "无描述",
   "Investment contribution": "投资贡献",
   "% investing cash": "投资现金百分比",
-  "Archive account": "存档帐户",
-  "Account archived": "帐户已存档",
+  "Archive account": "归档账户",
   "Current balance": "当前余额",
   " invested": " 投资的",
   " invested (you told the app)": " 投资（您告诉应用程序）",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "删除类别“{0}”？现有交易的金额不变，只是不再有此类别。",
   "Remove the {0} transactions imported from \"{1}\"?": "删除从“{1}”导入的 {0} 笔交易？",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "删除预算“{0}”？您的交易不受影响。",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "归档“{0}”？历史记录完整保留，只是不再出现在活动列表中。",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "删除“{0}”？您的净资产将增加 {1}，请仅在债务确实已清偿时执行。",
   "Remove {0} events imported from “{1}”?": "删除从“{1}”导入的 {0} 条事件？",
   "Delete {0}? This removes the position and its price history.": "删除 {0}？这将删除该持仓及其价格历史。",
@@ -4127,5 +4124,11 @@
   "Something here changed. Reload the page and try again.": "这里有内容发生了变化。请重新加载页面再试。",
   "Yes, that one": "对，就是它",
   "{0} payment in": "{0} 笔入账",
-  "{0} payments in": "{0} 笔入账"
+  "{0} payments in": "{0} 笔入账",
+  "“{name}” is no longer among your accounts": "“{name}”已不在你的账户中",
+  "Its history is kept, and it no longer counts in your totals.": "历史记录会保留，但不再计入你的总额。",
+  "You no longer use this account": "你已不再使用此账户",
+  "It does not count in your totals. Its history is still here.": "它不计入你的总额。历史记录仍在这里。",
+  "Use again": "重新使用",
+  "Could not bring the account back. Try again.": "无法恢复该账户。请重试。"
 }

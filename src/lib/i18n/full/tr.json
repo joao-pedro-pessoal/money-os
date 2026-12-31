@@ -25,7 +25,6 @@
   "Archived accounts": "Arşivlenmiş hesaplar",
   "{0} archived": "{0} arşivlendi",
   "Scrollable data table": "Kaydırılabilir veri tablosu",
-  "Unarchive": "Arşivden kaldır",
   "30d": "30 gün",
   "90d": "90 gün",
   "1y": "1 yıl",
@@ -2824,7 +2823,6 @@
   "Investment contribution": "Yatırım katkısı",
   "% investing cash": "nakit yatırım yüzdesi",
   "Archive account": "Hesabı arşivle",
-  "Account archived": "Hesap arşivlendi",
   "Current balance": "Mevcut bakiye",
   " invested": " yatırım yaptı",
   " invested (you told the app)": " yatırım yaptın (uygulamaya söyledin)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "\"{0}\" kategorisi kaldırılsın mı? Mevcut işlemlerin tutarı kalır, yalnızca bu kategoriyi kaybederler.",
   "Remove the {0} transactions imported from \"{1}\"?": "\"{1}\" dosyasından içe aktarılan {0} işlem kaldırılsın mı?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "\"{0}\" bütçesi silinsin mi? İşlemlerin değişmez.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "\"{0}\" arşivlensin mi? Geçmişi olduğu gibi kalır, yalnızca etkin listelerden çıkar.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "\"{0}\" kaldırılsın mı? Net değerin {1} artar; bunu yalnızca borç gerçekten bittiyse yap.",
   "Remove {0} events imported from “{1}”?": "“{1}” dosyasından içe aktarılan {0} olay kaldırılsın mı?",
   "Delete {0}? This removes the position and its price history.": "{0} silinsin mi? Pozisyon ve fiyat geçmişi kaldırılır.",
@@ -4127,5 +4124,11 @@
   "Something here changed. Reload the page and try again.": "Burada bir şey değişti. Sayfayı yenileyip tekrar dene.",
   "Yes, that one": "Evet, bu",
   "{0} payment in": "{0} giriş",
-  "{0} payments in": "{0} giriş"
+  "{0} payments in": "{0} giriş",
+  "“{name}” is no longer among your accounts": "“{name}” artık hesapların arasında değil",
+  "Its history is kept, and it no longer counts in your totals.": "Geçmişi saklanır ve artık toplamlarına dahil edilmez.",
+  "You no longer use this account": "Bu hesabı artık kullanmıyorsun",
+  "It does not count in your totals. Its history is still here.": "Toplamlarına dahil edilmez. Geçmişi hâlâ burada.",
+  "Use again": "Yeniden kullan",
+  "Could not bring the account back. Try again.": "Hesap geri getirilemedi. Tekrar dene."
 }

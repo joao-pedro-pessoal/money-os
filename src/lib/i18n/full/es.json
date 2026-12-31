@@ -25,7 +25,6 @@
   "Archived accounts": "Cuentas archivadas",
   "{0} archived": "{0} archivado",
   "Scrollable data table": "Tabla de datos desplazable",
-  "Unarchive": "Desarchivar",
   "30d": "30d",
   "90d": "90d",
   "1y": "1 año",
@@ -2823,8 +2822,7 @@
   "No description": "Sin descripción",
   "Investment contribution": "Contribución de inversión",
   "% investing cash": "% de inversión en efectivo",
-  "Archive account": "Cuenta de archivo",
-  "Account archived": "Cuenta archivada",
+  "Archive account": "Archivar cuenta",
   "Current balance": "Saldo actual",
   " invested": " invertido",
   " invested (you told the app)": " invertido (le dijiste a la aplicación)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "¿Quitar la categoría \"{0}\"? Los movimientos existentes conservan su importe, solo pierden esta categoría.",
   "Remove the {0} transactions imported from \"{1}\"?": "¿Quitar los {0} movimientos importados de \"{1}\"?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "¿Eliminar el presupuesto \"{0}\"? Tus movimientos no cambian.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "¿Archivar \"{0}\"? Su historial queda intacto, solo sale de las listas activas.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "¿Quitar \"{0}\"? Tu patrimonio neto subirá {1}, así que hazlo solo si la deuda ya no existe.",
   "Remove {0} events imported from “{1}”?": "¿Quitar {0} eventos importados de “{1}”?",
   "Delete {0}? This removes the position and its price history.": "¿Eliminar {0}? Se quitan la posición y su historial de precios.",
@@ -4127,5 +4124,11 @@
   "Something here changed. Reload the page and try again.": "Algo cambió aquí. Recarga la página e inténtalo de nuevo.",
   "Yes, that one": "Sí, es esa",
   "{0} payment in": "{0} ingreso",
-  "{0} payments in": "{0} ingresos"
+  "{0} payments in": "{0} ingresos",
+  "“{name}” is no longer among your accounts": "«{name}» ya no está entre tus cuentas",
+  "Its history is kept, and it no longer counts in your totals.": "El historial se conserva y ya no cuenta en tus totales.",
+  "You no longer use this account": "Ya no usas esta cuenta",
+  "It does not count in your totals. Its history is still here.": "No cuenta en tus totales. El historial sigue aquí.",
+  "Use again": "Volver a usar",
+  "Could not bring the account back. Try again.": "No se pudo recuperar la cuenta. Inténtalo de nuevo."
 }

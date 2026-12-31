@@ -25,7 +25,6 @@
   "Archived accounts": "Gearchiveerde accounts",
   "{0} archived": "{0} gearchiveerd",
   "Scrollable data table": "Scrollbare gegevenstabel",
-  "Unarchive": "Uit het archief halen",
   "30d": "30d",
   "90d": "90d",
   "1y": "1j",
@@ -2824,7 +2823,6 @@
   "Investment contribution": "Investeringsbijdrage",
   "% investing cash": "% contant geld beleggen",
   "Archive account": "Account archiveren",
-  "Account archived": "Account gearchiveerd",
   "Current balance": "Huidig saldo",
   " invested": " geïnvesteerd",
   " invested (you told the app)": " geïnvesteerd (je hebt het aan de app verteld)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "Categorie \"{0}\" verwijderen? Bestaande transacties houden hun bedrag, ze verliezen alleen deze categorie.",
   "Remove the {0} transactions imported from \"{1}\"?": "De {0} uit \"{1}\" geïmporteerde transacties verwijderen?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "Budget \"{0}\" verwijderen? Je transacties blijven zoals ze zijn.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "\"{0}\" archiveren? De geschiedenis blijft bewaard, het verdwijnt alleen uit de actieve lijsten.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "\"{0}\" verwijderen? Je netto waarde stijgt met {1}, dus doe dit alleen als de schuld echt weg is.",
   "Remove {0} events imported from “{1}”?": "{0} uit “{1}” geïmporteerde gebeurtenissen verwijderen?",
   "Delete {0}? This removes the position and its price history.": "{0} verwijderen? De positie en de koersgeschiedenis verdwijnen.",
@@ -4127,5 +4124,11 @@
   "Something here changed. Reload the page and try again.": "Hier is iets veranderd. Laad de pagina opnieuw en probeer het nog eens.",
   "Yes, that one": "Ja, die is het",
   "{0} payment in": "{0} ontvangst",
-  "{0} payments in": "{0} ontvangsten"
+  "{0} payments in": "{0} ontvangsten",
+  "“{name}” is no longer among your accounts": "‘{name}’ staat niet meer tussen je rekeningen",
+  "Its history is kept, and it no longer counts in your totals.": "De geschiedenis blijft bewaard en telt niet meer mee in je totalen.",
+  "You no longer use this account": "Je gebruikt deze rekening niet meer",
+  "It does not count in your totals. Its history is still here.": "Deze telt niet mee in je totalen. De geschiedenis staat nog hier.",
+  "Use again": "Weer gebruiken",
+  "Could not bring the account back. Try again.": "De rekening kon niet worden teruggehaald. Probeer het opnieuw."
 }

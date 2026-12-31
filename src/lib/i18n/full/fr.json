@@ -25,7 +25,6 @@
   "Archived accounts": "Comptes archivés",
   "{0} archived": "{0} archivé",
   "Scrollable data table": "Tableau de données déroulant",
-  "Unarchive": "Désarchiver",
   "30d": "30j",
   "90d": "90j",
   "1y": "1 an",
@@ -2823,8 +2822,7 @@
   "No description": "Pas de description",
   "Investment contribution": "Contribution à l'investissement",
   "% investing cash": "% investissant des liquidités",
-  "Archive account": "Compte d'archives",
-  "Account archived": "Compte archivé",
+  "Archive account": "Archiver le compte",
   "Current balance": "Solde courant",
   " invested": " investi",
   " invested (you told the app)": " investi (vous l'avez dit à l'application)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "Supprimer la catégorie « {0} » ? Les opérations existantes gardent leur montant, elles perdent seulement cette catégorie.",
   "Remove the {0} transactions imported from \"{1}\"?": "Supprimer les {0} opérations importées de « {1} » ?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "Supprimer le budget « {0} » ? Vos opérations ne changent pas.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "Archiver « {0} » ? Son historique reste intact, il quitte seulement les listes actives.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "Supprimer « {0} » ? Votre valeur nette augmentera de {1} : ne le faites que si la dette n'existe plus.",
   "Remove {0} events imported from “{1}”?": "Supprimer {0} événements importés de « {1} » ?",
   "Delete {0}? This removes the position and its price history.": "Supprimer {0} ? La position et son historique de prix seront supprimés.",
@@ -4127,5 +4124,11 @@
   "Something here changed. Reload the page and try again.": "Quelque chose a changé ici. Rechargez la page et réessayez.",
   "Yes, that one": "Oui, c’est celui-là",
   "{0} payment in": "{0} encaissement",
-  "{0} payments in": "{0} encaissements"
+  "{0} payments in": "{0} encaissements",
+  "“{name}” is no longer among your accounts": "« {name} » ne fait plus partie de vos comptes",
+  "Its history is kept, and it no longer counts in your totals.": "L’historique est conservé et ne compte plus dans vos totaux.",
+  "You no longer use this account": "Vous n’utilisez plus ce compte",
+  "It does not count in your totals. Its history is still here.": "Il ne compte pas dans vos totaux. L’historique reste ici.",
+  "Use again": "Réutiliser",
+  "Could not bring the account back. Try again.": "Impossible de récupérer le compte. Réessayez."
 }

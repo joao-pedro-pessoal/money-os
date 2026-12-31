@@ -25,7 +25,6 @@
   "Archived accounts": "الحسابات المؤرشفة",
   "{0} archived": "تمت أرشفة {0}",
   "Scrollable data table": "جدول بيانات قابل للتمرير",
-  "Unarchive": "إلغاء الأرشفة",
   "30d": "30 د",
   "90d": "90 د",
   "1y": "1y",
@@ -2823,8 +2822,7 @@
   "No description": "لا يوجد وصف",
   "Investment contribution": "المساهمة الاستثمارية",
   "% investing cash": "% استثمار نقدي",
-  "Archive account": "حساب الأرشيف",
-  "Account archived": "تم أرشفة الحساب",
+  "Archive account": "أرشفة الحساب",
   "Current balance": "الرصيد الحالي",
   " invested": " استثمرت",
   " invested (you told the app)": " استثمرت (أخبرت التطبيق)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "هل تريد إزالة الفئة \"{0}\"؟ تحتفظ المعاملات الحالية بمبالغها وتفقد هذه الفئة فقط.",
   "Remove the {0} transactions imported from \"{1}\"?": "هل تريد إزالة المعاملات المستوردة من \"{1}\" وعددها {0}؟",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "هل تريد حذف الميزانية \"{0}\"؟ لن تتغير معاملاتك.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "هل تريد أرشفة \"{0}\"؟ يبقى السجل كاملًا، ويخرج فقط من القوائم النشطة.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "هل تريد إزالة \"{0}\"؟ سترتفع صافي قيمتك بمقدار {1}، فلا تفعل ذلك إلا إذا انتهى الدين فعلًا.",
   "Remove {0} events imported from “{1}”?": "هل تريد إزالة الأحداث المستوردة من “{1}” وعددها {0}؟",
   "Delete {0}? This removes the position and its price history.": "هل تريد حذف {0}؟ سيُزال المركز وسجل أسعاره.",
@@ -4127,5 +4124,11 @@
   "Something here changed. Reload the page and try again.": "تغيّر شيء هنا. أعد تحميل الصفحة وحاول مرة أخرى.",
   "Yes, that one": "نعم، هو هذا",
   "{0} payment in": "{0} إيداع",
-  "{0} payments in": "عدد الإيداعات: {0}"
+  "{0} payments in": "عدد الإيداعات: {0}",
+  "“{name}” is no longer among your accounts": "لم يعد «{name}» ضمن حساباتك",
+  "Its history is kept, and it no longer counts in your totals.": "يبقى السجل محفوظًا ولم يعد يُحتسب في مجاميعك.",
+  "You no longer use this account": "لم تعد تستخدم هذا الحساب",
+  "It does not count in your totals. Its history is still here.": "لا يُحتسب في مجاميعك. السجل لا يزال هنا.",
+  "Use again": "استخدامه مجددًا",
+  "Could not bring the account back. Try again.": "تعذّرت استعادة الحساب. حاول مرة أخرى."
 }

@@ -25,7 +25,6 @@
   "Archived accounts": "Contas arquivadas",
   "{0} archived": "{0} arquivado",
   "Scrollable data table": "Tabela de dados rolável",
-  "Unarchive": "Desarquivar",
   "30d": "30d",
   "90d": "90d",
   "1y": "1 ano",
@@ -2824,7 +2823,6 @@
   "Investment contribution": "Contribuição de investimento",
   "% investing cash": "% em dinheiro para investir",
   "Archive account": "Arquivar conta",
-  "Account archived": "Conta arquivada",
   "Current balance": "Saldo atual",
   " invested": " investido",
   " invested (you told the app)": " investido (disseste à app)",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "Remover a categoria \"{0}\"? Os movimentos existentes mantêm o valor, só perdem esta categoria.",
   "Remove the {0} transactions imported from \"{1}\"?": "Remover os {0} movimentos importados de \"{1}\"?",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "Eliminar o orçamento \"{0}\"? Os teus movimentos ficam como estão.",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "Arquivar \"{0}\"? O histórico fica intacto, só sai das listas ativas.",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "Remover \"{0}\"? O teu património líquido vai subir {1}, por isso faz isto só se a dívida já não existir.",
   "Remove {0} events imported from “{1}”?": "Remover {0} eventos importados de “{1}”?",
   "Delete {0}? This removes the position and its price history.": "Eliminar {0}? Isto remove a posição e o seu histórico de preços.",
@@ -4127,5 +4124,11 @@
   "Something here changed. Reload the page and try again.": "Alguma coisa mudou aqui. Atualiza a página e tenta outra vez.",
   "Yes, that one": "Sim, é essa",
   "{0} payment in": "{0} entrada",
-  "{0} payments in": "{0} entradas"
+  "{0} payments in": "{0} entradas",
+  "“{name}” is no longer among your accounts": "«{name}» saiu das tuas contas",
+  "Its history is kept, and it no longer counts in your totals.": "O histórico fica guardado e já não conta para os totais.",
+  "You no longer use this account": "Já não usas esta conta",
+  "It does not count in your totals. Its history is still here.": "Não conta para os teus totais. O histórico continua aqui.",
+  "Use again": "Voltar a usar",
+  "Could not bring the account back. Try again.": "Não foi possível recuperar a conta. Tenta de novo."
 }

@@ -26,7 +26,6 @@
   "Archived accounts": "アーカイブされたアカウント",
   "{0} archived": "{0} がアーカイブされました",
   "Scrollable data table": "スクロール可能なデータテーブル",
-  "Unarchive": "アーカイブを解除する",
   "30d": "30日",
   "90d": "90日",
   "1y": "1歳",
@@ -2823,8 +2822,7 @@
   "No description": "説明なし",
   "Investment contribution": "投資貢献",
   "% investing cash": "現金を投資する割合",
-  "Archive account": "アーカイブアカウント",
-  "Account archived": "アカウントがアーカイブされました",
+  "Archive account": "口座をアーカイブ",
   "Current balance": "現在の残高",
   " invested": " 投資した",
   " invested (you told the app)": " 投資しました（アプリに伝えました）",
@@ -3601,7 +3599,6 @@
   "Remove category \"{0}\"? Existing transactions keep their amount, they just lose this category.": "カテゴリ「{0}」を削除しますか？既存の取引の金額はそのままで、このカテゴリだけが外れます。",
   "Remove the {0} transactions imported from \"{1}\"?": "「{1}」から取り込んだ {0} 件の取引を削除しますか？",
   "Delete the budget \"{0}\"? Your transactions are untouched.": "予算「{0}」を削除しますか？取引はそのまま残ります。",
-  "Archive \"{0}\"? Its history stays intact, it just leaves the active lists.": "「{0}」をアーカイブしますか？履歴はそのまま残り、有効な一覧から外れるだけです。",
   "Remove \"{0}\"? Your net worth will go up by {1}, so only do this if the debt is actually gone.": "「{0}」を削除しますか？純資産が {1} 増えるため、負債が実際になくなった場合だけ行ってください。",
   "Remove {0} events imported from “{1}”?": "「{1}」から取り込んだ {0} 件のイベントを削除しますか？",
   "Delete {0}? This removes the position and its price history.": "{0} を削除しますか？ポジションと価格履歴が削除されます。",
@@ -4127,5 +4124,11 @@
   "Something here changed. Reload the page and try again.": "内容が変わりました。ページを再読み込みしてもう一度お試しください。",
   "Yes, that one": "はい、これです",
   "{0} payment in": "入金{0}件",
-  "{0} payments in": "入金{0}件"
+  "{0} payments in": "入金{0}件",
+  "“{name}” is no longer among your accounts": "「{name}」は口座一覧から外れました",
+  "Its history is kept, and it no longer counts in your totals.": "履歴は保存され、合計には含まれなくなります。",
+  "You no longer use this account": "この口座はもう使っていません",
+  "It does not count in your totals. Its history is still here.": "合計には含まれません。履歴は引き続きここにあります。",
+  "Use again": "再び使う",
+  "Could not bring the account back. Try again.": "口座を戻せませんでした。もう一度お試しください。"
 }
