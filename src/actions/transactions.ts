@@ -26,6 +26,7 @@ import { inSavedOrder } from "./orderStore";
 import { withWork, WorkLimitedError } from "./workGate";
 import { currentLanguage } from "./language";
 import { readText } from "@/lib/accounts/readText";
+import { canBeRefund, isRefund } from "@/lib/money/refund";
 
 async function requireSession() {
   if (!(await hasSession())) {
@@ -528,7 +529,9 @@ export async function updateTransaction(formData: FormData) {
   if (tx.type === "transfer") throw new Error("Transfers can't be edited — delete and recreate instead");
 
   const oldAmount = Number(tx.amount);
-  const signedAmount = tx.type === "expense" || tx.type === "investment_contribution" ? -Math.abs(amount) : Math.abs(amount);
+  // Money that came in stays that way; a refund is an expense and still came in.
+  const refund = isRefund({ type: tx.type, amount: oldAmount });
+  const signedAmount = tx.type === "income" || refund ? Math.abs(amount) : -Math.abs(amount);
   const delta = signedAmount - oldAmount;
   // Moving an entry to another account, by the same rules as moving several from
   // Cash Flow: the old account gets its money back and the new one takes the new
@@ -549,16 +552,20 @@ export async function updateTransaction(formData: FormData) {
     expected: String(formData.get("cashbackExpected") ?? tx.cashbackExpected),
   });
   if (tx.cashbackForId && (Number(savings.discountAmount) || Number(savings.cashbackExpected))) throw new Error("A cashback movement cannot also carry purchase savings.");
-  if (categoryId) {
-    const [category] = await store.select().from(categories).where(eq(categories.id, categoryId));
-    if (!category || (tx.type !== "investment_contribution" && category.kind !== tx.type)) throw new ManualEntryError("Choose a category for this transaction type.");
-  }
-
   const inBalance = (await movementsInBalance(store, [tx])).length > 0;
   const interestIds = await interestOf(store, [tx]);
+  let type = tx.type;
+  if (categoryId) {
+    const [category] = await store.select().from(categories).where(eq(categories.id, categoryId));
+    // The category of a purchase over money that came in says it is a refund, and one of income that it is not.
+    const eitherWay = canBeRefund(tx) && interestIds.length === 0;
+    if (!category || (tx.type !== "investment_contribution" && category.kind !== tx.type && !eitherWay)) throw new ManualEntryError("Choose a category for this transaction type.");
+    if (eitherWay) type = category.kind === "expense" ? "expense" : "income";
+  }
+
   await store
     .update(transactions)
-    .set({ amount: String(signedAmount), date, categoryId, description, accountId: target, ...savings })
+    .set({ type, amount: String(signedAmount), date, categoryId, description, accountId: target, ...savings })
     .where(eq(transactions.id, id));
 
   if (moving && inBalance) {

@@ -4130,5 +4130,16 @@
   "You no longer use this account": "Nie używasz już tego konta",
   "It does not count in your totals. Its history is still here.": "Nie wlicza się do Twoich sum. Historia nadal tu jest.",
   "Use again": "Używaj ponownie",
-  "Could not bring the account back. Try again.": "Nie udało się przywrócić konta. Spróbuj ponownie."
+  "Could not bring the account back. Try again.": "Nie udało się przywrócić konta. Spróbuj ponownie.",
+  "Refund": "Zwrot",
+  "Yes, it's a refund": "Tak, to zwrot",
+  "Refund of a purchase": "Zwrot za zakup",
+  "Which category was the purchase in?": "W jakiej kategorii był zakup?",
+  "Category of the purchase": "Kategoria zakupu",
+  "Is it a refund?": "Czy to zwrot?",
+  "Are these refunds?": "Czy to zwroty?",
+  "Are these refunds ({category})?": "Czy to zwroty ({category})?",
+  "Is it a refund of your subscription {name}?": "Czy to zwrot za Twoją subskrypcję {name}?",
+  "Is it a refund of the purchase of {date} ({category})?": "Czy to zwrot za zakup z dnia {date} ({category})?",
+  "Is it a refund of the purchase of {date}?": "Czy to zwrot za zakup z dnia {date}?"
 }

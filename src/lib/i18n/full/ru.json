@@ -4130,5 +4130,16 @@
   "You no longer use this account": "Вы больше не используете этот счёт",
   "It does not count in your totals. Its history is still here.": "Он не учитывается в итогах. История по-прежнему здесь.",
   "Use again": "Использовать снова",
-  "Could not bring the account back. Try again.": "Не удалось вернуть счёт. Попробуйте ещё раз."
+  "Could not bring the account back. Try again.": "Не удалось вернуть счёт. Попробуйте ещё раз.",
+  "Refund": "Возврат",
+  "Yes, it's a refund": "Да, это возврат",
+  "Refund of a purchase": "Возврат за покупку",
+  "Which category was the purchase in?": "В какой категории была покупка?",
+  "Category of the purchase": "Категория покупки",
+  "Is it a refund?": "Это возврат?",
+  "Are these refunds?": "Это возвраты?",
+  "Are these refunds ({category})?": "Это возвраты ({category})?",
+  "Is it a refund of your subscription {name}?": "Это возврат за вашу подписку {name}?",
+  "Is it a refund of the purchase of {date} ({category})?": "Это возврат за покупку от {date} ({category})?",
+  "Is it a refund of the purchase of {date}?": "Это возврат за покупку от {date}?"
 }

@@ -4130,5 +4130,16 @@
   "You no longer use this account": "Je gebruikt deze rekening niet meer",
   "It does not count in your totals. Its history is still here.": "Deze telt niet mee in je totalen. De geschiedenis staat nog hier.",
   "Use again": "Weer gebruiken",
-  "Could not bring the account back. Try again.": "De rekening kon niet worden teruggehaald. Probeer het opnieuw."
+  "Could not bring the account back. Try again.": "De rekening kon niet worden teruggehaald. Probeer het opnieuw.",
+  "Refund": "Terugbetaling",
+  "Yes, it's a refund": "Ja, een terugbetaling",
+  "Refund of a purchase": "Terugbetaling van een aankoop",
+  "Which category was the purchase in?": "In welke categorie viel de aankoop?",
+  "Category of the purchase": "Categorie van de aankoop",
+  "Is it a refund?": "Is dit een terugbetaling?",
+  "Are these refunds?": "Zijn dit terugbetalingen?",
+  "Are these refunds ({category})?": "Zijn dit terugbetalingen ({category})?",
+  "Is it a refund of your subscription {name}?": "Is dit een terugbetaling van je abonnement {name}?",
+  "Is it a refund of the purchase of {date} ({category})?": "Is dit een terugbetaling van de aankoop van {date} ({category})?",
+  "Is it a refund of the purchase of {date}?": "Is dit een terugbetaling van de aankoop van {date}?"
 }

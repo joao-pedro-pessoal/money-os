@@ -4130,5 +4130,16 @@
   "You no longer use this account": "Bu hesabı artık kullanmıyorsun",
   "It does not count in your totals. Its history is still here.": "Toplamlarına dahil edilmez. Geçmişi hâlâ burada.",
   "Use again": "Yeniden kullan",
-  "Could not bring the account back. Try again.": "Hesap geri getirilemedi. Tekrar dene."
+  "Could not bring the account back. Try again.": "Hesap geri getirilemedi. Tekrar dene.",
+  "Refund": "İade",
+  "Yes, it's a refund": "Evet, iade",
+  "Refund of a purchase": "Bir alışverişin iadesi",
+  "Which category was the purchase in?": "Alışveriş hangi kategorideydi?",
+  "Category of the purchase": "Alışverişin kategorisi",
+  "Is it a refund?": "Bu bir iade mi?",
+  "Are these refunds?": "Bunlar iade mi?",
+  "Are these refunds ({category})?": "Bunlar iade mi ({category})?",
+  "Is it a refund of your subscription {name}?": "Bu, {name} aboneliğinin iadesi mi?",
+  "Is it a refund of the purchase of {date} ({category})?": "Bu, {date} tarihli alışverişin iadesi mi ({category})?",
+  "Is it a refund of the purchase of {date}?": "Bu, {date} tarihli alışverişin iadesi mi?"
 }

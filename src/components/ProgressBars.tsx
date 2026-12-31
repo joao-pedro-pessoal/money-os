@@ -24,7 +24,7 @@ export default function ProgressBars({
   return (
     <ul className="space-y-3">
       {items.map((item) => {
-        const share = item.max && item.max > 0 ? Math.min(100, (item.value / item.max) * 100) : null;
+        const share = item.max && item.max > 0 ? Math.max(0, Math.min(100, (item.value / item.max) * 100)) : null;
         const name = <span translate="no" className="truncate">{item.name}</span>;
         return (
           <li key={item.id}>

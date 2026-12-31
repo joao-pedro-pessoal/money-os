@@ -6,6 +6,7 @@ import { getAccount } from "@/actions/accounts";
 import { notFound, redirect } from "next/navigation";
 import EditForm from "@/components/EditForm";
 import PurchaseSavingsFields from '@/components/PurchaseSavingsFields';
+import { canBeRefund, isRefund } from '@/lib/money/refund';
 import Link from 'next/link';
 
 export default async function EditTransactionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +20,10 @@ export default async function EditTransactionPage({ params }: { params: Promise<
   // Only accounts in the entry's currency: moving it keeps the amount as typed.
   const accounts = options.accounts.filter((account) => account.currency === tx.currency);
   if (current && !accounts.some((account) => account.id === current.id)) accounts.unshift({ id: current.id, name: current.name, currency: current.currency });
-  const relevantCategories = categories.filter((c) => c.kind === (tx.type === "income" ? "income" : "expense"));
+  const refund = isRefund({ type: tx.type, amount: Number(tx.amount) });
+  // Money that came in is income or a refund, and its category says which.
+  const either = canBeRefund(tx);
+  const choices = (kind: string) => categories.filter((c) => c.kind === kind).map((c) => <option translate="no" key={c.id} value={c.id}>{c.name}</option>);
 
   return (
     <div className="space-y-6 max-w-md ph-route">
@@ -28,7 +32,7 @@ export default async function EditTransactionPage({ params }: { params: Promise<
       <div className="card p-4">
         <EditForm action={submitMovementEdit} fieldsClassName="space-y-3 ph-edit-movement">
           <input type="hidden" name="id" value={tx.id} />
-          <div className="text-xs text-[var(--muted)]">{uiText("Type: ")}{transactionTypeLabel(tx.type,uiText)}{uiText(" (can't be changed here)")}</div>
+          <div className="text-xs text-[var(--muted)]">{uiText("Type: ")}{refund ? uiText("Refund") : transactionTypeLabel(tx.type,uiText)}{!either && uiText(" (can't be changed here)")}</div>
           {/* A bank-synced entry stays where the bank put it. */}
           {tx.source !== "bank" && <>
             <label className="phone-only ph-edit-label" htmlFor="edit-movement-accountId">{uiText("Account")}</label>
@@ -43,11 +47,9 @@ export default async function EditTransactionPage({ params }: { params: Promise<
           <label className="phone-only ph-edit-label" htmlFor="edit-movement-categoryId">{uiText("Category")}</label>
           <select id="edit-movement-categoryId" name="categoryId" defaultValue={tx.categoryId ?? ""} className="input">
             <option value="">{uiText("No category")}</option>
-            {relevantCategories.map((c) => (
-              <option translate="no" key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
+            {either ? (["income", "expense"] as const).map((kind) => (
+              <optgroup key={kind} label={uiText(kind === "income" ? "Income" : "Refund of a purchase")}>{choices(kind)}</optgroup>
+            )) : choices(tx.type === "income" ? "income" : "expense")}
           </select>
           <label className="phone-only ph-edit-label" htmlFor="edit-movement-amount">{uiText("Amount")}</label>
           <input
@@ -68,8 +70,8 @@ export default async function EditTransactionPage({ params }: { params: Promise<
           />
           <label className="phone-only ph-edit-label" htmlFor="edit-movement-description">{uiText("Description")}</label>
           <input id="edit-movement-description" name="description" defaultValue={tx.description ?? ""} placeholder={uiText("Description")} className="input" />
-          {tx.type === 'expense' && !tx.cashbackForId && <PurchaseSavingsFields discountAmount={tx.discountAmount} cashbackExpected={tx.cashbackExpected} />}
-          <Link href={`/savings?purchase=${encodeURIComponent(tx.cashbackForId ?? tx.id)}`} className="text-sm underline">{uiText("View savings and cashback")}</Link>
+          {tx.type === 'expense' && !refund && !tx.cashbackForId && <PurchaseSavingsFields discountAmount={tx.discountAmount} cashbackExpected={tx.cashbackExpected} />}
+          {!refund && <Link href={`/savings?purchase=${encodeURIComponent(tx.cashbackForId ?? tx.id)}`} className="text-sm underline">{uiText("View savings and cashback")}</Link>}
         </EditForm>
       </div>
     </div>

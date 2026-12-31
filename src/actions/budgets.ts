@@ -24,8 +24,9 @@ import {
   type Spend,
   type Period,
 } from "@/lib/accounting/envelopes";
+import { spentBy } from "@/lib/money/refund";
 
-/** Expenses only. Income arriving does not "refund" a budget. */
+/** Expenses only, signed: a refund gives its budget back what it took. Income never does. */
 async function loadSpending() {
   const [rows, rates, base] = await Promise.all([
     db.select().from(transactions).where(eq(transactions.type, "expense")), getRates(), getBaseCurrency(),
@@ -266,7 +267,7 @@ export async function getUnbudgetedSpending() {
 
   for (const t of rows) {
     if (t.categoryId && watched.has(t.categoryId)) continue;
-    const amount = toBase(Math.abs(Number(t.amount)), t.currency, rates, base);
+    const amount = toBase(spentBy(Number(t.amount)), t.currency, rates, base);
     if (amount === null) { unconverted.push({ amount: Math.abs(Number(t.amount)), currency: t.currency }); continue; }
     if (!t.categoryId) uncategorised += amount;
     else if (!watched.has(t.categoryId)) {
@@ -280,6 +281,7 @@ export async function getUnbudgetedSpending() {
     uncategorised: Math.round(uncategorised * 100) / 100,
     categories: [...byCategory.entries()]
       .map(([id, amount]) => ({ id, name: name.get(id) ?? "?", amount: Math.round(amount * 100) / 100 }))
+      .filter((c) => c.amount > 0)
       .sort((a, b) => b.amount - a.amount),
   };
 }

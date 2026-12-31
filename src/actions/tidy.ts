@@ -3,12 +3,12 @@ import { cache } from "react";
 import { requireServerSession } from "./requestSession";
 import { db } from "@/db/client";
 import { auditLog, billPayments, categories, subscriptionCharges, subscriptions, transactions, transfers } from "@/db/schema";
-import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { DEFAULT_EXPENSE_CATEGORIES } from "@/db/defaultCategories";
 import { localDay } from "@/lib/calendar/localDay";
 import { isCadence } from "@/lib/accounting/subscriptions";
-import { nameKey, paceOf, tidyGroups, type TidyEntry, type TidyGroup } from "@/lib/banking/tidy";
+import { nameKey, paceOf, tidyGroups, type TidyEntry, type TidyGroup, type TidyPurchase } from "@/lib/banking/tidy";
 import { manualDate, ManualEntryError } from "@/lib/money/manualEntry";
 import type { ManualEntryResult } from "@/lib/money/manualRequest";
 import { manualEntryResult } from "./manualRequest";
@@ -44,10 +44,22 @@ const unsorted = cache(async (): Promise<TidyGroup[]> => {
     db.select(COLUMNS).from(transactions).where(UNSORTED).orderBy(desc(transactions.date), desc(transactions.id)),
     db.select().from(subscriptions).where(and(eq(subscriptions.active, true), eq(subscriptions.isBill, false))),
   ]);
-  return tidyGroups(rows.map(toEntry), subs.map(s => ({
+  const entries = rows.map(toEntry);
+  return tidyGroups(entries, subs.map(s => ({
     id: s.id, name: s.name, amount: Number(s.amount), currency: s.currency, cadence: isCadence(s.cadence) ? s.cadence : "monthly", anchor: s.nextChargeAt && localDay(s.nextChargeAt),
-  })));
+  })), await purchasesBefore(entries.filter(e => e.amount > 0)));
 });
+
+/** The expenses money coming in may be a refund of: a year back from the oldest of it is far enough. */
+async function purchasesBefore(arrived: TidyEntry[]): Promise<TidyPurchase[]> {
+  if (arrived.length === 0) return [];
+  const oldest = arrived.map(e => e.day).sort()[0];
+  const rows = await db.select({ ...COLUMNS, categoryId: transactions.categoryId, subscription: subscriptions.name }).from(transactions)
+    .leftJoin(subscriptionCharges, eq(subscriptionCharges.transactionId, transactions.id))
+    .leftJoin(subscriptions, and(eq(subscriptions.id, subscriptionCharges.subscriptionId), eq(subscriptions.isBill, false)))
+    .where(and(eq(transactions.type, "expense"), lt(transactions.amount, "0"), gte(transactions.date, new Date(Date.parse(`${oldest}T00:00:00Z`) - 366 * 86_400_000))));
+  return rows.map(row => ({ ...toEntry(row), categoryId: row.categoryId, subscription: row.subscription }));
+}
 
 /** How many movements wait, and the first names. */
 export async function getTidySummary(): Promise<{ movements: number; names: string[]; total: number }> {
@@ -80,7 +92,7 @@ export async function getTidy(): Promise<{ groups: TidyGroup[]; own: OwnName[]; 
  * a second tap or another window changes nothing and creates no second
  * subscription. No amount and no balance is ever touched here.
  */
-export async function answerTidy(ids: string[], answer: "category" | "own" | "subscription" | "create", value = ""): Promise<ManualEntryResult> {
+export async function answerTidy(ids: string[], answer: "category" | "refund" | "own" | "subscription" | "create", value = ""): Promise<ManualEntryResult> {
   return manualEntryResult(async () => {
     await db.transaction(async store => {
       const entries = await lock(store, ids, UNSORTED);
@@ -88,10 +100,12 @@ export async function answerTidy(ids: string[], answer: "category" | "own" | "su
       if (entries.some(e => e.amount < 0 !== expense)) throw new ManualEntryError(GONE);
       const at = inArray(transactions.id, entries.map(e => e.id));
 
-      if (answer === "category") {
+      if (answer === "category" || (answer === "refund" && !expense)) {
+        // Money back from a purchase lowers that category: an expense with a positive amount.
+        const kind = expense || answer === "refund" ? "expense" : "income";
         const [category] = await store.select().from(categories).where(eq(categories.id, value));
-        if (category?.kind !== (expense ? "expense" : "income")) throw new ManualEntryError("Choose a category for this transaction type.");
-        await store.update(transactions).set({ categoryId: category.id }).where(at);
+        if (category?.kind !== kind) throw new ManualEntryError("Choose a category for this transaction type.");
+        await store.update(transactions).set({ categoryId: category.id, type: kind }).where(at);
       } else if (answer === "own") {
         await store.update(transactions).set({ type: "transfer" }).where(at);
       } else if (expense && (answer === "subscription" || answer === "create")) {

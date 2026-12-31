@@ -8,6 +8,7 @@ import { Money } from "./PrivacyContext";
 import PhoneIcon from "./PhoneIcon";
 import { useFormat } from "./useFormat";
 import { useText } from "./useText";
+import { spentBy } from "@/lib/money/refund";
 
 type Entry = SpendingRow & { id: string; categoryId: string | null; description: string | null };
 type Budget = { id: string; name: string; categoryIds: string[]; spent: number; available: number; percent: number };
@@ -46,7 +47,7 @@ export default function PhoneSpendingAnalysis({
   let total = 0;
   for (const row of rows) {
     if (!row.date.startsWith(month) || !(income ? isIncome(row) : isSpending(row))) continue;
-    const amount = Math.abs(row.amount);
+    const amount = income ? Math.abs(row.amount) : spentBy(row.amount);
     const group = grouped.get(row.categoryId) ?? { name: row.categoryName, amount: 0, entries: [] };
     group.amount += amount;
     group.entries.push(row);
@@ -54,6 +55,9 @@ export default function PhoneSpendingAnalysis({
     total += amount;
   }
   const groups = [...grouped.entries()].sort(([, a], [, b]) => b.amount - a.amount);
+  // Of what was spent: a category that only got money back has no share.
+  const spent = groups.reduce((sum, [, group]) => sum + Math.max(0, group.amount), 0);
+  const shareOf = (amount: number) => (spent ? Math.max(0, amount) / spent : 0);
   const selected = category && grouped.get(category.id);
   const categoryId = category?.id;
   const relatedBudgets = categoryId && !income && month === currentMonth
@@ -108,7 +112,7 @@ export default function PhoneSpendingAnalysis({
           <h2 ref={heading} tabIndex={-1}>{category.name ?? t("No category")}</h2>
           {selected && <>
             <p className="phone-analysis-total"><Money value={selected.amount} currency={currency} /></p>
-            <p className="text-sm text-[var(--muted)]">{percent.format(total ? selected.amount / total : 0)} · {t(income ? "Income" : "Expenses")}</p>
+            <p className="text-sm text-[var(--muted)]">{percent.format(shareOf(selected.amount))} · {t(income ? "Income" : "Expenses")}</p>
             <h3>{t("Transactions")}</h3>
             <ul className="phone-analysis-list">
               {[...selected.entries].sort((a, b) => b.date.localeCompare(a.date)).map(row => (
@@ -116,7 +120,7 @@ export default function PhoneSpendingAnalysis({
                   <Link href={`/transactions/${row.id}/edit`} className="phone-analysis-row">
                     <span className="phone-analysis-line">
                       <strong translate="no">{transactionDescription(row.description, t) || row.merchant || row.categoryName || t(income ? "Income" : "Expense")}</strong>
-                      <span>{income ? "+" : "−"}<Money value={Math.abs(row.amount)} currency={currency} /></span>
+                      <span>{row.amount > 0 ? "+" : "−"}<Money value={Math.abs(row.amount)} currency={currency} /></span>
                     </span>
                     <small><span translate="no">{row.accountName}</span> · {date.format(new Date(row.date))}</small>
                   </Link>
@@ -148,7 +152,7 @@ export default function PhoneSpendingAnalysis({
           <h2>{t("By category")}</h2>
           {groups.length ? <ul className="phone-analysis-list">
             {groups.map(([id, group]) => {
-              const share = total ? group.amount / total : 0;
+              const share = shareOf(group.amount);
               return <li key={id ?? "no-category"}>
                 <button type="button" className="phone-analysis-row"
                   data-category={id ?? ""} onClick={() => {

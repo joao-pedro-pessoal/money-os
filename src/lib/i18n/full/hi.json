@@ -4130,5 +4130,16 @@
   "You no longer use this account": "आप अब इस खाते का उपयोग नहीं करते",
   "It does not count in your totals. Its history is still here.": "यह आपके कुल में नहीं गिना जाता। इसका इतिहास अब भी यहाँ है।",
   "Use again": "फिर से उपयोग करें",
-  "Could not bring the account back. Try again.": "खाता वापस नहीं लाया जा सका। फिर से कोशिश करें।"
+  "Could not bring the account back. Try again.": "खाता वापस नहीं लाया जा सका। फिर से कोशिश करें।",
+  "Refund": "रिफ़ंड",
+  "Yes, it's a refund": "हाँ, यह रिफ़ंड है",
+  "Refund of a purchase": "किसी खरीद का रिफ़ंड",
+  "Which category was the purchase in?": "खरीद किस श्रेणी में थी?",
+  "Category of the purchase": "खरीद की श्रेणी",
+  "Is it a refund?": "क्या यह रिफ़ंड है?",
+  "Are these refunds?": "क्या ये रिफ़ंड हैं?",
+  "Are these refunds ({category})?": "क्या ये रिफ़ंड हैं ({category})?",
+  "Is it a refund of your subscription {name}?": "क्या यह आपकी सदस्यता {name} का रिफ़ंड है?",
+  "Is it a refund of the purchase of {date} ({category})?": "क्या यह {date} की खरीद का रिफ़ंड है ({category})?",
+  "Is it a refund of the purchase of {date}?": "क्या यह {date} की खरीद का रिफ़ंड है?"
 }

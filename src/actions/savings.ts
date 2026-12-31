@@ -37,7 +37,7 @@ export async function updatePurchaseSavings(form: FormData) {
   const id = String(form.get('id') ?? '');
   await db.transaction(async store => {
     const [purchase] = await store.select().from(transactions).where(eq(transactions.id, id)).for('update');
-    if (!purchase || purchase.type !== 'expense' || purchase.cashbackForId) throw new Error('Choose a purchase.');
+    if (!purchase || purchase.type !== 'expense' || Number(purchase.amount) > 0 || purchase.cashbackForId) throw new Error('Choose a purchase.');
     const savings = purchaseSavings(purchase.type, purchase.amount, {
       discount: String(form.get('discountAmount') ?? ''), originalPrice: String(form.get('originalPrice') ?? ''),
       expected: String(form.get('cashbackExpected') ?? ''),

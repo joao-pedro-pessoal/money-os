@@ -159,7 +159,7 @@ export default function PhoneHome({
           </div>
           <ul className="ph-budgets">
             {budgets.slice(0, 4).map(budget => {
-              const percent = budget.available > 0 ? Math.min(100, Math.round((budget.spent / budget.available) * 100)) : 100;
+              const percent = budget.available > 0 ? Math.min(100, Math.max(0, Math.round((budget.spent / budget.available) * 100))) : 100;
               const tone = budget.spent > budget.available ? "over" : percent >= 85 ? "near" : "ok";
               return (
                 <li key={budget.id}>

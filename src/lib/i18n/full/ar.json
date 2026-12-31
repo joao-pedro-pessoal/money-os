@@ -4130,5 +4130,16 @@
   "You no longer use this account": "لم تعد تستخدم هذا الحساب",
   "It does not count in your totals. Its history is still here.": "لا يُحتسب في مجاميعك. السجل لا يزال هنا.",
   "Use again": "استخدامه مجددًا",
-  "Could not bring the account back. Try again.": "تعذّرت استعادة الحساب. حاول مرة أخرى."
+  "Could not bring the account back. Try again.": "تعذّرت استعادة الحساب. حاول مرة أخرى.",
+  "Refund": "استرداد",
+  "Yes, it's a refund": "نعم، إنه استرداد",
+  "Refund of a purchase": "استرداد ثمن عملية شراء",
+  "Which category was the purchase in?": "ما فئة عملية الشراء؟",
+  "Category of the purchase": "فئة عملية الشراء",
+  "Is it a refund?": "هل هذا استرداد؟",
+  "Are these refunds?": "هل هذه مبالغ مستردة؟",
+  "Are these refunds ({category})?": "هل هذه مبالغ مستردة ({category})؟",
+  "Is it a refund of your subscription {name}?": "هل هذا استرداد لاشتراكك {name}؟",
+  "Is it a refund of the purchase of {date} ({category})?": "هل هذا استرداد لعملية الشراء بتاريخ {date} ({category})؟",
+  "Is it a refund of the purchase of {date}?": "هل هذا استرداد لعملية الشراء بتاريخ {date}؟"
 }

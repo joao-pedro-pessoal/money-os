@@ -6,6 +6,8 @@
  * up as a forecast is how people make bad decisions with their money.
  */
 
+import { spentBy } from "@/lib/money/refund";
+
 export interface SeriesPoint {
   /** ISO date, yyyy-mm-dd. */
   date: string;
@@ -159,7 +161,7 @@ export function monthlyFlows(
     const month = t.date.slice(0, 7);
     const entry = byMonth.get(month) ?? { income: 0, expenses: 0 };
     if (t.type === "income") entry.income += Math.abs(t.amount);
-    else entry.expenses += Math.abs(t.amount);
+    else entry.expenses += spentBy(t.amount);
     byMonth.set(month, entry);
   }
 

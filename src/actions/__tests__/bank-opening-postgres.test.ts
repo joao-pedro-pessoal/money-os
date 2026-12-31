@@ -21,7 +21,8 @@ import * as banking from "../banking";
 import { hasOpeningWork } from "../bankingOpening";
 import { prepareBackup, replaceBackup } from "../backupService";
 import { TABLES } from "../backupTables";
-import { deleteTransaction, filterTransactionHistory } from "../transactions";
+import { deleteTransaction, filterTransactionHistory, submitMovementEdit } from "../transactions";
+import { listBudgets } from "../budgets";
 import { answerTidy, askAgain, getTidy, getTidySummary } from "../tidy";
 import { answerSubscriptionCharge, getDueSubscriptionCharges } from "../subscriptionCharges";
 import { NO_TRANSACTION_FILTERS } from "@/lib/money/transactionFilter";
@@ -657,6 +658,40 @@ describe("sorting what came in", () => {
     for (const [key, value] of Object.entries({ subscriptionId: "music", dueOn, answer: "matched", transactionId: match!.id })) form.set(key, value);
     expect(await answerSubscriptionCharge(form)).toEqual({ ok: true });
     expect(await named("Music AB")).toMatchObject([{ categoryId: "subs", isRecurring: true }]);
+  });
+  it("a refund lowers its purchase's category instead of counting as income, now and in what comes later", async () => {
+    rows.push(tx("b", "-59.90", "2026-12-16", "Shop"), tx("r", "20.00", "2026-12-18", "Shop"), tx("mr", "9.99", "2026-12-21", "Music AB"));
+    await turnOn("2026-11-01", { balance: true });
+    const kept = await balance(), before = await totals();
+    await answerTidy((await named("Shop")).filter(e => Number(e.amount) < 0).map(e => e.id), "category", "food");
+    await answerTidy((await named("Music AB")).filter(e => Number(e.amount) < 0).map(e => e.id), "subscription", "music");
+    expect((await group("Shop")).question).toEqual({ ask: "refund", day: "2026-12-16", categoryId: "food", subscription: null });
+    expect((await group("Music AB")).question).toEqual({ ask: "refund", day: "2026-12-20", categoryId: "subs", subscription: "Music" });
+    const asked = await ids("Shop");
+    expect(await answerTidy(asked, "refund", "pay")).toHaveProperty("error");
+    expect(await answerTidy(asked, "refund", "food")).toEqual({ saved: true });
+    expect(await answerTidy(await ids("Music AB"), "refund", "subs")).toEqual({ saved: true });
+
+    const after = await totals();
+    expect([after.inflow, after.outflow, after.net]).toEqual([before.inflow - 29.99, Number((before.outflow - 29.99).toFixed(2)), before.net]);
+    expect(await balance()).toBe(kept);
+    await isolated.db.insert(schema.budgets).values({ id: "b", name: "Food", period: "monthly", limitAmount: "100", anchorDate: new Date("2026-12-01T00:00:00Z") });
+    await isolated.db.insert(schema.budgetCategories).values({ budgetId: "b", categoryId: "food" });
+    expect((await listBudgets()).items[0]).toMatchObject({ spent: 39.9, remaining: 60.1 });
+
+    rows.push(tx("r2", "5.00", "2026-12-21", "SHOP"));
+    await openLater();
+    expect((await all()).find(e => e.amount === "5.00")).toMatchObject({ type: "expense", categoryId: "food" });
+    // Said by mistake: a category of income on the entry's page takes it back, and the amount stays money in.
+    const edit = async (categoryId: string) => {
+      const form = new FormData(), [entry] = (await all()).filter(e => e.amount === "5.00");
+      for (const [key, value] of Object.entries({ id: entry.id, amount: "5", date: "2026-12-21", description: "SHOP", categoryId, requestId: randomUUID() })) form.set(key, value);
+      expect(await submitMovementEdit(form)).toEqual({ saved: true });
+      return (await all()).find(e => e.id === entry.id)!;
+    };
+    expect(await edit("pay")).toMatchObject({ type: "income", amount: "5.00" });
+    expect(await edit("food")).toMatchObject({ type: "expense", amount: "5.00" });
+    expect(await balance()).toBe(kept);
   });
   it("shows and changes nothing of another person's", async () => {
     await turnOn("2026-11-01"); const asked = await ids("Gym");

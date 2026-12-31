@@ -19,7 +19,7 @@ function Bar({
   colour: string;
 }) {
   const uiText = useText();
-  const pct = (n: number) => (max > 0 ? (n / max) * 100 : 0);
+  const pct = (n: number) => (max > 0 ? Math.max(0, (n / max) * 100) : 0);
 
   return (
     <div>

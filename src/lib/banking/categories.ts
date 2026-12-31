@@ -7,7 +7,7 @@
  */
 import { decimalCents, type Movement } from "./reading";
 
-export interface FiledEntry { description: string; categoryId: string; kind: string }
+export interface FiledEntry { description: string; categoryId: string; kind: string; /** Money back from a purchase (`lib/money/refund.ts`). */ refund?: boolean }
 
 export const sameWords = (text: string) => text.replace(/\s+/g, " ").trim().toLowerCase();
 
@@ -17,9 +17,10 @@ export const kindOf = (movement: Pick<Movement, "amount">) => (decimalCents(move
 /** `filed` newest first: the last answer given is the one that counts. */
 export function usualCategories(movements: Movement[], filed: FiledEntry[]): Record<string, string> {
   const usual = new Map<string, string>();
-  for (const { description, categoryId, kind } of filed) {
-    const key = `${kind}|${sameWords(description)}`;
-    if (sameWords(description) && !usual.has(key)) usual.set(key, categoryId);
+  for (const { description, categoryId, kind, refund } of filed) {
+    // A refund came in, and an older income category must not be put over that answer.
+    const key = `${refund ? "income" : kind}|${sameWords(description)}`;
+    if (sameWords(description) && !usual.has(key)) usual.set(key, refund ? "" : categoryId);
   }
   return Object.fromEntries(movements.flatMap(m => {
     const found = usual.get(`${kindOf(m)}|${sameWords(m.description)}`);
