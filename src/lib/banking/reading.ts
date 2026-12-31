@@ -186,6 +186,8 @@ export function buildStatement(currency: string, balances: RawBalance[], collect
     for (const raw of page.movements) {
       const row = check(raw, pageIndex);
       if (!row) { incomplete.add("unreadable"); continue; }
+      // A card check: nothing moved, so there is nothing to record.
+      if (decimalCents(row.movement.amount) === BigInt(0)) continue;
       // Overlapping pages: the same reference with the same content, already
       // seen on an earlier page. Within one page it is the bank listing two.
       if (row.reference !== null && rows.some(r => r.row.page < pageIndex && r.row.reference === row.reference && r.row.content === row.content)) continue;

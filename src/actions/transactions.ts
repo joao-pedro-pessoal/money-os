@@ -3,7 +3,7 @@ import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
 import { transactions, transfers, accounts, categories, interestPayments, auditLog, subscriptions, subscriptionCharges, billPayments, expectedMoney, expectedArrivals, imports, tags, transactionTags } from "@/db/schema";
-import { or, eq, desc, sql, inArray, asc } from "drizzle-orm";
+import { or, and, eq, desc, sql, inArray, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { toBase } from "@/lib/fx";
 import { getRates } from "./fx";
@@ -69,6 +69,9 @@ export async function listTransactions(limit = 100) {
 
 const HISTORY_PAGE_SIZE = 200;
 
+/** A bank's check that a card works is an entry of 0.00: no money moved, so no list shows it. */
+const MOVED = sql`not (${transactions.source} = 'bank' and ${transactions.amount} = 0)`;
+
 /**
  * The movements a set of filters lets through, over the whole history.
  *
@@ -99,6 +102,7 @@ export async function filterTransactionHistory(filters: TransactionFilters, limi
       .leftJoin(accounts, eq(transactions.accountId, accounts.id))
       .leftJoin(categories, eq(transactions.categoryId, categories.id))
       .leftJoin(imports, eq(transactions.importId, imports.id))
+      .where(MOVED)
       .orderBy(desc(transactions.date), desc(transactions.id)),
     getRates(),
     getBaseCurrency(),
@@ -117,8 +121,15 @@ export async function filterTransactionHistory(filters: TransactionFilters, limi
   const tagNames = new Map<string, string[]>();
   for (const { transactionId, name } of tagged) tagNames.set(transactionId, [...(tagNames.get(transactionId) ?? []), name]);
 
+  const charged = ids.length === 0 ? [] : await db
+    .select({ transactionId: subscriptionCharges.transactionId, name: subscriptions.name })
+    .from(subscriptionCharges)
+    .innerJoin(subscriptions, and(eq(subscriptions.id, subscriptionCharges.subscriptionId), eq(subscriptions.isBill, false)))
+    .where(inArray(subscriptionCharges.transactionId, ids));
+  const subscriptionOf = new Map(charged.map(({ transactionId, name }) => [transactionId, name]));
+
   return {
-    rows: slice.rows.map((row) => ({ ...row, tagNames: tagNames.get(row.id) ?? [] })),
+    rows: slice.rows.map((row) => ({ ...row, tagNames: tagNames.get(row.id) ?? [], subscriptionName: subscriptionOf.get(row.id) ?? null })),
     totals: slice.totals,
     unconverted: slice.unconverted,
     options: transactionFilterOptions([...all.rows, ...all.unpriced]),
@@ -148,7 +159,8 @@ function transactionRows() {
     ), '[]'::json)`,
   }).from(transactions)
     .leftJoin(accounts, eq(transactions.accountId, accounts.id))
-    .leftJoin(categories, eq(transactions.categoryId, categories.id));
+    .leftJoin(categories, eq(transactions.categoryId, categories.id))
+    .where(MOVED);
 }
 
 function convertTransactionRows(

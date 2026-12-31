@@ -36,6 +36,8 @@ export interface TransactionRow {
   /** The import that brought it in, and whether that was a bank read by the app. */
   importId?: string | null;
   fromBank?: boolean;
+  /** The subscription this expense was a charge of. */
+  subscriptionName?: string | null;
 }
 
 /** Which way the money went, from the sign rather than from the label. */

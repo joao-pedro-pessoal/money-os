@@ -7,7 +7,7 @@ import { useText } from "@/components/useText";
 import ResponsiveTable from "@/components/ResponsiveTable";
 
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { filterTransactionHistory } from "@/actions/transactions";
 import Link from "next/link";
 import {
@@ -56,7 +56,10 @@ export default function TransactionList({
   opening: openingFilters,
   batchAccounts = [],
   batchCategories = [],
+  notice,
 }: {
+  /** What still waits for the person, said above the list. */
+  notice?: ReactNode;
   /** The slice for the filters the screen opens with. */
   history: TransactionHistory;
   deleteAction: (formData: FormData) => Promise<void>;
@@ -428,6 +431,7 @@ export default function TransactionList({
             {transferLine && <span className="block">{transferLine}</span>}</p>
         </div>}
         {conversionNote}
+        {notice}
 
         <div className="card p-4">
           {batchFeedback}
@@ -454,6 +458,7 @@ export default function TransactionList({
                       <td className="whitespace-nowrap text-[var(--muted)]">{dayName(t.date)}</td>
                       <td className="movement-name"><span translate="no">{name}</span>{t.fromBank && <span className="ms-2 text-xs font-normal text-[var(--muted)]">{uiText("Bank")}</span>}
                         {t.accountName && <div className="movement-account-below" translate="no">{t.accountName}</div>}
+                        {t.subscriptionName && <div className="text-xs font-normal text-[var(--muted)]"><span aria-hidden="true">↻ </span>{uiText("Subscription")} <span translate="no">{t.subscriptionName}</span></div>}
                         {!!t.tagNames?.length && <div className="text-xs font-normal text-[var(--muted)] truncate" translate="no">{t.tagNames.join(" · ")}</div>}
                       </td>
                       <td className="text-[var(--muted)]">
@@ -492,6 +497,7 @@ export default function TransactionList({
 
   return (
     <div className="space-y-4">
+      {notice}
       <div className="cash-flow-list card p-4">
         <div className="cash-flow-list-heading flex items-baseline justify-between gap-3 flex-wrap mb-3">
           <div>
@@ -566,6 +572,7 @@ export default function TransactionList({
               <div><dt>{uiText("Account")}</dt><dd translate="no">{selectedRow.accountName ?? uiText("No account")}</dd></div>
               <div><dt>{uiText("Date")}</dt><dd>{new Date(selectedRow.date).toLocaleDateString(localeOf(language), { dateStyle: "medium", timeZone: "UTC" })}</dd></div>
               {selectedRow.fromBank && <div><dt>{uiText("Came from")}</dt><dd>{uiText("Bank")}</dd></div>}
+              {selectedRow.subscriptionName && <div><dt>{uiText("Subscription")}</dt><dd translate="no">{selectedRow.subscriptionName}</dd></div>}
               {!!selectedRow.tagNames?.length && <div><dt>{uiText("Tags")}</dt><dd translate="no">{selectedRow.tagNames.join(" · ")}</dd></div>}
             </dl>
             {selectedRow.type !== "transfer" && <Link href={`/transactions/${selectedRow.id}/edit`} className="btn phone-filter-apply">{uiText("Edit transaction")}</Link>}

@@ -47,6 +47,7 @@ rather than because one of them is wrong.
 | Which playlists a fill belongs to | `lib/trading/sharedClassification.ts` |
 | Which playlists a position is in (several, whole in each; portfolio totals count it once) | `lib/portfolio/playlists.ts` |
 | A ticker's name on screen | `lib/portfolio/symbolNames.ts` — `symbolLabel`; `components/SymbolName.tsx` |
+| What a bank movement still needs, and what the last answer about its name was | `lib/banking/tidy.ts` — `tidyGroups`, `usualAnswer` |
 | How filters with several values combine (either within a field, every field together) | `lib/filters/multi.ts` — `matchesAny` |
 
 This list is the one to trust; keep it complete. It was out of date once and
@@ -550,6 +551,14 @@ The `subscription_charges` row is inserted first, in the same database
 transaction as the expense, and its unique `(subscription_id, due_on)` is the
 guard against a double tap or a second device. `likelyMatch` only suggests; an
 expense is claimed by one charge at most.
+
+Bank movements have one standing exception, chosen by the owner on 31 December
+2026: after the person says a name is a subscription (`answerTidy`), a later bank
+expense with the same name, near its price, answers that charge by itself
+(`claimCharges` in `bankingImport.ts`). It still creates no expense: the bank did.
+Undoing the import takes those answers back; an answer the person gave stays.
+"It's my money" makes a bank row a `transfer` with no second side, so it counts as
+neither income nor spending. Code that reads transfers must not assume a pair.
 
 ## Phone alerts: the site decides, the phone only says it once
 

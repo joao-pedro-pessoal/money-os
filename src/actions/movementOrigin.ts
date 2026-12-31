@@ -1,7 +1,7 @@
 // Internal database helper; no "use server" directive, so this is not a callable endpoint.
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { expectedArrivals, expectedMoney, subscriptionCharges } from "@/db/schema";
+import { expectedArrivals, expectedMoney, subscriptionCharges, transactions } from "@/db/schema";
 
 type Store = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Arrival = typeof expectedArrivals.$inferSelect;
@@ -19,6 +19,9 @@ export async function reopenCharges(store: Store, transactionIds: readonly strin
     inArray(subscriptionCharges.transactionId, [...transactionIds]), inArray(subscriptionCharges.status, ["recorded", "matched"])
   ));
 }
+
+/** An income that is not the arrival of something expected. Says nothing about the money expected. */
+export const settlesNothingExpected = sql`not exists (select 1 from ${expectedArrivals} where ${expectedArrivals.transactionId} = ${transactions.id})`;
 
 /** Expected money as it stood before this arrival, which is then forgotten. The caller holds the row's lock. */
 export async function forgetArrival(store: Store, arrival: Arrival) {

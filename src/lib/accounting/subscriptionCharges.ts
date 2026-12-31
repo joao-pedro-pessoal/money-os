@@ -68,7 +68,7 @@ export function chargeDays(
 }
 
 /** Under half a period apart, two charge days are the same charge. */
-const NEAR_DAYS: Record<Cadence, number> = { weekly: 4, monthly: 15, quarterly: 45, yearly: 180 };
+export const NEAR_DAYS: Record<Cadence, number> = { weekly: 4, monthly: 15, quarterly: 45, yearly: 180 };
 
 /** Whole days since the epoch for a YYYY-MM-DD, for comparing days apart. */
 function dayNumber(day: string): number {

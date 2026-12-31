@@ -1934,3 +1934,8 @@ main .grid > * { min-width: 0; }
 .page-waiting .waiting-dot { flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; }
 .page-waiting .waiting-amount { width: 64px; margin-inline-start: auto; }
 @keyframes waiting { 50% { opacity: 0.5; } }
+
+/* Sorting bank movements: what was just answered stays in sight while the list moves up. */
+.tidy-done { position: sticky; top: 12px; z-index: 5; background: var(--surface); }
+.tidy-category { width: 240px; max-width: 100%; min-height: 44px; }
+.tidy-amount { min-width: 84px; }

@@ -3,11 +3,14 @@ import { createHash } from "node:crypto";
 import { createId } from "@paralleldrive/cuid2";
 import { and, desc, eq, getTableColumns, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { accountConnections, accounts, auditLog, bankConnections, bankMovementLinks, billPayments, categories, expectedArrivals, imports, subscriptionCharges, transactions, transactionTags, transfers } from "@/db/schema";
+import { accountConnections, accounts, auditLog, bankConnections, bankMovementLinks, billPayments, categories, expectedArrivals, imports, subscriptionCharges, subscriptions, transactions, transactionTags, transfers } from "@/db/schema";
 import { bankingConfig } from "@/lib/banking/config";
 import { kindOf, usualCategories } from "@/lib/banking/categories";
 import { decimalCents, type Movement } from "@/lib/banking/reading";
-import { findCandidates, markKnown, movementStates, NEARBY_DAYS, planImport, toDecide, type Choices, type ImportPlan, type Mark, type MovementState, type RecordedEntry } from "@/lib/banking/reconcile";
+import { dayDistance, findCandidates, markKnown, movementStates, NEARBY_DAYS, planImport, toDecide, type Choices, type ImportPlan, type Mark, type MovementState, type RecordedEntry } from "@/lib/banking/reconcile";
+import { usualAnswer, type UsualAnswer } from "@/lib/banking/tidy";
+import { NEAR_DAYS } from "@/lib/accounting/subscriptionCharges";
+import { isCadence } from "@/lib/accounting/subscriptions";
 import { localDay } from "@/lib/calendar/localDay";
 import { centsText } from "@/lib/csv/validation";
 import { writeSnapshot } from "./snapshots";
@@ -139,6 +142,41 @@ export async function suggestCategories(store: Store, movements: Movement[]): Pr
   return usualCategories(movements, filed);
 }
 
+/** What the person last said about each of these names: their own money, or a subscription. */
+async function answersBefore(store: Store, movements: Movement[]): Promise<Map<string, UsualAnswer>> {
+  const words = [...new Set(movements.map(m => m.description.toLowerCase()).filter(Boolean))];
+  if (words.length === 0) return new Map();
+  const rows = await store
+    .select({ description: transactions.description, amount: transactions.amount, type: transactions.type, source: transactions.source, id: subscriptions.id, price: subscriptions.amount, currency: subscriptions.currency, categoryId: subscriptions.categoryId })
+    .from(transactions)
+    .leftJoin(subscriptionCharges, eq(subscriptionCharges.transactionId, transactions.id))
+    .leftJoin(subscriptions, and(eq(subscriptions.id, subscriptionCharges.subscriptionId), eq(subscriptions.active, true), eq(subscriptions.isBill, false)))
+    .where(inArray(sql`lower(trim(${transactions.description}))`, words))
+    .orderBy(desc(transactions.date), desc(transactions.id));
+  const earlier = rows.map(r => ({
+    description: r.description ?? "", amount: Number(r.amount), own: r.type === "transfer" && r.source === "bank",
+    subscription: r.id === null ? null : { id: r.id, amount: Number(r.price), currency: r.currency!, categoryId: r.categoryId },
+  }));
+  return new Map(movements.map(m => [m.id, usualAnswer({ ...m, amount: Number(m.amount) }, earlier)]));
+}
+
+/**
+ * Says that these expenses, held locked by the caller, are charges of a
+ * subscription. A charge already answered near that day keeps its answer: two
+ * expenses for one charge would hide the next one.
+ */
+export async function claimCharges(store: Store, subscriptionId: string, expenses: { id: string; day: string }[]): Promise<void> {
+  const [subscription] = await store.select({ cadence: subscriptions.cadence }).from(subscriptions).where(eq(subscriptions.id, subscriptionId)).for("update");
+  if (!subscription) return;
+  const near = NEAR_DAYS[isCadence(subscription.cadence) ? subscription.cadence : "monthly"];
+  const answered = (await store.select({ dueOn: subscriptionCharges.dueOn }).from(subscriptionCharges).where(eq(subscriptionCharges.subscriptionId, subscriptionId))).map(c => c.dueOn);
+  for (const { id, day } of expenses) {
+    if (answered.some(dueOn => dayDistance(dueOn, day) < near)) continue;
+    await store.insert(subscriptionCharges).values({ subscriptionId, dueOn: day, status: "matched", transactionId: id });
+    answered.push(day);
+  }
+}
+
 export type ImportRequest = {
   requestId: string; readingId: string; from: string; choices: Choices;
   /** What was on screen beside each new movement. A movement not named here goes in without one. */
@@ -208,14 +246,24 @@ async function write(store: Store, account: AccountRow, statement: Statement, { 
   if (create.length + link.length === 0) return null;
 
   const [record] = await store.insert(imports).values({ accountId: account.id, fileName: statement.institution, columnMapping: BANK_IMPORT, rowsImported: String(create.length), rowsDuplicated: String(link.length) }).returning();
-  const entries = create.map(m => ({
+  const before = await answersBefore(store, create);
+  const entries = create.map(m => {
+    const usual = before.get(m.id), out = decimalCents(m.amount)! < BigInt(0);
+    return {
     id: createId(), accountId: account.id, currency: m.currency, amount: m.amount,
-    type: decimalCents(m.amount)! > BigInt(0) ? "income" as const : "expense" as const,
-    date: new Date(`${m.day}T00:00:00Z`), description: m.description, categoryId: filed[m.id] || null, source: "bank" as const, importId: record.id,
-  }));
+    // A category chosen on screen is newer than what was said before.
+    type: usual?.own && !filed[m.id] ? "transfer" as const : out ? "expense" as const : "income" as const,
+    date: new Date(`${m.day}T00:00:00Z`), description: m.description, categoryId: filed[m.id] || usual?.subscription?.categoryId || null,
+    isRecurring: Boolean(usual?.subscription), source: "bank" as const, importId: record.id,
+    };
+  });
   const written = new Map<string, string>();
   for (let i = 0; i < entries.length; i += 500)
     for (const row of await store.insert(transactions).values(entries.slice(i, i + 500)).returning()) written.set(row.id, writtenDigest(row));
+
+  const charges = new Map<string, { id: string; day: string }[]>();
+  create.forEach((m, i) => { const s = before.get(m.id)?.subscription; if (s) charges.set(s.id, [...(charges.get(s.id) ?? []), { id: entries[i].id, day: m.day! }]); });
+  for (const [subscriptionId, expenses] of charges) await claimCharges(store, subscriptionId, expenses);
 
   const tied = create.map((movement, i) => ({ movement, entryId: entries[i].id }));
   for (const { movement, entryId } of link) {
@@ -388,6 +436,12 @@ export async function removeBankImport(store: Store, importId: string): Promise<
   const links = await store.select().from(bankMovementLinks).where(eq(bankMovementLinks.importId, importId));
   const written = new Map(links.map(l => [l.transactionId, l.writtenAs]));
   const untouched = rows.filter(r => written.get(r.id) === writtenDigest(r)).map(r => r.id);
+  // A charge answered by the import itself, in its own transaction, was not
+  // touched by anyone: it goes with its entry and is asked about again.
+  const createdAt = new Map(rows.map(r => [r.id, r.createdAt.getTime()]));
+  const own = (untouched.length === 0 ? [] : await store.select().from(subscriptionCharges).where(inArray(subscriptionCharges.transactionId, untouched)))
+    .filter(c => c.createdAt.getTime() === createdAt.get(c.transactionId!));
+  if (own.length > 0) await store.delete(subscriptionCharges).where(inArray(subscriptionCharges.id, own.map(c => c.id)));
   const used = new Set<unknown>();
   if (untouched.length > 0) for (const column of ENTRY_USES)
     for (const row of await store.select({ id: column }).from(column.table).where(inArray(column, untouched))) used.add(row.id);

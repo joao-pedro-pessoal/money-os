@@ -242,13 +242,15 @@ export async function answerSubscriptionCharge(formData: FormData): Promise<Resu
       if (answer === "matched") {
         // The expense may have been deleted since the page was drawn.
         const [expense] = await store
-          .select({ id: transactions.id })
+          .select({ id: transactions.id, categoryId: transactions.categoryId })
           .from(transactions)
           .where(and(eq(transactions.id, transactionId!), eq(transactions.type, "expense"))).for("update");
         if (!expense) throw new Error("That expense is no longer there. Reload and choose again.");
         const [claimed] = await store.select({ id: subscriptionCharges.id }).from(subscriptionCharges).where(eq(subscriptionCharges.transactionId, expense.id));
         const [billLink] = await store.select({ id: billPayments.transactionId }).from(billPayments).where(eq(billPayments.transactionId, expense.id));
         if (claimed || billLink) throw new Error("That expense already answers another subscription charge. Reload and choose again.");
+        const [sub] = await store.select({ categoryId: subscriptions.categoryId }).from(subscriptions).where(eq(subscriptions.id, subscriptionId));
+        await store.update(transactions).set({ isRecurring: true, categoryId: expense.categoryId ?? sub?.categoryId ?? null }).where(eq(transactions.id, expense.id));
       }
       const [row] = await store
         .insert(subscriptionCharges)
