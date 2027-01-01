@@ -6,8 +6,8 @@ import { computeNetWorth, purposeSplit } from "../networth";
  *
  * Written down here because the Analytics chart got this wrong in the most
  * expensive way: it added each account's free cash to the investments figure,
- * the same euros appeared in both, and it reported 880 € against a net worth of
- * 694 €. A chart that doesn't add up is worse than no chart — it looks like an
+ * the same euros appeared in both, and it reported 900 € against a net worth of
+ * 700 €. A chart that doesn't add up is worse than no chart — it looks like an
  * answer.
  */
 const round2 = (n: number) => Math.round(n * 100) / 100;

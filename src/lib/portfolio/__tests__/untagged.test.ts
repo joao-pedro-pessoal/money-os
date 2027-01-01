@@ -78,8 +78,8 @@ describe("what to fill in next", () => {
   const gaps = positionsNeedingTags(REAL);
 
   /**
-   * Ordered by money, not by how much is missing. Classifying the €105 holding
-   * moves every breakdown on the page; classifying the €0.13 one moves nothing,
+   * Ordered by money, not by how much is missing. Classifying the €100 holding
+   * moves every breakdown on the page; classifying the €0.10 one moves nothing,
    * and a list ordered by incompleteness would put them the other way round.
    */
   it("leads with the position whose classification would change the most", () => {

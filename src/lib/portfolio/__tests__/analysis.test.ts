@@ -215,7 +215,7 @@ describe("sortPerformance", () => {
 
 /**
  * The Analysis page read the `holdings` table and nothing else, so it analysed
- * 456 € of a 789 € portfolio and presented the percentages as the whole
+ * 450 € of a 800 € portfolio and presented the percentages as the whole
  * picture. These assert the mapping that now feeds it: a portfolio item's
  * value, cost and P&L survive the trip into an AnalysisHolding intact.
  */
@@ -232,34 +232,34 @@ describe("analysing an item that carries value and P&L rather than prices", () =
   }) as AnalysisHolding;
 
   it("keeps value, cost and P&L exactly", () => {
-    const h = asHolding({ value: 146.31, pnl: -0.02 });
+    const h = asHolding({ value: 150.25, pnl: -0.05 });
 
-    expect(marketValue(h)).toBeCloseTo(146.31, 2);
-    expect(costBasis(h)).toBeCloseTo(146.33, 2);
-    expect(unrealizedPnL(h)).toBeCloseTo(-0.02, 2);
+    expect(marketValue(h)).toBeCloseTo(150.25, 2);
+    expect(costBasis(h)).toBeCloseTo(150.30, 2);
+    expect(unrealizedPnL(h)).toBeCloseTo(-0.05, 2);
   });
 
   it("does not force a synced position to look break-even", () => {
     // The old mapping used quantity = value with both prices at 1, which made
     // cost equal value and P&L zero by construction.
-    const h = asHolding({ value: 87.56, pnl: 4.94 });
+    const h = asHolding({ value: 90.50, pnl: 5.25 });
 
-    expect(unrealizedPnL(h)).toBeCloseTo(4.94, 2);
-    expect(costBasis(h)).toBeCloseTo(82.62, 2);
+    expect(unrealizedPnL(h)).toBeCloseTo(5.25, 2);
+    expect(costBasis(h)).toBeCloseTo(85.25, 2);
   });
 
   it("totals a mixed portfolio without losing the synced side", () => {
     const holdings = [
-      asHolding({ id: "tr", value: 456.54, pnl: 31.85 }),
-      asHolding({ id: "t212", value: 146.31, pnl: -0.02 }),
-      asHolding({ id: "ibkr", value: 33.54, pnl: 0.73 }),
-      asHolding({ id: "hype", value: 74.85, pnl: 4.22 }),
+      asHolding({ id: "tr", value: 500.50, pnl: 30.25 }),
+      asHolding({ id: "t212", value: 150.25, pnl: -0.05 }),
+      asHolding({ id: "ibkr", value: 40.25, pnl: 0.75 }),
+      asHolding({ id: "hype", value: 80.50, pnl: 4.25 }),
     ];
 
     const total = holdings.reduce((s, h) => s + marketValue(h), 0);
     // All four sources present, not just the imported one.
-    expect(total).toBeCloseTo(711.24, 1);
-    expect(total).toBeGreaterThan(456.54);
+    expect(total).toBeCloseTo(771.50, 1);
+    expect(total).toBeGreaterThan(500.50);
   });
 });
 
@@ -315,11 +315,11 @@ describe("what a group is made of", () => {
       holdings,
       "timeHorizon",
       "Unset",
-      new Map([["BIG", -16.51]])
+      new Map([["BIG", -20.25]])
     );
     const g = withRealised.find((x) => x.key === "long")!;
-    expect(g.realized).toBeCloseTo(-16.51, 2);
-    expect(g.members.find((m) => m.symbol === "BIG")!.realized).toBeCloseTo(-16.51, 2);
+    expect(g.realized).toBeCloseTo(-20.25, 2);
+    expect(g.members.find((m) => m.symbol === "BIG")!.realized).toBeCloseTo(-20.25, 2);
     expect(g.members.find((m) => m.symbol === "SMALL")!.realized).toBe(0);
   });
 

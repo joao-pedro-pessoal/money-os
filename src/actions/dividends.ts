@@ -40,7 +40,7 @@ import { portfolioSummary } from "@/lib/portfolio/positionView";
  * Every figure on this page arrives in the currency its source reports in:
  * Hyperliquid answers in dollars, Trading 212 in euros, and a dividend is in
  * whatever the issuer paid. They were being summed raw and rendered with the
- * base currency's symbol — so -5.93 US$ of closed trades displayed as -5,93 €,
+ * base currency's symbol — so -5.50 US$ of closed trades displayed as -5,50 €,
  * a real amount of the wrong money, off by the exchange rate.
  *
  * This is the ninth place that bug has been fixed. The question when adding a

@@ -275,7 +275,7 @@ describe("refusing to answer", () => {
   });
 
   it("rejects contributions that cannot explain the portfolio", () => {
-    // The real case: 730 € held against a net of −46 € contributed, because
+    // The real case: 800 € held against a net of −50 € contributed, because
     // only one platform reports its deposits while the value covers them all.
     expect(contributionsExplainValue({ netContributed: -46, currentValue: 729.83 })).toBe(false);
   });

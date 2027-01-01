@@ -3,10 +3,10 @@ import { eligibleCash as eligibleCashSplit, freeCash as freeCashSplit } from "..
 
 describe("spendable cash in an account that is partly invested", () => {
   it("leaves the invested part out of what you could spend", () => {
-    // Trade Republic: one balance of 451.41 holding 450.83 of ETFs. Without
+    // Trade Republic: one balance of 501.25 holding 500.50 of ETFs. Without
     // this, the dashboard offers you your portfolio as free cash.
-    expect(eligibleCashSplit({ id: "tr", balance: 451.41, investedValue: 450.83 })).toBe(0.58);
-    expect(freeCashSplit({ id: "tr", balance: 451.41, investedValue: 450.83 }, [])).toBe(0.58);
+    expect(eligibleCashSplit({ id: "tr", balance: 501.25, investedValue: 500.50 })).toBe(0.75);
+    expect(freeCashSplit({ id: "tr", balance: 501.25, investedValue: 500.50 }, [])).toBe(0.75);
   });
 
   it("changes nothing for an account with no invested half", () => {

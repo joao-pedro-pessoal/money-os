@@ -97,7 +97,7 @@ function readJson<T>(value: string | null): T | null {
  * silver ETC were saved as "nothing found" because the old reading looked only
  * for a sector, so when the reading learned to ask what a fund holds, the four
  * listings that needed it were the four it skipped. They stayed Unclassified,
- * 118.73 EUR of them, until the retry clock ran out a week later.
+ * 120.00 EUR of them, until the retry clock ran out a week later.
  */
 function isDue(row: ProfileRow | undefined, now: number): boolean {
   if (!row) return true;

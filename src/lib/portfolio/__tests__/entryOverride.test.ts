@@ -150,12 +150,12 @@ describe("an override that agrees with the venue", () => {
  */
 describe("what a spot balance cost", () => {
   it("multiplies your per-unit entry out over what you hold", () => {
-    // HYPE: 1.11598249 units. The venue says 81.74 in total, 73.2449 a unit.
-    expect(spotCostBasis(1.11598249, 81.74, 70)).toBe(78.12);
+    // HYPE: 1.5 units. The venue says 110.25 in total, 73.5 a unit.
+    expect(spotCostBasis(1.5, 110.25, 70)).toBe(105);
   });
 
   it("uses the venue's total when you have said nothing", () => {
-    expect(spotCostBasis(1.11598249, 81.74, null)).toBe(81.74);
+    expect(spotCostBasis(1.5, 110.25, null)).toBe(110.25);
   });
 
   /**
@@ -164,7 +164,7 @@ describe("what a spot balance cost", () => {
    * gain equal to itself.
    */
   it("reports no cost rather than zero when neither says", () => {
-    expect(spotCostBasis(82.02, null, null)).toBeNull();
+    expect(spotCostBasis(115.5, null, null)).toBeNull();
   });
 
   it("lets your entry answer where the venue would not", () => {
@@ -174,49 +174,49 @@ describe("what a spot balance cost", () => {
 
 describe("what the venue said a unit cost", () => {
   it("divides its total by what is held", () => {
-    expect(venueEntryPerUnit(1.11598249, 81.74)).toBeCloseTo(73.2449, 4);
+    expect(venueEntryPerUnit(1.5, 110.25)).toBeCloseTo(73.5, 4);
   });
 
   it("has no answer when the venue stated no cost", () => {
-    expect(venueEntryPerUnit(82.02, null)).toBeNull();
+    expect(venueEntryPerUnit(115.5, null)).toBeNull();
   });
 
   /** Dividing by an empty balance would render an infinity as a price. */
   it("has no answer when nothing is held", () => {
-    expect(venueEntryPerUnit(0, 81.74)).toBeNull();
+    expect(venueEntryPerUnit(0, 110.25)).toBeNull();
   });
 });
 
 /**
- * Hyperliquid, September 2026: 1.116 HYPE on spot with its entry set to 32.21,
- * and a 10x long of 1.8 HYPE opened at 82.471 on the same connection. Both
+ * Hyperliquid, September 2026: 1.5 HYPE on spot with its entry set to 30.00,
+ * and a 10x long of 2 HYPE opened at 80 on the same connection. Both
  * read their entry from one row.
  */
 describe("which entry applies to a spot balance and which to a position", () => {
-  const HYPE = { entryPriceOverride: "32.21000000", positionEntryPriceOverride: null };
-  const LONG = { size: 1.8, entryPrice: 82.471, markPrice: 93.228, unrealizedPnl: 19.3626, side: "long" };
+  const HYPE = { entryPriceOverride: "30.00000000", positionEntryPriceOverride: null };
+  const LONG = { size: 2, entryPrice: 80, markPrice: 90, unrealizedPnl: 20, side: "long" };
 
   it("keeps the spot entry off an open position on the same coin", () => {
     expect(entryOverrideFor(HYPE, "position")).toBeNull();
     const out = applyEntryOverride(LONG, entryOverrideFor(HYPE, "position"));
-    expect(out.unrealizedPnl).toBe(19.3626);
+    expect(out.unrealizedPnl).toBe(20);
     expect(out.pnlSource).toBe("venue");
   });
 
   /** What the screen showed while the two shared a field. */
   it("would have recomputed the long from the spot entry", () => {
-    expect(applyEntryOverride(LONG, 32.21).unrealizedPnl).toBe(109.83);
+    expect(applyEntryOverride(LONG, 30.00).unrealizedPnl).toBe(120.00);
   });
 
   it("still gives the spot balance its own entry", () => {
-    expect(entryOverrideFor(HYPE, "balance")).toBe(32.21);
-    expect(spotCostBasis(1.11598249, 81.74, entryOverrideFor(HYPE, "balance"))).toBe(35.95);
+    expect(entryOverrideFor(HYPE, "balance")).toBe(30.00);
+    expect(spotCostBasis(1.5, 110.25, entryOverrideFor(HYPE, "balance"))).toBe(45);
   });
 
   it("gives a position its own entry when one is set", () => {
     const both = { ...HYPE, positionEntryPriceOverride: "80" };
     expect(entryOverrideFor(both, "position")).toBe(80);
-    expect(entryOverrideFor(both, "balance")).toBe(32.21);
+    expect(entryOverrideFor(both, "balance")).toBe(30.00);
   });
 
   it("has no entry where no tags were ever saved", () => {

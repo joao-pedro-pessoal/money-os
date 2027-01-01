@@ -13,13 +13,13 @@ const bal = (over: Partial<BalanceLike> & { id: string; coin: string }): Balance
 
 /** The real list: two EUR rows and two USDT rows among seven. */
 const LIVE = [
-  bal({ id: "1", coin: "EUR", accountName: "Interactive Brokers", total: 1.66, available: 1.66, usdValue: 1.66, currency: "EUR" }),
-  bal({ id: "2", coin: "USD", accountName: "Interactive Brokers", total: 10.09, available: 10.09, usdValue: 10.09, currency: "USD" }),
-  bal({ id: "3", coin: "USDC", accountName: "Hyperliquid", total: 82.24, available: 50.16, usdValue: 82.24, currency: "USD" }),
-  bal({ id: "4", coin: "HYPE", accountName: "Hyperliquid", total: 1.116, available: 1.116, usdValue: 94.56, currency: "USD" }),
-  bal({ id: "5", coin: "EUR", accountName: "Trading 212", total: 0.13, available: 0.13, usdValue: 0.13, currency: "EUR" }),
+  bal({ id: "1", coin: "EUR", accountName: "Interactive Brokers", total: 2.25, available: 2.25, usdValue: 2.25, currency: "EUR" }),
+  bal({ id: "2", coin: "USD", accountName: "Interactive Brokers", total: 15.5, available: 15.5, usdValue: 15.5, currency: "USD" }),
+  bal({ id: "3", coin: "USDC", accountName: "Hyperliquid", total: 90.25, available: 60.25, usdValue: 90.25, currency: "USD" }),
+  bal({ id: "4", coin: "HYPE", accountName: "Hyperliquid", total: 1.5, available: 1.5, usdValue: 110.5, currency: "USD" }),
+  bal({ id: "5", coin: "EUR", accountName: "Trading 212", total: 0.25, available: 0.25, usdValue: 0.25, currency: "EUR" }),
   bal({ id: "6", coin: "USDT", accountName: "MEXC", total: 0.0000000024, available: 0, usdValue: 0, currency: "USD" }),
-  bal({ id: "7", coin: "USDT", accountName: "MEXC", total: 36.13, available: 36.13, usdValue: 36.13, currency: "USD" }),
+  bal({ id: "7", coin: "USDT", accountName: "MEXC", total: 40.25, available: 40.25, usdValue: 40.25, currency: "USD" }),
 ];
 
 describe("one row per coin", () => {
@@ -31,21 +31,21 @@ describe("one row per coin", () => {
 
   it("adds the units, which are always addable", () => {
     const usdt = groups.find((g) => g.coin === "USDT")!;
-    expect(usdt.total).toBeCloseTo(36.13, 6);
+    expect(usdt.total).toBeCloseTo(40.25, 6);
     expect(usdt.parts).toHaveLength(2);
   });
 
   it("adds what is available separately from what is held", () => {
     const usdc = groups.find((g) => g.coin === "USDC")!;
-    expect(usdc.total).toBe(82.24);
-    // 32.08 of it is on hold behind an open trade.
-    expect(usdc.available).toBe(50.16);
+    expect(usdc.total).toBe(90.25);
+    // 30 of it is on hold behind an open trade.
+    expect(usdc.available).toBe(60.25);
   });
 
   it("keeps every account the coin sits in, biggest first", () => {
     const eur = groups.find((g) => g.coin === "EUR")!;
     expect(eur.parts.map((p) => p.accountName)).toEqual(["Interactive Brokers", "Trading 212"]);
-    expect(eur.value).toBe(1.79);
+    expect(eur.value).toBe(2.5);
   });
 
   it("ranks by what a group is worth", () => {

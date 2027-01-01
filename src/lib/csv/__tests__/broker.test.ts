@@ -198,7 +198,7 @@ function single(f: { deposits: number; withdrawals: number; net: number }): Cash
 
 describe("noticing that the statement doesn't start at the beginning", () => {
   it("spots it in the real file", () => {
-    // €260 in, €306 out. A broker doesn't let you spend what you never had,
+    // €250 in, €300 out. A broker doesn't let you spend what you never had,
     // so money was in this account before the first row — and calling the
     // opening balance zero would invent a gain out of the missing history.
     const { events } = parseBrokerCsv(REAL);

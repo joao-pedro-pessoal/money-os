@@ -25,9 +25,9 @@ const item = (over: Partial<PositionItem>): PositionItem => ({
 describe("reconciling the totals per platform", () => {
   it("splits the same numbers the cards show", () => {
     const items = [
-      item({ platform: "trading212", value: 125.28, assetType: "etf" }),
-      item({ platform: "trading212", value: 0.11, assetType: "cash", source: "balance" }),
-      item({ platform: "bybit", value: 51.67, assetType: "crypto" }),
+      item({ platform: "trading212", value: 100.25, assetType: "etf" }),
+      item({ platform: "trading212", value: 0.15, assetType: "cash", source: "balance" }),
+      item({ platform: "bybit", value: 50.5, assetType: "crypto" }),
     ];
 
     const rows = auditByPlatform(items);
@@ -76,13 +76,13 @@ describe("flagging cash that already backs the positions", () => {
     // Trading 212's cash is what's available to trade, not what backs the
     // ETFs. Nothing overlaps, and warning about it would be noise.
     const rows = auditByPlatform([
-      item({ platform: "trading212", source: "synced", value: 125.28 }),
+      item({ platform: "trading212", source: "synced", value: 100.25 }),
       item({
         platform: "trading212",
         source: "balance",
         insideBalance: false,
         assetType: "cash",
-        value: 0.11,
+        value: 0.15,
       }),
     ]);
     expect(rows[0].mayOverlap).toBe(false);

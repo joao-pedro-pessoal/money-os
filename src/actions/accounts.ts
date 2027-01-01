@@ -43,8 +43,8 @@ export async function listAccountsWithState() {
      * `free` was computed off the stored balance for every caller of this
      * function — six of them, including the buckets page's distributable total
      * and `suggestDistribution`. On a connected account that balance is only as
-     * fresh as the last successful sync, so an IBKR account holding 10.34 USD
-     * was offering 134.24 to assign to goals.
+     * fresh as the last successful sync, so an IBKR account holding 20.25 USD
+     * was offering 150.25 to assign to goals.
      */
     getAccountPlatformTotals(),
   ]);

@@ -5,39 +5,39 @@ import { freeCash, eligibleCash } from "../index";
 /**
  * The screen that produced this file showed, on one row:
  *
- *     Interactive Brokers    34.24 USD    allocated 0.00    free 134.24
+ *     Interactive Brokers    50.25 USD    allocated 0.00    free 150.25
  *
  * More money committed to nothing than the account contained. Two columns, two
  * sources: the balance came from the connector's equity, the free figure from
  * `accounts.balance` — a stored number a manual 100 had pushed above what the
  * venue held, and which the last sync (status: error) never corrected.
  */
-const IBKR = { id: "ibkr", balance: 134.24, investedValue: null };
-const IBKR_PLATFORM = { available: 10.34, spot: 10.6, marginUsed: 0 };
+const IBKR = { id: "ibkr", balance: 150.25, investedValue: null };
+const IBKR_PLATFORM = { available: 20.25, spot: 20.5, marginUsed: 0 };
 
 describe("free cash on a connected account", () => {
   it("reports what the platform holds, not what the stored balance claims", () => {
-    expect(accountFreeCash(IBKR, 0, IBKR_PLATFORM).free).toBe(10.34);
+    expect(accountFreeCash(IBKR, 0, IBKR_PLATFORM).free).toBe(20.25);
   });
 
   it("never lets free exceed the stale local balance by accident", () => {
     // The specific reading that made no sense on screen.
-    expect(accountFreeCash(IBKR, 0, IBKR_PLATFORM).free).not.toBe(134.24);
+    expect(accountFreeCash(IBKR, 0, IBKR_PLATFORM).free).not.toBe(150.25);
   });
 
   /**
    * `available` already contains the spot pool. Passing it as both the platform
-   * availability and the separate pool would have doubled it to 20.94.
+   * availability and the separate pool would have doubled it to 40.75.
    */
   it("names the separate pool without counting it twice", () => {
     const v = accountFreeCash(IBKR, 0, IBKR_PLATFORM);
-    expect(v.inSeparatePool).toBe(10.6);
-    expect(v.free).toBe(10.34);
+    expect(v.inSeparatePool).toBe(20.5);
+    expect(v.free).toBe(20.25);
   });
 
   it("still deducts buckets from a connected account", () => {
     const v = accountFreeCash(IBKR, 4, IBKR_PLATFORM);
-    expect(v.free).toBe(6.34);
+    expect(v.free).toBe(16.25);
     expect(v.reservedForBuckets).toBe(4);
   });
 
@@ -59,8 +59,8 @@ describe("free cash on a manual account", () => {
 
   /** Trade Republic: one balance covering card money and ETFs. */
   it("excludes the invested half of a split balance", () => {
-    const v = accountFreeCash({ id: "tr", balance: 451.41, investedValue: 450.83 }, 0);
-    expect(v.free).toBe(0.58);
+    const v = accountFreeCash({ id: "tr", balance: 501.25, investedValue: 500.50 }, 0);
+    expect(v.free).toBe(0.75);
   });
 
   /**
@@ -68,9 +68,9 @@ describe("free cash on a manual account", () => {
    * so a split account was handed an explanation of a number no column showed.
    */
   it("explains the same figure it reports", () => {
-    const v = accountFreeCash({ id: "tr", balance: 451.41, investedValue: 450.83 }, 300);
-    expect(v.free).toBe(-299.42);
-    expect(explainFree(v, "EUR")).toContain("€0.58 is assigned to buckets");
+    const v = accountFreeCash({ id: "tr", balance: 501.25, investedValue: 500.50 }, 300);
+    expect(v.free).toBe(-299.25);
+    expect(explainFree(v, "EUR")).toContain("€0.75 is assigned to buckets");
     expect(explainFree(v, "EUR")).toContain(
       "buckets promise more than this account can currently spend"
     );
@@ -87,7 +87,7 @@ describe("the manual path agrees with the primitive", () => {
     { account: { id: "a", balance: 500 }, allocated: 0 },
     { account: { id: "a", balance: 500 }, allocated: 300 },
     { account: { id: "a", balance: 100 }, allocated: 250 },
-    { account: { id: "tr", balance: 451.41, investedValue: 450.83 }, allocated: 0 },
+    { account: { id: "tr", balance: 501.25, investedValue: 500.50 }, allocated: 0 },
     { account: { id: "tr", balance: 1000, investedValue: 600 }, allocated: 150 },
     { account: { id: "z", balance: 0 }, allocated: 50 },
     // An invested figure larger than the account it sits in is a contradiction;

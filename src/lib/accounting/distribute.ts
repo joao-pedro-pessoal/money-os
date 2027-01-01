@@ -332,7 +332,7 @@ export function distributeByPercent(
        * Each share is rounded to the cent on its own, so the rounded shares can
        * add up to more than the pot they came from — one cent per share in the
        * worst case. Without this cap the plan handed out more money than it was
-       * given: €1 191.99 placed from €1 191.97, invented by arithmetic.
+       * given: €1 000.02 placed from €1 000.00, invented by arithmetic.
        *
        * Found by a property test over generated inputs; every hand-written
        * example had shares that happened to round down.

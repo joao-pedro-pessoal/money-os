@@ -52,16 +52,16 @@ export async function getAccountPlatformTotals() {
      *
      * The total used to add every balance to the equity unconditionally, which
      * double counted every platform that reports its cash as part of its own
-     * total: Trading 212's free cash (0.13 counted twice), IBKR's EUR (1.75),
+     * total: Trading 212's free cash (0.25 counted twice), IBKR's EUR (2.25),
      * and — since Hyperliquid moved to a unified account — its entire USDC
-     * balance, which is why that account read 109.91 against the venue's 92.49.
+     * balance, which is why that account read 120.00 against the venue's 100.00.
      */
     /**
      * Converted before adding, because a cash row is in its own currency.
      *
      * The stored value for a EUR balance is an amount of euros, and this total
      * is denominated in the platform's reporting currency. Adding them raw made
-     * IBKR's 1.75 EUR into 1.75 USD — the same mistake, in miniature, as the
+     * IBKR's 2.25 EUR into 2.25 USD — the same mistake, in miniature, as the
      * five currency-mixing sums fixed earlier: small here only because the
      * balance is small.
      */

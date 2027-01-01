@@ -46,11 +46,11 @@ describe("capitalAtRisk", () => {
   });
 
   it("reproduces the silver short from the screenshot", () => {
-    // €257.89 of exposure listed as the position's value made the portfolio
+    // €250.50 of exposure listed as the position's value made the portfolio
     // look five times bigger than the capital actually committed to it.
-    const r = capitalAtRisk({ positionValue: 257.89, marginUsed: null, leverage: 5 });
-    expect(r.atRisk).toBeCloseTo(51.58, 2);
-    expect(r.notional).toBe(257.89);
+    const r = capitalAtRisk({ positionValue: 250.50, marginUsed: null, leverage: 5 });
+    expect(r.atRisk).toBeCloseTo(50.1, 2);
+    expect(r.notional).toBe(250.50);
     expect(r.atRisk).toBeLessThan(r.notional);
   });
 });

@@ -766,7 +766,7 @@ export async function addRewards(formData: FormData) {
  *
  * This used to read the `holdings` table and, optionally, the spot balances
  * that were flagged `countsInPortfolio`. Two things followed from that, and
- * together they meant the page analysed 456 € of a 789 € portfolio while
+ * together they meant the page analysed 450 € of a 800 € portfolio while
  * presenting its percentages as the whole picture:
  *
  * - The `positions` table was never read at all, so every synced position —
@@ -924,7 +924,7 @@ export async function getGroupedPerformance(
  * *instruments*, and a declared number is not an instrument.
  *
  * The gap is real and worth naming. Left unsaid it reads as a bug: the
- * dashboard says €704 invested and the investments table adds up to €254, with
+ * dashboard says €700 invested and the investments table adds up to €250, with
  * nothing on screen to explain the difference.
  */
 export async function getUnitemisedInvestments() {
@@ -1246,7 +1246,7 @@ export async function getPortfolioReturns() {
    * data produced a time-weighted return of **+8091%** — the value series
    * begins the day the accounts were connected, so the app being filled in read
    * as a portfolio multiplying — and a money-weighted return computed from a
-   * net contribution of −46 € against a portfolio of 730 €, which is
+   * net contribution of −50 € against a portfolio of 800 €, which is
    * arithmetically impossible and means the deposits of three platforms are
    * simply not recorded anywhere.
    *

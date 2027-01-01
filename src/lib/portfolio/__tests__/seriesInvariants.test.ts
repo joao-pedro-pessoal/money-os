@@ -51,7 +51,7 @@ describe("the portfolio line", () => {
   it("drops a position once a later sync of its own connection didn't mention it", () => {
     // The bug this was written for: a closed position kept its final snapshot
     // and was carried forward for ever, so the chart climbed while the account
-    // stood still — 1010 € on an account holding 262 €.
+    // stood still — 1000 € on an account holding 250 €.
     const series = buildPortfolioSeries({
       dates: [day(0), day(1), day(2)],
       manual: [],

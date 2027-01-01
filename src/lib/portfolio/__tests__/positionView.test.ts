@@ -32,9 +32,9 @@ const p = (o: Partial<PositionItem> & { id: string }): PositionItem => ({
 });
 
 const items = [
-  p({ id: "CCI", playlistNames: ["Div RSI"], value: 8.97, pnl: -0.12 }),
-  p({ id: "FEMY", playlistNames: ["Insider Trading"], value: 8.05, pnl: -1.04 }),
-  p({ id: "AVBC", playlistNames: ["Insider Trading"], value: 4.96, pnl: -0.09 }),
+  p({ id: "CCI", playlistNames: ["Div RSI"], value: 12.50, pnl: -0.25 }),
+  p({ id: "FEMY", playlistNames: ["Insider Trading"], value: 10.25, pnl: -1.50 }),
+  p({ id: "AVBC", playlistNames: ["Insider Trading"], value: 5.50, pnl: -0.10 }),
   p({
     id: "xyz:GOLD",
     side: "short",
@@ -42,8 +42,8 @@ const items = [
     platform: "hyperliquid",
     assetType: null,
     playlistNames: ["Div Commodities"],
-    value: 228.27,
-    pnl: -0.13,
+    value: 200.50,
+    pnl: -0.20,
   }),
 ];
 
@@ -72,8 +72,8 @@ describe("groupItems", () => {
     const g = groupItems(items, "playlist");
     const insider = g.find((x) => x.key === "Insider Trading")!;
     expect(insider.items).toHaveLength(2);
-    expect(insider.value).toBe(13.01);
-    expect(insider.pnl).toBe(-1.13);
+    expect(insider.value).toBe(15.75);
+    expect(insider.pnl).toBe(-1.60);
   });
 
   it("orders groups by value", () => {
@@ -193,7 +193,7 @@ describe("allocationOf", () => {
   it("reflects the filters, not the whole portfolio", () => {
     const filtered = applyFilters(items, { ...NO_FILTERS, account: "Interactive Brokers" });
     const a = allocationOf(filtered, "playlist");
-    expect(a.reduce((s, x) => s + x.value, 0)).toBeCloseTo(21.98, 2);
+    expect(a.reduce((s, x) => s + x.value, 0)).toBeCloseTo(28.25, 2);
   });
 
   it("leaves out worthless slices", () => {

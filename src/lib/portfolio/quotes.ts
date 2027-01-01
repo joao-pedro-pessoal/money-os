@@ -94,7 +94,7 @@ export interface ValuationResult {
  * `convert` is only consulted when a quote is in a different currency from the
  * one asked for. When it declines, the holding becomes unpriced rather than
  * being counted at an unconverted number — mixing dollars into a euro total is
- * how "€144.84" once became "$144.84" on this dashboard, and the number was
+ * how "€200.00" once became "$200.00" on this dashboard, and the number was
  * wrong by the whole exchange rate while looking perfectly reasonable.
  */
 export function valueHoldings(

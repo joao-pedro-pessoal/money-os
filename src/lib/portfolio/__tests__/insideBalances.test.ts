@@ -5,7 +5,7 @@ import { marketExposedInsideBalances, portfolioSummary, type PositionItem } from
  * Coins inside an account's equity, and whether net worth calls them invested.
  *
  * Found by the audit on real data: a unified Hyperliquid account keeps HYPE
- * inside its equity, so the Investments page listed 75.76 EUR of it as
+ * inside its equity, so the Investments page listed 80.50 EUR of it as
  * market-exposed while net worth filed the same coins as capital-guaranteed.
  * The fixtures are shaped on that account.
  */
@@ -31,19 +31,19 @@ const item = (over: Partial<PositionItem> & { id: string }): PositionItem => ({
 
 describe("market-exposed coins inside a balance", () => {
   it("counts a volatile coin that is a breakdown of the account's equity", () => {
-    const m = marketExposedInsideBalances([item({ id: "HYPE", value: 75.76 })]);
-    expect(m.get("hyperliquid")).toBe(75.76);
+    const m = marketExposedInsideBalances([item({ id: "HYPE", value: 80.50 })]);
+    expect(m.get("hyperliquid")).toBe(80.50);
   });
 
   it("leaves stablecoins and cash where they are", () => {
     // USDC beside HYPE in the same equity is stable on the Investments page, so
     // reclassifying it would make net worth call a dollar peg market-exposed.
     const m = marketExposedInsideBalances([
-      item({ id: "HYPE", value: 75.76 }),
+      item({ id: "HYPE", value: 80.50 }),
       item({ id: "USDC", value: 64.78, assetType: "stablecoin" }),
-      item({ id: "EUR", value: 0.13, assetType: "cash", accountId: "other" }),
+      item({ id: "EUR", value: 0.25, assetType: "cash", accountId: "other" }),
     ]);
-    expect(m.get("hyperliquid")).toBe(75.76);
+    expect(m.get("hyperliquid")).toBe(80.50);
     expect(m.has("other")).toBe(false);
   });
 
@@ -69,11 +69,11 @@ describe("market-exposed coins inside a balance", () => {
 
   it("keeps accounts apart, because the cap that uses this is per account", () => {
     const m = marketExposedInsideBalances([
-      item({ id: "HYPE", value: 75.76 }),
+      item({ id: "HYPE", value: 80.50 }),
       item({ id: "OTHER", value: 8.8, accountId: "other", accountName: "Another exchange" }),
-      item({ id: "SECOND", value: 1.24 }),
+      item({ id: "SECOND", value: 1.5 }),
     ]);
-    expect(m.get("hyperliquid")).toBe(77);
+    expect(m.get("hyperliquid")).toBe(82);
     expect(m.get("other")).toBe(8.8);
   });
 
@@ -86,7 +86,7 @@ describe("market-exposed coins inside a balance", () => {
     // Every coin reclassified here is one portfolioSummary counts as floating,
     // including a coin nobody has tagged.
     const coins = [
-      item({ id: "HYPE", value: 75.76 }),
+      item({ id: "HYPE", value: 80.50 }),
       item({ id: "USDC", value: 64.78, assetType: "stablecoin" }),
       item({ id: "UNTAGGED", value: 3, assetType: null }),
     ];

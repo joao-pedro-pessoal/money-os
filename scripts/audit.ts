@@ -200,7 +200,7 @@ async function main() {
    * to a unified account, so its spot coins sit inside the perps equity and are
    * stored `countsInPortfolio: false`. Nothing reclassified them, so HYPE was
    * market-exposed on the Investments page and capital-guaranteed in net worth
-   * — 75.76 EUR of the gap on the day it was attributed. `getNetWorth` now
+   * — 80.50 EUR of the gap on the day it was attributed. `getNetWorth` now
    * feeds them into the per-account reclassification through
    * `marketExposedInsideBalances`, and this reads the same function, so the
    * audit and the arbiter cannot disagree about which coins those are.
@@ -249,7 +249,7 @@ async function main() {
    * The cap, attributed to an account.
    *
    * "The per-account cap, and rounding" was all the line above could say about
-   * what remained, and on the day the coins were fixed it was 7.74 EUR —
+   * what remained, and on the day the coins were fixed it was 10.00 EUR —
    * exactly the distance between what Trade Republic declared as invested and
    * what its itemised holdings were listed at. Not rounding: a figure typed into
    * a form, older than the prices beside it.
@@ -431,8 +431,8 @@ async function main() {
   /**
    * Free cash cannot exceed what the account is shown to hold.
    *
-   * The reading that exposed this: Interactive Brokers, 34.24 USD of balance
-   * next to 134.24 "free". Two columns reading two sources — the balance from
+   * The reading that exposed this: Interactive Brokers, 50.25 USD of balance
+   * next to 150.25 "free". Two columns reading two sources — the balance from
    * the connector, the free figure from `accounts.balance`, which a manual
    * transaction had pushed 100 above what the venue actually held and which the
    * failing sync never corrected.

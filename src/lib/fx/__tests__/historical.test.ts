@@ -37,8 +37,8 @@ describe("freezeConversion", () => {
   });
 
   it("keeps the original amount and currency alongside the conversion", () => {
-    const f = freezeConversion({ value: 123.674, currency: "USD", baseCurrency: "EUR", rate: 0.9 });
-    expect(f.originalValue).toBe(123.67);
+    const f = freezeConversion({ value: 120.504, currency: "USD", baseCurrency: "EUR", rate: 0.9 });
+    expect(f.originalValue).toBe(120.50);
     expect(f.originalCurrency).toBe("USD");
     expect(f.baseCurrency).toBe("EUR");
   });

@@ -333,9 +333,9 @@ describe("realised P&L from the ledger", () => {
   const ledger = (over: Record<string, unknown> = {}) => ({
     BASE: {
       currency: "BASE",
-      netliquidationvalue: 35.33,
-      cashbalance: 1.75,
-      unrealizedpnl: 0.85,
+      netliquidationvalue: 50.25,
+      cashbalance: 2.25,
+      unrealizedpnl: 1.25,
       ...over,
     },
   });
@@ -357,8 +357,8 @@ describe("realised P&L from the ledger", () => {
     // Summing the per-currency rows would mix currencies; BASE is the one
     // already converted to the account's own.
     const mixed = {
-      BASE: { currency: "BASE", netliquidationvalue: 35.33, realizedpnl: 12.4 },
-      EUR: { currency: "EUR", netliquidationvalue: 1.75, realizedpnl: 99 },
+      BASE: { currency: "BASE", netliquidationvalue: 50.25, realizedpnl: 12.4 },
+      EUR: { currency: "EUR", netliquidationvalue: 2.25, realizedpnl: 99 },
     };
     expect(parseLedger(mixed).realizedPnl).toBe(12.4);
   });

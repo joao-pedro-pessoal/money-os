@@ -365,7 +365,7 @@ export function asPercent(rate: number | null): number | null {
 /**
  * Can the recorded contributions explain a portfolio of this size?
  *
- * You cannot hold 730 € having put in a net of −46 €. When that is what the
+ * You cannot hold 800 € having put in a net of −50 €. When that is what the
  * numbers say, the contribution history is incomplete — on this app that
  * happens because only some platforms report deposits and withdrawals, while
  * the value covers every platform. The maths would still produce a rate, and it

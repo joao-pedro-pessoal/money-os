@@ -11,7 +11,7 @@ type Classification = NonNullable<TradeHistoryRow['classification']>;
  * and a venue splits one order into several fills. A short on ZRO closed at
  * 15:49:24 arrived as three rows; putting "the trade" in a playlist from the
  * history classified the one row that was clicked, and the playlist counted
- * 1.91 of a 5.68 result.
+ * 2.25 of a 6.00 result.
  *
  * Two kinds of sibling share a classification here, when reading — nothing
  * stored changes:

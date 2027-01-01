@@ -114,7 +114,7 @@ describe("currencies", () => {
   });
 
   it("drops the holding rather than mixing currencies in one total", () => {
-    // €144.84 once appeared on this dashboard as $144.84 — wrong by the whole
+    // €200.00 once appeared on this dashboard as $200.00 — wrong by the whole
     // exchange rate and entirely plausible-looking. Better to show less.
     const r = valueHoldings([holding()], [quote({ currency: "USD" })], "EUR");
 

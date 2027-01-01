@@ -417,8 +417,8 @@ export async function listBalances() {
      *
      * The platform's reporting currency is right for a token — an amount of
      * BTC is worth so many dollars because Interactive Brokers reports in
-     * dollars. It is wrong for cash: 1.75 EUR held at a dollar-reporting broker
-     * is 1.75 euros, not 1.75 dollars. It was displayed as "1,75 US$", which is
+     * dollars. It is wrong for cash: 2.25 EUR held at a dollar-reporting broker
+     * is 2.25 euros, not 2.25 dollars. It was displayed as "2,25 US$", which is
      * a real amount of the wrong money, and the euro sitting at Trading 212
      * looked correct only because that platform happens to report in euros.
      */

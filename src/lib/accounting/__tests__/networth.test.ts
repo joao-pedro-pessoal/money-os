@@ -12,7 +12,7 @@ import { computeNetWorth as computeNetWorthSplit } from "../networth";
  * Reclassification is capped per account, never across the total.
  *
  * The symptom was a dashboard reading "cash 0,00 €" beside a Free Cash card
- * reading "2,46 €". Both were computed correctly; the first was capping a
+ * reading "3,00 €". Both were computed correctly; the first was capping a
  * leveraged account's notional against everybody's money.
  */
 describe("investments inside balances, account by account", () => {
@@ -25,28 +25,28 @@ describe("investments inside balances, account by account", () => {
   };
 
   it("does not let one account's leverage swallow another's free cash", () => {
-    // Hyperliquid: 88 of equity backing 400 of notional. Trade Republic: 451
-    // of which 450 is ETFs. A savings account with 100 untouched.
+    // Hyperliquid: 90 of equity backing 400 of notional. Trade Republic: 501
+    // of which 500 is ETFs. A savings account with 100 untouched.
     const r = computeNetWorth({
       ...base,
-      cash: 639,
+      cash: 691,
       insideBalances: [
-        { cash: 88, invested: 400 },
-        { cash: 451, invested: 450 },
+        { cash: 90, invested: 400 },
+        { cash: 501, invested: 500 },
         { cash: 100, invested: 0 },
       ],
     });
 
     // The savings account keeps its 100; Trade Republic keeps its 1 of change.
     expect(r.cash).toBe(101);
-    expect(r.portfolio).toBe(538);
-    expect(r.total).toBe(639);
+    expect(r.portfolio).toBe(590);
+    expect(r.total).toBe(691);
   });
 
   it("would have reported no cash at all under the old total-wide cap", () => {
-    // The same numbers without the per-account breakdown: 850 of investments
-    // against 639 of cash clamps to 639, and every euro becomes invested.
-    const r = computeNetWorth({ ...base, cash: 639, openPositionValue: 850 });
+    // The same numbers without the per-account breakdown: 900 of investments
+    // against 691 of cash clamps to 691, and every euro becomes invested.
+    const r = computeNetWorth({ ...base, cash: 691, openPositionValue: 900 });
 
     expect(r.cash).toBe(0);
   });
@@ -64,17 +64,17 @@ describe("investments inside balances, account by account", () => {
   });
 
   it("keeps the total untouched whatever the split", () => {
-    for (const invested of [0, 50, 88, 500]) {
+    for (const invested of [0, 50, 90, 500]) {
       const r = computeNetWorth({
         ...base,
-        cash: 188,
+        cash: 190,
         insideBalances: [
-          { cash: 88, invested },
+          { cash: 90, invested },
           { cash: 100, invested: 0 },
         ],
       });
-      expect(r.cash + r.portfolio).toBeCloseTo(188, 8);
-      expect(r.total).toBe(188);
+      expect(r.cash + r.portfolio).toBeCloseTo(190, 8);
+      expect(r.total).toBe(190);
     }
   });
 
@@ -101,15 +101,15 @@ describe("investments inside balances, account by account", () => {
   it("moves the reclassified money out of guaranteed too", () => {
     const r = computeNetWorth({
       ...base,
-      cash: 188,
+      cash: 190,
       insideBalances: [
-        { cash: 88, invested: 400 },
+        { cash: 90, invested: 400 },
         { cash: 100, invested: 0 },
       ],
     });
 
-    // The 88 is at risk; the 100 sitting in cash is not.
-    expect(r.floating).toBe(88);
+    // The 90 is at risk; the 100 sitting in cash is not.
+    expect(r.floating).toBe(90);
     expect(r.guaranteed).toBe(100);
   });
 
@@ -122,14 +122,14 @@ describe("investments inside balances, account by account", () => {
       ...base,
       cash: 250,
       insideBalances: [
-        { cash: 150, invested: 75.76 },
+        { cash: 150, invested: 80.50 },
         { cash: 100, invested: 0 },
       ],
     });
 
     expect(r.total).toBe(250);
-    expect(r.floating).toBe(75.76);
-    expect(r.guaranteed).toBe(174.24);
+    expect(r.floating).toBe(80.50);
+    expect(r.guaranteed).toBe(169.50);
   });
 });
 
@@ -224,21 +224,21 @@ describe("computeNetWorth", () => {
 
   describe("filing positions as investments rather than cash", () => {
     it("moves them between the buckets without changing the total", () => {
-      // The bug this fixes: a broker account holding €177 of ETFs reported all
+      // The bug this fixes: a broker account holding €200 of ETFs reported all
       // of it as cash, because equity is the shape it arrives in. The total was
       // right and the split was nonsense — "Investments: €0" beside a portfolio.
-      const r = computeNetWorth(input({ cash: 262.91, openPositionValue: 177.06 }));
-      expect(r.total).toBe(262.91);
-      expect(r.cash).toBe(85.85);
-      expect(r.portfolio).toBe(177.06);
+      const r = computeNetWorth(input({ cash: 300.50, openPositionValue: 200.25 }));
+      expect(r.total).toBe(300.50);
+      expect(r.cash).toBe(100.25);
+      expect(r.portfolio).toBe(200.25);
       expect(r.cash + r.portfolio).toBeCloseTo(r.total, 2);
     });
 
     it("adds them to what the market can move", () => {
       // Filing them as investments must not leave them counted as guaranteed.
-      const r = computeNetWorth(input({ cash: 262.91, openPositionValue: 177.06 }));
-      expect(r.floating).toBe(177.06);
-      expect(r.guaranteed).toBe(85.85);
+      const r = computeNetWorth(input({ cash: 300.50, openPositionValue: 200.25 }));
+      expect(r.floating).toBe(200.25);
+      expect(r.guaranteed).toBe(100.25);
       expect(r.floating + r.guaranteed).toBeCloseTo(r.total, 2);
     });
 

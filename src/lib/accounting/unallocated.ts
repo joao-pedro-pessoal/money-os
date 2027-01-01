@@ -145,7 +145,7 @@ export interface PlatformCashLike {
  * The one definition of an account's free cash, connected or not.
  *
  * There used to be three, and they disagreed on live data. An IBKR account
- * holding 10.34 USD showed a balance of 34.24 next to 134.24 "free" — more
+ * holding 20.25 USD showed a balance of 50.25 next to 150.25 "free" — more
  * spendable money than the account contained — because the balance column read
  * the platform while the free column read `accounts.balance`, a stored figure a
  * manual transaction had pushed 100 above what the venue actually held.

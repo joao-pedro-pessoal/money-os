@@ -9,7 +9,7 @@
  *   **A position you closed keeps its last snapshot forever.** Carried forward
  *   without a rule for when it stops, every position that ever existed goes on
  *   contributing its final value to every later date. The line climbs steadily
- *   while the real portfolio does nothing, and a €260 account is drawn as
+ *   while the real portfolio does nothing, and a €250 account is drawn as
  *   €1,000. Every closed position is a permanent, invisible addition.
  *
  * The rule here: a position contributes only until the connection is synced
