@@ -5,6 +5,7 @@
 | O que está implementado? | O código. O [catálogo](../FEATURES.md) tem histórico e pode estar atrasado |
 | Qual é a versão? | `package.json`; app Android em `android-shell/app/build.gradle` |
 | O que falta fazer? | [TAREFAS.md](../TAREFAS.md), a única lista |
+| Como funciona uma parte da app? | [Partes da app](app/README.md) |
 | Que áreas há, e como se passa trabalho? | [Como a equipa trabalha](README.md) |
 | Quem está a trabalhar? | Ramos e pull requests abertos |
 | Que regras técnicas há? | [Guia técnico](guia-tecnico.md) |

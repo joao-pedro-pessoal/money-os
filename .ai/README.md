@@ -42,6 +42,12 @@ Operações confirma o que é preciso para publicar → o dono publica → Cresc
 
 Uma correção pequena não precisa de passar por todos.
 
+## Pedir uma tarefa
+
+A lista e o estado das tarefas estão só no [TAREFAS.md](../TAREFAS.md). Uma issue do GitHub é
+opcional: serve quando um pedido passa por vários assistentes e precisa de um sítio para as notas de
+passagem. Leva o ID da tarefa e fecha com o pull request. O modelo aparece ao criar uma issue.
+
 ## Começar uma conversa com um assistente
 
 Copia e preenche o que está entre parênteses retos:
@@ -57,9 +63,19 @@ Um assistente que só conversa e não abre o repositório também serve para pro
 Cola-lhe a página da área a seguir à mensagem. O que ele entregar passa para o repositório por um
 assistente que o consiga alterar. Não lhe coles dados reais, chaves nem mensagens de pessoas.
 
+## Exemplos de pedidos
+
+```text
+Produto:     Desenha três formas de mostrar as contas a pagar no telemóvel. Só maquetes.
+Engenharia:  Corrige o erro [ID] do TAREFAS.md, com um teste que o mostre.
+Crescimento: Escreve o guião de um vídeo de 15 segundos sobre orçamentos.
+Operações:   Diz-me o que falta para começar o teste fechado, por ordem.
+Suporte:     Junta estas opiniões, já sem nomes, e diz-me o que se repete.
+```
+
 ## Nota de passagem
 
-Um assistente não lê as conversas dos outros. Esta nota vai no pull request, ou o dono cola-a na
+Um assistente não lê as conversas dos outros. Esta nota vai no pull request ou na issue, ou o dono cola-a na
 conversa seguinte.
 
 ```text

@@ -37,3 +37,10 @@ Decide, com o dono, o que a app faz a seguir e como se vê. Entrega propostas qu
 - As maquetes usam dados inventados, nunca os do dono.
 - Uma proposta não é uma decisão: fica `pendente` até o dono responder.
 - O plano diz para não juntar funções grandes antes de haver pessoas a usar ([decisões](../../decisoes/README.md)).
+
+## Outras abas
+
+| Abre | Quando |
+| --- | --- |
+| [maquetes.md](maquetes.md) | Vais desenhar ou apresentar uma proposta |
+| [textos.md](textos.md) | Vais escrever ou rever palavras que aparecem na app |

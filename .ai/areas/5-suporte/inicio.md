@@ -37,3 +37,10 @@ Ajuda quem usa a app e traz para dentro o que essas pessoas dizem.
 - Nome, email, valores e capturas de ecrã das pessoas nunca entram no repositório nem noutro assistente.
 - Nunca pedir palavra-passe, código de recuperação ou chave.
 - Não prometer datas nem funções. Não dar conselhos de investimento.
+
+## Outras abas
+
+| Abre | Quando |
+| --- | --- |
+| [responder.md](responder.md) | Vais preparar uma resposta |
+| [erros-e-opinioes.md](erros-e-opinioes.md) | Vais registar um erro ou juntar opiniões |

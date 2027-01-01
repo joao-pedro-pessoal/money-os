@@ -35,3 +35,10 @@ Faz com que as pessoas certas conheçam a app e percebam o que ela faz.
 - Não dizer que a app é gratuita enquanto o dono não decidir o preço.
 - Sem urgência falsa, números inventados ou testemunhos que não existem.
 - O repositório é público: nada de planos por anunciar.
+
+## Outras abas
+
+| Abre | Quando |
+| --- | --- |
+| [videos.md](videos.md) | Vais fazer ou mudar um vídeo |
+| [loja-e-pagina-publica.md](loja-e-pagina-publica.md) | Vais mexer na ficha da loja, na página pública ou numa publicação |

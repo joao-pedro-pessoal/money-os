@@ -39,3 +39,12 @@ Mantém o serviço de pé, as contas controladas e as promessas verdadeiras.
 - Nunca pedir nem escrever palavras-passe ou chaves numa conversa ou no repositório.
 - Ligar contas bancárias de outras pessoas é outro projeto, com contrato e nova decisão.
 - Um guia preparado não prova que o passo foi dado.
+
+## Outras abas
+
+| Abre | Quando |
+| --- | --- |
+| [publicar.md](publicar.md) | Vais preparar a publicação do site |
+| [google-play.md](google-play.md) | Vais preparar o teste ou uma versão Android |
+| [copias-e-falhas.md](copias-e-falhas.md) | O site falhou, ou é preciso uma cópia de segurança |
+| [privacidade-e-custos.md](privacidade-e-custos.md) | Entra um fornecedor, um dado novo ou uma despesa |

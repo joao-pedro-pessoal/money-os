@@ -38,3 +38,11 @@ Constrói, corrige e testa. É a única área que muda o código e a base de dad
 - O `main` publica o site.
 - Saldos e totais têm funções próprias: nunca se calculam de novo.
 - Nunca usar a base real para experiências.
+
+## Outras abas
+
+| Abre | Quando |
+| --- | --- |
+| [testar.md](testar.md) | Vais verificar uma mudança antes de a entregar |
+| [base-de-dados.md](base-de-dados.md) | Vais mudar tabelas, acessos ou dados guardados |
+| [rever.md](rever.md) | Vais rever o código de outro assistente |

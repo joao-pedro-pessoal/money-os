@@ -40,9 +40,10 @@ O que os assistentes sabem do projeto está em `.ai/`. Lê só o que a tarefa pe
 1. Numa pergunta ou correção pequena de texto, este ficheiro chega.
 2. Antes de mudar código, abre o [guia técnico](.ai/guia-tecnico.md) nas secções da tabela abaixo.
    Tem mais de mil linhas: procura o título com `grep -n "^## " .ai/guia-tecnico.md` e lê essa secção.
-3. Procura decisões e lições sobre o que vais mudar: `grep -rl "nome-do-ficheiro" .ai/`.
+3. Abre a [página da parte da app](.ai/app/README.md) em que vais mexer: tem o que não se pode partir.
+4. Procura decisões e lições sobre o que vais mudar: `grep -rl "nome-do-ficheiro" .ai/`.
    Uma decisão com `estado: pendente` ainda não é uma regra.
-4. As tarefas estão só no [TAREFAS.md](TAREFAS.md). É grande: procura o ID ou o tema.
+5. As tarefas estão só no [TAREFAS.md](TAREFAS.md). É grande: procura o ID ou o tema.
 
 Sobre como a app está hoje, conta o código. Se um documento discordar, corrige o documento.
 
@@ -78,7 +79,7 @@ Já correu mal pelo menos uma vez. A explicação está no guia.
 
 ## Depois
 
-- Consulta a [tabela de impactos](.ai/impactos.md) e diz no pull request o que reviste.
+- Consulta a [tabela de impactos](.ai/impactos.md) e o fim da página da parte da app. Diz no pull request o que reviste.
 - Uma decisão do dono ou uma lição útil para outra tarefa regista-se no mesmo pull request
   ([decisões](.ai/decisoes/README.md), [lições](.ai/licoes/README.md)). "Nada a registar" é uma
   resposta válida. Nunca escrevas uma sugestão tua como se fosse uma decisão do dono.
