@@ -14,6 +14,7 @@ Temas, disposição no computador e no telemóvel, modos Simples e Completo, e a
 - Um painel novo fica fechado no telemóvel, a não ser que se decida o contrário.
 - Uma escolha da pessoa vale mais do que o valor de partida.
 - Um filtro na mesma página não a faz voltar ao topo.
+- Uma janela desenhada dentro de uma linha de lista usa `src/components/useStaysModal.ts`: guardar pode mudar a linha de sítio e tirar a janela de cima.
 - O catálogo da língua é um ficheiro; não vai dentro de cada página.
 
 ## O que o dono decidiu

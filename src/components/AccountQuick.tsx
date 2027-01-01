@@ -7,6 +7,7 @@ import Link from "next/link";
 import { submitAccountBalance } from "@/actions/accounts";
 import EditForm from "./EditForm";
 import { Money } from "./PrivacyContext";
+import { useStaysModal } from "./useStaysModal";
 import { useText } from "./useText";
 
 /**
@@ -29,6 +30,7 @@ export default function AccountQuick({
   const { input } = useFormat();
   const uiText = useText();
   const dialog = useRef<HTMLDialogElement>(null);
+  useStaysModal(dialog);
   const scrollBefore = useRef("");
   const [typed, setTyped] = useState(input(account.balance));
 

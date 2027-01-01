@@ -5,6 +5,7 @@ import { submitSubscriptionEdit } from "@/actions/subscriptions";
 import { CADENCES, type Cadence } from "@/lib/accounting/subscriptions";
 import EditForm from "./EditForm";
 import { useFormat } from "./useFormat";
+import { useStaysModal } from "./useStaysModal";
 import { useText } from "./useText";
 
 type SubscriptionFields = {
@@ -31,6 +32,7 @@ export default function SubscriptionEdit({ subscription, accounts, categories }:
   const { input } = useFormat();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  useStaysModal(dialog);
   const scrollBefore = useRef<string | null>(null);
   const [opened, setOpened] = useState(false);
 
