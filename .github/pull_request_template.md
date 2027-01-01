@@ -1,6 +1,6 @@
 ## Resultado
 
-<!-- O que muda para quem usa a app. ID da tarefa no TAREFAS.md, se existir. -->
+<!-- Área responsável. O que muda para quem usa a app. ID da tarefa no TAREFAS.md, se existir. -->
 
 ## Verificação
 
@@ -13,4 +13,4 @@
 
 ## Passagem de trabalho
 
-<!-- Riscos e próximo passo. Alterações à base publicada por aplicar. Juntar ao main publica o site. -->
+<!-- Nota de .ai/README.md: riscos, próximo passo e a área que o faz. Alterações à base publicada por aplicar. Juntar ao main publica o site. -->

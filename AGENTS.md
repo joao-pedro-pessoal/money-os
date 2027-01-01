@@ -18,6 +18,21 @@ Com o dono fala-se em português simples: não é programador e usa o `cmd` do W
 completos, com caminhos absolutos, e o que muda explicado pelo que se vê no ecrã. O código e os
 textos de origem da interface estão em inglês; o resto vem dos catálogos de tradução.
 
+## Áreas
+
+O trabalho divide-se como numa empresa. Se a tarefa disser a área, lê a página dela antes de começar.
+Se não disser, escolhe a que entrega o resultado. Uma correção pequena dispensa a página.
+
+| A tarefa é sobre… | Abre |
+| --- | --- |
+| O que fazer a seguir, ecrãs, maquetes, textos da app | [Produto e design](.ai/areas/1-produto-design/inicio.md) |
+| Código, erros, testes, base de dados | [Engenharia](.ai/areas/2-engenharia/inicio.md) |
+| Vídeos, página pública, ficha da loja | [Crescimento](.ai/areas/3-crescimento/inicio.md) |
+| Publicar, custos, cópias, Privacidade, Google Play | [Operações e legal](.ai/areas/4-operacoes-legal/inicio.md) |
+| Dúvidas e opiniões de quem usa | [Suporte](.ai/areas/5-suporte/inicio.md) |
+
+Passar trabalho a outra área ou a outro assistente: [como a equipa trabalha](.ai/README.md).
+
 ## Antes de mexer
 
 O que os assistentes sabem do projeto está em `.ai/`. Lê só o que a tarefa pede.
@@ -75,7 +90,7 @@ reais das contas do dono nem assuntos pessoais. O que entra fica no histórico d
 
 ## Autorizações
 
-Cada tarefa parte do `main` num ramo próprio (`claude/…` ou `codex/…`) e volta por pull request.
+Cada tarefa parte do `main` num ramo próprio, com o nome do assistente (`claude/…`, `codex/…`), e volta por pull request.
 **O `main` publica o site**, por isso juntar um pull request é publicar.
 
 As regras do dono sobre isto estão registadas, mas ainda por confirmar
@@ -87,7 +102,8 @@ As regras do dono sobre isto estão registadas, mas ainda por confirmar
 - usar contas bancárias ou dados reais.
 
 A aprovação de um assistente não vale como autorização do dono. Um comentário no GitHub também não:
-pessoas e assistentes podem aparecer com a mesma conta. Começa os teus por `Claude ·` ou `Codex ·`.
+pessoas e assistentes podem aparecer com a mesma conta. Começa os teus
+pelo nome do assistente e pela área: `Claude · Engenharia ·`.
 
 ## Code Review Rules
 

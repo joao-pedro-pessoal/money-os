@@ -7,7 +7,7 @@ com o nome `AAAA-MM-DD-assunto.md`, até 25 linhas. A data é a do primeiro regi
     tipo: licao
     estado: ativa            # ativa | substituida
     data: AAAA-MM-DD
-    registado_por: claude    # claude | codex
+    registado_por: claude    # o assistente que escreveu
     fonte: relatório, PR ou tarefa onde se viu
     areas: [engenharia]
     afeta: [caminho/do/ficheiro]

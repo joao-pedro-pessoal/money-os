@@ -11,9 +11,9 @@ Cada ficheiro começa assim:
     forca: obrigatoria       # obrigatoria | pede-autorizacao | preferencia
     data: AAAA-MM-DD
     dito_por: dono
-    registado_por: claude    # claude | codex
+    registado_por: claude    # o assistente que escreveu
     fonte: onde e quando o disse, com as palavras originais se possível
-    areas: [engenharia]
+    areas: [engenharia]      # produto | engenharia | crescimento | operacoes | suporte
     afeta: [caminho/do/ficheiro]
     substitui: AAAA-MM-DD-outra-decisao    # só se houver
     ---
@@ -46,3 +46,4 @@ O estado lê-se em cada ficheiro.
 | [A ligação ao banco é só para o dono, por agora](2026-12-21-banco-so-para-o-dono.md) | 2026-12-21 |
 | [Medir o regresso das pessoas, o nome na loja e o cartão de crédito ficam para depois](2026-12-23-adiado-para-depois-do-teste.md) | 2026-12-23 |
 | [Os vídeos usam só dados inventados e nada vai para serviços externos](2026-12-21-videos-com-dados-inventados.md) | 2026-12-21 |
+| [O trabalho divide-se por áreas, como numa empresa](2027-01-01-trabalho-por-areas.md) | 2027-01-01 |
