@@ -105,7 +105,7 @@ enough to track a portfolio and are far cheaper and steadier to source.
 Two traps, written down before they bite:
 
 - **Snapshots must store the price they used.** The frozen-conversion rule in
-  `CLAUDE.md` applies here identically: re-pricing history at today's quote
+  `.ai/guia-tecnico.md` applies here identically: re-pricing history at today's quote
   rewrites what things *were* worth, which is a different claim from what they
   are worth.
 - **Realised P&L here is ours, not theirs.** Trading 212 publishes its own

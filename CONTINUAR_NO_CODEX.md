@@ -1,5 +1,9 @@
 # Continuar o Money OS no Codex local
 
+> **Histórico (1 de janeiro de 2027).** Não seguir as instruções de pasta, ramo ou estado deste
+> ficheiro: o trabalho parte do `main`. As regras atuais estão em [AGENTS.md](AGENTS.md) e as
+> tarefas em [TAREFAS.md](TAREFAS.md).
+
 Atualizado a **7 de outubro de 2026**. Substitui a versão de 5 de outubro, que
 pedia a correção de B01–B09 — já feita e publicada.
 

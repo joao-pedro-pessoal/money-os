@@ -8,8 +8,8 @@ extrato completo com os movimentos lidos. Manter o CSV e o registo manual para
 todos. Avaliar uma oferta pública separadamente, com um parceiro habilitado e
 condições comerciais confirmadas.
 
-O projeto continua sem ligação bancária ativa; a das contas reais do dono está preparada
-e desligada (entrega F). O estado e as prioridades estão
+A ligação a contas reais existe só para o dono (entrega F); continua desligada para todas
+as outras pessoas. O estado e as prioridades estão
 em [TAREFAS.md, F38](../TAREFAS.md). A [especificação para o Claude Code](OPEN_BANKING_CLAUDE_CODE.md)
 define a primeira entrega e os critérios de aceitação.
 

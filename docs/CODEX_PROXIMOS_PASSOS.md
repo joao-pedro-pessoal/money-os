@@ -1,5 +1,9 @@
 # Próximos passos para o Codex — 30/10/2026
 
+> **Histórico (1 de janeiro de 2027).** Não seguir as instruções de pasta, ramo ou estado deste
+> ficheiro: o trabalho parte do `main`. As regras atuais estão em [AGENTS.md](../AGENTS.md) e as
+> tarefas em [TAREFAS.md](../TAREFAS.md).
+
 Plano pedido pelo utilizador depois de instalar a APK 0.9.0 e usar a versão
 publicada. Cada tarefa tem o porquê, onde mexer e quando está concluída. O estado
 fica nas linhas C1–C7 de [TAREFAS.md](../TAREFAS.md) (secção «Plano para o
