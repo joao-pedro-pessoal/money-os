@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: obrigatoria
 data: 2026-12-21
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [marketing/videos]
 
 Os vídeos acabam com "Screens show sample data".
 
-**Por confirmar:** vale para todos os vídeos?
+Confirmada pelo dono por cartão a 01/01/2027.

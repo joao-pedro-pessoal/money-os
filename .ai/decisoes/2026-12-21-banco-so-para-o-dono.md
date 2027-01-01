@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: obrigatoria
 data: 2026-12-21
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [src/lib/banking/config.ts, docs/OPEN_BANKING.md]
 
 Abrir a outras pessoas é outro projeto, com nova decisão.
 
-**Por confirmar:** fica como regra?
+Confirmada pelo dono por cartão a 01/01/2027.

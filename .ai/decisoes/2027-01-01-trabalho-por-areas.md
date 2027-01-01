@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: obrigatoria
 data: 2027-01-01
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [.ai/README.md, .ai/areas]
 
 Cada tarefa tem uma área responsável, e qualquer assistente pode trabalhar em qualquer área.
 
-**Por confirmar:** as cinco áreas e o que cada uma pode mudar foram propostos por um assistente.
+Confirmada pelo dono por cartão a 01/01/2027.

@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: preferencia
 data: 2026-12-23
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [docs/PLANO_LANCAMENTO.md]
 
 Não voltar a propor estes três antes do fim do teste fechado, sem pedido do dono.
 
-**Por confirmar:** continuam adiados?
+Confirmada pelo dono por cartão a 01/01/2027.

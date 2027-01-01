@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: pede-autorizacao
 data: 2026-12-21
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [package.json, src/db/schema.ts]
 
 Uma tarefa que precise disto para e pergunta primeiro.
 
-**Por confirmar:** vale para todo o trabalho?
+Confirmada pelo dono por cartão a 01/01/2027.

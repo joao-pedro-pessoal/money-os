@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: obrigatoria
 data: 2026-12-31
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [src/lib/money/refund.ts]
 
 Desconta no mês em que chega. Os saldos não mudam.
 
-**Por confirmar:** fica como regra?
+Confirmada pelo dono por cartão a 01/01/2027.

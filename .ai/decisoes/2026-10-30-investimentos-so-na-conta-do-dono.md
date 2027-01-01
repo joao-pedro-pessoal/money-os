@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: obrigatoria
 data: 2026-10-30
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [src/lib/release/edition.ts, src/actions/releaseEdition.ts]
 
 No site publicado, as outras pessoas têm só a parte do dinheiro.
 
-**Por confirmar:** continua igual?
+Confirmada pelo dono por cartão a 01/01/2027.

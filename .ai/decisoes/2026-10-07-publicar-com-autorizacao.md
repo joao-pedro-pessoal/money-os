@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: pede-autorizacao
 data: 2026-10-07
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: []
 
 O `main` publica o site. Um sim a um pull request não vale para o seguinte.
 
-**Por confirmar:** continua igual?
+Confirmada pelo dono por cartão a 01/01/2027.

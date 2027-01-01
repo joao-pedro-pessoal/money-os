@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: pede-autorizacao
 data: 2026-12-21
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [src/app, src/components]
 
 Cada proposta visível leva primeiro uma imagem "como está / proposta".
 
-**Por confirmar:** vale para tudo ou só para mudanças grandes?
+Confirmada pelo dono por cartão a 01/01/2027.

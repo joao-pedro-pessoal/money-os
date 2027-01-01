@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: preferencia
 data: 2026-10-30
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [src/lib/i18n/languages.ts]
 
 Os textos novos revêem-se primeiro nestas duas línguas.
 
-**Por confirmar:** continua igual?
+Confirmada pelo dono por cartão a 01/01/2027.
