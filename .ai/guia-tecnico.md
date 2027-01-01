@@ -1,7 +1,11 @@
 # Money OS — what will bite you
 
+The technical guide. `AGENTS.md` is read first and says which section to open;
+search the headings here with `grep -n "^## \|^### " .ai/guia-tecnico.md`.
+
 A personal finance app. Next.js App Router, TypeScript, Drizzle, PostgreSQL (Neon).
-Single user, password-gated by `src/proxy.ts`. No API routes except `/api/sync`.
+Each person has an account; `src/proxy.ts` decides what opens without a session.
+Route handlers live in `src/app/api/`.
 
 `mobile/` is a separate native React Native/Expo application with encrypted local
 storage and direct broker reads. Its storage layer is independent of the web
@@ -15,19 +19,19 @@ before changing anything; none of it is style preference.
 
 | Where | What | Rule |
 | ----- | ---- | ---- |
-| `src/lib/**` | 82 modules of pure logic — accounting, portfolio, quotes, csv, fx, connectors, stats | no DB, no React; no `fetch` outside the four below |
-| `src/actions/**` | 29 server-action modules; every database access | `"use server"`, async exports only |
+| `src/lib/**` | pure logic — accounting, portfolio, quotes, csv, fx, connectors, stats | no DB, no React; no `fetch` outside the files below |
+| `src/actions/**` | server actions and their helpers; every database access | `"use server"`, async exports only |
 | `src/app/(app)/**` | pages, server components by default | |
-| `src/components/**` | 56 components; `"use client"` only where it earns it | |
+| `src/components/**` | components; `"use client"` only where it earns it | |
 | `src/db/schema.ts` | one file, the whole schema | migrations generated, never written |
-| `drizzle/` | 36 migrations + `meta/_journal.json` | the journal is what makes them run |
+| `drizzle/` | migrations + `meta/_journal.json` | the journal is what makes them run |
 
-Four files in `src/lib/**` do call `fetch`, and the table above says "pure" of
-all of them: `connectors/bybit/index.ts`, `connectors/trading212/index.ts`,
-`connectors/types.ts` and `fx/index.ts`. They are the outbound edge and have to
+Some files in `src/lib/**` do call `fetch`, and the table above says "pure" of
+all of them: `connectors/types.ts`, `fx/index.ts` and the `index.ts` of the
+connectors that talk to a venue (`grep -rn "fetch(" src/lib`). They are the outbound edge and have to
 reach the network. Everything else there is genuinely pure, which is what makes
 the suite run without Postgres — but don't read the rule as covering these, and
-don't add a fifth without a reason.
+don't add another without a reason.
 
 The arbiters — the modules that decide what a number means. If a total looks
 wrong, it is almost always because something computed it outside one of these
@@ -62,7 +66,7 @@ update it when tasks change. Other documents preserve technical details and
 dated history; do not create competing pending-task lists there. An old
 "resolved" note does not override a current audit finding.
 
-What a screen should look like and say is in `docs/DESIGN.md`: sixteen rules. Read
+What a screen should look like and say is in `docs/DESIGN.md`. Read
 them before adding or changing anything visible.
 
 Two things orient faster than reading the rest of this file.
@@ -80,9 +84,9 @@ In the local-mobile checkout there is no `.env`; the isolated database is
 reached through `node .local-checkpoints/run-local.mjs run --import tsx
 scripts/audit.ts`, which loads its credentials without printing them.
 
-Work on `main` (checked 17 September 2026). `fix/secrets-and-unconverted-sums`
-and `feat/mobile-app` are both fully merged into it and hold nothing `main`
-lacks; do not start from either.
+Start from `main`, on a branch of your own. `f19-play-store`, `f17-relatorios`,
+`f30-telemovel` and `feat/mobile-app` are fully merged into it and hold nothing
+`main` lacks (checked 1 January 2027); do not start from any of them.
 
 ## A missing secret is refused, never defaulted
 
@@ -979,7 +983,7 @@ layout and verify both sizes.
 
 ```
 npx tsc --noEmit
-npx vitest run          # 1910+ tests; all must pass
+npx vitest run          # all must pass
 npx eslint src          # 0 errors; 3 warnings in bybit tests are pre-existing
 npm run build
 npm run db:generate     # must say "No schema changes"
@@ -993,11 +997,11 @@ definition gets written. Its first run reported a failure that was the audit's
 own wrong assumption, which is the usual split: when something disagrees here,
 read both sides before believing either.
 
-**The layer these checks do not cover.** `src/lib/**` is ~17 000 lines against
-~15 000 lines of test. `src/actions/**`, `src/app/**` and `src/components/**`
-are ~25 000 lines with **no tests at all** — and that is where the money bugs
-live, because it is where two currencies meet. The suite being green says
-nothing about them. When a fix lands in an action, ask what pure function could
+**The layer these checks do not cover.** `src/lib/**` is tested almost
+line for line. `src/actions/**` has database tests for the main flows, and
+`src/app/**` and `src/components/**` have very few — and that is where the money
+bugs live, because it is where two currencies meet. The suite being green says
+little about them. When a fix lands in an action, ask what pure function could
 have held it instead: `sumInBase` and `computeNetWorth` exist because that
 question was asked, and the answer is what made them testable.
 

@@ -87,9 +87,9 @@ nothing is exposed by default. Pick one of:
   is no login page for anyone to find, let alone attack. This is what
   `TECH_STACK.md` §6 recommends.
 - **Caddy or nginx** with a real domain and TLS, if you want to reach it from a
-  device you can't put Tailscale on. Then set `COOKIE_SECURE=true`. Be aware
-  that the app has a single password and no rate limiting, so this option puts a
-  guessable door on the public internet.
+  device you can't put Tailscale on. Then set `COOKIE_SECURE=true`. Each
+  person has an account, and repeated wrong passwords lock its sign-in for a while
+  (`src/lib/accounts/limits.ts`), but the sign-in page is then public.
 
 ## Finding the server's public IP
 

@@ -1,5 +1,9 @@
 # Instruções para o Codex — português completo (F18)
 
+> **Histórico (1 de janeiro de 2027).** Não seguir as instruções de pasta, ramo ou estado deste
+> ficheiro: o trabalho parte do `main`. As regras atuais estão em [AGENTS.md](../AGENTS.md) e as
+> tarefas em [TAREFAS.md](../TAREFAS.md).
+
 Escrito pelo Claude a 21/10/2026, depois de verificar a app toda. O estado e a
 prioridade continuam no `TAREFAS.md` (linha F18); este documento é o
 procedimento.

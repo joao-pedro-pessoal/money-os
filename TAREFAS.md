@@ -1,6 +1,6 @@
 # Money OS — tarefas e estado do projeto
 
-Atualizado em **31 de dezembro de 2026**.
+Atualizado em **1 de janeiro de 2027**.
 
 **Esta é a única lista de tarefas do projeto.** Atualizar estados, prioridades e
 novos pedidos aqui. Os outros documentos guardam instruções de utilização,
@@ -12,6 +12,7 @@ Valores históricos de auditorias referem-se às datas indicadas, não a valores
 
 ## 1. Direção atual
 
+- **F52 — memória partilhada para os assistentes (01/01/2027, Claude):** pedido pelo Jhonny; versão mínima adaptada escolhida por cartão a 01/01/2027. Só documentos: `AGENTS.md` com regras e mapa, `CLAUDE.md` a apontar para ele, guia técnico, decisões e lições em `.ai/`, e factos desatualizados corrigidos. **Falta:** o Jhonny confirmar as decisões, aceitar o pull request e fazer a prova das perguntas numa conversa nova.
 - **F51 — reembolsos do banco (31/12/2026, Claude):** pedido pelo Jhonny; maquete aprovada por cartão a 31/12/2026; publicação aprovada por cartão a 01/01/2027 (PR 17). Uma entrada com o nome de uma compra anterior de valor igual ou maior (ou cujo nome diz "reembolso") passa a ter a pergunta "É um reembolso?" em Arrumar. Confirmado, deixa de contar como receita e desconta na categoria da compra, no mês em que chega: Movimentos, orçamentos, análise, relatórios e gráficos. Os próximos com o mesmo nome repetem a resposta. Na página de editar, a categoria diz se uma entrada é receita ou reembolso, também para movimentos registados à mão. Saldos e base de dados não mudam. **Limites:** o reembolso liga-se à categoria e não à compra concreta; um reembolso de um mês anterior desconta no mês em que chega; na revisão ao ligar um banco, a resposta repetida não aparece no ecrã antes de guardar.
 - **F50 — arrumar os movimentos do banco (31/12/2026, Claude):** pedido pelo Jhonny depois de ligar a Revolut; maquete e publicação aprovadas por cartão a 31/12/2026 (PR 16). Página `/transactions/tidy` com uma pergunta por nome: é esta subscrição, criar subscrição, é dinheiro meu, ou que categoria. Os movimentos seguintes com o mesmo nome repetem a resposta. Dinheiro próprio deixa de contar como receita ou gasto; pode voltar a perguntar-se. Movimentos de 0,00 do banco deixam de entrar e de aparecer. Confirmar uma cobrança de subscrição passa a dar a categoria ao movimento. Não muda saldos nem a base de dados. **Limites:** só contas do banco em euros; o dinheiro dentro de cofres e fundos da Revolut só conta se o banco os mostrar como conta ou se forem criados à mão (por confirmar com o Jhonny quais aparecem). Na revisão ao ligar um banco, a resposta "dinheiro meu" não aparece no ecrã antes de guardar.
 - **F49 — aviso ao arquivar uma conta (31/12/2026, Claude):** pedido pelo Jhonny; maquete aprovada por cartão a 31/12/2026, no `main` (PR 15). Arquivar deixa de perguntar: volta à lista de contas com um aviso que diz o que aconteceu e 7 segundos para "Anular". Uma conta arquivada mostra "Já não usas esta conta" com "Voltar a usar", em vez do botão vermelho "Conta arquivada", e abre-se a partir de Contas arquivadas. Nas 15 línguas.
@@ -698,7 +699,8 @@ existem em `main`. Verificar o ramo no PC antes de recuperar trabalho antigo.
 Estes documentos explicam o funcionamento ou preservam decisões e verificações;
 o estado das tarefas é mantido apenas aqui.
 
-- [Regras do projeto](CLAUDE.md) e [instruções para agentes](AGENTS.md).
+- [Regras e mapa para os assistentes](AGENTS.md), [guia técnico](.ai/guia-tecnico.md),
+  [decisões](.ai/decisoes/README.md) e [lições](.ai/licoes/README.md).
 - [Catálogo de funcionalidades e histórico](FEATURES.md).
 - [Passagem de trabalho e ambiente Windows](CONTINUAR_NO_CODEX.md).
 - [Uso e instalação da app Android atual](docs/APP_ANDROID.md).

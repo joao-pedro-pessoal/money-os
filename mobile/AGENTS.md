@@ -1,6 +1,6 @@
 # Mobile rules
 
-Read the repository root's CLAUDE.md financial rules. This directory is a native
+Read the repository root's AGENTS.md and the financial rules in `.ai/guia-tecnico.md`. This directory is a native
 app, not a Next.js page or a static export of the web application.
 
 - Data storage belongs in `src/storage`; do not import root `src/actions` or `src/db`.

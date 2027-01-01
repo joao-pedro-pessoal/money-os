@@ -73,7 +73,7 @@ There is a manual inside the app, at `/manual`.
 <a name="on-your-phone"></a>
 ### On your phone
 
-The Android app (version 0.7.2, [android-shell/](android-shell/)) is this same site
+The Android app ([android-shell/](android-shell/), version in `android-shell/app/build.gradle`) is this same site
 in a full-screen WebView, reached on the computer that runs it over home Wi-Fi. It
 adds what a browser tab would: choosing files to import, saving exports to
 Downloads, the back gesture.
@@ -188,7 +188,7 @@ npm run db:app-role       # makes the app's own login and points DATABASE_URL at
 npm run dev
 ```
 
-Before saying it works: `npx tsc --noEmit`, `npx vitest run` (2825 tests),
+Before saying it works: `npx tsc --noEmit`, `npx vitest run`,
 `npx eslint src`, `npm run build`, and `npm run db:generate` must report
 "No schema changes".
 
@@ -196,8 +196,9 @@ Never hand-write a migration — `drizzle-kit` skips any `.sql` file with no
 journal entry, silently, and the app then fails at runtime far from the cause.
 Run `npm run db:generate`.
 
-[CLAUDE.md](CLAUDE.md) is the file to read before changing anything. Everything
-in it is there because it has already gone wrong at least once.
+[AGENTS.md](AGENTS.md) is the file to read before changing anything. It points to
+the [technical guide](.ai/guia-tecnico.md), where everything is there because it
+has already gone wrong at least once.
 
 ---
 
@@ -267,6 +268,6 @@ the one this app was built for.
 Next.js App Router, TypeScript, Drizzle ORM, PostgreSQL, Recharts, Tailwind.
 
 `src/lib/**` is pure logic — no database and no React, and no `fetch` outside
-the four connector/FX files that are the outbound edge. That discipline is why
-all 2421 tests run without Postgres. Every database call lives in
+the connector and FX files that are the outbound edge. That discipline is why
+its tests run without Postgres. Every database call lives in
 `src/actions/**`.

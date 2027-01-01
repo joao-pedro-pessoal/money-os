@@ -114,7 +114,7 @@ o Gradle falha com "A sintaxe do nome do ficheiro… é incorreta".
 
 ### Dois modos no telemóvel
 
-No topo de cada página podes escolher **Simple** ou **Complex**. O Complex
+Nas Definições podes escolher **Simple** ou **Complex** (em português, Simples e Completo). O Complex
 mantém a interface anterior e é a opção inicial. A escolha fica guardada neste
 navegador/app; no PC continua a aparecer a interface completa.
 

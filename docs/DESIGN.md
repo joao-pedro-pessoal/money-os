@@ -1,10 +1,10 @@
 # Regras de desenho do Money OS
 
-Catorze regras para qualquer ecrã novo ou alterado, no computador e no telemóvel,
+Regras para qualquer ecrã novo ou alterado, no computador e no telemóvel,
 nas duas edições (dinheiro e completa). Saíram da revisão de UX de 21/12/2026
-(1 a 12) e do plano até ao lançamento de 23/12/2026 (13 e 14).
+(1 a 12) e do plano até ao lançamento de 23/12/2026 (da 13 em diante).
 As regras técnicas (temas, tabelas, painéis do telemóvel, moeda) estão no
-`CLAUDE.md`; aqui está só o que a pessoa vê.
+[guia técnico](../.ai/guia-tecnico.md); aqui está só o que a pessoa vê.
 
 1. **Cada ecrã responde a uma pergunta.** A resposta é o número maior e está no
    topo. O resto explica-a ou leva a ela.
