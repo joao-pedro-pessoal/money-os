@@ -9,6 +9,7 @@ import EditForm from "./EditForm";
 import { Money } from "./PrivacyContext";
 import RetryableForm from "./RetryableForm";
 import { useFormat } from "./useFormat";
+import { useStaysModal } from "./useStaysModal";
 import { useText } from "./useText";
 
 type Tab = "arrived" | "more" | "edit";
@@ -43,6 +44,7 @@ export default function ExpectedSheet({ row, accounts, categories, today }: {
 }) {
   const uiText = useText();
   const dialog = useRef<HTMLDialogElement>(null);
+  useStaysModal(dialog);
   const scrollBefore = useRef("");
   const [tab, setTab] = useState<Tab>("arrived");
 
