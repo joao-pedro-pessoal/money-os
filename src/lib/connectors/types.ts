@@ -121,7 +121,7 @@ export interface NormalizedAccountState {
    *
    * The app used to assume USD for every connector, because the first two
    * reported in USD. Trading 212 reports in the account's own currency, so a
-   * €144.84 balance was read as $144.84 and converted down to about €125 — a
+   * €200.00 balance was read as $200.00 and converted down to about €173 — a
    * 15% error that looked like a bug in the totals rather than in the units.
    */
   currency: string;

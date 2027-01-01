@@ -105,8 +105,8 @@ export interface PnlPoint {
  *
  * Fees are tracked as their own line rather than quietly subtracted, because on
  * a small account they routinely exceed the trading result and that is the
- * single most useful thing this chart can show: -5.93 of realised P&L against
- * 6.18 of fees is not a near-breakeven quarter, it is a losing one, and only
+ * single most useful thing this chart can show: -5.50 of realised P&L against
+ * 6.25 of fees is not a near-breakeven quarter, it is a losing one, and only
  * the `net` line says so.
  *
  * One point per day on which something happened. Days with no trades are not

@@ -6,7 +6,7 @@ import { candidateSymbols, type FigiListing } from "../openfigi";
  * The bug these tests exist for.
  *
  * Eleven ETFs came back priced, in euros, from real listings of the right
- * funds, and the portfolio showed a 46 € loss on a portfolio that was up 26 €.
+ * funds, and the portfolio showed a 50 € loss on a portfolio that was up 30 €.
  * Every field was right except one nobody read: the prices were years old,
  * because the venue being asked had stopped trading and Yahoo answers a
  * dormant listing with its last print rather than with nothing.

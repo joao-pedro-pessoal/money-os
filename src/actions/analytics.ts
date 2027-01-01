@@ -63,7 +63,7 @@ export async function getNetWorthOverTime() {
  *
  * This used to return raw balances, so a euro account and a dollar account were
  * added together as if they were the same money — the chart's total came out at
- * 705 against a net worth of 694, and nothing on the page could explain the
+ * 710 against a net worth of 700, and nothing on the page could explain the
  * difference because the difference was an exchange rate.
  */
 export async function getMoneyByLocation() {
@@ -92,8 +92,8 @@ export async function getMoneyByLocation() {
  * so the two series can simply be added — there is no overlap to double count."
  * That stopped being true the day an account could declare that its balance
  * already contains its positions, and nothing here noticed. A Trading 212
- * balance holding €145 of ETFs was added to a portfolio series containing the
- * same €145, so the line ran at nearly three times the truth and reported
+ * balance holding €200 of ETFs was added to a portfolio series containing the
+ * same €200, so the line ran at nearly three times the truth and reported
  * +21 570 %.
  *
  * The live figure has been protected against this since the fourth time it

@@ -599,7 +599,7 @@ export async function getStatementBreakdown() {
      * Interest is listed payment by payment, not as one total.
      *
      * It arrives in small amounts on a rhythm, and the rhythm is the useful part:
-     * a total says you earned €1.34, a list says whether it is still arriving.
+     * a total says you earned €2.00, a list says whether it is still arriving.
      */
     interest: s.interest,
     dividends: s.dividends,

@@ -13,14 +13,14 @@ import { createHyperliquidConnector } from "../index";
  * A unified account reports `withdrawable: 0.0`, and it does not mean nothing
  * is free.
  *
- * Every number below was read from the live endpoints. The perps sub-account
+ * The shape below was read from the live endpoints; the amounts are invented. The perps sub-account
  * holds no collateral of its own under this mode — it all sits in spot, marked
  * `hold` — so the venue answers zero to a question about the sub-account. Read
  * as a measurement of the whole balance it declared the entire pot committed:
- * 174.65 of margin against one trade tying up 10.71.
+ * 204.94 of margin against one trade tying up 12.5.
  */
 describe("margin and free cash on a unified account", () => {
-  const ADDRESS = "0xb65822a30bbaaa68942d6f4c43d78704faeabbbb";
+  const ADDRESS = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd";
 
   const live = {
     clearinghouseState: {
@@ -28,33 +28,33 @@ describe("margin and free cash on a unified account", () => {
         {
           position: {
             coin: "FIL",
-            szi: "18.0",
+            szi: "20.0",
             entryPx: "1.98",
-            positionValue: "39.3577",
-            unrealizedPnl: "3.7975",
-            marginUsed: "10.8893",
+            positionValue: "40.0",
+            unrealizedPnl: "0.4",
+            marginUsed: "12.5",
             leverage: { type: "cross", value: 5 },
           },
           type: "oneWay",
         },
       ],
       marginSummary: {
-        accountValue: "10.708233",
-        totalMarginUsed: "10.708233",
-        totalNtlPos: "39.3577",
+        accountValue: "12.5",
+        totalMarginUsed: "12.5",
+        totalNtlPos: "40.0",
       },
       withdrawable: "0.0",
     },
     spotClearinghouseState: {
       balances: [
         // The collateral never leaves spot: `hold` is exactly the perps margin.
-        { coin: "USDC", total: "88.217128", hold: "10.708233" },
-        { coin: "HYPE", total: "1.12800902", hold: "0.0" },
+        { coin: "USDC", total: "90.25", hold: "12.5" },
+        { coin: "HYPE", total: "1.5", hold: "0.0" },
       ],
     },
     userAbstraction: "unifiedAccount",
     allMids: { HYPE: "76.461" },
-    portfolio: [["day", { accountValueHistory: [[1, "174.65"]] }]],
+    portfolio: [["day", { accountValueHistory: [[1, "204.94"]] }]],
   } as Record<string, unknown>;
 
   const connector = () =>
@@ -68,13 +68,13 @@ describe("margin and free cash on a unified account", () => {
 
   it("reports the margin the venue reports, not the whole balance", async () => {
     const state = await connector().getAccountState(ADDRESS);
-    expect(state.totalMarginUsed).toBeCloseTo(10.71, 2);
+    expect(state.totalMarginUsed).toBeCloseTo(12.5, 2);
   });
 
   it("does not report zero free when almost everything is free", async () => {
     const state = await connector().getAccountState(ADDRESS);
-    // 174.65 in the pot, 10.71 held against the open trade.
-    expect(state.withdrawable).toBeCloseTo(163.94, 2);
+    // 204.94 in the pot, 12.5 held against the open trade.
+    expect(state.withdrawable).toBeCloseTo(192.44, 2);
   });
 
   it("keeps free plus committed adding back to the account value", async () => {
@@ -94,13 +94,13 @@ describe("margin and free cash on a unified account", () => {
 describe("what a spot balance cost", () => {
   it("reads the entry the venue states", () => {
     const { balances } = parseSpotBalances(
-      { balances: [{ coin: "HYPE", total: "1.12800902", hold: "0.0", entryNtl: "82.62064513" }] },
+      { balances: [{ coin: "HYPE", total: "1.5", hold: "0.0", entryNtl: "110.25" }] },
       {},
       { HYPE: 76.461 }
     );
 
-    expect(balances[0].costBasis).toBeCloseTo(82.62, 2);
-    // Up, not flat: about 86.25 against 82.62.
+    expect(balances[0].costBasis).toBeCloseTo(110.25, 2);
+    // Up, not flat: about 114.69 against 110.25.
     expect(balances[0].usdValue! - balances[0].costBasis!).toBeGreaterThan(3);
   });
 
@@ -108,7 +108,7 @@ describe("what a spot balance cost", () => {
     // Hyperliquid writes "0.0" wherever it has no entry, USDC included, and
     // reading that as a real cost reports the whole balance as profit.
     const { balances } = parseSpotBalances(
-      { balances: [{ coin: "USDC", total: "88.217128", hold: "0.0", entryNtl: "0.0" }] },
+      { balances: [{ coin: "USDC", total: "90.25", hold: "0.0", entryNtl: "0.0" }] },
       {},
       {}
     );
@@ -118,7 +118,7 @@ describe("what a spot balance cost", () => {
 
   it("says nothing when the field is absent altogether", () => {
     const { balances } = parseSpotBalances(
-      { balances: [{ coin: "HYPE", total: "1.128", hold: "0.0" }] },
+      { balances: [{ coin: "HYPE", total: "1.5", hold: "0.0" }] },
       {},
       { HYPE: 76.461 }
     );
@@ -132,16 +132,16 @@ describe("valuing what is held as collateral", () => {
     const { heldValue, spotValue } = parseSpotBalances(
       {
         balances: [
-          { coin: "USDC", total: "88.217128", hold: "10.708233" },
-          { coin: "HYPE", total: "1.12800902", hold: "0.0" },
+          { coin: "USDC", total: "90.25", hold: "12.5" },
+          { coin: "HYPE", total: "1.5", hold: "0.0" },
         ],
       },
       {},
       { HYPE: 76.461 }
     );
 
-    expect(heldValue).toBeCloseTo(10.71, 2);
-    expect(spotValue).toBeCloseTo(174.47, 1);
+    expect(heldValue).toBeCloseTo(12.5, 2);
+    expect(spotValue).toBeCloseTo(204.94, 1);
   });
 
   it("leaves an unpriced coin out of the held total rather than counting it as zero", () => {

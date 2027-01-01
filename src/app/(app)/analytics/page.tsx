@@ -43,7 +43,7 @@ export default async function AnalyticsPage() {
    *
    * The arithmetic lives in `purposeSplit`, beside the net worth definition it
    * has to agree with — an earlier version assembled it here from overlapping
-   * pieces and reported 880 € against a net worth of 694 €.
+   * pieces and reported 900 € against a net worth of 700 €.
    */
   const investingCash = accounts.reduce(
     (sum, a) =>

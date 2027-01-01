@@ -364,7 +364,7 @@ const loadTradeRows = cache(async () => {
    * Only Hyperliquid states a realised P&L per fill — 46 rows of 96 on this
    * account. Interactive Brokers states none on any of its 22, so the page
    * reported "none of which has closed a position yet" about an account that
-   * had bought 3.465 FEMY and sold all of it a fortnight later. The venue's
+   * had bought 4.125 FEMY and sold all of it a fortnight later. The venue's
    * figure still wins wherever there is one; see `lib/trading/realised.ts`.
    */
   const accountsForPnl = new Map<string, TradeHistoryRow[]>();

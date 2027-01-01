@@ -43,17 +43,17 @@ describe("applyAccountFilters", () => {
       institution: "Hyperliquid",
       accountType: "exchange",
       currency: "USD",
-      displayValue: 123.67,
-      baseValue: 107.22,
-      free: 24.91,
+      displayValue: 120.50,
+      baseValue: 104.50,
+      free: 25.25,
       connected: true,
     }),
   ];
 
   it("hides empty accounts by default", () => {
     const rows = applyAccountFilters(list, DEFAULT_FILTERS);
-    // Both Bybit rows drop out; Hyperliquid leads because 107.22 € beats
-    // 100 € — the ordering is on the converted value, not the raw 123.67.
+    // Both Bybit rows drop out; Hyperliquid leads because 104.50 € beats
+    // 100 € — the ordering is on the converted value, not the raw 120.50.
     expect(rows.map((r) => r.id)).toEqual(["hl", "t212"]);
   });
 
@@ -62,7 +62,7 @@ describe("applyAccountFilters", () => {
   });
 
   it("sorts by converted value, not the raw number", () => {
-    // 123.67 USD is worth 107.22 EUR, which is more than 100 EUR — but a naive
+    // 120.50 USD is worth 104.50 EUR, which is more than 100 EUR — but a naive
     // sort on displayValue would be right here by accident, so use a case
     // where the two disagree.
     const usdLooksBigger = [

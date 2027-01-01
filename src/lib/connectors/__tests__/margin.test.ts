@@ -5,8 +5,8 @@ describe("marginView", () => {
   it("trusts what the platform reports over anything derived", () => {
     // The venue knows about maintenance margin and pending orders; a
     // subtraction here would not.
-    const v = marginView({ equity: 123.67, marginUsed: 60, withdrawable: 24.91 });
-    expect(v.available).toBe(24.91);
+    const v = marginView({ equity: 120.50, marginUsed: 60, withdrawable: 25.25 });
+    expect(v.available).toBe(25.25);
     expect(v.reported).toBe(true);
   });
 
@@ -37,11 +37,11 @@ describe("marginView", () => {
   });
 
   it("reproduces the account from the screenshot", () => {
-    // 123.67 equity with two open shorts, of which only 24.91 is actually free.
+    // 120.50 equity with two open shorts, of which only 25.25 is actually free.
     // Showing the equity as available would overstate it fivefold.
-    const v = marginView({ equity: 123.67, marginUsed: 98.76, withdrawable: 24.91 });
+    const v = marginView({ equity: 120.50, marginUsed: 95.25, withdrawable: 25.25 });
     expect(v.available).toBeLessThan(v.equity);
-    expect(v.usedPercent).toBeCloseTo(79.86, 1);
+    expect(v.usedPercent).toBeCloseTo(79.05, 1);
   });
 });
 

@@ -157,13 +157,13 @@ export function createHyperliquidConnector(httpPost: HttpPost = defaultHttpPost)
          * own — everything lives in spot — so the venue answers **0.0**.
          *
          * Fed through the subtraction, that zero declared the entire balance
-         * committed: 149,29 € of "margin in use" against one open trade tying
-         * up 9,15 €, and 0 € reported as free when about 140 € was. A zero that
+         * committed: 100,00 € of "margin in use" against one open trade tying
+         * up 10,00 €, and 0 € reported as free when about 90 € was. A zero that
          * means "not applicable here" was read as a measurement, which is the
          * same mistake in the same connector as the HYPE price.
          *
-         * The perps summary reports 10.708233 committed and the spot USDC
-         * balance shows exactly 10.708233 on `hold` — two endpoints, one
+         * The perps summary reports 12.5 committed and the spot USDC
+         * balance shows exactly 12.5 on `hold` — two endpoints, one
          * answer. `heldValue` is that second reading, used when the perps
          * summary is missing rather than trusted over it.
          */

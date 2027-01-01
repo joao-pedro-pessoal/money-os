@@ -227,7 +227,7 @@ export function createMexcConnector(
          * Without this row the futures account reached Net Worth through
          * `equity` and appeared in no chart at all: the portfolio view is built
          * from holdings, open positions and balances, and an account with none
-         * of the three contributes nothing to look at. 36.06 USDT of collateral
+         * of the three contributes nothing to look at. 40.50 USDT of collateral
          * was real money at a venue, counted in the total and invisible in
          * every breakdown of it.
          *
@@ -265,8 +265,8 @@ export function createMexcConnector(
        *
        * `balances` now also carries the futures collateral, which is `equity`
        * itemised rather than money beside it — so summing every row here would
-       * report the same 36.06 twice, and the connections screen would read
-       * "account value 36.06 + coins 36.06 = 72.12". Rows that declare
+       * report the same 40.50 twice, and the connections screen would read
+       * "account value 40.50 + coins 40.50 = 81.00". Rows that declare
        * themselves inside the equity are excluded, which is the same rule the
        * `countsInPortfolio` flag states.
        */

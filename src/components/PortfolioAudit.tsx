@@ -10,7 +10,7 @@ import { auditByPlatform } from "@/lib/portfolio/positionView";
  * Where the headline figures come from, line by line.
  *
  * A total you can't reconcile is a total you can't trust, and "how is that
- * 177?" has no answer if the only thing on screen is 177. This shows the
+ * 200?" has no answer if the only thing on screen is 200. This shows the
  * platforms it is made of and what each contributes, so the number can be
  * checked against the broker's own app in a few seconds.
  *

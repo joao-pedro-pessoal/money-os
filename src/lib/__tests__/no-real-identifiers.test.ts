@@ -83,7 +83,7 @@ describe("no real identifier is committed", () => {
      */
     const invented = [
       "0x1234567890abcdef1234567890abcdef12345678",
-      "0xb65822a30bbaaa68942d6f4c43d78704faeabbbb",
+      "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
     ];
     const pattern = /0x[a-f0-9]{40}/gi;
     const found = new Set<string>();

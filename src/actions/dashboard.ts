@@ -63,7 +63,7 @@ export async function getAccountComposition() {
    * What each platform's numbers are denominated in.
    *
    * The column is called `usdValue` and it is not always dollars — Trading 212
-   * reports euros. Reading it as USD scaled a €144.84 balance to about €125 on
+   * reports euros. Reading it as USD scaled a €200.00 balance to about €173 on
    * the dashboard, and the row looked entirely plausible while being wrong by
    * the whole exchange rate. Fixed in the net worth path already; this was the
    * same mistake, still standing in the per-account composition.
@@ -349,8 +349,8 @@ export async function getPortfolioItems() {
      *
      * The platform's reporting currency is right for a token — an amount of BTC
      * is worth so many dollars because IBKR reports in dollars. It is wrong for
-     * cash: 1.75 EUR held at a dollar-reporting broker is 1.75 euros, and
-     * converting it turned them into 1,50 €. `listBalances` was fixed for this
+     * cash: 2.25 EUR held at a dollar-reporting broker is 2.25 euros, and
+     * converting it turned them into 1,95 €. `listBalances` was fixed for this
      * and this path was not, so the Positions page and the Investments page
      * disagreed about the same balance by the exchange rate.
      */

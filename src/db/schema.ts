@@ -676,8 +676,8 @@ export const accountConnections = pgTable("account_connections", {
    * The currency this platform reports its figures in.
    *
    * Every consumer used to assume USD, because the first two connectors did.
-   * Trading 212 reports in the account's own currency, so a €144.84 balance was
-   * read as $144.84 and converted down to about €125 — a 15% error that looked
+   * Trading 212 reports in the account's own currency, so a €200.00 balance was
+   * read as $200.00 and converted down to about €173 — a 15% error that looked
    * like a mistake in the totals rather than in the units.
    */
   reportingCurrency: text("reporting_currency"),
@@ -863,9 +863,9 @@ export const positionMeta = pgTable(
      * the same.
      *
      * They shared one field until they collided: HYPE held on Hyperliquid spot
-     * had its entry set to 32.21, and a 10x HYPE long opened later at 82.47 on
-     * the same connection picked it up. Its P&L was recomputed from 32.21 and
-     * read +109.83 USD where the venue said +19.36.
+     * had its entry set to 30.00, and a 10x HYPE long opened later at 80.00 on
+     * the same connection picked it up. Its P&L was recomputed from 30.00 and
+     * read +120.00 USD where the venue said +20.00.
      */
     positionEntryPriceOverride: numeric("position_entry_price_override", { precision: 20, scale: 8 }),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),

@@ -30,7 +30,7 @@ describe("HyperliquidConnector", () => {
   it("calls the public info endpoint with clearinghouseState and the address", async () => {
     const httpPost = vi.fn().mockResolvedValue(FIXTURE);
     const connector = createHyperliquidConnector(httpPost);
-    const address = "0xb65822a30bbaaa68942d6f4c43d78704faeabbbb";
+    const address = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd";
 
     await connector.getAccountState(address);
 
@@ -42,7 +42,7 @@ describe("HyperliquidConnector", () => {
 
   it("normalizes a short position", async () => {
     const connector = createHyperliquidConnector(vi.fn().mockResolvedValue(FIXTURE));
-    const state = await connector.getAccountState("0xb65822a30bbaaa68942d6f4c43d78704faeabbbb");
+    const state = await connector.getAccountState("0xabcdefabcdefabcdefabcdefabcdefabcdefabcd");
 
     expect(state.equity).toBe(31000);
     expect(state.positions[0].side).toBe("short");
@@ -60,7 +60,7 @@ describe("HyperliquidConnector", () => {
 
   it("validates identifiers with a helpful reason", () => {
     const connector = createHyperliquidConnector(vi.fn());
-    expect(connector.validateIdentifier("0xb65822a30bbaaa68942d6f4c43d78704faeabbbb")).toEqual({ ok: true });
+    expect(connector.validateIdentifier("0xabcdefabcdefabcdefabcdefabcdefabcdefabcd")).toEqual({ ok: true });
     const bad = connector.validateIdentifier("abc");
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.reason).toMatch(/42-character/);
@@ -68,7 +68,7 @@ describe("HyperliquidConnector", () => {
 
   it("propagates a network failure instead of silently returning empty state", async () => {
     const connector = createHyperliquidConnector(vi.fn().mockRejectedValue(new Error("boom")));
-    await expect(connector.getAccountState("0xb65822a30bbaaa68942d6f4c43d78704faeabbbb")).rejects.toThrow("boom");
+    await expect(connector.getAccountState("0xabcdefabcdefabcdefabcdefabcdefabcdefabcd")).rejects.toThrow("boom");
   });
 });
 

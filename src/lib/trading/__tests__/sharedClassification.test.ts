@@ -20,12 +20,12 @@ const fill = (id: string, date: string, description: string, quantity: number, r
 
 /** The live account's ZRO short: opened in three fills, closed in three, one of them classified. */
 const zro = () => [
-  fill('o1', '2026-08-26T09:41:28.000Z', 'Open Short', 63, null),
-  fill('o2', '2026-08-26T09:41:28.000Z', 'Open Short', 2.1, null),
-  fill('o3', '2026-08-26T09:41:28.000Z', 'Open Short', 63, null),
-  fill('c1', '2026-08-26T15:49:24.000Z', 'Close Short', 43, 1.91, { classification: sato }),
-  fill('c2', '2026-08-26T15:49:24.000Z', 'Close Short', 32.6, 1.45),
-  fill('c3', '2026-08-26T15:49:24.000Z', 'Close Short', 52.5, 2.32),
+  fill('o1', '2026-08-26T09:41:28.000Z', 'Open Short', 60, null),
+  fill('o2', '2026-08-26T09:41:28.000Z', 'Open Short', 2.5, null),
+  fill('o3', '2026-08-26T09:41:28.000Z', 'Open Short', 60, null),
+  fill('c1', '2026-08-26T15:49:24.000Z', 'Close Short', 40, 2.25, { classification: sato }),
+  fill('c2', '2026-08-26T15:49:24.000Z', 'Close Short', 30, 1.75),
+  fill('c3', '2026-08-26T15:49:24.000Z', 'Close Short', 52.5, 2),
 ];
 
 const playlistRealised = (rows: TradeHistoryRow[], playlistId: string) =>
@@ -45,8 +45,8 @@ describe('a trade split into several fills is classified whole', () => {
   });
 
   it('counts the whole result in the playlist, not the one fill that was clicked', () => {
-    expect(playlistRealised(zro(), 'p-sato')).toBe(1.91);
-    expect(playlistRealised(shareTradeClassification(zro()), 'p-sato')).toBe(5.68);
+    expect(playlistRealised(zro(), 'p-sato')).toBe(2.25);
+    expect(playlistRealised(shareTradeClassification(zro()), 'p-sato')).toBe(6);
   });
 
   it('marks what was shared, and keeps the notes on the fill they were written on', () => {

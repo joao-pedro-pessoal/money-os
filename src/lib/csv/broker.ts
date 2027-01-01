@@ -797,7 +797,7 @@ export interface OpeningBalanceCheck {
  * spend what you don't have — so treating the opening value as zero would
  * invent a gain out of the missing history.
  *
- * This account is the case in point: €260 deposited against €306 withdrawn.
+ * This account is the case in point: €250 deposited against €300 withdrawn.
  * Assuming it started empty would report a return that never happened.
  */
 export function checkOpeningBalance(events: readonly BrokerEvent[]): OpeningBalanceCheck {

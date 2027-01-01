@@ -339,24 +339,24 @@ describe("unrealised gain without a single market price", () => {
     // The insight this was built from: a statement knows the cost, an account
     // that declares its value knows the rest, and the subtraction is exact.
     // No quote source, nothing to go stale, no per-instrument guesswork.
-    const gain = gainAgainstCost(450.83, 424.69);
+    const gain = gainAgainstCost(500.50, 470.50);
 
-    expect(gain?.value).toBe(450.83);
-    expect(gain?.cost).toBe(424.69);
-    expect(gain?.unrealized).toBe(26.14);
-    // 26.14 / 424.69 = 6.1551…, rounded to the cent like every other
+    expect(gain?.value).toBe(500.50);
+    expect(gain?.cost).toBe(470.50);
+    expect(gain?.unrealized).toBe(30.00);
+    // 30.00 / 470.50 = 6.3762…, rounded to the cent like every other
     // percentage in this app.
-    expect(gain?.unrealizedPercent).toBe(6.16);
+    expect(gain?.unrealizedPercent).toBe(6.38);
   });
 
   it("reports a loss as readily as a gain", () => {
-    expect(gainAgainstCost(400, 424.69)?.unrealized).toBe(-24.69);
+    expect(gainAgainstCost(400, 470.50)?.unrealized).toBe(-70.5);
   });
 
   it("says nothing when the account hasn't declared a value", () => {
     // Zero would be a claim that it hasn't moved. Null is the absence of one.
-    expect(gainAgainstCost(null, 424.69)).toBeNull();
-    expect(gainAgainstCost(undefined, 424.69)).toBeNull();
+    expect(gainAgainstCost(null, 470.50)).toBeNull();
+    expect(gainAgainstCost(undefined, 470.50)).toBeNull();
   });
 
   it("declines a percentage of nothing", () => {

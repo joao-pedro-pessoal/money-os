@@ -12,7 +12,7 @@
  * **There is deliberately no P&L here.** This file used to carry
  * `unrealisedPnl`, summed from manual holdings on accounts whose positions
  * count on top — a *subset* of the portfolio, so it reported 0,00 € on an
- * account whose positions were up 17,79 €, while the Investments page had the
+ * account whose positions were up 25,00 €, while the Investments page had the
  * right figure. `portfolioSummary` in `lib/portfolio/positionView.ts` is the
  * arbiter for a gain: it works from the same items the Investments table
  * renders, and reports `costUnknown` separately so value with no cost basis is

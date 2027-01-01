@@ -147,7 +147,7 @@ export default async function DashboardPage({
    *
    * `portfolioSummary` works from the same items the Investments table renders,
    * which is the whole reason it exists. Summing it out of the per-account
-   * composition instead gave 0,00 € against the 17,79 € that page showed — the
+   * composition instead gave 0,00 € against the 25,00 € that page showed — the
    * composition only sees manual holdings on accounts whose positions count on
    * top, and everything synced was invisible to it.
    *
@@ -699,7 +699,7 @@ export default async function DashboardPage({
  * They used to hold `floating` — how much of the total isn't guaranteed — which
  * is a founding principle of this app and is still shown, moved to the line
  * below. It was replaced because on a portfolio that is entirely invested the
- * two numbers are identical, and `629,67 € (629,67 €)` says nothing at all.
+ * two numbers are identical, and `1 000,00 € (1 000,00 €)` says nothing at all.
  *
  * `pnl.costUnknown` is market-exposed value whose cost nobody states — a synced
  * exchange balance reports what it is worth and never what it was bought for.

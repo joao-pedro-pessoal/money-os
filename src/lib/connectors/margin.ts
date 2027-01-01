@@ -70,8 +70,8 @@ export interface PositionRisk {
 /**
  * What a position can actually lose you.
  *
- * A 5× short controlling €258 of silver is not €258 of your money — it's about
- * €52 of margin controlling €258 of exposure. Listing the notional as the
+ * A 5× short controlling €250 of silver is not €250 of your money — it's about
+ * €50 of margin controlling €250 of exposure. Listing the notional as the
  * position's "value" overstates your portfolio by the leverage factor and makes
  * the allocation chart mostly a picture of how leveraged you are.
  *
@@ -138,7 +138,7 @@ export function describePressure(view: MarginView): string {
  * unified account, a Bybit unified one — the money backing an open trade never
  * leaves the balance. It is marked as held inside it. So the portfolio counted
  * that money twice: once in the spot balance and again as the position's
- * capital at risk. About 9 € on a 789 € portfolio, and it grows with every
+ * capital at risk. About 9 € on a 800 € portfolio, and it grows with every
  * position opened.
  *
  * The subtraction has to be exactly the margin and no more, which is why it

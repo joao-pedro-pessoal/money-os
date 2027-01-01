@@ -75,8 +75,8 @@ import { crossCheckPricing } from "../reconstruct";
 describe("checking prices against what the account says", () => {
   it("stays quiet when the two agree", () => {
     const check = crossCheckPricing({
-      declaredValue: 450.83,
-      pricedValue: 448.1,
+      declaredValue: 500.50,
+      pricedValue: 497.77,
       unpricedCost: 0,
       unpricedCount: 0,
     });
@@ -86,11 +86,11 @@ describe("checking prices against what the account says", () => {
   });
 
   it("flags the disagreement that means a wrong listing", () => {
-    // The real case: prices summing to a 46 € loss against an account that
-    // says it is up 26 €. Nothing on any single row looked wrong.
+    // The real case: prices summing to a 50 € loss against an account that
+    // says it is up 30 €. Nothing on any single row looked wrong.
     const check = crossCheckPricing({
-      declaredValue: 450.83,
-      pricedValue: 378.02,
+      declaredValue: 500.50,
+      pricedValue: 420.02,
       unpricedCost: 0,
       unpricedCount: 0,
     });

@@ -119,7 +119,7 @@ export interface PurposeSplit {
  * Five slices that must add to the net worth, no more and no less. Written as
  * one function because the Analytics chart got this wrong by assembling it from
  * pieces that overlapped — free cash counted once as cash and again inside the
- * investments figure — and reported 880 € against a net worth of 694 €.
+ * investments figure — and reported 900 € against a net worth of 700 €.
  *
  * The order of the caps matters and is deliberate:
  *
@@ -210,7 +210,7 @@ export function computeNetWorth(input: NetWorthInput): NetWorthResult {
    * Open positions are inside `cash`, and that made the split wrong.
    *
    * The total was right — equity counted once — but a broker account holding
-   * €177 of ETFs reported it all as cash, because that is the shape it arrived
+   * €200 of ETFs reported it all as cash, because that is the shape it arrived
    * in. The dashboard then said "Investments: €0" next to a portfolio of ETFs.
    *
    * Moving the figure between the two buckets leaves the total untouched: the
@@ -229,7 +229,7 @@ export function computeNetWorth(input: NetWorthInput): NetWorthResult {
     portfolio: invested,
     // Positions are market-exposed wherever they are filed, so reclassifying
     // them has to move them out of the guaranteed side too — otherwise the app
-    // would call €177 of ETFs capital-guaranteed.
+    // would call €200 of ETFs capital-guaranteed.
     floating: round2(floating + heldInPositions),
     // Against assets, not against the headline: a mortgage does not make the
     // cash in your account any less guaranteed, and subtracting it here would
@@ -251,7 +251,7 @@ export function computeNetWorth(input: NetWorthInput): NetWorthResult {
  * Capped **per account**, and that word is the whole point of this function.
  *
  * Capping against the grand total instead produced a dashboard reading
- * "Cash 0,00" beside a Free Cash card reading "2,46" — both computed correctly,
+ * "Cash 0,00" beside a Free Cash card reading "3,00" — both computed correctly,
  * from different rules. Hyperliquid is leveraged, so the notional value of its
  * open positions is far larger than the money backing them; added to everything
  * else it exceeded the entire cash pile, and one global `min` then swallowed

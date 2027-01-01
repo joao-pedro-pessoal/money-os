@@ -6,8 +6,8 @@ const row = (over: Partial<TradeRow> = {}): TradeRow => ({
   date: "2026-08-12T10:00:00.000Z",
   type: "BUY",
   symbol: "FEMY",
-  quantity: 3.465,
-  amount: -7.85,
+  quantity: 4.125,
+  amount: -10.15,
   fees: null,
   realizedPnl: null,
   description: null,
@@ -85,13 +85,13 @@ describe("deriving a result the venue does not state", () => {
   });
 
   const FEMY = [
-    row({ date: "2026-08-12T10:00:00.000Z", type: "BUY", symbol: "FEMY", quantity: 3.465, amount: -7.85 }),
-    row({ date: "2026-08-25T10:00:00.000Z", type: "SELL", symbol: "FEMY", quantity: 3.465, amount: 8.62 }),
+    row({ date: "2026-08-12T10:00:00.000Z", type: "BUY", symbol: "FEMY", quantity: 4.125, amount: -10.15 }),
+    row({ date: "2026-08-25T10:00:00.000Z", type: "SELL", symbol: "FEMY", quantity: 4.125, amount: 11.15 }),
   ];
 
   it("closes the position and reports what it made", () => {
     const [, sale] = deriveRealisedPnl(FEMY);
-    expect(sale.realizedPnl).toBeCloseTo(0.77, 2);
+    expect(sale.realizedPnl).toBeCloseTo(1, 2);
     expect(sale.pnlDerived).toBe(true);
   });
 
@@ -231,21 +231,21 @@ describe("saying where each result came from", () => {
 });
 
 describe("the one realised total", () => {
-  // The live account on 7 October 2026, in euros.
+  // Shaped like a live account, in euros. The amounts are invented.
   const fills = [
-    { accountId: "hl", realized: 25.41, derived: false },
-    { accountId: "mexc", realized: -3.23, derived: false },
-    { accountId: "ibkr", realized: 0.79, derived: true },
+    { accountId: "hl", realized: 22.75, derived: false },
+    { accountId: "mexc", realized: -3.50, derived: false },
+    { accountId: "ibkr", realized: 0.75, derived: true },
   ];
   const venues = [
-    { accountId: "hl", realized: 25.37 }, // the sum of the same fills
+    { accountId: "hl", realized: 22.70 }, // the sum of the same fills
     { accountId: "mexc", realized: null }, // states no total
     { accountId: "ibkr", realized: 0 }, // states 0.00 beside a sale the feed shows
     { accountId: "t212", realized: 0 }, // no closed fill at all
   ];
 
   it("takes an account's closed fills over its platform total, never both", () => {
-    expect(realisedTradeTotal(fills, venues)).toEqual({ reported: 22.18, derived: 0.79, total: 22.97, known: true });
+    expect(realisedTradeTotal(fills, venues)).toEqual({ reported: 19.25, derived: 0.75, total: 20, known: true });
   });
 
   it("uses a platform's own total for an account whose sales never reached the feed", () => {
@@ -258,8 +258,8 @@ describe("the one realised total", () => {
   });
 
   it("says what the figure is made of, stated and worked out apart", () => {
-    expect(realisedNote({ tradesKnown: true, tradesReported: 22.18, tradesDerived: 0.79, manualSales: 0, dividends: 2.88, interest: 2.17 }))
-      .toBe("22.18 trades as platforms state + 0.79 trades worked out from buys and sells + 2.88 dividends + 2.17 interest");
+    expect(realisedNote({ tradesKnown: true, tradesReported: 19.25, tradesDerived: 0.75, manualSales: 0, dividends: 3.25, interest: 2.15 }))
+      .toBe("19.25 trades as platforms state + 0.75 trades worked out from buys and sells + 3.25 dividends + 2.15 interest");
     expect(realisedNote({ tradesKnown: true, tradesReported: 0, tradesDerived: 0, manualSales: 0, dividends: 0, interest: 0 })).toBe("nothing realised yet");
     expect(realisedNote({ tradesKnown: false, tradesReported: 0, tradesDerived: 0, manualSales: 0, dividends: 0, interest: 0 })).toBe("no platform reports closed trades yet");
   });

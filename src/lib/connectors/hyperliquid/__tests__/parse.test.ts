@@ -194,13 +194,13 @@ describe("mergeMarketStates", () => {
   });
 
   it("reproduces the real account: nothing native, everything on one HIP-3 market", () => {
-    // Native reported 0 with no positions while xyz held 21.97 and both trades,
+    // Native reported 0 with no positions while xyz held 25.5 and both trades,
     // which is exactly why the app showed "no open positions".
     const merged = mergeMarketStates([
       market(0),
-      market(21.97, ["xyz:GOLD", "xyz:SILVER"]),
+      market(25.5, ["xyz:GOLD", "xyz:SILVER"]),
     ]);
-    expect(merged.equity).toBe(21.97);
+    expect(merged.equity).toBe(25.5);
     expect(merged.positions.map((p) => p.coin)).toEqual(["xyz:GOLD", "xyz:SILVER"]);
   });
 
@@ -234,19 +234,19 @@ describe("mergeMarketStates", () => {
 
 describe("isValidAddress", () => {
   it("accepts a 42-character hex address", () => {
-    expect(isValidAddress("0xb65822a30bbaaa68942d6f4c43d78704faeabbbb")).toBe(true);
+    expect(isValidAddress("0xabcdefabcdefabcdefabcdefabcdefabcdefabcd")).toBe(true);
   });
 
   it("rejects anything else", () => {
     expect(isValidAddress("0x123")).toBe(false);
-    expect(isValidAddress("b65822a30bbaaa68942d6f4c43d78704faeabbbb")).toBe(false);
+    expect(isValidAddress("abcdefabcdefabcdefabcdefabcdefabcdefabcd")).toBe(false);
     expect(isValidAddress("")).toBe(false);
   });
 });
 
 const SPOT_STATE = {
   balances: [
-    { coin: "USDC", token: 0, hold: "0.0", total: "14.625485", entryNtl: "0.0" },
+    { coin: "USDC", token: 0, hold: "0.0", total: "20.505485", entryNtl: "0.0" },
     { coin: "PURR", token: 1, hold: "500", total: "2000", entryNtl: "1234.56" },
     { coin: "GHOST", token: 9, hold: "0", total: "10", entryNtl: "0" },
     { coin: "ZERO", token: 8, hold: "0", total: "0", entryNtl: "0" },
@@ -285,7 +285,7 @@ describe("parseSpotBalances", () => {
   it("values stablecoins 1:1 without needing a market", () => {
     const usdc = balances.find((b) => b.coin === "USDC")!;
     expect(usdc.price).toBe(1);
-    expect(usdc.usdValue).toBe(14.63);
+    expect(usdc.usdValue).toBe(20.51);
   });
 
   it("values other tokens at their market price", () => {
@@ -307,7 +307,7 @@ describe("parseSpotBalances", () => {
   });
 
   it("sums only what it can price", () => {
-    expect(spotValue).toBe(294.63); // 14.63 + 280, GHOST excluded
+    expect(spotValue).toBe(300.51); // 20.51 + 280, GHOST excluded
   });
 
   it("handles an empty spot account", () => {

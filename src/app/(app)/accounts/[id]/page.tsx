@@ -49,8 +49,8 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
    *
    * For a manual account it is `eligibleCash`, not the raw balance. This page
    * used to read `account.balance` directly and so knew nothing about an
-   * account that is part bank and part broker: a Trade Republic holding €450.83
-   * of ETFs and €0.58 of change reported all €451.41 as free. Every other
+   * account that is part bank and part broker: a Trade Republic holding €500.50
+   * of ETFs and €0.75 of change reported all €501.25 as free. Every other
    * screen was right, because every other screen goes through the shared
    * function — which is the argument for there being only one.
    */
@@ -153,8 +153,8 @@ export default async function AccountDetailPage({ params }: { params: Promise<{ 
           <div className="text-xl font-semibold">
             <Money value={free} currency={account.currency} />
           </div>
-          {/* Why it is less than the balance. Without this, "Free 144,84"
-              beside "Balance 144,84" on a fully invested account read as a
+          {/* Why it is less than the balance. Without this, "Free 200,00"
+              beside "Balance 200,00" on a fully invested account read as a
               claim that none of it was invested. */}
           <div className="text-xs text-[var(--muted)] mt-1 leading-snug">
             {platform && (

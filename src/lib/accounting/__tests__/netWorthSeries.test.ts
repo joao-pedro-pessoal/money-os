@@ -63,19 +63,19 @@ describe("merging the net worth line", () => {
    */
   describe("the double count it must not be given", () => {
     it("adds exactly what it is handed, which is why the caller must hand it only the surplus", () => {
-      // 451.41 of Trade Republic, of which 450.83 is ETFs. If the ETFs are
-      // passed in as portfolio, the line reads 902.24 for an account holding
-      // 451.41 — the shape of the bug, reproduced deliberately.
+      // 501.25 of Trade Republic, of which 500.50 is ETFs. If the ETFs are
+      // passed in as portfolio, the line reads 1001.75 for an account holding
+      // 501.25 — the shape of the bug, reproduced deliberately.
       const wrong = mergeNetWorthSeries(
-        [{ date: "2026-08-19", netWorth: 451.41 }],
-        [{ date: "2026-08-19", portfolioValue: 450.83 }]
+        [{ date: "2026-08-19", netWorth: 501.25 }],
+        [{ date: "2026-08-19", portfolioValue: 500.50 }]
       );
-      expect(wrong[0].netWorth).toBe(902.24);
+      expect(wrong[0].netWorth).toBe(1001.75);
 
       // Passed correctly — nothing sits outside the balance — the line is the
       // account.
-      const right = mergeNetWorthSeries([{ date: "2026-08-19", netWorth: 451.41 }], []);
-      expect(right[0].netWorth).toBe(451.41);
+      const right = mergeNetWorthSeries([{ date: "2026-08-19", netWorth: 501.25 }], []);
+      expect(right[0].netWorth).toBe(501.25);
     });
 
     it("adds a holding that genuinely sits outside any balance", () => {

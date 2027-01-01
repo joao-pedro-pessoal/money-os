@@ -40,16 +40,16 @@ describe("what counts as a trade", () => {
 
 describe("am I winning or losing", () => {
   it("keeps fees as their own line rather than hiding them in the result", () => {
-    // The real account: -5.93 realised against 6.18 of fees. Only `net` shows
+    // The shape of a real case: -5.50 realised against 6.25 of fees. Only `net` shows
     // that a near-breakeven quarter was a losing one.
     const rows = [
-      row({ date: "2026-06-01T10:00:00.000Z", realizedPnl: -5.93, fees: 6.18 }),
+      row({ date: "2026-06-01T10:00:00.000Z", realizedPnl: -5.50, fees: 6.25 }),
     ];
     const [point] = cumulativePnl(rows);
 
-    expect(point.realized).toBe(-5.93);
-    expect(point.fees).toBe(6.18);
-    expect(point.net).toBe(-12.11);
+    expect(point.realized).toBe(-5.50);
+    expect(point.fees).toBe(6.25);
+    expect(point.net).toBe(-11.75);
   });
 
   it("accumulates across days", () => {

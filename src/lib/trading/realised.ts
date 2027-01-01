@@ -13,7 +13,7 @@ import { sourceText, type TextTranslator } from "@/lib/i18n/text";
  * Hyperliquid states a realised P&L per fill: 46 rows of 96. Interactive
  * Brokers states none, on 22 rows, and Trading 212 none on 30 — so the page
  * said "none of which has closed a position yet" about an account that had
- * bought 3.465 FEMY and sold all 3.465 of it a fortnight later.
+ * bought 4.125 FEMY and sold all 4.125 of it a fortnight later.
  *
  * The app already knows how to answer that: `lib/portfolio/reconstruct.ts`
  * matches buys to sells under a named cost-basis method. This does the same for
@@ -183,7 +183,7 @@ function round2(n: number): number {
  * closed fills, and on a live account they missed different things: MEXC
  * states no total, so −3.23 of closed futures vanished from Investments;
  * Interactive Brokers states 0.00 while the feed shows FEMY bought and sold
- * for 0.79. Hyperliquid's total is the sum of the same fills Analysis reads.
+ * for 0.75. Hyperliquid's total is the sum of the same fills Analysis reads.
  *
  * So, per account:
  * - where any closed fill carries a result, the fills are the answer — the

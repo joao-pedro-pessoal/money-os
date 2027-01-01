@@ -203,7 +203,7 @@ describe("exposure", () => {
  * The real portfolio in September 2026: two iShares Global Govt Bond listings
  * reporting 99.67% bonds, WisdomTree Physical Silver reporting 100% "other",
  * iShares Physical Gold reporting nothing at all because it lists as a share,
- * and 338.09 EUR of crypto and cash that no sector describes.
+ * and 300.25 EUR of crypto and cash that no sector describes.
  */
 describe("everything held, by kind", () => {
   const fund = (allocation: { shares: number; bonds: number; cash: number; other: number } | null): AssetProfile => ({
@@ -245,10 +245,10 @@ describe("everything held, by kind", () => {
     expect(out.slices).toEqual([{ name: "Commodities", value: 40, percent: 100 }]);
   });
 
-  /** The 338.09 EUR the sector breakdown has to leave out. */
+  /** The 300.25 EUR the sector breakdown has to leave out. */
   it("counts crypto and cash, which the sector breakdown cannot", () => {
-    const out = assetClasses([item(200, "crypto"), item(138.09, "cash"), item(548.19, "stock")]);
-    expect(out.total).toBe(886.28);
+    const out = assetClasses([item(200, "crypto"), item(100.25, "cash"), item(600.50, "stock")]);
+    expect(out.total).toBe(900.75);
     expect(out.excluded).toBe(0);
     expect(out.slices.map((s) => s.name)).toEqual([SHARES, "Crypto", CASH]);
   });

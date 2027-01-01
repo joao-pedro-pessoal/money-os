@@ -48,7 +48,7 @@ export interface PositionItem {
   /**
    * Capital committed, in the base currency — margin for a leveraged position,
    * full market value for anything else. This is what every total and the
-   * allocation chart use, because a 5× short controlling €258 is not €258 of
+   * allocation chart use, because a 5× short controlling €250 is not €250 of
    * your money.
    */
   value: number;
@@ -114,7 +114,7 @@ export function hasPnl(item: PositionItem): boolean {
  * reclassification that files investments-inside-a-balance under investments
  * knew only open positions and declared investments, and a coin balance is
  * neither. So HYPE was market-exposed on the Investments page and
- * capital-guaranteed in net worth: 75.76 EUR of the same coins, called two
+ * capital-guaranteed in net worth: 80.50 EUR of the same coins, called two
  * different things on the same refresh.
  *
  * Read from the same items and the same `hasPnl` the Investments page uses, so
@@ -176,7 +176,7 @@ export interface PortfolioSummary {
  *
  * Computed from the same items the table shows, because the old figures came
  * from manual holdings alone: with everything synced, the cards read
- * "Unrealized P&L 0,00 €" while the table below reported −0,51 €. Two numbers
+ * "Unrealized P&L 0,00 €" while the table below reported −2,00 €. Two numbers
  * for one question is worse than either of them being wrong.
  */
 export function portfolioSummary(items: PositionItem[]): PortfolioSummary {
@@ -238,7 +238,7 @@ export interface PlatformAudit {
    * positions, rather than money sitting beside them.
    *
    * The distinction is invisible in a total and changes it materially. Trading
-   * 212 reports free cash — 0.11 € beside 125 € of ETFs, and nothing overlaps.
+   * 212 reports free cash — 0.15 € beside 100 € of ETFs, and nothing overlaps.
    * A margin exchange reports the whole pool, which is already what the open
    * trades are collateralised with, so counting both adds the margin twice.
    */
@@ -249,7 +249,7 @@ export interface PlatformAudit {
  * The totals, broken down by platform so they can be reconciled.
  *
  * A figure nobody can check is a figure nobody should trust. This exists so
- * "how is that 177?" has an answer on the same screen.
+ * "how is that 200?" has an answer on the same screen.
  */
 export function auditByPlatform(items: PositionItem[]): PlatformAudit[] {
   const groups = new Map<string, PositionItem[]>();

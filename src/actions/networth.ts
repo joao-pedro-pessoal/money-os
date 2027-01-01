@@ -86,7 +86,7 @@ export async function getNetWorth(): Promise<NetWorthResult & { owed: number; ba
     /**
      * Capital committed, not notional exposure.
      *
-     * A leveraged position controls far more than it costs: €88 of collateral
+     * A leveraged position controls far more than it costs: €90 of collateral
      * can hold €400 of notional. Using the notional here meant the whole
      * account — including the stablecoins sitting free beside the trade — was
      * reclassified as invested, because the cap is the account's own balance

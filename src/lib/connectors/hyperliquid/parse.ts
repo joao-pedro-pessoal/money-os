@@ -440,8 +440,8 @@ export function parseRealizedPnl(
  * pot. On a separated account withdrawable is at most accountValue; on a
  * unified one it spans the whole balance.
  *
- * Real numbers from the account that exposed this: withdrawable ≈ 69.46 against
- * a perps accountValue of 18.03. Impossible if they were separate pools.
+ * The shape of the account that exposed this: withdrawable ≈ 70 against
+ * a perps accountValue of 20. Impossible if they were separate pools.
  */
 export function looksUnified(state: {
   equity: number;

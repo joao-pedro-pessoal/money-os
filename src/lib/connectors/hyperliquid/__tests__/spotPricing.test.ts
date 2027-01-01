@@ -5,7 +5,7 @@ import { isCurrencyCode } from "@/lib/fx";
 /**
  * A balance you hold and a price of zero cannot both be true.
  *
- * HYPE showed as "0,00 US$" against a real holding of 1.128 tokens. The spot
+ * HYPE showed as "0,00 US$" against a real holding of 1.5 tokens. The spot
  * metadata only prices tokens that have a pair quoted in a dollar stablecoin,
  * and HYPE trades mainly as a perp — so it had a mark price all day and no
  * entry in the map the app was reading.
@@ -13,8 +13,8 @@ import { isCurrencyCode } from "@/lib/fx";
 describe("pricing a spot balance", () => {
   const heldHype = {
     balances: [
-      { coin: "HYPE", total: "1.12800902", hold: "0" },
-      { coin: "USDC", total: "88.577582", hold: "10.340633" },
+      { coin: "HYPE", total: "1.5", hold: "0" },
+      { coin: "USDC", total: "90.25", hold: "20.25" },
     ],
   };
 
@@ -23,7 +23,7 @@ describe("pricing a spot balance", () => {
     const hype = balances.find((b) => b.coin === "HYPE")!;
 
     expect(hype.price).toBe(44.5);
-    expect(hype.usdValue).toBeCloseTo(50.2, 1);
+    expect(hype.usdValue).toBeCloseTo(66.75, 1);
   });
 
   it("prefers the spot pair when both know the coin", () => {
@@ -54,7 +54,7 @@ describe("pricing a spot balance", () => {
     const usdc = balances.find((b) => b.coin === "USDC")!;
 
     expect(usdc.price).toBe(1);
-    expect(usdc.usdValue).toBeCloseTo(88.58, 2);
+    expect(usdc.usdValue).toBeCloseTo(90.25, 2);
     // The whole point: spot is worth both coins, not just the one with a pair.
     expect(spotValue).toBeGreaterThan(130);
   });
@@ -167,9 +167,9 @@ describe("reading allMids", () => {
 });
 
 /**
- * 1.75 EUR at a dollar-reporting broker is 1.75 euros.
+ * 2.25 EUR at a dollar-reporting broker is 2.25 euros.
  *
- * It was displayed as "1,75 US$" — a real amount of the wrong money — because
+ * It was displayed as "2,25 US$" — a real amount of the wrong money — because
  * the currency was taken from the platform. The euro at Trading 212 looked
  * right only because that platform happens to report in euros.
  */

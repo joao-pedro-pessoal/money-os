@@ -6,7 +6,7 @@
  * one slice among many, which reads as a category rather than as an admission.
  *
  * On the live account **none of twenty-six positions carried all four tags**
- * and 780 € of 850 sat in positions that were only partly classified. Every
+ * and 900 € of 1 000 sat in positions that were only partly classified. Every
  * breakdown on that page was therefore mostly describing the absence of an
  * answer, and the page said so only if you noticed that the biggest slice was
  * called "unset".
@@ -91,7 +91,7 @@ export interface PositionGap {
  * Positions with at least one axis unanswered, worth the most first.
  *
  * Ordered by money rather than by how many tags are missing: classifying the
- * €105 holding moves every breakdown on the page, and classifying the €0.13 one
+ * €100 holding moves every breakdown on the page, and classifying the €0.10 one
  * moves nothing. A list ordered by incompleteness would put them the other way
  * round and quietly waste the effort.
  */

@@ -4,10 +4,10 @@ import { createMexcConnector } from "../index";
 /**
  * The parts all passed on their own; the assembly was what was wrong.
  *
- * MEXC synced, wrote a balance of 36.06 and appeared in Net Worth — and in no
+ * MEXC synced, wrote a balance of 40.50 and appeared in Net Worth — and in no
  * chart at all. The portfolio view is built from holdings, open positions and
  * balances, and the futures collateral was none of the three: it reached the
- * total through `equity` alone, so 36.06 USDT of real money at a venue was
+ * total through `equity` alone, so 40.50 USDT of real money at a venue was
  * counted and invisible in every breakdown of that count.
  *
  * These drive the whole connector against canned replies, which is the only
@@ -25,10 +25,10 @@ const FUTURES_ASSETS = {
     {
       currency: "USDT",
       positionMargin: 0,
-      availableBalance: 36.06,
-      cashBalance: 36.06,
+      availableBalance: 40.50,
+      cashBalance: 40.50,
       frozenBalance: 0,
-      equity: 36.06,
+      equity: 40.50,
       unrealized: 0,
       bonus: 0,
     },
@@ -61,8 +61,8 @@ function connectorWith(overrides: Record<string, unknown> = {}) {
 describe("a futures account with no open position", () => {
   it("reports the collateral as the account's equity", async () => {
     const state = await connectorWith().getAccountState("");
-    expect(state.equity).toBe(36.06);
-    expect(state.withdrawable).toBe(36.06);
+    expect(state.equity).toBe(40.50);
+    expect(state.withdrawable).toBe(40.50);
   });
 
   /**
@@ -72,9 +72,9 @@ describe("a futures account with no open position", () => {
    */
   it("lists the collateral as a holding, so it can appear in a chart", async () => {
     const state = await connectorWith().getAccountState("");
-    const usdt = state.balances.find((b) => b.coin === "USDT" && b.total === 36.06);
+    const usdt = state.balances.find((b) => b.coin === "USDT" && b.total === 40.50);
     expect(usdt, "the futures collateral is not among the balances").toBeDefined();
-    expect(usdt?.usdValue).toBe(36.06);
+    expect(usdt?.usdValue).toBe(40.50);
   });
 
   /**
@@ -85,18 +85,18 @@ describe("a futures account with no open position", () => {
    */
   it("marks that row as inside the equity rather than beside it", async () => {
     const state = await connectorWith().getAccountState("");
-    const usdt = state.balances.find((b) => b.total === 36.06);
+    const usdt = state.balances.find((b) => b.total === 40.50);
     expect(usdt?.countsInPortfolio).toBe(false);
   });
 
   /**
    * `spotValue` is what the connections screen adds to the account value. With
-   * the collateral counted in it the screen read "36.06 + 36.06 = 72.12".
+   * the collateral counted in it the screen read "40.50 + 40.50 = 81.00".
    */
   it("keeps the collateral out of spotValue, which is money on top", async () => {
     const state = await connectorWith().getAccountState("");
     expect(state.spotValue).toBe(0);
-    expect(state.equity + state.spotValue).toBe(36.06);
+    expect(state.equity + state.spotValue).toBe(40.50);
   });
 
   /** The spot dust is still separate money and still says so. */
@@ -137,7 +137,7 @@ describe("when futures cannot be reached", () => {
     const state = await connectorWith({
       "/api/v1/private/position/list/history_positions": REFUSED,
     }).getAccountState("");
-    expect(state.equity).toBe(36.06);
+    expect(state.equity).toBe(40.50);
     // History accumulates and can be caught up next sync; the balance cannot.
     expect(state.activity).toBeUndefined();
   });
@@ -169,6 +169,6 @@ describe("open positions", () => {
     expect(state.positions[0].coin).toBe("BTC");
     // MEXC's `equity` already contains this position's floating result, so the
     // account value must not have grown by it.
-    expect(state.equity).toBe(36.06);
+    expect(state.equity).toBe(40.50);
   });
 });

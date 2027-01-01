@@ -131,9 +131,9 @@ export interface StoredEntryOverrides {
  * One connection can hold a coin on spot and trade it on perps at the same
  * time, and the tags for both live on one row keyed by (connection, coin).
  * The tags are rightly shared — HYPE is the same asset either way — but what
- * each one cost is not. When the two shared a field, a spot entry of 32.21 was
- * applied to a 10x long opened at 82.47 and reported +109.83 USD of P&L on a
- * position the venue put at +19.36.
+ * each one cost is not. When the two shared a field, a spot entry of 30.00 was
+ * applied to a 10x long opened at 80.00 and reported +120.00 USD of P&L on a
+ * position the venue put at +20.00.
  *
  * Absent means "use the venue's", never a price of zero.
  */

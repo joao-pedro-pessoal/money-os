@@ -45,7 +45,7 @@ async function saveHoldingTags(formData: FormData) {
 /**
  * Units, without the trailing zeros a fixed precision would add.
  *
- * A coin's quantity is not money: 1.11598249 HYPE is exact and 36.13 USDT is
+ * A coin's quantity is not money: 1.5 HYPE is exact and 40.25 USDT is
  * too, and rounding either to two places would report a different amount held.
  * Eight places is the most any balance here carries.
  */
