@@ -71,7 +71,7 @@ Já correu mal pelo menos uma vez. A explicação está no guia.
 - Somar dinheiro de moedas diferentes sem converter, ou contar o mesmo euro por dois caminhos.
 - Calcular outra vez um número que já tem função própria. Chama-a.
 - Mostrar zero quando o valor não é conhecido. Mostra que falta.
-- Escrever uma migração à mão. Usa `npm run db:generate`.
+- Escrever uma migração à mão. Usa `npm run db:generate`; a regra de acesso vai numa criada com `--custom`.
 - Criar uma tabela com dados de uma pessoa sem `user_id` e sem a regra de acesso do Postgres.
 - Exportar de um ficheiro `"use server"` uma função que não possa ser chamada por qualquer pessoa.
 - Correr `next build` na pasta que está a servir o site de casa.
@@ -102,9 +102,9 @@ As regras do dono sobre isto estão registadas, mas ainda por confirmar
 - mudar o que se vê num ecrã;
 - usar contas bancárias ou dados reais.
 
-A aprovação de um assistente não vale como autorização do dono. Um comentário no GitHub também não:
-pessoas e assistentes podem aparecer com a mesma conta. Começa os teus
-pelo nome do assistente e pela área: `Claude · Engenharia ·`.
+A autorização é o que o dono escreve ou escolhe na conversa com o assistente. A aprovação de outro
+assistente não vale. Um comentário no GitHub também não: pessoas e assistentes podem aparecer com a
+mesma conta. Começa os teus pelo nome do assistente e pela área: `Claude · Engenharia ·`.
 
 ## Code Review Rules
 

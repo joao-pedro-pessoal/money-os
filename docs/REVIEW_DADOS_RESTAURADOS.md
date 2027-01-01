@@ -38,14 +38,14 @@ isto; enquanto não for corrido, o desvio deve considerar-se em aberto.
 ## 2. Contas arquivadas com saldo
 
 As quatro contas abaixo estão inativas e não têm movimentos, posições nem
-ligações ativas:
+ligações ativas. Os valores foram trocados por exemplos, porque o repositório é público:
 
 | Conta | Moeda | Saldo |
 | --- | --- | ---: |
-| Interactive Brokers | EUR | 32.77 |
+| Interactive Brokers | EUR | 100.00 |
 | T212 | EUR | 100.00 |
-| Tr | EUR | 452.76 |
-| TR | EUR | 1,000.00 |
+| Tr | EUR | 400.00 |
+| TR | EUR | 900.00 |
 
 Estão fora dos totais por estarem arquivadas. Podem ser contas antigas
 duplicadas, saldos que queres manter como histórico, ou registos que devem ser

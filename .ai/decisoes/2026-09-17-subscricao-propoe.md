@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: substituida
 forca: obrigatoria
 data: 2026-09-17
 dito_por: dono
@@ -13,4 +13,5 @@ afeta: [src/lib/accounting/subscriptions.ts, src/actions/subscriptions.ts]
 
 Um movimento que já veio do banco pode responder à cobrança. Não cria outra despesa.
 
-**Por confirmar:** a primeira parte foi uma decisão do dono?
+O dono não a confirmou. Foi substituída por
+[a despesa é registada automaticamente](2027-01-01-subscricao-cria-despesa.md).

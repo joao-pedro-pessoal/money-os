@@ -3,6 +3,9 @@
 The technical guide. `AGENTS.md` is read first and says which section to open;
 search the headings here with `grep -n "^## \|^### " .ai/guia-tecnico.md`.
 
+This repository is public: the amounts in these examples are invented. They keep the
+shape of the bug, not the figures of anyone's account. Write new ones the same way.
+
 A personal finance app. Next.js App Router, TypeScript, Drizzle, PostgreSQL (Neon).
 Each person has an account; `src/proxy.ts` decides what opens without a session.
 Route handlers live in `src/app/api/`.
@@ -140,7 +143,8 @@ it hands out — from the session cookie, or from `asUser(id, work)` where there
 is no session (the scheduled sync, scripts, sign-up).
 
 - A new table of someone's data gets `userId: ownedBy()` and, in a custom
-  migration, `ENABLE ROW LEVEL SECURITY` plus the `own_rows` policy.
+  migration (`npm run db:generate -- --custom`, which also writes the journal entry),
+  `ENABLE ROW LEVEL SECURITY` plus the `own_rows` policy.
   `src/lib/__tests__/row-security.test.ts` fails otherwise; a table that is
   genuinely everyone's (public market data) goes in its `SHARED` list, with why.
 - A new unique rule on such a table includes `user_id` (or a column pointing
@@ -184,7 +188,7 @@ This has now happened four times, and the third was not even a number.
 The fourth was the most expensive, and it is the one to read first because it
 shows how far a duplicate definition travels before anyone sees it.
 
-The Interactive Brokers row read **34.24 USD of balance beside 134.24 "free"** —
+The Interactive Brokers row read **50.00 USD of balance beside 150.00 "free"** —
 more money committed to nothing than the account contained. The balance column
 read the connector's equity; the free column read `accounts.balance`, a stored
 figure a manual transaction had pushed 100 above what the venue held, and which
@@ -192,9 +196,9 @@ the last sync (status: `error`) never corrected.
 
 The screen was the cheap part. `a.free` is read in **six** places, including the
 buckets page's distributable total and `suggestDistribution`. Measured on real
-data: **736.28 offered to assign to goals against 440.69 actually free.**
-Trading 212 accounted for 144.19 of that on its own, because its balance is
-nearly all ETFs and only 0.13 is cash. Two more spellings were hiding on the
+data: **900.00 offered to assign to goals against 600.00 actually free.**
+Trading 212 accounted for 200.00 of that on its own, because its balance is
+nearly all ETFs and only 0.50 is cash. Two more spellings were hiding on the
 dashboard — `explainFree` described the manual figure from the raw balance,
 ignoring the invested half, and the number the card actually rendered came from
 `p.available`, which is free of margin but not of bucket allocations.
@@ -226,13 +230,13 @@ the same failure: **if something already defines what a thing is, read it.**
 
 `portfolioSummary` in `lib/portfolio/positionView.ts` is the arbiter for an
 unrealised gain. Its own comment records why it exists: the cards once read
-"Unrealized P&L 0,00 €" while the table below them reported −0,51 €, because
+"Unrealized P&L 0,00 €" while the table below them reported −2,00 €, because
 the cards were computed from manual holdings alone.
 
 It came back. `lib/accounting/composition.ts` grew an `unrealisedPnl` field
 summed inside `getAccountComposition`, which walks holdings filtered by
 `holdingCountsOnTop` and never sees a synced position at all. The dashboard
-showed `+0,00 €` beside an Investments page showing `17,79 €`, on the same
+showed `+0,00 €` beside an Investments page showing `25,00 €`, on the same
 portfolio, on the same screen refresh.
 
 The tell is not that the number was wrong — it is that the number was
@@ -268,9 +272,9 @@ eaten it.
 
 ### A venue that reports no result is not a venue with no results
 
-Only Hyperliquid states a realised P&L per fill — 46 rows of 96. IBKR states
-none on any of its 22 and Trading 212 none on its 30, so the page said "none of
-which has closed a position yet" about an account that had bought 3.465 FEMY
+Only Hyperliquid states a realised P&L per fill, on about half of its rows.
+IBKR and Trading 212 state none at all, so the page said "none of
+which has closed a position yet" about an account that had bought 4 shares of an ETF
 and sold all of it a fortnight later.
 
 `lib/trading/realised.ts` derives one by matching sells against average cost,
@@ -371,8 +375,8 @@ The distinction that makes it concrete: "nothing has moved" is a measurement,
 ## External prices: every field can be right and the answer still wrong
 
 This cost an entire session. Eleven ETFs came back priced, in euros, from real
-listings of the right funds — and the portfolio showed a 46 € loss on a
-portfolio that was up 26 €. Nothing on any single row looked wrong.
+listings of the right funds — and the portfolio showed a 50 € loss on a
+portfolio that was up 30 €. Nothing on any single row looked wrong.
 
 The chain is `src/lib/quotes/`:
 
@@ -711,8 +715,8 @@ Two traps specific to this codebase:
 - **`platformBalances.usdValue` is not always USD.** Trading 212 reports euros.
   The connection's `reportingCurrency` says which.
 - **A cash balance is denominated in itself, not in the platform's currency.**
-  1.75 EUR held at a dollar-reporting broker is 1.75 euros. It was displayed as
-  "1,75 US$" — a real amount of the wrong money — and summed as dollars.
+  2.00 EUR held at a dollar-reporting broker is 2.00 euros. It was displayed as
+  "2,00 US$" — a real amount of the wrong money — and summed as dollars.
   `isCurrencyCode` in `src/lib/fx` tells a currency row from an asset row.
   Stablecoins are deliberately *not* currencies: USDC is worth about a dollar
   because a peg holds, which is a fact about a holding.
@@ -943,7 +947,7 @@ Use `Date.UTC(y, m, d)` on both sides — see `calendarDaysBetween` in
 
 `round2` on every slice of a total, then summing the slices, gives back more
 than you started with — one cent per slice in the worst case. `distributeByPercent`
-handed out €1 191.99 from €1 191.97 that way.
+handed out €1 000.02 from €1 000.00 that way.
 
 Cap each share by what is left, not only by what it asked for. Property tests
 over generated inputs catch this; hand-written examples don't, because the
@@ -1066,11 +1070,11 @@ spot, marked `hold` — so `clearinghouseState` answers `withdrawable: 0.0`. It 
 answering about the sub-account, not about your money.
 
 Margin used to be derived as `portfolioValue − withdrawable`. With that zero it
-declared the whole balance committed: 149,29 € of margin against one open trade
-tying up 9,15 €, and 0 € free when about 140 € was.
+declared the whole balance committed: 100,00 € of margin against one open trade
+tying up 10,00 €, and 0 € free when about 90 € was.
 
 Read the margin instead of deriving it. `marginSummary.totalMarginUsed` reports
-10.708233 and the spot USDC balance shows exactly 10.708233 on `hold` — two
+10.123456 and the spot USDC balance shows exactly 10.123456 on `hold` — two
 endpoints, one answer, and `parseSpotBalances` returns that second reading as
 `heldValue` so they can be compared. `withdrawable` is then the pot minus the
 margin, which keeps `withdrawable + totalMarginUsed === equity` true; an

@@ -20,7 +20,7 @@ O que está limitado, guardado ou comprometido: orçamentos, objetivos, subscri�
 
 Vê o estado em cada ficheiro: uma pendente ainda não é regra.
 
-- [Subscrição propõe](../decisoes/2026-09-17-subscricao-propoe.md)
+- [A despesa de uma subscrição é automática](../decisoes/2027-01-01-subscricao-cria-despesa.md)
 - [Reembolso desconta na categoria](../decisoes/2026-12-31-reembolso-desconta-na-categoria.md)
 - [O que ficou adiado](../decisoes/2026-12-23-adiado-para-depois-do-teste.md)
 

@@ -7,7 +7,7 @@
 1. Lê no [guia técnico](../../guia-tecnico.md) "Never hand-write a migration" e "Every person's rows".
 2. Muda `src/db/schema.ts` e corre `npm run db:generate`.
 3. Uma tabela com dados de uma pessoa leva `userId: ownedBy()` e a regra de acesso numa migração
-   própria. O teste `src/lib/__tests__/row-security.test.ts` falha se faltar.
+   própria, criada com `npm run db:generate -- --custom`. É o único SQL que se escreve à mão. O teste `src/lib/__tests__/row-security.test.ts` falha se faltar.
 4. Junta a tabela à cópia de segurança (`src/lib/backup/index.ts` e `src/actions/backupTables.ts`) e,
    se tiver colunas obrigatórias, aos exemplos (`src/lib/demo/data.ts`).
 5. Corre `npm run db:generate` outra vez: não pode haver alterações.
