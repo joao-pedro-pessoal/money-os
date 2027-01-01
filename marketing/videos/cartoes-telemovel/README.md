@@ -25,6 +25,28 @@ E três rápidos, com um corte a cada 1,2 a 1,5 segundos e muitas funcionalidade
 | `seis-perguntas` | [Seis perguntas, 14 s](../finais/2026-12-23-seis-perguntas-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-23-seis-perguntas.md) |
 | `folha-de-calculo` | [Folha de cálculo, 14 s](../finais/2026-12-23-folha-de-calculo-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-23-folha-de-calculo.md) |
 
+E dois com a [Penny](../mascote/README.md), a mascote:
+
+| `VIDEO=` | Vídeo | Guião |
+| -------- | ----- | ----- |
+| `penny-apresenta` (com `THEME=mono`) | [A Penny apresenta a app, 17 s](../finais/2026-12-27-penny-apresenta-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-27-penny-apresenta.md) |
+| `penny-amigos` (sem `THEME`, em dourado) | [Os amigos da Penny, 14 s](../finais/2026-12-27-penny-amigos-en-9x16.mp4) | [guião](../guioes/2026-12-27-penny-amigos.md) |
+
+Com a Penny a falar:
+
+| `VIDEO=` | Vídeo | Guião |
+| -------- | ----- | ----- |
+| `penny-espera-voz` (com `THEME=mono`) | [Wait a second, 25 s](../finais/2026-12-27-penny-espera-voz-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-27-penny-espera.md) |
+| `penny-apresenta-voz` (com `THEME=mono`) | [A Penny apresenta a app, 20 s](../finais/2026-12-27-penny-apresenta-voz-preto-branco-en-9x16.mp4) | [guião](../guioes/2026-12-27-penny-apresenta.md) |
+| `penny-amigos-voz` (em dourado) | [Os amigos da Penny, 15 s](../finais/2026-12-27-penny-amigos-voz-en-9x16.mp4) | [guião](../guioes/2026-12-27-penny-amigos.md) |
+
+As falas estão em `say`, no `anuncios.py`. Depois de mudar uma, correr o `voz.py` (que diz no
+início do que precisa) antes do `compose.py`. A voz é sintética, feita neste computador com o
+[Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (modelo com licença Apache 2.0), sem enviar nada para fora.
+
+Estes precisam também de `THREE_DIR` (ver o README da mascote). O que a Penny faz em cada
+momento está em `penny=[...]`, no `anuncios.py`.
+
 Por exemplo: `VIDEO=cafe THEME=mono python3 compose.py`. As fotografias deles estão em
 `ecras-anuncios-mono/` (os três primeiros) e `ecras-anuncios-rapidos-mono/` (os rápidos). Para os ter em dourado é preciso fotografar primeiro, com `SET=anuncios`
 (ver o fim desta página).
@@ -34,6 +56,8 @@ Por exemplo: `VIDEO=cafe THEME=mono python3 compose.py`. As fotografias deles es
 | `seed-demo.mjs` | Inventa um ano de contas da "Rita" numa base de dados local e vazia |
 | `capture.cjs` | Fotografa os ecrãs da app e mede os cartões, para `ecras/` |
 | `anuncios.py` | Os guiões: textos, ecrãs, cartões, toques e tempos de cada vídeo |
+| `penny.py` | Põe a mascote no vídeo: onde está, o que faz, e pede as imagens que faltam |
+| `voz.py` | Faz a voz da Penny, para `../vozes/` |
 | `compose.py` | Desenha o telemóvel, a câmara, os cartões e os textos, e gera o MP4 |
 
 ## Mudar um texto, uma cor ou o ritmo

@@ -6,6 +6,54 @@ Estão em inglês, como os vídeos. Os mais recentes vêm primeiro.
 No Shorts, a primeira linha serve de título. Para mandar pessoas para a app, pôr a
 ligação no perfil e acrescentar "Link in bio." no fim da descrição.
 
+## Wait a second (25 s, a Penny fala)
+
+[2026-12-27-penny-espera-voz-preto-branco-en-9x16.mp4](finais/2026-12-27-penny-espera-voz-preto-branco-en-9x16.mp4)
+
+A Penny aparece sozinha, repara que se esqueceu da app, vai a correr buscá-la e apresenta-a.
+
+```
+Penny had one job. 🪙🏃
+
+Accounts, spending, budgets, goals: once Penny finds the app, you get the full tour of Money OS.
+
+What would you check first?
+
+#moneytok #budgetapp #personalfinance #mascot #financeapp
+```
+
+## A Penny apresenta a app (17 s, com a mascote)
+
+[2026-12-27-penny-apresenta-preto-branco-en-9x16.mp4](finais/2026-12-27-penny-apresenta-preto-branco-en-9x16.mp4)
+
+A mascote mostra a app: património, contas, gastos, limites, o que sobra, objetivos e valores escondidos.
+
+```
+Meet Penny. 🪙 A small coin with a very good memory.
+
+Accounts, spending, budgets, goals: Penny shows you around Money OS. And yes, it can keep a secret. 🤫
+
+What should Penny show you next?
+
+#moneytok #budgetapp #personalfinance #mascot #financeapp
+```
+
+## Os amigos da Penny (14 s, com a mascote)
+
+[2026-12-27-penny-amigos-en-9x16.mp4](finais/2026-12-27-penny-amigos-en-9x16.mp4)
+
+Uma história: as moedas amigas da Penny desaparecem e ela descobre para onde vão.
+
+```
+Every month, Penny's friends disappear. 🪙💨
+
+Some went to subscriptions. Some are saving up for Japan. 🇯🇵 With Money OS, Penny knows where each one is.
+
+Where do yours go?
+
+#moneytok #subscriptions #savingmoney #personalfinance #budgetapp
+```
+
 ## Seis perguntas (14 s, rápido)
 
 [2026-12-23-seis-perguntas-preto-branco-en-9x16.mp4](finais/2026-12-23-seis-perguntas-preto-branco-en-9x16.mp4)
