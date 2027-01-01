@@ -24,7 +24,8 @@ import { inSavedOrder } from "@/actions/orderStore";
 import DonutChart from "@/components/DonutChart";
 import SubscriptionEdit from "@/components/SubscriptionEdit";
 import DueSubscriptionCharges from "@/components/DueSubscriptionCharges";
-import { getDueSubscriptionCharges } from "@/actions/subscriptionCharges";
+import AutomaticCharges from "@/components/AutomaticCharges";
+import { getAutomaticCharges, getDueSubscriptionCharges } from "@/actions/subscriptionCharges";
 import { listBillOccurrences } from "@/actions/bills";
 import { localDay } from "@/lib/calendar/localDay";
 import BillsToPay from "@/components/BillsToPay";
@@ -33,13 +34,14 @@ export default async function SubscriptionsPage() {
   const language = await currentLanguage();
   const { fmt, locale: numberLocale } = formatFor(language);
   const uiText = await textForRequest();
-  const [subs, totals, accounts, categories, due, bills] = await Promise.all([
+  const [subs, totals, accounts, categories, due, bills, automatic] = await Promise.all([
     listSubscriptions(),
     getSubscriptionTotals(),
     listAccountsWithState(),
     listCategories(),
     getDueSubscriptionCharges(),
     listBillOccurrences(),
+    getAutomaticCharges(),
   ]);
 
   const expenseCategories = categories.filter((c) => c.kind === "expense");
@@ -72,10 +74,12 @@ export default async function SubscriptionsPage() {
           <h2 id="subscriptions" className="text-lg font-semibold ph-route-title scroll-mt-24"><span className="phone-only ph-icon-box"><PhoneIcon name="repeat" /></span>{uiText("Subscriptions")}</h2>
           <ArrangeOrder list="subscriptions" title="Subscriptions" items={active.map((s) => ({ id: s.id, label: s.name }))} />
         </div>
-        <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("What leaves every month whether you do anything or not. These are commitments, not transactions — the charges themselves arrive with your statement and are counted there, so nothing on this page is added to your balances or your spending totals.")}</p>
+        <p className="text-xs text-[var(--muted)] mt-1 max-w-2xl">{uiText("What leaves every month whether you do anything or not. The totals on this page are what you have committed to; the money counts once, when each charge becomes an expense.")}</p>
       </div>
 
       <DueSubscriptionCharges charges={due.charges} accounts={due.accounts} />
+
+      {subs.length > 0 && <AutomaticCharges on={automatic} waiting={due.waiting} />}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 ph-metrics">
         <div className="card p-4 ph-metric-main">

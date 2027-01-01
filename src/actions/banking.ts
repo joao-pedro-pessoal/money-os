@@ -13,6 +13,7 @@ import { calendarDay, periodEnding, READING_LIMITS, type Reading } from "@/lib/b
 import type { Choices } from "@/lib/banking/reconcile";
 import { BankingProviderError, type BankingFailure, type FixtureScenario, type Period } from "@/lib/banking/types";
 import { isQuickEntryId } from "@/lib/money/manualEntry";
+import { settleCharges } from "./automaticCharges";
 import { bankingHere, requireBanking } from "./bankingAccess";
 import { answerAttempt, browserDigest, endAttempt, findAttempt, openAttempt, randomHandle, saveAttempt, type Attempt } from "./bankingAttempts";
 import { BANK_IMPORT, commitBankImport, compare, digest, followBalance, importBlock, NEW_ACCOUNT, suggestCategories, type Comparison, type ImportBlock, type ImportOutcome, type Statement, type Store } from "./bankingImport";
@@ -256,6 +257,8 @@ export async function importBankMovements(attemptId: string, readingId: string, 
   const saved = await commitBankImport({ requestId, readingId, from, choices: decided, filed, balance, lasting, keep: keeping }, store => heldStatement(attemptId, readingId, userId, store));
   if (saved.ok) {
     if (keeping) await sweepKept(await keepingHere());
+    // The import stands whatever comes of this; opening the app looks again.
+    await settleCharges(new Date(), false).catch(() => console.error("automatic_charges_failed"));
     invalidate();
   }
   return saved;

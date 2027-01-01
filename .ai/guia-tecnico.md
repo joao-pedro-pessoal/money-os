@@ -545,12 +545,28 @@ migrations/RLS in `actions/__tests__/money-flows-postgres.test.ts`, with no `.en
 
 ## A forecast proposes; it never writes the ledger
 
-Subscriptions (and Expected money) are forecasts. On a subscription's charge day
-`getDueSubscriptionCharges` proposes the expense, and only a person's answer
-writes anything: `recordSubscriptionCharge` creates the expense,
-`answerSubscriptionCharge` marks it `matched` (an expense already there) or
-`skipped`. Never create the transaction on a schedule: the same charge arrives by
-import or connector too, and an automatic one would be counted twice.
+Expected money and bills are forecasts: only a person's answer writes anything.
+Subscriptions are the exception, asked for by the owner on 1 January 2027: on
+its day a charge is recorded by itself. The danger has not changed, the same
+charge also arrives by bank, statement or quick entry, so every path goes
+through these three places and nothing else may create one:
+
+- `decideCharge` (`src/lib/accounting/subscriptionCharges.ts`) decides: an
+  expense that names the subscription answers the charge; one that only looks
+  alike is asked about; an account read from a bank waits five days for the
+  bank, then asks; no account, another currency, a platform or an ended bank
+  permission is asked; only what is left is recorded.
+- `settleCharges` (`src/actions/automaticCharges.ts`) carries it out when the app
+  is opened (`ChargesOnOpen`). There is no scheduler, and no page or widget read
+  ever writes. `getDueSubscriptionCharges` shows only what is asked.
+- `replaceAutomatic` (`src/actions/chargeLedger.ts`) covers the other order: when
+  a bank or statement later brings a charge with status `automatic`, the brought
+  movement stays and the recorded one goes, with the balance put right.
+
+An expense somebody deleted is never recorded by itself again: `reopenCharges`
+leaves `subscription_charge_reopened` in the audit log and the charge is asked
+about. The setting `automatic_subscription_charges` holds the first day it
+applies to, or `off`; what fell due before that day is asked about.
 
 The `subscription_charges` row is inserted first, in the same database
 transaction as the expense, and its unique `(subscription_id, due_on)` is the

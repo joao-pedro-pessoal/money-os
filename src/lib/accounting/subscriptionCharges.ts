@@ -1,12 +1,12 @@
 /**
- * Proposing a subscription's charge on the day it falls due.
+ * What happens to a subscription's charge on the day it falls due.
  *
- * The app never records a charge by itself. A subscription is a forecast, the
- * charge is an ordinary expense, and the same charge usually reaches the ledger
- * a second way too — a bank import, a connector, a quick entry. Creating it
- * automatically would count it twice the moment the statement arrived. So the
- * charge is *proposed*, beside any expense that already looks like it, and the
- * person decides: record it, say it is already there, or skip it.
+ * The owner asked for it to be recorded by itself (1 January 2027). The same
+ * charge usually reaches the ledger a second way too — a bank, a statement, a
+ * quick entry — so `decideCharge` records only what nothing else will bring:
+ * an expense already there answers the charge, an account read from a bank
+ * waits for the bank's own movement, and whatever is in doubt is still asked.
+ * `duplicateOf` covers the other order, a statement that arrives afterwards.
  *
  * Dates are calendar days in the server's local time, the same reading
  * `nextCharge` uses, so "due today" here and on the subscriptions page agree.
@@ -192,4 +192,58 @@ export function likelyMatch(
     .sort((a, b) => Number(b.named) - Number(a.named) || a.distance - b.distance);
 
   return candidates[0]?.t ?? null;
+}
+
+/**
+ * Where the movements of the account a charge goes to come from.
+ *  - "hand": nothing else writes there, so the charge is ours to record.
+ *  - "bank": a bank is read into it, and will bring the charge.
+ *  - "other": no account, another currency, a platform, or a bank whose access
+ *    ended and may yet bring everything at once. Only the person knows.
+ */
+export type ChargeSource = "hand" | "bank" | "other";
+
+export type ChargeDecision = "record" | "match" | "wait" | "ask";
+
+/** What to do about one charge that has fallen due and has no answer. */
+export function decideCharge(charge: {
+  dueOn: string;
+  /** First day recorded without asking, or null while the person has it off. */
+  since: string | null;
+  today: string;
+  source: ChargeSource;
+  /** An expense like it is already there; "named" when it also says whose it is. */
+  found: "named" | "alike" | null;
+  /** It was answered once and the expense was then deleted: that was a decision. */
+  reopened: boolean;
+}): ChargeDecision {
+  const { dueOn, since, today, source, found, reopened } = charge;
+  if (since === null || dueOn < since || reopened) return "ask";
+  if (found) return found === "named" ? "match" : "ask";
+  if (source === "bank") return dayNumber(today) - dayNumber(dueOn) <= MATCH_DAYS ? "wait" : "ask";
+  return source === "hand" ? "record" : "ask";
+}
+
+/** Whether an answer on `a` and a charge due on `b` are the same charge. */
+export function sameCharge(a: string, b: string, cadence: Cadence): boolean {
+  return Math.abs(dayNumber(a) - dayNumber(b)) < NEAR_DAYS[cadence];
+}
+
+/**
+ * The movement a bank or a statement brought for a charge that had already been
+ * recorded by itself, or null.
+ *
+ * One that names the subscription may be in any account and cost a little more
+ * or less. One that does not ("NFLX.COM") has to be in the same account, for
+ * the same cents: then the two expenses are one payment written twice.
+ */
+export function duplicateOf(
+  recorded: LedgerExpense & { name: string },
+  arrived: readonly (LedgerExpense & { named: boolean })[],
+  claimed: ReadonlySet<string>
+): LedgerExpense | null {
+  const cents = (n: number) => Math.round(Math.abs(n) * 100);
+  const charge = { name: recorded.name, amount: Math.abs(recorded.amount), currency: recorded.currency, accountId: null, dueOn: dayKey(recorded.date) };
+  return likelyMatch(charge, arrived.filter((t) => t.named), claimed)
+    ?? likelyMatch(charge, arrived.filter((t) => t.accountId === recorded.accountId && cents(t.amount) === cents(recorded.amount)), claimed);
 }

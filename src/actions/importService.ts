@@ -7,6 +7,7 @@ import { alreadyImported, dedupKey } from "@/lib/csv";
 import { centsText, importCents, shortText, validateImportRows, validateIntegrity, validateMapping, type ValidImportRow, type ValidIntegrity } from "@/lib/csv/validation";
 import { TransferInputError } from "@/lib/backup/limits";
 import { transferLimits } from "./transferConfig";
+import { replaceArrived } from "./automaticCharges";
 import { BANK_IMPORT, removeBankImport } from "./bankingImport";
 import { importsInBalance } from "./importBalance";
 import { reopenCharges } from "./movementOrigin";
@@ -79,6 +80,8 @@ export async function commitValidatedImport(accountId: string, fileName: string,
     await store.insert(auditLog).values({ id: receiptId, entityType: "import", entityId: record.id, action: "csv_imported", details: JSON.stringify({ fileName, ...outcome, adjustBalance, fingerprint, result: outcome }) });
     return outcome;
   }));
+  // The statement may bring a charge recorded by itself. It is saved either way, and opening the app looks again.
+  await replaceArrived().catch(() => console.error("automatic_charges_failed"));
   invalidate();
   return result;
 }

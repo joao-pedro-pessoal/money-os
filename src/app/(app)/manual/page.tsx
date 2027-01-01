@@ -322,10 +322,10 @@ export default async function ManualPage() {
 
         <Entry id="subscriptions" title={uiText("Subscriptions")} where="Sidebar → Money → Subscriptions">
           <p>{uiText("What repeats: streaming, the gym, insurance. Tells you how much is already committed before you do anything else.")}</p>
-          <p>{uiText("Give a subscription its charge date and, on that day, it appears under")}{" "}
+          <p>{uiText("Give a subscription its charge date and, on that day, its expense is recorded by itself the next time you open Money OS. When the app cannot be sure, the charge appears under")}{" "}
             <strong className="text-[var(--foreground)]">{uiText("Subscription charges to confirm")}</strong>{uiText(" — at the top of the dashboard and of this page. Choose ")}<em>{uiText("Record expense")}</em>{uiText(" to add it (change the account, amount or date first if needed), ")}<em>{uiText("Yes, that's it")}</em>{uiText(" when an expense already in your records is this charge, or ")}<em>{uiText("Skip this charge")}</em>{uiText(" when it did not happen. Charges from the last month are offered; older ones are not.")}</p>
-          <Note label={uiText("Why it asks instead of adding")} tone="care">
-            <p>{uiText("The same charge usually arrives another way too — a statement import, a connector, a quick entry. Adding it automatically would count it twice when that happened, and an invented transaction in a financial record is worse than a missing one. So nothing is added until you choose, and each charge can only be answered once.")}</p>
+          <Note label={uiText("How it avoids counting twice")} tone="care">
+            <p>{uiText("The same charge usually arrives another way too: a bank, a statement, a quick entry. An expense already there answers the charge, an account read from a bank waits for the bank's own movement, and when a statement brings a charge already recorded, the two become one. An expense you delete is not recorded by itself again. You can switch this off on the Subscriptions page.")}</p>
           </Note>
         </Entry>
 
@@ -562,7 +562,7 @@ export default async function ManualPage() {
             <li><strong className="text-[var(--foreground)]">{uiText("No Open Banking.")}</strong>{uiText(" It needs a licence.")}</li>
           </ul>
           <Note label={uiText("Not built yet")} tone="care">
-            <p>{uiText("Alerts by email — on the phone they arrive as notifications, only while it can reach the computer. Recurring transactions created without asking — subscriptions propose theirs instead. Bonds modelled properly, with coupon and maturity. Attaching receipts.")}</p>
+            <p>{uiText("Alerts by email — on the phone they arrive as notifications, only while it can reach the computer. Bonds modelled properly, with coupon and maturity. Attaching receipts.")}</p>
           </Note>
         </Entry>
       </Section>
