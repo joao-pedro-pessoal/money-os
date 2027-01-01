@@ -94,12 +94,11 @@ reais das contas do dono nem assuntos pessoais. O que entra fica no histórico d
 Cada tarefa parte do `main` num ramo próprio, com o nome do assistente (`claude/…`, `codex/…`), e volta por pull request.
 **O `main` publica o site**, por isso juntar um pull request é publicar.
 
-As regras do dono sobre isto estão registadas, mas ainda por confirmar
-([lista](.ai/decisoes/README.md)). Até lá, na dúvida, pergunta antes de:
+O dono confirmou as suas regras a 01/01/2027 ([lista](.ai/decisoes/README.md)). Pergunta sempre antes de:
 
-- juntar ao `main`, publicar ou gastar dinheiro;
+- juntar ao `main` ou publicar, de cada vez, e gastar dinheiro;
 - mudar dependências, a estrutura, a base de dados ou a forma de guardar dados;
-- mudar o que se vê num ecrã;
+- mudar o que se vê num ecrã: primeiro uma maquete;
 - usar contas bancárias ou dados reais.
 
 A autorização é o que o dono escreve ou escolhe na conversa com o assistente. A aprovação de outro

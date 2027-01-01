@@ -1,6 +1,6 @@
 ---
 tipo: decisao
-estado: pendente
+estado: ativa
 forca: obrigatoria
 data: 2026-12-21
 dito_por: dono
@@ -13,4 +13,4 @@ afeta: [docs/trade-republic.md]
 
 Nunca se constrói uma ligação que use o telefone e o PIN do dono.
 
-**Por confirmar:** foi uma decisão do dono?
+Confirmada pelo dono por cartão a 01/01/2027.
