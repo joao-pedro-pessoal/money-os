@@ -42,6 +42,7 @@ O estado lê-se em cada ficheiro.
 | [O lançamento é em inglês, com o português como segunda língua revista](2026-10-30-lancamento-em-ingles.md) | 2026-10-30 |
 | [A Trade Republic liga-se só por ficheiro CSV](2026-12-21-trade-republic-so-csv.md) | 2026-12-21 |
 | [Uma subscrição propõe a despesa e nunca a cria sozinha](2026-09-17-subscricao-propoe.md) | 2026-09-17 |
+| [A despesa de uma subscrição é registada automaticamente](2027-01-01-subscricao-cria-despesa.md) | 2027-01-01 |
 | [Um reembolso desconta na categoria da compra e não conta como receita](2026-12-31-reembolso-desconta-na-categoria.md) | 2026-12-31 |
 | [A ligação ao banco é só para o dono, por agora](2026-12-21-banco-so-para-o-dono.md) | 2026-12-21 |
 | [Medir o regresso das pessoas, o nome na loja e o cartão de crédito ficam para depois](2026-12-23-adiado-para-depois-do-teste.md) | 2026-12-23 |

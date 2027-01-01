@@ -9,7 +9,8 @@ O que está limitado, guardado ou comprometido: orçamentos, objetivos, subscri�
 
 ## O que não se pode partir
 
-- Uma previsão propõe; só a resposta da pessoa escreve. A exceção do banco está no guia.
+- A mesma cobrança não pode dar duas despesas. Hoje uma previsão propõe e a pessoa responde; o dono quer as
+  subscrições automáticas.
 - Guardar dinheiro num objetivo não muda o saldo da conta.
 - O gasto soma-se com `spentBy`, para os reembolsos descontarem.
 - Repartir um total não pode dar mais um cêntimo do que havia.
@@ -19,7 +20,7 @@ O que está limitado, guardado ou comprometido: orçamentos, objetivos, subscri�
 
 Vê o estado em cada ficheiro: uma pendente ainda não é regra.
 
-- [Subscrição propõe](../decisoes/2026-09-17-subscricao-propoe.md)
+- [A despesa de uma subscrição é automática](../decisoes/2027-01-01-subscricao-cria-despesa.md), ainda por fazer
 - [Reembolso desconta na categoria](../decisoes/2026-12-31-reembolso-desconta-na-categoria.md)
 - [O que ficou adiado](../decisoes/2026-12-23-adiado-para-depois-do-teste.md)
 
