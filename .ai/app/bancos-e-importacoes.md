@@ -22,7 +22,7 @@ Vê o estado em cada ficheiro: uma pendente ainda não é regra.
 
 - [Banco só para o dono](../decisoes/2026-12-21-banco-so-para-o-dono.md)
 - [Trade Republic só por CSV](../decisoes/2026-12-21-trade-republic-so-csv.md)
-- [A despesa de uma subscrição é automática](../decisoes/2027-01-01-subscricao-cria-despesa.md), ainda por fazer
+- [A despesa de uma subscrição é automática](../decisoes/2027-01-01-subscricao-cria-despesa.md)
 
 ## Erros que já aconteceram
 

@@ -10,10 +10,11 @@ import { decimalCents, type Movement } from "@/lib/banking/reading";
 import { dayDistance, findCandidates, markKnown, movementStates, NEARBY_DAYS, planImport, toDecide, type Choices, type ImportPlan, type Mark, type MovementState, type RecordedEntry } from "@/lib/banking/reconcile";
 import { usualAnswer, type UsualAnswer } from "@/lib/banking/tidy";
 import { isRefund } from "@/lib/money/refund";
-import { NEAR_DAYS } from "@/lib/accounting/subscriptionCharges";
+import { MATCH_DAYS, NEAR_DAYS } from "@/lib/accounting/subscriptionCharges";
 import { isCadence } from "@/lib/accounting/subscriptions";
 import { localDay } from "@/lib/calendar/localDay";
 import { centsText } from "@/lib/csv/validation";
+import { replaceAutomatic } from "./chargeLedger";
 import { writeSnapshot } from "./snapshots";
 
 export type Store = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -165,15 +166,21 @@ async function answersBefore(store: Store, movements: Movement[]): Promise<Map<s
 /**
  * Says that these expenses, held locked by the caller, are charges of a
  * subscription. A charge already answered near that day keeps its answer: two
- * expenses for one charge would hide the next one.
+ * expenses for one charge would hide the next one. Only an expense recorded by
+ * itself gives way to the bank's.
  */
 export async function claimCharges(store: Store, subscriptionId: string, expenses: { id: string; day: string }[]): Promise<void> {
   const [subscription] = await store.select({ cadence: subscriptions.cadence }).from(subscriptions).where(eq(subscriptions.id, subscriptionId)).for("update");
   if (!subscription) return;
   const near = NEAR_DAYS[isCadence(subscription.cadence) ? subscription.cadence : "monthly"];
-  const answered = (await store.select({ dueOn: subscriptionCharges.dueOn }).from(subscriptionCharges).where(eq(subscriptionCharges.subscriptionId, subscriptionId))).map(c => c.dueOn);
+  const charges = await store.select({ id: subscriptionCharges.id, dueOn: subscriptionCharges.dueOn, status: subscriptionCharges.status }).from(subscriptionCharges).where(eq(subscriptionCharges.subscriptionId, subscriptionId));
+  const answered = charges.map(c => c.dueOn);
   for (const { id, day } of expenses) {
-    if (answered.some(dueOn => dayDistance(dueOn, day) < near)) continue;
+    if (answered.some(dueOn => dayDistance(dueOn, day) < near)) {
+      const automatic = charges.find(c => c.status === "automatic" && dayDistance(c.dueOn, day) <= MATCH_DAYS);
+      if (automatic) await replaceAutomatic(store, automatic.id, id);
+      continue;
+    }
     await store.insert(subscriptionCharges).values({ subscriptionId, dueOn: day, status: "matched", transactionId: id });
     answered.push(day);
   }

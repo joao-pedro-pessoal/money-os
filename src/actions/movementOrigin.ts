@@ -1,10 +1,13 @@
 // Internal database helper; no "use server" directive, so this is not a callable endpoint.
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { expectedArrivals, expectedMoney, subscriptionCharges, transactions } from "@/db/schema";
+import { auditLog, expectedArrivals, expectedMoney, subscriptionCharges, transactions } from "@/db/schema";
 
 type Store = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Arrival = typeof expectedArrivals.$inferSelect;
+
+/** On the audit log: a charge whose expense was deleted. */
+export const CHARGE_REOPENED = "subscription_charge_reopened";
 
 /**
  * What a movement answered is a question again once the movement is gone.
@@ -12,12 +15,18 @@ type Arrival = typeof expectedArrivals.$inferSelect;
  * A subscription charge whose expense was deleted stayed answered, pointing at
  * nothing, and was never asked about again. A skipped charge points at no
  * movement and a bill counts its own payments, so neither is touched.
+ *
+ * The trace left behind is what stops it from being recorded by itself again:
+ * somebody took that expense out.
  */
 export async function reopenCharges(store: Store, transactionIds: readonly string[]) {
   if (!transactionIds.length) return;
-  await store.delete(subscriptionCharges).where(and(
-    inArray(subscriptionCharges.transactionId, [...transactionIds]), inArray(subscriptionCharges.status, ["recorded", "matched"])
-  ));
+  const reopened = await store.delete(subscriptionCharges).where(and(
+    inArray(subscriptionCharges.transactionId, [...transactionIds]), inArray(subscriptionCharges.status, ["recorded", "automatic", "matched"])
+  )).returning({ subscriptionId: subscriptionCharges.subscriptionId, dueOn: subscriptionCharges.dueOn });
+  if (reopened.length) await store.insert(auditLog).values(reopened.map(({ subscriptionId, dueOn }) => ({
+    entityType: "subscription", entityId: subscriptionId, action: CHARGE_REOPENED, details: JSON.stringify({ dueOn }),
+  })));
 }
 
 /** An income that is not the arrival of something expected. Says nothing about the money expected. */

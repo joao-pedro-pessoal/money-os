@@ -14,6 +14,7 @@ import MobileNav from "@/components/MobileNav";
 import { SymbolNamesProvider } from "@/components/SymbolName";
 import { getSymbolNames } from "@/actions/symbolNames";
 import { hasOpeningWork } from "@/actions/bankingOpening";
+import ChargesOnOpen from "@/components/ChargesOnOpen";
 import BankOnOpen from "@/components/BankOnOpen";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <div id="app-content" className="flex-1 min-w-0 flex flex-col">
               <TopBar alerts={alertState.alerts} alertsRetryAfter={alertState.retryAfter ?? (alertState.unavailable ? 15 : undefined)} quickEntry={<QuickEntry {...quickEntry} />} />
               {demo && <DemoNotice signedIn={demo.signedIn} />}
-              <main className="app-main flex-1 p-4 md:p-8 max-w-5xl">{bankOpening && <BankOnOpen />}{children}</main>
+              <main className="app-main flex-1 p-4 md:p-8 max-w-5xl">{bankOpening && <BankOnOpen />}{!demo && <ChargesOnOpen />}{children}</main>
               <MobileNav />
             </div>
           </div>

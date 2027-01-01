@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   chargeDays,
+  decideCharge,
   likelyMatch,
   pendingCharges,
   type ChargeSubscription,
@@ -164,5 +165,25 @@ describe("likelyMatch", () => {
 
   it("looks on any account when the subscription names none", () => {
     expect(likelyMatch({ ...charge, accountId: null }, [expense({ accountId: "cash" })], new Set())?.id).toBe("t");
+  });
+});
+
+describe("decideCharge", () => {
+  const charge = { dueOn: "2026-12-05", since: "2026-12-01", today: "2026-12-05", source: "hand" as const, found: null, reopened: false };
+  it("records only what nobody else will bring and nobody took out", () => {
+    expect(decideCharge(charge)).toBe("record");
+    expect(decideCharge({ ...charge, since: null })).toBe("ask");
+    expect(decideCharge({ ...charge, since: "2026-12-06" })).toBe("ask");
+    expect(decideCharge({ ...charge, reopened: true })).toBe("ask");
+    expect(decideCharge({ ...charge, source: "other" })).toBe("ask");
+  });
+  it("joins an expense that says whose it is, and asks about one that only looks alike", () => {
+    expect(decideCharge({ ...charge, found: "named" })).toBe("match");
+    expect(decideCharge({ ...charge, found: "named", source: "bank" })).toBe("match");
+    expect(decideCharge({ ...charge, found: "alike" })).toBe("ask");
+  });
+  it("gives the bank five days", () => {
+    expect(decideCharge({ ...charge, source: "bank", today: "2026-12-10" })).toBe("wait");
+    expect(decideCharge({ ...charge, source: "bank", today: "2026-12-11" })).toBe("ask");
   });
 });
