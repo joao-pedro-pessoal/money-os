@@ -5,7 +5,7 @@ mudança estragou alguma coisa que não está aqui, acrescenta uma linha.
 
 | Se mudares… | Revê… |
 | --- | --- |
-| As tabelas da base (`src/db/schema.ts`) | Migração gerada, regra de acesso por pessoa, cópia de segurança (`src/actions/backupTables.ts`) e exemplos (`src/lib/demo/data.ts`). **A base publicada é atualizada à parte: avisa o dono** |
+| As tabelas da base (`src/db/schema.ts`) | Migração gerada, regra de acesso por pessoa, cópia de segurança (`src/lib/backup/index.ts` e `src/actions/backupTables.ts`) e exemplos (`src/lib/demo/data.ts`). **A base publicada é atualizada à parte: avisa o dono** |
 | Como se calcula um total (`src/lib/accounting/`, `src/lib/portfolio/`) | Início, página do tema, relatórios e PDF, widgets (`src/app/api/widget/route.ts`), alertas |
 | Um fornecedor, um cookie ou um dado guardado sobre alguém | Privacidade e Termos, nas línguas todas (`src/lib/legal/documents.ts`). **Pede autorização ao dono** |
 | Um texto visível | Os catálogos em `src/lib/i18n/full/`, com as mesmas chaves |

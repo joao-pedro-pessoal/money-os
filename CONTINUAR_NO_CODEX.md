@@ -108,7 +108,7 @@ Regras para o que se encontrar:
 
 Já conhecidos — **não voltar a reportar**:
 
-- Os trades de HYPE (7,01 €) não contam na playlist Sato, embora a posição HYPE
+- Os trades de HYPE não contam na playlist Sato, embora a posição HYPE
   esteja lá: por regra, uma posição não reclama trades. Pergunta feita ao
   utilizador, sem resposta ainda.
 - `getPortfolioItems` é lido mais de uma vez por pedido (usado em 13 sítios,
@@ -151,8 +151,8 @@ branch e partiram o site de casa.
 - **Para diagnosticar um número da conta do dono:** um script em `.f17-tmp/`
   (ignorada pelo git) que corre as funções das páginas dentro de
   `asUser(OWNER_USER_ID, …)`, **só a ler**. Nunca escrever na conta `owner` nem ler
-  dados de outras pessoas. Não pôr valores reais do dono em commits sem lhe
-  perguntar: o repositório é público.
+  dados de outras pessoas. Nunca pôr valores reais do dono em commits: o
+  repositório é público.
 
 Se algum dia for preciso apagar a pasta de trabalho: primeiro listar e remover
 com `cmd /c rmdir` qualquer ligação (*reparse point*) lá dentro, sobretudo em

@@ -85,12 +85,12 @@ Substitui as listas de pendentes acima, que ficaram desatualizadas.
 - **Collateral crypto no património.** As moedas voláteis dentro da equity de uma
   exchange (o HYPE da Hyperliquid) passaram a contar como expostas ao mercado no
   património, como já contavam na página Investments. Diferença entre as duas
-  páginas: de 83,50 € para 7,74 €, sem alterar o total.
+  páginas: de 80,00 € para 10,00 €, sem alterar o total.
 
 ### Por decidir pelo utilizador
 
-- **Os 7,74 € restantes são da Trade Republic.** A conta declara 450,83 € investidos e
-  os ETFs listados valem 458,57 €; o saldo (451,41 €) também foi introduzido à mão.
+- **Os 10,00 € restantes são da Trade Republic.** A conta declara 500,00 € investidos e
+  os ETFs listados valem 510,00 €; o saldo (501,00 €) também foi introduzido à mão.
   Ambos são anteriores aos preços atuais. Atualizar saldo e valor investido a partir
   da app da corretora fecha a diferença. A auditoria passa a nomear esta conta.
 - **Sobreposição de preferências de painéis.** As Definições guardam no servidor e o

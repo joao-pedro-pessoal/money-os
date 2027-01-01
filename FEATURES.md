@@ -33,7 +33,7 @@ contabilidade.
 
 Nos cartões do painel, os parênteses passaram a mostrar o **ganho ou perda não
 realizado** em vez da parte flutuante. A razão é prática: numa carteira toda
-investida os dois números eram o mesmo, e `629,67 € (629,67 €)` não diz nada. O
+investida os dois números eram o mesmo, e `1 000,00 € (1 000,00 €)` não diz nada. O
 que não é garantido continua lá, na linha por baixo, a âmbar — o princípio não
 mudou, mudou onde está escrito.
 
@@ -282,8 +282,8 @@ diferentes e discordarem é o caso normal.
 A primeira execução deu um TWR de **+8091% em 18 dias**. A matemática estava
 certa: a série de valor começa a 7 de agosto porque foi quando as contas foram
 ligadas, e a app a ser preenchida leu-se como uma carteira a multiplicar. E a
-TIR nem se resolvia — contribuições líquidas de **−46 €** contra uma carteira de
-**730 €**, aritmeticamente impossível, porque os depósitos de três plataformas
+TIR nem se resolvia — contribuições líquidas de **−50 €** contra uma carteira de
+**800 €**, aritmeticamente impossível, porque os depósitos de três plataformas
 não estão registados em lado nenhum.
 
 Dois guardas, cada um testado:
@@ -534,7 +534,7 @@ portanto a coluna era estruturalmente incapaz de mostrar outra coisa.
 
 O realizado a sério está no histórico. Agora é ligado por instrumento, com a
 mesma normalização do emparelhamento (`IGLAl_EQ` ↔ `IGLA`), e nos teus dados os
-grupos passaram a mostrar **−16,51 €** em *short* e **−5,41 €** em *Unset* em vez
+grupos passaram a mostrar **−20,00 €** em *short* e **−5,00 €** em *Unset* em vez
 de zeros.
 
 ### O que continua sem poder ser mostrado
@@ -547,7 +547,7 @@ em vez de deixar uma ausência que se lê como "nunca negociaste nada disso".
 ## O que ainda não foi classificado
 
 Painel novo na Análise da carteira, e apareceu por causa de uma medição: **das
-tuas 26 posições, nenhuma tinha as quatro etiquetas**, e 780 € dos 850 estavam
+tuas posições, nenhuma tinha as quatro etiquetas**, e 900 € de 1 000 estavam
 em posições incompletas.
 
 Isso importa porque as repartições por risco, retorno esperado, horizonte e
@@ -557,8 +557,8 @@ maioritariamente a desenhar a ausência de resposta, e a página não o dizia.
 
 O painel diz, por eixo, **que percentagem do valor da carteira aquele gráfico
 descreve**, e lista as posições a preencher **por ordem de dinheiro**, não por
-quantas etiquetas faltam: classificar a posição de 105 € muda todos os gráficos
-da página, classificar a de 0,13 € não muda nada, e uma lista ordenada por
+quantas etiquetas faltam: classificar a posição de 100 € muda todos os gráficos
+da página, classificar a de 0,10 € não muda nada, e uma lista ordenada por
 incompletude poria as duas ao contrário.
 
 Uma cobertura de zero por cento aparece a vermelho. Uma carteira sem valor
@@ -675,14 +675,14 @@ o `BRK.B` parte-se em `BRK` e `B`, nenhum é moeda, e um ticker verdadeiro com
 ponto fica intacto. Testar só pelo ponto tê-lo-ia engolido.
 
 **Uma corretora que não reporta resultados não é uma corretora sem resultados.**
-Só a Hyperliquid publica P&L realizado por execução — 46 linhas em 96. A IBKR
-não publica em nenhuma das 22, e a Trading 212 em nenhuma das 30. Por isso o
+Só a Hyperliquid publica P&L realizado por execução — em cerca de metade das linhas. A IBKR
+e a Trading 212 não publicam em nenhuma. Por isso o
 ecrã dizia *"none of which has closed a position yet"* sobre uma conta que
-comprou 3,465 FEMY e vendeu os 3,465 duas semanas depois.
+comprou 4 unidades de um ETF e vendeu as 4 duas semanas depois.
 
 A app já sabia responder: o `reconstruct.ts` emparelha compras com vendas por
-custo médio. O histórico passou a fazer o mesmo — **o FEMY aparece agora com
-0,77 € realizados** — e mantém os dois tipos de número **separados**. A figura da
+custo médio. O histórico passou a fazer o mesmo — **esse ETF aparece agora com
+1,00 € realizado** — e mantém os dois tipos de número **separados**. A figura da
 corretora ganha sempre onde existe; onde não existe, o ecrã diz que aquele
 número foi calculado pela app sob custo médio e que os dois não vão bater
 exactamente.
@@ -924,7 +924,7 @@ código.
 - Taxas fixadas à mão são **respeitadas** e nunca sobrepostas por uma
   atualização automática.
 - **Sem taxa, o valor fica de fora do total e é nomeado.** Nunca é somado a 1:1.
-  Isto já causou um erro real: 100 EUR + 87,70 USD apareciam como 187,70 €.
+  Isto já causou um erro real: 100 EUR + 50 USD apareciam como 150 €.
 
 ## Onde o dinheiro é gasto
 
@@ -1070,21 +1070,21 @@ na corretora, e o património só pode reclassificar até ao saldo que contém o
 investimentos. A verificação passou a afirmar a direção — o património nunca
 pode dizer mais investido do que existe listado — que é a que a app promete.
 
-Fica por explicar uma diferença de 67,52 € entre as duas medidas de "exposto ao
-mercado". Parte é o limite da Trade Republic, que declara 450,83 € investidos
-contra 456,91 € listados. O resto está por contabilizar, e o auditor di-lo em
+Fica por explicar uma diferença de 60,00 € entre as duas medidas de "exposto ao
+mercado". Parte é o limite da Trade Republic, que declara 500,00 € investidos
+contra 510,00 € listados. O resto está por contabilizar, e o auditor di-lo em
 vez de fingir que está tudo bem.
 
 ### O que as verificações de contas apanharam
 
-**1 585,53 € em contas arquivadas.** Quatro contas — TR 1000,00, Tr 452,76,
-T212 100,00 e Interactive Brokers 32,77 — todas sem ligações, sem posições e sem
+**1 500,00 € em contas arquivadas.** Quatro contas — TR 900,00, Tr 400,00,
+T212 100,00 e Interactive Brokers 100,00 — todas sem ligações, sem posições e sem
 movimentos, todas arquivadas. O `getNetWorth` lê só contas ativas, portanto esse
 dinheiro não está em total nenhum. Ou não existe e o saldo devia ser zero, ou
 existe e as contas deviam estar ativas; nenhum dos dois se vê em ecrã nenhum.
 
 O padrão diz o que provavelmente foram: nomes curtos (TR, Tr, T212), criadas em
-agosto, e o saldo de 452,76 é quase o da Trade Republic real. São tentativas de
+agosto, e o saldo de 400,00 é quase o da Trade Republic real. São tentativas de
 configuração deixadas para trás.
 
 **Duas contas "Interactive Brokers", uma em EUR e outra em USD.** A de EUR está
@@ -1168,7 +1168,7 @@ Quase todos eram **um zero a fazer-se passar por medição**, ou **um símbolo d
 moeda afirmado sem base**:
 
 - **Free cash tinha quatro definições**, três erradas. A página de buckets
-  oferecia 736,28 € para atribuir a objetivos quando só 440,69 € estavam
+  oferecia 900,00 € para atribuir a objetivos quando só 600,00 € estavam
   livres.
 - **Preços de posições mostrados em euros** quando estavam em dólares — em
   todas as posições da Hyperliquid, IBKR e MEXC, e em duas do Trading 212.
@@ -1227,7 +1227,7 @@ dois lados está errado.
 **Os testes não apanham este tipo de erro.** Vale a pena olhar para isto de
 frente: durante a semana de 21 a 23 de agosto foram encontrados e corrigidos
 cerca de dez números errados no ecrã — o HYPE a valer 0,09 em vez de 76, dólares
-mostrados como euros, margem a dizer 149 € em vez de 9 €, a Análise a mostrar um
+mostrados como euros, margem a dizer 100 € em vez de 10 €, a Análise a mostrar um
 terço da carteira. **Os 1592 testes estavam todos verdes o tempo todo.**
 
 Nenhum foi apanhado por um teste. Todos foram apanhados da mesma maneira:
@@ -1245,7 +1245,7 @@ dele dizia 76,51, e desviou todos os outros tokens spot pelo mesmo deslocamento.
 **Um zero de uma API pode significar "não aplicável".** Numa conta unificada da
 Hyperliquid a sub-conta de perps não tem colateral próprio — está tudo no spot —
 por isso o `withdrawable` responde `0.0`. Lido como medição, declarou a carteira
-inteira empenhada: 149,29 € de margem contra uma posição que prendia 9,15 €.
+inteira empenhada: 100,00 € de margem contra uma posição que prendia 10,00 €.
 Duas vezes na mesma semana, no mesmo connector, um zero passou por medição.
 
 **Converter antes de somar: já vai em dez sítios.** A conta ao adicionar uma
