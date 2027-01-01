@@ -1,3 +1,4 @@
+import { settleCharges } from "@/actions/automaticCharges";
 import { bankingAllowed, bankingHere } from "@/actions/bankingAccess";
 import { readOnOpening } from "@/actions/bankingOpening";
 import { invalidate } from "@/actions/importService";
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
   if (!keepsConnections(config) || request.headers.get("origin") !== config.origin || !(await bankingAllowed())) return new Response(null, { status: 404, headers });
   const { connection } = await request.json().catch(() => ({})) ?? {};
   const news = await readOnOpening(config, typeof connection === "string" ? connection : undefined);
+  // A movement just read can be the charge of a subscription; the reading stands whatever comes of that.
+  if (news.some(n => n.created > 0)) await settleCharges(new Date(), false).catch(() => console.error("automatic_charges_failed"));
   if (news.length > 0) invalidate();
   return Response.json(news, { headers });
 }

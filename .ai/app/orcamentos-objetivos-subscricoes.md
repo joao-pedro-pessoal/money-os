@@ -9,7 +9,8 @@ O que está limitado, guardado ou comprometido: orçamentos, objetivos, subscri�
 
 ## O que não se pode partir
 
-- Uma previsão propõe; só a resposta da pessoa escreve. A exceção do banco está no guia.
+- Uma previsão propõe; só a resposta da pessoa escreve. As subscrições são a exceção: a despesa regista-se
+  sozinha por `settleCharges`, e nunca por outro caminho, para não contar duas vezes. Ver o guia.
 - Guardar dinheiro num objetivo não muda o saldo da conta.
 - O gasto soma-se com `spentBy`, para os reembolsos descontarem.
 - Repartir um total não pode dar mais um cêntimo do que havia.

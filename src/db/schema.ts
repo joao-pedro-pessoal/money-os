@@ -939,7 +939,7 @@ export const subscriptionCharges = pgTable(
       .references(() => subscriptions.id, { onDelete: "cascade" }),
     // The calendar day the charge fell due, YYYY-MM-DD.
     dueOn: text("due_on").notNull(),
-    // "recorded" | "matched" | "skipped" | "bill"
+    // "recorded" | "automatic" (recorded by itself) | "matched" | "skipped" | "bill"
     status: text("status").notNull(),
     // Agreed amount for this instalment once it has been acted on.
     billAmount: numeric("bill_amount", { precision: 18, scale: 2 }),

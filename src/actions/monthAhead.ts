@@ -2,12 +2,12 @@
 import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
-import { subscriptions } from "@/db/schema";
+import { subscriptionCharges, subscriptions } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { sumInBase } from "@/lib/fx";
 import { chargesUntil, daysLeftInMonth, endOfMonth, monthAhead, type MonthAhead } from "@/lib/accounting/monthAhead";
 import { isCadence } from "@/lib/accounting/subscriptions";
-import { dayKey } from "@/lib/accounting/subscriptionCharges";
+import { dayKey, sameCharge } from "@/lib/accounting/subscriptionCharges";
 import { listBillOccurrences } from "./bills";
 import { getBudgetsLeft } from "./budgets";
 import { listExpected } from "./expected";
@@ -24,8 +24,9 @@ export async function getMonthAhead(): Promise<MonthAhead> {
   await requireServerSession();
   const today = new Date();
   const end = endOfMonth(today);
-  const [rows, bills, budgets, expected, rates, base] = await Promise.all([
+  const [rows, answered, bills, budgets, expected, rates, base] = await Promise.all([
     db.select().from(subscriptions).where(eq(subscriptions.isBill, false)),
+    db.select({ id: subscriptionCharges.subscriptionId, dueOn: subscriptionCharges.dueOn }).from(subscriptionCharges),
     listBillOccurrences(),
     getBudgetsLeft(),
     listExpected(),
@@ -33,13 +34,14 @@ export async function getMonthAhead(): Promise<MonthAhead> {
     getBaseCurrency(),
   ]);
 
-  const charges = rows.flatMap((r) =>
-    chargesUntil(
-      { cadence: isCadence(r.cadence) ? r.cadence : "monthly", nextChargeAt: r.nextChargeAt, active: r.active },
-      today,
-      end
-    ).map(() => ({ amount: Number(r.amount), currency: r.currency }))
-  );
+  // A charge already answered has left, or is not coming: today's would be
+  // counted once as an expense and again as still to pay.
+  const charges = rows.flatMap((r) => {
+    const cadence = isCadence(r.cadence) ? r.cadence : "monthly";
+    return chargesUntil({ cadence, nextChargeAt: r.nextChargeAt, active: r.active }, today, end)
+      .filter((day) => !answered.some((c) => c.id === r.id && sameCharge(c.dueOn, dayKey(day), cadence)))
+      .map(() => ({ amount: Number(r.amount), currency: r.currency }));
+  });
   const out = sumInBase(charges, rates, base);
 
   // The next instalment is listed even when it falls after this month.
