@@ -15,6 +15,8 @@
  * Pure — no DB, no React.
  */
 
+import { spentBy } from "@/lib/money/refund";
+
 export interface SpendingRow {
   /** ISO timestamp. */
   date: string;
@@ -22,8 +24,8 @@ export interface SpendingRow {
   type: string;
   /**
    * Signed as stored: negative when money left. Every total below works from
-   * the sign rather than from the type, so a refund recorded as a negative
-   * expense reduces the category instead of inflating it.
+   * the sign, so a refund (`lib/money/refund.ts`: an expense with a positive
+   * amount) reduces the category instead of inflating it.
    */
   amount: number;
   categoryName: string | null;
@@ -76,11 +78,10 @@ function groupBy(
   key: (row: SpendingRow) => string | null
 ): SpendingGroup[] {
   const totals = new Map<string, { spent: number; count: number; largest: number }>();
-  let overall = 0;
 
   for (const row of rows) {
     if (!isSpending(row)) continue;
-    const spent = Math.abs(row.amount);
+    const spent = spentBy(row.amount);
     /**
      * Named, never dropped. A pile of spending with no category is the most
      * useful thing this page can point at — silently leaving it out would make
@@ -93,8 +94,10 @@ function groupBy(
     entry.count += 1;
     if (spent > entry.largest) entry.largest = spent;
     totals.set(name, entry);
-    overall += spent;
   }
+
+  // Shares of what was spent. A group that only got money back has none.
+  const overall = [...totals.values()].reduce((sum, e) => sum + Math.max(0, e.spent), 0);
 
   return [...totals.entries()]
     .map(([name, e]) => ({
@@ -104,7 +107,7 @@ function groupBy(
       // Zero spending means no shares, not shares of zero.
       // Rounded once, to the one decimal it is shown with: 4.947 kept as 4.95
       // was then drawn as 5.0 beside a chart saying 4.9.
-      share: overall === 0 ? 0 : Math.round((e.spent / overall) * 1000) / 10,
+      share: overall === 0 ? 0 : Math.round((Math.max(0, e.spent) / overall) * 1000) / 10,
       largest: round2(e.largest),
     }))
     .sort((a, b) => b.spent - a.spent);
@@ -151,7 +154,7 @@ export function byMonth(rows: readonly SpendingRow[]): MonthPoint[] {
     const month = row.date.slice(0, 7);
     const entry = months.get(month) ?? { income: 0, spent: 0 };
     if (isIncome(row)) entry.income += Math.abs(row.amount);
-    else if (isSpending(row)) entry.spent += Math.abs(row.amount);
+    else if (isSpending(row)) entry.spent += spentBy(row.amount);
     else continue;
     months.set(month, entry);
   }
@@ -190,7 +193,7 @@ export function byWeekday(rows: readonly SpendingRow[]): WeekdayPoint[] {
     // getUTCDay is 0 = Sunday; shifted so Monday leads.
     const weekday = (new Date(row.date).getUTCDay() + 6) % 7;
     const entry = days.get(weekday) ?? { spent: 0, count: 0 };
-    entry.spent += Math.abs(row.amount);
+    entry.spent += spentBy(row.amount);
     entry.count += 1;
     days.set(weekday, entry);
   }
@@ -225,8 +228,8 @@ export function fixedVsVariable(rows: readonly SpendingRow[]): CommittedSplit {
 
   for (const row of rows) {
     if (!isSpending(row)) continue;
-    if (row.fixed) fixed += Math.abs(row.amount);
-    else variable += Math.abs(row.amount);
+    if (row.fixed) fixed += spentBy(row.amount);
+    else variable += spentBy(row.amount);
   }
 
   const total = fixed + variable;
@@ -235,7 +238,7 @@ export function fixedVsVariable(rows: readonly SpendingRow[]): CommittedSplit {
     variable: round2(variable),
     // Null, not zero: no spending means the question has no answer, and 0%
     // would claim nothing was committed.
-    fixedShare: total === 0 ? null : round2((fixed / total) * 100),
+    fixedShare: total <= 0 ? null : round2(Math.min(100, Math.max(0, (fixed / total) * 100))),
   };
 }
 
@@ -260,10 +263,10 @@ export function spendingTotals(rows: readonly SpendingRow[]): SpendingTotals {
     if (isIncome(row)) income += Math.abs(row.amount);
     if (!isSpending(row)) continue;
 
-    const amount = Math.abs(row.amount);
+    const amount = spentBy(row.amount);
     spent += amount;
     if (row.categoryName === null) uncategorised += amount;
-    if (largest === null || amount > largest.amount) {
+    if (amount > 0 && (largest === null || amount > largest.amount)) {
       largest = { name: row.merchant ?? row.categoryName ?? UNCATEGORISED, amount: round2(amount) };
     }
   }

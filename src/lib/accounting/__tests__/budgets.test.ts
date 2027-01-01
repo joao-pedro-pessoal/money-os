@@ -70,10 +70,9 @@ describe("buildBudgetLines", () => {
     expect(food.status).toBe("close");
   });
 
-  it("takes the absolute value, so expense sign conventions don't matter", () => {
-    const positive = buildBudgetLines(budgets, [{ categoryId: "food", amount: 380 }]);
-    const negative = buildBudgetLines(budgets, [{ categoryId: "food", amount: -380 }]);
-    expect(positive[0].spent).toBe(negative.find((l) => l.categoryId === "food")!.spent);
+  it("gives a budget back what a refund returned", () => {
+    const lines = buildBudgetLines(budgets, [{ categoryId: "food", amount: -380 }, { categoryId: "food", amount: 80 }]);
+    expect(lines.find((l) => l.categoryId === "food")!.spent).toBe(300);
   });
 
   it("reports a negative remaining rather than clamping at zero", () => {

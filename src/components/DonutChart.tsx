@@ -32,7 +32,7 @@ export const SLICE_COLORS = [
 
 /** The five largest slices and one "Other" for the rest: a glance, not an audit. */
 export function topSlices(data: { name: string; value: number }[], keep: number, other: string) {
-  const sorted = [...data].sort((a, b) => b.value - a.value);
+  const sorted = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
   if (sorted.length <= keep + 1) return sorted;
   const rest = sorted.slice(keep).reduce((s, d) => s + d.value, 0);
   return [...sorted.slice(0, keep), { name: other, value: Math.round(rest * 100) / 100 }];

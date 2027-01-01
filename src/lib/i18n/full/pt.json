@@ -4130,5 +4130,16 @@
   "You no longer use this account": "Já não usas esta conta",
   "It does not count in your totals. Its history is still here.": "Não conta para os teus totais. O histórico continua aqui.",
   "Use again": "Voltar a usar",
-  "Could not bring the account back. Try again.": "Não foi possível recuperar a conta. Tenta de novo."
+  "Could not bring the account back. Try again.": "Não foi possível recuperar a conta. Tenta de novo.",
+  "Refund": "Reembolso",
+  "Yes, it's a refund": "Sim, é reembolso",
+  "Refund of a purchase": "Reembolso de uma compra",
+  "Which category was the purchase in?": "Em que categoria estava a compra?",
+  "Category of the purchase": "Categoria da compra",
+  "Is it a refund?": "É um reembolso?",
+  "Are these refunds?": "São reembolsos?",
+  "Are these refunds ({category})?": "São reembolsos ({category})?",
+  "Is it a refund of your subscription {name}?": "É um reembolso da tua subscrição {name}?",
+  "Is it a refund of the purchase of {date} ({category})?": "É um reembolso da compra de {date} ({category})?",
+  "Is it a refund of the purchase of {date}?": "É um reembolso da compra de {date}?"
 }

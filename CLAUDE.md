@@ -48,6 +48,7 @@ rather than because one of them is wrong.
 | Which playlists a position is in (several, whole in each; portfolio totals count it once) | `lib/portfolio/playlists.ts` |
 | A ticker's name on screen | `lib/portfolio/symbolNames.ts` — `symbolLabel`; `components/SymbolName.tsx` |
 | What a bank movement still needs, and what the last answer about its name was | `lib/banking/tidy.ts` — `tidyGroups`, `usualAnswer` |
+| What a movement took out of spending, refunds included | `lib/money/refund.ts` — `spentBy`, `isRefund` |
 | How filters with several values combine (either within a field, every field together) | `lib/filters/multi.ts` — `matchesAny` |
 
 This list is the one to trust; keep it complete. It was out of date once and
@@ -559,6 +560,13 @@ expense with the same name, near its price, answers that charge by itself
 Undoing the import takes those answers back; an answer the person gave stays.
 "It's my money" makes a bank row a `transfer` with no second side, so it counts as
 neither income nor spending. Code that reads transfers must not assume a pair.
+
+A refund is an `expense` with a **positive** amount, filed under the category of
+the purchase. It is not income and lowers that category in the month it arrives.
+So `type === "expense"` does not mean money left: sum spending with `spentBy`,
+never `Math.abs`, and ask for `amount < 0` where a purchase is meant (a
+subscription's charge, a discount, a cashback). On a chart or a bar, clamp: a
+category can end a month below zero.
 
 ## Phone alerts: the site decides, the phone only says it once
 

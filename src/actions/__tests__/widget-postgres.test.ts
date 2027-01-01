@@ -46,8 +46,8 @@ describe("what the widgets are sent", () => {
     ] as never);
     await db.insert(schema.transactions).values([
       { date: now, amount: "1850", currency: "EUR", accountId: "bank", type: "income" },
-      { date: now, amount: "940.25", currency: "EUR", accountId: "bank", type: "expense", categoryId: "food" },
-      { date: now, amount: "700", currency: "CHF", accountId: "swiss", type: "expense" },
+      { date: now, amount: "-940.25", currency: "EUR", accountId: "bank", type: "expense", categoryId: "food" },
+      { date: now, amount: "-700", currency: "CHF", accountId: "swiss", type: "expense" },
     ]);
     await db.insert(schema.budgets).values({ id: "b", name: "Food", period: "monthly", limitAmount: "1200", anchorDate: new Date(now.getFullYear(), now.getMonth(), 1) });
     await db.insert(schema.budgetCategories).values({ budgetId: "b", categoryId: "food" });

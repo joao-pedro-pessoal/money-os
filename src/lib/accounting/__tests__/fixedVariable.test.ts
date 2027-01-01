@@ -41,10 +41,10 @@ describe("monthFlows", () => {
     expect(f.discretionary).toBe(1600);
   });
 
-  it("takes the absolute value, so expense signs don't matter", () => {
-    const positive = monthFlows([{ amount: 800, categoryId: "rent", type: "expense" }], categories);
-    const negative = monthFlows([{ amount: -800, categoryId: "rent", type: "expense" }], categories);
-    expect(positive.expenses.fixed).toBe(negative.expenses.fixed);
+  it("takes a refund out of the side it was spent on, and never adds it to income", () => {
+    const f = monthFlows([{ amount: -800, categoryId: "rent", type: "expense" }, { amount: 100, categoryId: "rent", type: "expense" }], categories);
+    expect(f.expenses.fixed).toBe(700);
+    expect(f.income.total).toBe(0);
   });
 
   it("never guesses for an uncategorised movement", () => {

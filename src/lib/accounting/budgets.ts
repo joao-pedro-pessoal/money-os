@@ -13,6 +13,8 @@
  * Nothing in this file touches a balance.
  */
 
+import { spentBy } from "@/lib/money/refund";
+
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Month key as YYYY-MM-01, the format stored in `budgets.month`. */
@@ -80,7 +82,7 @@ export function buildBudgetLines(budgets: BudgetInput[], spending: SpendInput[])
   const spentByCategory = new Map<string, number>();
   for (const s of spending) {
     if (!s.categoryId) continue;
-    spentByCategory.set(s.categoryId, (spentByCategory.get(s.categoryId) ?? 0) + Math.abs(s.amount));
+    spentByCategory.set(s.categoryId, (spentByCategory.get(s.categoryId) ?? 0) + spentBy(s.amount));
   }
 
   return budgets
@@ -122,8 +124,8 @@ export function summarise(
   let uncategorised = 0;
   let unbudgeted = 0;
   for (const s of spending) {
-    if (!s.categoryId) uncategorised += Math.abs(s.amount);
-    else if (!allBudgetedCategoryIds.has(s.categoryId)) unbudgeted += Math.abs(s.amount);
+    if (!s.categoryId) uncategorised += spentBy(s.amount);
+    else if (!allBudgetedCategoryIds.has(s.categoryId)) unbudgeted += spentBy(s.amount);
   }
 
   return {

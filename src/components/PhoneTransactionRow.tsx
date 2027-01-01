@@ -4,6 +4,7 @@ import { Money } from "./PrivacyContext";
 import PhoneIcon from "./PhoneIcon";
 import { categoryIcon } from "@/lib/ui/phoneIcons";
 import { transactionDescription } from "@/lib/i18n/systemText";
+import { isRefund } from "@/lib/money/refund";
 import type { TextTranslator } from "@/lib/i18n/text";
 
 export type PhoneTransaction = { id: string; date: string; type: string; amount: number; currency: string; accountName: string | null; categoryName: string | null; description: string | null; merchant: string | null; tagNames?: string[] };
@@ -19,14 +20,15 @@ export type PhoneTransaction = { id: string; date: string; type: string; amount:
 export default function PhoneTransactionRow({ row, uiText, currency, when, actions, onOpen, selection }: { row: PhoneTransaction; uiText: TextTranslator; currency: string; when?: string; actions?: ReactNode; onOpen?: () => void; selection?: { checked: boolean; toggle: () => void } }) {
   const out = row.amount < 0;
   const title = transactionDescription(row.description, uiText) || row.merchant || row.categoryName
-    || (row.type === "transfer" ? uiText("Internal transfer") : row.type === "investment_contribution" ? uiText("Investment contribution") : out ? uiText("Expense") : uiText("Income"));
+    || (row.type === "transfer" ? uiText("Internal transfer") : row.type === "investment_contribution" ? uiText("Investment contribution") : out ? uiText("Expense") : isRefund(row) ? uiText("Refund") : uiText("Income"));
   const tone = row.type === "transfer" ? "ph-amount ph-muted" : out ? "ph-amount" : "ph-amount ph-in";
-  const where = [row.categoryName, row.accountName].filter(Boolean).join(" · ");
+  const refund = isRefund(row);
+  const where = [row.categoryName, refund && row.categoryName ? null : row.accountName].filter(Boolean).join(" · ");
   const body = <>
     <span className="ph-icon-box"><PhoneIcon name={categoryIcon(row.categoryName, row.type === "transfer" ? "transfer" : out ? "expense" : "income")} size={19} /></span>
     <span className="ph-row-text">
       <span translate="no" className="ph-row-title">{title}</span>
-      <span className="ph-row-sub"><span translate="no">{where}</span>{where && when ? " · " : ""}{when}</span>
+      <span className="ph-row-sub">{refund && <><span aria-hidden="true">↩ </span>{uiText("Refund")} · </>}<span translate="no">{where}</span>{where && when ? " · " : ""}{when}</span>
       {!!row.tagNames?.length && <span className="ph-row-sub" translate="no">{row.tagNames.join(" · ")}</span>}
     </span>
     <span className={tone}>{out ? "−" : "+"}<Money value={Math.abs(row.amount)} currency={currency} /></span>

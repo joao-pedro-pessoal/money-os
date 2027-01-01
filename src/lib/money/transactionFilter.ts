@@ -14,6 +14,7 @@
  */
 
 import { cleanChoices, matchesAny } from "../filters/multi";
+import { isRefund, spentBy } from "@/lib/money/refund";
 
 export interface TransactionRow {
   id: string;
@@ -53,6 +54,11 @@ export type Direction = "in" | "out";
  */
 export function directionOf(row: TransactionRow): Direction {
   return row.amount < 0 ? "out" : "in";
+}
+
+/** The side of the totals a movement counts on. A refund came in, and lowers what went out. */
+function sideOf(row: TransactionRow): Direction {
+  return isRefund(row) ? "out" : directionOf(row);
 }
 
 /**
@@ -109,7 +115,7 @@ export function applyTransactionFilters<T extends TransactionRow>(
   return rows.filter((row) => {
     if (!matchesAny(row.accountName, filters.accounts)) return false;
     if (!matchesAny(row.categoryName, filters.categories)) return false;
-    if (filters.direction !== null && directionOf(row) !== filters.direction) return false;
+    if (filters.direction !== null && sideOf(row) !== filters.direction) return false;
     if (!matchesAny(row.type, filters.types)) return false;
     if (!matchesAny(row.importId, filters.imports)) return false;
     const size = Math.abs(row.amount);
@@ -256,7 +262,7 @@ export function transactionTotals(rows: readonly TransactionRow[]): TransactionT
       transfers++;
       continue;
     }
-    if (row.amount < 0) outflow += Math.abs(row.amount);
+    if (sideOf(row) === "out") outflow += spentBy(row.amount);
     else inflow += row.amount;
   }
 
@@ -277,8 +283,9 @@ export function transactionTotals(rows: readonly TransactionRow[]): TransactionT
 export function totalsWithout(totals: TransactionTotals, row: TransactionRow): TransactionTotals {
   const count = totals.count - 1;
   if (row.type === "transfer") return { ...totals, count, transfers: totals.transfers - 1 };
-  const inflow = round2(totals.inflow - (row.amount < 0 ? 0 : row.amount));
-  const outflow = round2(totals.outflow - (row.amount < 0 ? -row.amount : 0));
+  const out = sideOf(row) === "out";
+  const inflow = round2(totals.inflow - (out ? 0 : row.amount));
+  const outflow = round2(totals.outflow - (out ? spentBy(row.amount) : 0));
   return { ...totals, count, inflow, outflow, net: round2(inflow - outflow) };
 }
 

@@ -4130,5 +4130,16 @@
   "You no longer use this account": "この口座はもう使っていません",
   "It does not count in your totals. Its history is still here.": "合計には含まれません。履歴は引き続きここにあります。",
   "Use again": "再び使う",
-  "Could not bring the account back. Try again.": "口座を戻せませんでした。もう一度お試しください。"
+  "Could not bring the account back. Try again.": "口座を戻せませんでした。もう一度お試しください。",
+  "Refund": "返金",
+  "Yes, it's a refund": "はい、返金です",
+  "Refund of a purchase": "購入の返金",
+  "Which category was the purchase in?": "購入時のカテゴリはどれですか？",
+  "Category of the purchase": "購入のカテゴリ",
+  "Is it a refund?": "これは返金ですか？",
+  "Are these refunds?": "これらは返金ですか？",
+  "Are these refunds ({category})?": "これらは返金ですか（{category}）？",
+  "Is it a refund of your subscription {name}?": "これは定期支払い「{name}」の返金ですか？",
+  "Is it a refund of the purchase of {date} ({category})?": "これは{date}の購入（{category}）の返金ですか？",
+  "Is it a refund of the purchase of {date}?": "これは{date}の購入の返金ですか？"
 }

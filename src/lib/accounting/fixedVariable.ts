@@ -12,6 +12,8 @@
  * is the fix, and the UI says so.
  */
 
+import { spentBy } from "@/lib/money/refund";
+
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export interface FlowInput {
@@ -41,7 +43,7 @@ function split(rows: FlowInput[], flags: Map<string, boolean>): FlowSplit {
   let unclassified = 0;
 
   for (const r of rows) {
-    const amount = Math.abs(r.amount);
+    const amount = r.type === "expense" ? spentBy(r.amount) : Math.abs(r.amount);
     if (r.categoryId === null) {
       // No category means no answer. Guessing "variable" would flatter the
       // fixed figure and make the floor look lower than it is.
@@ -60,7 +62,7 @@ function split(rows: FlowInput[], flags: Map<string, boolean>): FlowSplit {
     variable: round2(variable),
     unclassified: round2(unclassified),
     total: round2(total),
-    fixedPercent: total === 0 ? null : round2((fixed / total) * 100),
+    fixedPercent: total <= 0 ? null : round2(Math.min(100, Math.max(0, (fixed / total) * 100))),
   };
 }
 
@@ -125,7 +127,7 @@ export function needsClassifying(
   const totals = new Map<string, number>();
   for (const r of rows) {
     if (!r.categoryId) continue;
-    totals.set(r.categoryId, (totals.get(r.categoryId) ?? 0) + Math.abs(r.amount));
+    totals.set(r.categoryId, (totals.get(r.categoryId) ?? 0) + (r.type === "expense" ? spentBy(r.amount) : Math.abs(r.amount)));
   }
 
   return categories

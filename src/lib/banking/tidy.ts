@@ -17,6 +17,8 @@ export type Question =
   | { ask: "subscription"; id: string; name: string }
   /** Comes back at a steady pace for about the same amount, and is not a subscription yet. */
   | { ask: "create"; cadence: "weekly" | "monthly" }
+  /** Money back from a purchase. `day` and what follows are of that purchase; null when only the name says so. */
+  | { ask: "refund"; day: string | null; categoryId: string | null; subscription: string | null }
   /** The name reads like money moving between places. Only decides what is asked first. */
   | { ask: "own" }
   | { ask: "category" };
@@ -75,8 +77,28 @@ function onSchedule(entries: readonly TidyEntry[], subscription: TidySubscriptio
 
 const MOVING = /^(from|to|de|para)\s|\b(transfer|transfer[eê]ncia|top.?up|vault|pocket|savings|poupan[cç]a|cofre|fundos?|funds?)\b/iu;
 
+const REFUND = /\b(refund\p{L}*|reversal|chargeback|reembols\p{L}*|devolu[cç]\p{L}*|estorno\p{L}*|rembours\p{L}*|r[uü]ckerstattung|erstattung|gutschrift|rimborso|terugbetaling|zwrot)(?!\p{L})/giu;
+
+/** An expense already recorded, whatever its source. */
+export interface TidyPurchase { day: string; amount: number; currency: string; description: string; categoryId: string | null; subscription: string | null }
+
+/**
+ * The purchase each of these may be money back from: the newest one with the
+ * same name, on or before that day, of at least that much. A part of it can
+ * come back, never more than it cost. The newest entry's is the one shown.
+ */
+function refundOf(entries: readonly TidyEntry[], purchases: readonly TidyPurchase[]): Question | null {
+  const [{ description }] = entries;
+  const words = sameWords(description), bare = sameWords(description.replace(REFUND, " "));
+  const said = bare !== words;
+  const same = words === "" ? [] : purchases.filter(p => p.amount < 0 && (sameWords(p.description) === words || (said && bare !== "" && namesEachOther(p.description, bare))));
+  const found = entries.map(e => same.filter(p => p.currency === e.currency && p.day <= e.day && -p.amount >= e.amount - 0.005).sort((a, b) => b.day.localeCompare(a.day))[0]);
+  if (found.every(Boolean)) return { ask: "refund", day: found[0].day, categoryId: found[0].categoryId, subscription: found[0].subscription };
+  return said ? { ask: "refund", day: null, categoryId: null, subscription: null } : null;
+}
+
 /** What still has no answer, by name, the ones with something to propose first. */
-export function tidyGroups(entries: readonly TidyEntry[], subscriptions: readonly TidySubscription[]): TidyGroup[] {
+export function tidyGroups(entries: readonly TidyEntry[], subscriptions: readonly TidySubscription[], purchases: readonly TidyPurchase[] = []): TidyGroup[] {
   const byName = new Map<string, TidyEntry[]>();
   for (const entry of entries) {
     if (entry.amount === 0) continue;
@@ -97,7 +119,7 @@ export function tidyGroups(entries: readonly TidyEntry[], subscriptions: readonl
       question: question
         ?? (MOVING.test(description) ? { ask: "own" }
         : kind === "expense" && pace && sorted.every(e => fitsPrice(e.amount, Math.abs(amount))) ? { ask: "create", cadence: pace }
-        : { ask: "category" }),
+        : (kind === "income" && refundOf(sorted, purchases)) || { ask: "category" }),
     });
   };
 
@@ -112,13 +134,13 @@ export function tidyGroups(entries: readonly TidyEntry[], subscriptions: readonl
     }
     add(rest);
   }
-  const order = { subscription: 0, create: 1, own: 2, category: 3 };
+  const order = { subscription: 0, create: 1, refund: 2, own: 3, category: 4 };
   return groups.sort((a, b) => order[a.question.ask] - order[b.question.ask] || b.entries.length - a.entries.length || b.entries[0].day.localeCompare(a.entries[0].day) || a.description.localeCompare(b.description));
 }
 
 /** How an earlier entry was answered. `subscription` only while it is active. */
-export interface EarlierAnswer { amount: number; description: string; own: boolean; subscription: { id: string; amount: number; currency: string; categoryId: string | null } | null }
-export interface UsualAnswer { own: boolean; subscription: { id: string; categoryId: string | null } | null }
+export interface EarlierAnswer { amount: number; description: string; own: boolean; /** Said to be a refund, and of which category. */ refund?: { categoryId: string | null } | null; subscription: { id: string; amount: number; currency: string; categoryId: string | null } | null }
+export interface UsualAnswer { own: boolean; refund: { categoryId: string | null } | null; subscription: { id: string; categoryId: string | null } | null }
 
 /**
  * What the person said last about each name, for new movements with that name.
@@ -129,6 +151,7 @@ export function usualAnswer(movement: { amount: number; description: string; cur
   const key = nameKey(movement);
   const same = key ? earlier.filter(e => nameKey(e) === key) : [];
   const found = same.find(e => e.subscription && e.subscription.currency === movement.currency && fitsPrice(movement.amount, e.subscription.amount))?.subscription;
-  if (same[0]?.own) return { own: true, subscription: null };
-  return { own: false, subscription: found ? { id: found.id, categoryId: found.categoryId } : null };
+  if (same[0]?.own) return { own: true, refund: null, subscription: null };
+  if (same[0]?.refund) return { own: false, refund: same[0].refund, subscription: null };
+  return { own: false, refund: null, subscription: found ? { id: found.id, categoryId: found.categoryId } : null };
 }

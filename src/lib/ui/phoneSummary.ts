@@ -1,4 +1,5 @@
 import { periodProgress, type Bounds } from "../accounting/envelopes";
+import { spentBy } from "@/lib/money/refund";
 
 /**
  * Small sums the phone screens (F30) show, kept pure so they can be tested
@@ -46,7 +47,7 @@ export function monthBudgetLine(items: readonly BudgetLike[], today: Date) {
   const end = Math.min(...monthly.map(item => item.bounds.end.getTime()));
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const daysLeft = Math.max(1, Math.round((end - startOfToday) / 86_400_000));
-  const percent = available > 0 ? Math.min(100, Math.round((spent / available) * 100)) : 100;
+  const percent = available > 0 ? Math.min(100, Math.max(0, Math.round((spent / available) * 100))) : 100;
   const perDay = Math.floor((left * 100) / daysLeft + 1e-6) / 100;
   const due = monthly.reduce((sum, item) => sum + Math.max(0, item.available) * periodProgress(item.bounds, today), 0);
   const size = monthly.reduce((sum, item) => sum + Math.max(0, item.available), 0);
@@ -77,7 +78,7 @@ export function monthlySpending(rows: readonly SpendRow[], today: Date, months =
   for (const row of rows) {
     if (row.type !== "expense") continue;
     const bucket = buckets.find(b => row.date >= b.start && row.date < b.end);
-    if (bucket) bucket.total += Math.abs(row.amount);
+    if (bucket) bucket.total += spentBy(row.amount);
   }
   return buckets.map(b => ({ start: b.start, total: Math.round(b.total * 100) / 100 }));
 }

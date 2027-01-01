@@ -4130,5 +4130,16 @@
   "You no longer use this account": "你已不再使用此账户",
   "It does not count in your totals. Its history is still here.": "它不计入你的总额。历史记录仍在这里。",
   "Use again": "重新使用",
-  "Could not bring the account back. Try again.": "无法恢复该账户。请重试。"
+  "Could not bring the account back. Try again.": "无法恢复该账户。请重试。",
+  "Refund": "退款",
+  "Yes, it's a refund": "对，是退款",
+  "Refund of a purchase": "购买退款",
+  "Which category was the purchase in?": "这笔购买属于哪个类别？",
+  "Category of the purchase": "购买的类别",
+  "Is it a refund?": "这是退款吗？",
+  "Are these refunds?": "这些是退款吗？",
+  "Are these refunds ({category})?": "这些是退款吗（{category}）？",
+  "Is it a refund of your subscription {name}?": "这是你的订阅 {name} 的退款吗？",
+  "Is it a refund of the purchase of {date} ({category})?": "这是 {date} 那笔购买（{category}）的退款吗？",
+  "Is it a refund of the purchase of {date}?": "这是 {date} 那笔购买的退款吗？"
 }

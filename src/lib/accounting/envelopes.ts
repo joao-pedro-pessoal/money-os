@@ -10,6 +10,8 @@
  * categories it watches. Everything about it is the user's choice.
  */
 
+import { spentBy } from "@/lib/money/refund";
+
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export type Period = "weekly" | "monthly" | "quarterly" | "yearly";
@@ -225,7 +227,7 @@ function spentIn(envelope: Envelope, spending: Spend[], b: Bounds): number {
   for (const s of spending) {
     if (s.categoryId === null || !watched.has(s.categoryId)) continue;
     if (s.date < b.start || s.date >= b.end) continue;
-    total += Math.abs(s.amount);
+    total += spentBy(s.amount);
   }
   return total;
 }
@@ -273,7 +275,7 @@ export function envelopeState(
     available,
     spent,
     remaining: round2(available - spent),
-    percent: available > 0 ? Math.round((spent / available) * 100) : 0,
+    percent: available > 0 ? Math.max(0, Math.round((spent / available) * 100)) : 0,
     status: statusFor(spent, available),
   };
 }

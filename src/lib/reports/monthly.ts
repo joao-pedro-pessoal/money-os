@@ -39,6 +39,7 @@ import {
   type ReportKind,
   type ReportPeriod,
 } from "./periods";
+import { isRefund } from "@/lib/money/refund";
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
@@ -282,7 +283,7 @@ export function buildReport(input: {
   });
 
   const topExpenses = current
-    .filter(isSpending)
+    .filter((r) => isSpending(r) && !isRefund(r))
     .map((r) => ({
       date: r.date.slice(0, 10),
       name: r.merchant ?? r.categoryName ?? "Uncategorised",

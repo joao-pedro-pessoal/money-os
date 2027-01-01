@@ -4130,5 +4130,16 @@
   "You no longer use this account": "আপনি এই অ্যাকাউন্টটি আর ব্যবহার করেন না",
   "It does not count in your totals. Its history is still here.": "এটি আপনার মোটে গণনা হয় না। এর ইতিহাস এখনও এখানে আছে।",
   "Use again": "আবার ব্যবহার করুন",
-  "Could not bring the account back. Try again.": "অ্যাকাউন্টটি ফিরিয়ে আনা যায়নি। আবার চেষ্টা করুন।"
+  "Could not bring the account back. Try again.": "অ্যাকাউন্টটি ফিরিয়ে আনা যায়নি। আবার চেষ্টা করুন।",
+  "Refund": "ফেরত",
+  "Yes, it's a refund": "হ্যাঁ, এটি ফেরত",
+  "Refund of a purchase": "একটি কেনাকাটার ফেরত",
+  "Which category was the purchase in?": "কেনাকাটাটি কোন বিভাগে ছিল?",
+  "Category of the purchase": "কেনাকাটার বিভাগ",
+  "Is it a refund?": "এটি কি ফেরত?",
+  "Are these refunds?": "এগুলো কি ফেরত?",
+  "Are these refunds ({category})?": "এগুলো কি ফেরত ({category})?",
+  "Is it a refund of your subscription {name}?": "এটি কি আপনার সাবস্ক্রিপশন {name}-এর ফেরত?",
+  "Is it a refund of the purchase of {date} ({category})?": "এটি কি {date} তারিখের কেনাকাটার ফেরত ({category})?",
+  "Is it a refund of the purchase of {date}?": "এটি কি {date} তারিখের কেনাকাটার ফেরত?"
 }

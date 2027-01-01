@@ -4130,5 +4130,16 @@
   "You no longer use this account": "You no longer use this account",
   "It does not count in your totals. Its history is still here.": "It does not count in your totals. Its history is still here.",
   "Use again": "Use again",
-  "Could not bring the account back. Try again.": "Could not bring the account back. Try again."
+  "Could not bring the account back. Try again.": "Could not bring the account back. Try again.",
+  "Refund": "Refund",
+  "Yes, it's a refund": "Yes, it's a refund",
+  "Refund of a purchase": "Refund of a purchase",
+  "Which category was the purchase in?": "Which category was the purchase in?",
+  "Category of the purchase": "Category of the purchase",
+  "Is it a refund?": "Is it a refund?",
+  "Are these refunds?": "Are these refunds?",
+  "Are these refunds ({category})?": "Are these refunds ({category})?",
+  "Is it a refund of your subscription {name}?": "Is it a refund of your subscription {name}?",
+  "Is it a refund of the purchase of {date} ({category})?": "Is it a refund of the purchase of {date} ({category})?",
+  "Is it a refund of the purchase of {date}?": "Is it a refund of the purchase of {date}?"
 }

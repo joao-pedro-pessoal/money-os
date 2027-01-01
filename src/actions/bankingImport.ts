@@ -9,6 +9,7 @@ import { kindOf, usualCategories } from "@/lib/banking/categories";
 import { decimalCents, type Movement } from "@/lib/banking/reading";
 import { dayDistance, findCandidates, markKnown, movementStates, NEARBY_DAYS, planImport, toDecide, type Choices, type ImportPlan, type Mark, type MovementState, type RecordedEntry } from "@/lib/banking/reconcile";
 import { usualAnswer, type UsualAnswer } from "@/lib/banking/tidy";
+import { isRefund } from "@/lib/money/refund";
 import { NEAR_DAYS } from "@/lib/accounting/subscriptionCharges";
 import { isCadence } from "@/lib/accounting/subscriptions";
 import { localDay } from "@/lib/calendar/localDay";
@@ -134,7 +135,7 @@ export async function suggestCategories(store: Store, movements: Movement[]): Pr
   const words = [...new Set(movements.map(m => m.description.toLowerCase()).filter(Boolean))];
   if (words.length === 0) return {};
   const filed = await store
-    .select({ description: sql<string>`${transactions.description}`, categoryId: categories.id, kind: categories.kind })
+    .select({ description: sql<string>`${transactions.description}`, categoryId: categories.id, kind: categories.kind, refund: sql<boolean>`${transactions.type} = 'expense' and ${transactions.amount} > 0` })
     .from(transactions)
     .innerJoin(categories, eq(categories.id, transactions.categoryId))
     .where(inArray(sql`lower(trim(${transactions.description}))`, words))
@@ -147,7 +148,7 @@ async function answersBefore(store: Store, movements: Movement[]): Promise<Map<s
   const words = [...new Set(movements.map(m => m.description.toLowerCase()).filter(Boolean))];
   if (words.length === 0) return new Map();
   const rows = await store
-    .select({ description: transactions.description, amount: transactions.amount, type: transactions.type, source: transactions.source, id: subscriptions.id, price: subscriptions.amount, currency: subscriptions.currency, categoryId: subscriptions.categoryId })
+    .select({ description: transactions.description, amount: transactions.amount, type: transactions.type, source: transactions.source, id: subscriptions.id, price: subscriptions.amount, currency: subscriptions.currency, categoryId: subscriptions.categoryId, filedAs: transactions.categoryId })
     .from(transactions)
     .leftJoin(subscriptionCharges, eq(subscriptionCharges.transactionId, transactions.id))
     .leftJoin(subscriptions, and(eq(subscriptions.id, subscriptionCharges.subscriptionId), eq(subscriptions.active, true), eq(subscriptions.isBill, false)))
@@ -155,6 +156,7 @@ async function answersBefore(store: Store, movements: Movement[]): Promise<Map<s
     .orderBy(desc(transactions.date), desc(transactions.id));
   const earlier = rows.map(r => ({
     description: r.description ?? "", amount: Number(r.amount), own: r.type === "transfer" && r.source === "bank",
+    refund: isRefund({ type: r.type, amount: Number(r.amount) }) ? { categoryId: r.filedAs } : null,
     subscription: r.id === null ? null : { id: r.id, amount: Number(r.price), currency: r.currency!, categoryId: r.categoryId },
   }));
   return new Map(movements.map(m => [m.id, usualAnswer({ ...m, amount: Number(m.amount) }, earlier)]));
@@ -248,12 +250,12 @@ async function write(store: Store, account: AccountRow, statement: Statement, { 
   const [record] = await store.insert(imports).values({ accountId: account.id, fileName: statement.institution, columnMapping: BANK_IMPORT, rowsImported: String(create.length), rowsDuplicated: String(link.length) }).returning();
   const before = await answersBefore(store, create);
   const entries = create.map(m => {
-    const usual = before.get(m.id), out = decimalCents(m.amount)! < BigInt(0);
+    // A category chosen on screen is newer than what was said before.
+    const usual = before.get(m.id), out = decimalCents(m.amount)! < BigInt(0), refund = filed[m.id] ? null : usual?.refund;
     return {
     id: createId(), accountId: account.id, currency: m.currency, amount: m.amount,
-    // A category chosen on screen is newer than what was said before.
-    type: usual?.own && !filed[m.id] ? "transfer" as const : out ? "expense" as const : "income" as const,
-    date: new Date(`${m.day}T00:00:00Z`), description: m.description, categoryId: filed[m.id] || usual?.subscription?.categoryId || null,
+    type: usual?.own && !filed[m.id] ? "transfer" as const : out || refund ? "expense" as const : "income" as const,
+    date: new Date(`${m.day}T00:00:00Z`), description: m.description, categoryId: filed[m.id] || refund?.categoryId || usual?.subscription?.categoryId || null,
     isRecurring: Boolean(usual?.subscription), source: "bank" as const, importId: record.id,
     };
   });

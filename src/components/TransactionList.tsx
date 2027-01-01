@@ -1,5 +1,6 @@
 "use client";
 
+import { isRefund } from "@/lib/money/refund";
 import { transactionDescription, transactionTypeLabel } from "@/lib/i18n/systemText";
 import { useLanguage } from "@/components/LanguageContext";
 import { localeOf } from "@/lib/i18n/languages";
@@ -458,6 +459,7 @@ export default function TransactionList({
                       <td className="whitespace-nowrap text-[var(--muted)]">{dayName(t.date)}</td>
                       <td className="movement-name"><span translate="no">{name}</span>{t.fromBank && <span className="ms-2 text-xs font-normal text-[var(--muted)]">{uiText("Bank")}</span>}
                         {t.accountName && <div className="movement-account-below" translate="no">{t.accountName}</div>}
+                        {isRefund(t) && <div className="text-xs font-normal text-[var(--muted)]"><span aria-hidden="true">↩ </span>{uiText("Refund")}</div>}
                         {t.subscriptionName && <div className="text-xs font-normal text-[var(--muted)]"><span aria-hidden="true">↻ </span>{uiText("Subscription")} <span translate="no">{t.subscriptionName}</span></div>}
                         {!!t.tagNames?.length && <div className="text-xs font-normal text-[var(--muted)] truncate" translate="no">{t.tagNames.join(" · ")}</div>}
                       </td>
@@ -571,6 +573,7 @@ export default function TransactionList({
               <div><dt>{uiText("Category")}</dt><dd translate="no">{selectedRow.categoryName ?? uiText("No category")}</dd></div>
               <div><dt>{uiText("Account")}</dt><dd translate="no">{selectedRow.accountName ?? uiText("No account")}</dd></div>
               <div><dt>{uiText("Date")}</dt><dd>{new Date(selectedRow.date).toLocaleDateString(localeOf(language), { dateStyle: "medium", timeZone: "UTC" })}</dd></div>
+              {isRefund(selectedRow) && <div><dt>{uiText("Type")}</dt><dd>{uiText("Refund")}</dd></div>}
               {selectedRow.fromBank && <div><dt>{uiText("Came from")}</dt><dd>{uiText("Bank")}</dd></div>}
               {selectedRow.subscriptionName && <div><dt>{uiText("Subscription")}</dt><dd translate="no">{selectedRow.subscriptionName}</dd></div>}
               {!!selectedRow.tagNames?.length && <div><dt>{uiText("Tags")}</dt><dd translate="no">{selectedRow.tagNames.join(" · ")}</dd></div>}

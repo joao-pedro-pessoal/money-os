@@ -1,5 +1,6 @@
 "use client";
 
+import { isRefund } from "@/lib/money/refund";
 import { transactionDescription, transactionTypeLabel } from "@/lib/i18n/systemText";
 import { useText } from "@/components/useText";
 import { useActionState, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -49,12 +50,12 @@ export default function SavingsDashboard({ data, initialPurchase = '' }: { data:
     : period === 'year' ? { from: `${year}-01-01`, to: `${year}-12-31` } : period === 'custom' ? { from, to } : {};
   const rangeFrom = range.from, rangeTo = range.to;
   const report = useMemo(() => savingsReport(data.transactions, { from: rangeFrom, to: rangeTo, accountId, categoryId }), [data.transactions, rangeFrom, rangeTo, accountId, categoryId]);
-  const purchases = data.transactions.filter(t => t.type === 'expense' && !t.cashbackForId);
+  const purchases = data.transactions.filter(t => t.type === 'expense' && Number(t.amount) < 0 && !t.cashbackForId);
   const purchase = purchases.find(t => t.id === selected);
   const labels = new Map(data.accounts.map(a => [a.id, a.name]));
   const label = (t: Data['transactions'][number]) => `${t.date.slice(0, 10)} · ${transactionDescription(t.description,uiText) || transactionTypeLabel(t.type,uiText)} · ${labels.get(t.accountId) ?? uiText('Account')}${hidden ? '' : ` · ${t.amount} ${t.currency}`}`;
   const linkedPurchaseIds = new Set(data.transactions.map(t => t.cashbackForId).filter(Boolean));
-  const receipts = purchase ? data.transactions.filter(t => t.id !== purchase.id && !t.cashbackForId && t.currency === purchase.currency &&
+  const receipts = purchase ? data.transactions.filter(t => t.id !== purchase.id && !t.cashbackForId && !isRefund({ type: t.type, amount: Number(t.amount) }) && t.currency === purchase.currency &&
     !Number(t.discountAmount) && !Number(t.cashbackExpected) && !linkedPurchaseIds.has(t.id)) : [];
   const linked = purchase ? data.transactions.filter(t => t.cashbackForId === purchase.id) : [];
   return <div className="space-y-6">

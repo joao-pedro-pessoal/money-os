@@ -3,7 +3,7 @@ import { requireServerSession } from "./requestSession";
 
 import { db } from "@/db/client";
 import { accounts, auditLog, billPayments, categories, subscriptionCharges, subscriptions, transactions } from "@/db/schema";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { hasSession } from "./session";
 import { isCadence } from "@/lib/accounting/subscriptions";
@@ -59,7 +59,7 @@ export async function getDueSubscriptionCharges(): Promise<{ charges: DueCharge[
     db.select().from(subscriptionCharges),
     db.select({ id: accounts.id, name: accounts.name, currency: accounts.currency }).from(accounts).where(eq(accounts.active, true)).orderBy(accounts.createdAt, accounts.id),
     db.select({ id: categories.id, name: categories.name }).from(categories),
-    db.select().from(transactions).where(and(eq(transactions.type, "expense"), gte(transactions.date, since))),
+    db.select().from(transactions).where(and(eq(transactions.type, "expense"), lt(transactions.amount, "0"), gte(transactions.date, since))),
     getDefaultAccountId(),
     db.select({ transactionId: billPayments.transactionId }).from(billPayments),
   ]);
@@ -244,7 +244,7 @@ export async function answerSubscriptionCharge(formData: FormData): Promise<Resu
         const [expense] = await store
           .select({ id: transactions.id, categoryId: transactions.categoryId })
           .from(transactions)
-          .where(and(eq(transactions.id, transactionId!), eq(transactions.type, "expense"))).for("update");
+          .where(and(eq(transactions.id, transactionId!), eq(transactions.type, "expense"), lt(transactions.amount, "0"))).for("update");
         if (!expense) throw new Error("That expense is no longer there. Reload and choose again.");
         const [claimed] = await store.select({ id: subscriptionCharges.id }).from(subscriptionCharges).where(eq(subscriptionCharges.transactionId, expense.id));
         const [billLink] = await store.select({ id: billPayments.transactionId }).from(billPayments).where(eq(billPayments.transactionId, expense.id));
